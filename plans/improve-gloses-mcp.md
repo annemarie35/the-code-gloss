@@ -22,14 +22,15 @@ La revue signalait aussi que le SDK v1 (`@modelcontextprotocol/sdk`) ajoutait Ex
     - **Préconisation** : chaque outil qui limite ses résultats renvoie `total` et `truncated` dans `structuredContent` (et dans l'`outputSchema`), et le texte le dit explicitement (« 50 sur 120, affine la recherche »).
     - **Tests** : à l'étape 5 du plan MCP, au-dessus de la limite (`truncated: true`, `total` exact) et en dessous (`truncated: false`).
 
-- [ ] **3. Arrêter proprement le serveur stdio**
+- [x] **3. Arrêter proprement le serveur stdio**
     - **Problème** : le pool pg est configuré avec `idleTimeoutMillis: 0` et `allowExitOnIdle: false` (`infra/database/connectionPool.ts`). Si le client meurt sans fermer stdin proprement, ou si un autre chemin ferme la connexion, ses clients inactifs gardent le processus en vie. Des processus `tsx` orphelins s'accumulent et gardent chacun jusqu'à 6 connexions Postgres.
     - **Préconisation** : à l'étape 7 du plan MCP, fermer le pool sur **toute** fin de connexion, pas seulement sur SIGINT ou SIGTERM : `server.server.onclose` dans la factory passée à `serveStdio`, en plus des signaux. La fermeture doit être idempotente (un seul `pgConnectionPool.end()`).
     - **Tests** : la fermeture du transport injecté ferme le pool une seule fois. Un test de lancement réel (point 6) vérifie que le processus se termine quand stdin se ferme.
+    - **Fait autrement** : `serveStdio` peut appeler la factory plusieurs fois et fermer les instances qui ont servi à négocier la version, donc `server.server.onclose` aurait fermé le pool trop tôt. L'arrêt se branche sur `transport.onclose`, en appelant d'abord celui que `serveStdio` installe.
 
 ## Priorité moyenne
 
-- [ ] **4. Vérifier la configuration de la base au démarrage du serveur MCP**
+- [x] **4. Vérifier la configuration de la base au démarrage du serveur MCP**
     - **Problème** : `.mcp.json` compte sur direnv pour fournir `POSTGRESQL_*`, et `connectionPool.ts` lit `process.env` au chargement sans rien vérifier. Lancé hors direnv (Claude Desktop, Claude Code lancé depuis un IDE), le port vaut `NaN`, l'hôte est `undefined`, et pg se rabat sur `localhost:5432` avec l'utilisateur système. Chaque appel d'outil échoue alors avec une erreur de connexion ou d'auth peu parlante.
     - **Préconisation** : au démarrage de `src/mcp/stdio.ts`, vérifier que les variables `POSTGRESQL_*` sont présentes, et sinon écrire un message clair sur stderr et sortir avec un code non nul. Documenter `direnv exec . npm run --silent mcp` pour les clients qui ne passent pas par le shell du repo.
     - **Tests** : variable manquante → message qui la nomme, et sortie en erreur ; configuration complète → démarrage.
