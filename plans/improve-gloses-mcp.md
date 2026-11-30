@@ -45,7 +45,7 @@ La revue signalait aussi que le SDK v1 (`@modelcontextprotocol/sdk`) ajoutait Ex
 
 ## Priorité basse
 
-- [ ] **7. Séparer le câblage MCP du container des routes Next**
+- [x] **7. Séparer le câblage MCP du container des routes Next**
     - **Problème** : l'étape 6 du plan MCP ajoute une entrée `mcp` à l'objet `container` (`src/composition/container.ts`), qui construit toutes ses dépendances dès le chargement du module. Les routes Next construiraient alors le graphe MCP, et `src/mcp/stdio.ts` chargerait tout le câblage du `feedsController`.
     - **Préconisation** : exposer des fonctions de construction séparées (`createMcpDeps()` à côté du `container` existant), qui partagent les adaptateurs (`pgFeedSubscriptionRepository`, `httpFeedReader`). À décider **à l'étape 6** du plan MCP.
     - **Tests** : `createMcpDeps()` renvoie les trois use cases. Importer le container des routes ne charge pas le SDK MCP.

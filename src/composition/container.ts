@@ -7,6 +7,10 @@ import { unsubscribeFromFeed } from '@/src/core/usecases/feeds/unsubscribe-from-
 import { readFeed } from '@/src/core/usecases/feeds/read-feed'
 import { httpFeedReader } from '@/src/infrastructure/rss/http-feed-reader'
 import { feedsController } from '@/src/adapters/api/feeds-controller'
+import { pgGloseRepository } from '@/src/infrastructure/postgres/pg-glose-repository'
+import { searchGloses } from '@/src/core/usecases/gloses/search-gloses'
+// Type only: the Next routes import this module and must not load the MCP SDK
+import type { McpDeps } from '@/src/adapters/mcp/create-mcp-server'
 
 const feedSubscriptionRepository = pgFeedSubscriptionRepository(query)
 const feedReader = httpFeedReader()
@@ -19,3 +23,9 @@ export const container = {
         readFeed: readFeed({ feedSubscriptionRepository, feedReader })
     })
 }
+
+export const createMcpDeps = (): McpDeps => ({
+    searchGloses: searchGloses({ gloseRepository: pgGloseRepository(query) }),
+    listFeedSubscriptions: listFeedSubscriptions({ feedSubscriptionRepository }),
+    readFeed: readFeed({ feedSubscriptionRepository, feedReader })
+})
