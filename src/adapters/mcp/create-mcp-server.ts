@@ -32,7 +32,8 @@ const feedSubscription = z.object({ id: z.number(), url: z.string(), createdAt: 
 
 const feedItem = z.object({ title: z.string(), description: z.string(), link: z.string(), pubDate: z.string() })
 
-const pageShape = { total: z.number(), truncated: z.boolean() }
+// hint says what to do about a truncated list: in the data, since some clients never show the text block
+const pageShape = { total: z.number(), truncated: z.boolean(), hint: z.string().optional() }
 
 const readOnly = { readOnlyHint: true }
 
@@ -45,9 +46,9 @@ const UNTRUSTED_FEED_WARNING =
 export const createMcpServer = (deps: McpDeps, { maxItems = DEFAULT_MAX_ITEMS }: { maxItems?: number } = {}) => {
     const server = new McpServer({ name: 'code-gloss', version: '1.0.0' })
 
-    const limit = <T>(items: T[]) => ({
-        items: items.slice(0, maxItems),
-        page: { total: items.length, truncated: items.length > maxItems }
+    const limit = <T>(items: T[], offset = 0) => ({
+        items: items.slice(offset, offset + maxItems),
+        page: { total: items.length, truncated: offset + maxItems < items.length }
     })
 
     server.registerTool(
@@ -67,7 +68,9 @@ export const createMcpServer = (deps: McpDeps, { maxItems = DEFAULT_MAX_ITEMS }:
         async ({ query, themes }) =>
             answer(async () => {
                 const { items, page } = limit(await deps.searchGloses({ query, themes }))
-                return toResult({ gloses: items, ...page }, items.length, 'gloses')
+                return toResult({ gloses: items, ...page }, 'gloses', {
+                    hint: `Showing ${items.length} of ${page.total} gloses: narrow the search with a query or themes.`
+                })
             })
     )
 
@@ -75,18 +78,27 @@ export const createMcpServer = (deps: McpDeps, { maxItems = DEFAULT_MAX_ITEMS }:
         'list_feed_subscriptions',
         {
             title: 'List feed subscriptions',
-            description: 'List the RSS/Atom feeds subscribed to, with their id to read them with read_feed.',
-            outputSchema: z.object({ subscriptions: z.array(feedSubscription), ...pageShape }),
+            description:
+                'List the RSS/Atom feeds subscribed to, with their id to read them with read_feed. ' +
+                'Long lists come in pages: call again with the nextOffset of the answer.',
+            inputSchema: z.object({
+                offset: z.number().int().min(0).optional().describe('Index of the first subscription, 0 by default')
+            }),
+            outputSchema: z.object({
+                subscriptions: z.array(feedSubscription),
+                ...pageShape,
+                nextOffset: z.number().optional()
+            }),
             annotations: readOnly
         },
-        async () =>
+        async ({ offset = 0 }) =>
             answer(async () => {
-                const { items, page } = limit(await deps.listFeedSubscriptions())
-                return toResult(
-                    { subscriptions: items.map(toFeedSubscriptionDto), ...page },
-                    items.length,
-                    'subscriptions'
-                )
+                const { items, page } = limit(await deps.listFeedSubscriptions(), offset)
+                const nextOffset = offset + items.length
+                return toResult({ subscriptions: items.map(toFeedSubscriptionDto), ...page }, 'subscriptions', {
+                    hint: `Showing subscriptions ${offset + 1} to ${nextOffset} of ${page.total}: call again with offset ${nextOffset} for the next ones.`,
+                    extra: { nextOffset }
+                })
             })
     )
 
@@ -120,8 +132,10 @@ export const createMcpServer = (deps: McpDeps, { maxItems = DEFAULT_MAX_ITEMS }:
                         items: items.map(toFeedItemDto),
                         ...page
                     },
-                    items.length,
-                    'articles'
+                    'articles',
+                    {
+                        hint: `Showing the first ${items.length} of ${feed.items.length} articles, in the order of the feed.`
+                    }
                 )
             })
     )
@@ -129,10 +143,14 @@ export const createMcpServer = (deps: McpDeps, { maxItems = DEFAULT_MAX_ITEMS }:
     return server
 }
 
-const toResult = <T extends { total: number; truncated: boolean }>(output: T, shown: number, noun: string) => {
-    const summary = output.truncated
-        ? `Showing ${shown} of ${output.total} ${noun}: narrow the search.`
-        : `${output.total} ${noun}.`
+// Each tool says how to get past its own truncation: not every list can be narrowed
+const toResult = <T extends { total: number; truncated: boolean }>(
+    page: T,
+    noun: string,
+    whenTruncated: { hint: string; extra?: Record<string, unknown> }
+) => {
+    const output = page.truncated ? { ...page, hint: whenTruncated.hint, ...whenTruncated.extra } : page
+    const summary = page.truncated ? whenTruncated.hint : `${page.total} ${noun}.`
     return {
         content: [
             {

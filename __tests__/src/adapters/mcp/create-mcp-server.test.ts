@@ -82,7 +82,12 @@ describe('createMcpServer', () => {
 
             const result = await call(c, 'search_gloses')
 
-            expect(result.structuredContent).toEqual({ gloses: [tdd], total: 2, truncated: true })
+            expect(result.structuredContent).toEqual({
+                gloses: [tdd],
+                total: 2,
+                truncated: true,
+                hint: 'Showing 1 of 2 gloses: narrow the search with a query or themes.'
+            })
             expect(result.content).toEqual([{ type: 'text', text: expect.stringContaining('1 of 2') }])
         })
     })
@@ -112,8 +117,41 @@ describe('createMcpServer', () => {
 
             const result = await call(c, 'list_feed_subscriptions')
 
-            expect(result.structuredContent).toMatchObject({ total: 2, truncated: true })
+            // Clients that read structuredContent only: the way to the next page must be in the data
+            expect(result.structuredContent).toMatchObject({
+                total: 2,
+                truncated: true,
+                nextOffset: 1,
+                hint: 'Showing subscriptions 1 to 1 of 2: call again with offset 1 for the next ones.'
+            })
             expect((result.structuredContent as { subscriptions: unknown[] }).subscriptions).toHaveLength(1)
+        })
+
+        it('should reach the subscriptions after the first page with an offset', async () => {
+            const c = await connect(
+                deps({ listFeedSubscriptions: async () => [subscription, { ...subscription, id: 8 }] }),
+                { maxItems: 1 }
+            )
+
+            const result = await call(c, 'list_feed_subscriptions', { offset: 1 })
+
+            expect(result.structuredContent).toEqual({
+                subscriptions: [
+                    { id: 8, url: 'https://a.example.com/feed.xml', createdAt: '2026-11-24T10:00:00.000Z' }
+                ],
+                total: 2,
+                truncated: false
+            })
+        })
+
+        it('should reject an offset that is not a non-negative integer', async () => {
+            const listFeedSubscriptions = vi.fn(async () => [subscription])
+            const c = await connect(deps({ listFeedSubscriptions }))
+
+            for (const offset of [-1, 1.5, '1']) {
+                expect((await call(c, 'list_feed_subscriptions', { offset })).isError).toBe(true)
+            }
+            expect(listFeedSubscriptions).not.toHaveBeenCalled()
         })
     })
 
@@ -177,7 +215,8 @@ describe('createMcpServer', () => {
                 title: 'A blog',
                 items: [feed.items[0]],
                 total: 2,
-                truncated: true
+                truncated: true,
+                hint: 'Showing the first 1 of 2 articles, in the order of the feed.'
             })
         })
 
