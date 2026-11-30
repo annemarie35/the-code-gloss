@@ -174,19 +174,27 @@ stateDiagram-v2
 
 ## Tests
 
-| Niveau         | Fichier                                                             | Ce qu'il vérifie                                                                                                                           |
-| -------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Use case       | `__tests__/src/core/usecases/gloses/search-gloses.test.ts`          | Recherche par texte et par thèmes, avec un repository en mémoire                                                                           |
-| Adaptateur MCP | `__tests__/src/adapters/mcp/create-mcp-server.test.ts`              | Les outils via un vrai client MCP (`InMemoryTransport`) : validation, pagination, `notice`, erreurs                                        |
-| Presenter      | `__tests__/src/adapters/presenters/feed-item-presenter.test.ts`     | Texte brut, HTML échappé, génériques, troncature, liens hostiles                                                                           |
-| Point d'entrée | `__tests__/src/mcp/stdio.test.ts`                                   | Variables manquantes, arrêt unique, pool fermé malgré une erreur, erreur d'un client inactif, lien symbolique                              |
-| Repository     | `__tests__/src/infrastructure/postgres/pg-glose-repository.test.ts` | Mapping des lignes sur un vrai Postgres (Testcontainers)                                                                                   |
-| Process réel   | `__tests__/src/mcp/stdio.process.test.ts`                           | Lance le vrai serveur contre Testcontainers, appelle un outil, puis ferme stdin ou envoie SIGTERM ou SIGINT, et attend un code de sortie 0 |
+Le tableau liste tous les tests dont dépend le serveur MCP. Ce ne sont pas seulement ceux écrits pour la PR #132 : les outils des flux réutilisent les use cases, le repository et le lecteur HTTP des abonnements, qui ont leurs propres tests.
 
-Les deux dernières lignes ne tournent qu'avec `npm run test:db`, que la CI ne lance pas encore.
+| Niveau         | Fichier                                                                                  | Ce qu'il vérifie                                                                                                                           | Lancé par         |
+| -------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ----------------- |
+| Domaine        | `__tests__/src/core/domain/feed/parse-feed.test.ts`                                      | Lecture des flux RSS et Atom en titre et articles                                                                                          | `npm run test`    |
+| Use cases      | `__tests__/src/core/usecases/gloses/search-gloses.test.ts`                               | Recherche par texte et par thèmes, avec un repository en mémoire                                                                           | `npm run test`    |
+| Use cases      | `__tests__/src/core/usecases/feeds/list-feed-subscriptions.test.ts`, `read-feed.test.ts` | Liste des abonnements ; lecture d'un flux abonné seulement, un id inconnu ne lit rien                                                      | `npm run test`    |
+| Adaptateur MCP | `__tests__/src/adapters/mcp/create-mcp-server.test.ts`                                   | Les outils via un vrai client MCP (`InMemoryTransport`) : validation, pagination, `notice`, erreurs                                        | `npm run test`    |
+| Presenters     | `__tests__/src/adapters/presenters/feed-item-presenter.test.ts`                          | Texte brut, HTML échappé, génériques, troncature, liens hostiles                                                                           | `npm run test`    |
+| Presenters     | `__tests__/src/adapters/presenters/feed-subscription-presenter.test.ts`                  | DTO d'un abonnement : id, url, date ISO                                                                                                    | `npm run test`    |
+| Composition    | `__tests__/src/composition/container.test.ts`                                            | `createMcpDeps()` donne les use cases des outils                                                                                           | `npm run test`    |
+| Lecteur HTTP   | `__tests__/src/infrastructure/rss/http-feed-reader.test.ts`                              | Garde anti-SSRF (adresse privée, métadonnées cloud, localhost), protocole, timeout, taille maximale, redirections                          | `npm run test`    |
+| Lecteur HTTP   | `__tests__/src/infrastructure/rss/address-guard.test.ts`                                 | Adresses publiques ou internes, et contrôle de toutes les adresses d'un nom à la résolution DNS                                            | `npm run test`    |
+| Point d'entrée | `__tests__/src/mcp/stdio.test.ts`                                                        | Variables manquantes, arrêt unique, pool fermé malgré une erreur, erreur d'un client inactif, lien symbolique                              | `npm run test`    |
+| Repositories   | `__tests__/src/infrastructure/postgres/pg-glose-repository.test.ts`                      | Mapping des lignes de gloses sur un vrai Postgres (Testcontainers)                                                                         | `npm run test:db` |
+| Repositories   | `__tests__/src/infrastructure/postgres/pg-feed-subscription-repository.test.ts`          | Abonnements sur un vrai Postgres : `findAll`, `findById` et le reste du CRUD                                                               | `npm run test:db` |
+| Process réel   | `__tests__/src/mcp/stdio.process.test.ts`                                                | Lance le vrai serveur contre Testcontainers, appelle un outil, puis ferme stdin ou envoie SIGTERM ou SIGINT, et attend un code de sortie 0 | `npm run test:db` |
+
+La CI ne lance pas encore `npm run test:db` : les repositories et le process réel ne sont vérifiés qu'à la main.
 
 ## Limites connues
-
 
 - `parseFeed` ne distingue pas la couche XML du HTML : le presenter compense (item 9 de [`plans/feed-subscriptions-correctifs.md`](../plans/feed-subscriptions-correctifs.md)).
 - Les schémas zod de sortie dupliquent les types du domaine.
