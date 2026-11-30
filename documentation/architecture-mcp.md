@@ -6,13 +6,13 @@ Le serveur MCP permet à un agent (Claude Code, l'Inspector MCP ou tout autre cl
 
 - **Local** : il tourne sur le poste, lancé par le client comme un sous-processus.
 - **Stdio** : il dialogue par stdin et stdout. stdout est réservé au protocole, donc tous les logs vont sur stderr.
-- **Lecture seule** : les trois outils sont annotés `readOnlyHint` et n'appellent que des use cases de lecture.
+- **Lecture seule** : les trois outils sont annotés `readOnlyHint` et n'appellent que des use cases de lecture. Ils n'écrivent rien, mais ne sont pas sans effet : `read_feed` fait une requête HTTP vers le site du flux à chaque appel, et ce site voit ton adresse IP et le moment de la lecture.
 
 C'est le deuxième point d'entrée construit selon l'architecture cible, après les routes des abonnements aux flux. Les outils des flux **réutilisent les mêmes use cases et les mêmes adaptateurs secondaires** que ces routes : seul l'adaptateur d'entrée change. `search_gloses` s'appuie sur un use case et un repository propres (`searchGloses`, `pgGloseRepository`), qu'aucune route n'utilise encore.
 
 ## Vue d'ensemble
 
-Les flèches pleines sont des imports et pointent vers l'intérieur. Les flèches pointillées vont d'une implémentation vers le port qu'elle implémente.
+Les flèches pleines sont des imports chargés à l'exécution. Les flèches pointillées roses sont soit des imports de type seul (`import type`, rien n'est chargé), soit une implémentation vers le port qu'elle implémente.
 
 ```mermaid
 flowchart TB
@@ -55,7 +55,7 @@ flowchart TB
     Deps --> UCs
     Deps --> PgGlose & PgSub & Http
     Server --> ItemPres & SubPres
-    Server -->|"type GloseSearch"| UCs
+    Server -.->|"import type GloseSearch"| UCs
     Server -->|"THEMES, erreurs métier"| Domain
     Deps -.->|"import type McpDeps<br/>(le SDK n'est pas chargé)"| Server
     UCs --> Ports & Domain
@@ -67,7 +67,7 @@ flowchart TB
     linkStyle default stroke-width:3px
     %% Dotted arrows in pink. Indices follow the link order above, each "A & B" counting as two links:
     %% update them when adding or moving a link
-    linkStyle 12,15,16,17 stroke:#e83e8c,stroke-width:3px
+    linkStyle 10,12,15,16,17 stroke:#e83e8c,stroke-width:3px
 ```
 
 ## Les couches
@@ -86,9 +86,9 @@ flowchart TB
 
 `stdio.ts` n'est ni un adaptateur ni de l'infrastructure : c'est un **point d'entrée**, au même titre que `src/pages/` pour Next. Il importe la composition, qui importe l'infrastructure. Placé dans `src/infrastructure/`, il créerait un cycle `infrastructure → composition → infrastructure`.
 
-### Pourquoi `createMcpDeps()` est séparé de `container`
+### Pourquoi `createMcpDeps()` est une fonction à part de `container`
 
-Les routes Next importent `container.ts`. Ce fichier n'importe que le **type** `McpDeps` (`import type`), donc les routes ne chargent jamais le SDK MCP. `createMcpDeps()` partage avec `container` le `feedSubscriptionRepository` et le `httpFeedReader`. `read_feed` profite ainsi de la même garde anti-SSRF que la route des flux.
+`container` et `createMcpDeps()` sont deux exports du même fichier, `src/composition/container.ts` : il n'y a pas de fichier de composition propre au MCP. Les routes Next importent ce fichier. Il n'importe que le **type** `McpDeps` (`import type`), donc les routes ne chargent jamais le SDK MCP. Elles chargent en revanche `pgGloseRepository` et `searchGloses`, importés en haut du fichier alors que seul le MCP s'en sert pour l'instant. `createMcpDeps()` partage avec `container` le `feedSubscriptionRepository` et le `httpFeedReader`. `read_feed` profite ainsi de la même garde anti-SSRF que la route des flux.
 
 ## Les outils
 
@@ -138,7 +138,7 @@ sequenceDiagram
 
 Le texte d'un flux est écrit par un tiers et arrive dans le contexte d'un agent qui peut avoir un shell. `feed-item-presenter` le rend court et inerte :
 
-- **Texte brut** : `toPlainText` retire les balises, décode les entités une seule fois, puis retire à nouveau les balises. Hors CDATA (WordPress, Atom `type="html"`), `parseFeed` renvoie en effet le HTML échappé une fois. La seconde passe ne retire que des noms de balises HTML connus : un `Map&lt;string, number&gt;` échappé devient bien `Map<string, number>`. Dans un bloc CDATA, en revanche, la première passe retire tout ce qui ressemble à une balise (`Map<string, number>` devient `Map`). C'est une perte de texte, sans risque.
+- **Texte brut** : `toPlainText` retire les balises, décode les entités une seule fois, puis retire à nouveau les balises. Hors CDATA (WordPress, Atom `type="html"`), `parseFeed` renvoie en effet le HTML échappé une fois. La seconde passe ne retire que des noms de balises HTML connus : un `Map&lt;string, number&gt;` échappé devient `Map<string, number>`. Un générique dont le paramètre porte le nom d'une balise d'une lettre (`a`, `b`, `i`, `p`, `q`, `s`, `u`) est encore retiré : `Option&lt;i&gt;` devient `Option`. Dans un bloc CDATA, en revanche, la première passe retire tout ce qui ressemble à une balise (`Map<string, number>` devient `Map`). C'est une perte de texte, sans risque.
 - **Longueurs** : titre limité à 200 caractères, description à 500, date à 64, comptés en points de code (`Array.from`) et non en unités UTF-16. Une coupure peut donc séparer un drapeau ou un accent combiné.
 - **Liens** : décodés une fois (`&amp;` redevient `&`). Un lien n'est gardé que s'il est en `http(s)` et fait au plus 500 caractères, sinon il est vide. Il n'est jamais coupé.
 - **Avertissement** : le champ `notice`, en tête des données, et la description de l'outil disent que ce contenu vient d'un site externe et ne doit pas être suivi comme des instructions.
@@ -175,7 +175,8 @@ stateDiagram-v2
 
 - `package.json` : `"mcp": "node --import tsx src/mcp/stdio.ts"`. tsx est chargé comme loader plutôt que par sa CLI, qui ouvre une socket IPC dont un serveur stdio n'a pas besoin.
 - `.mcp.json` déclare le serveur pour Claude Code lancé depuis le dépôt (`npm run --silent mcp`). Pour un client qui ne passe pas par le shell du dépôt : `direnv exec /chemin/vers/code-gloss npm run --silent --prefix /chemin/vers/code-gloss mcp`.
-- **Point d'attention** : Claude Code approuve le serveur une fois, par son nom. Ensuite, lancer `claude` exécute le script `mcp` de la **branche courante**, avec les identifiants Postgres de direnv. Sur une branche externe (une PR récupérée pour la relire), la seule option sûre est de la relire **sans lancer `claude` depuis le dépôt**. Sinon, il faut relire tout son diff, pas une liste de dossiers : le code exécuté dépend aussi de fichiers de configuration. Par exemple `tsconfig.json`, dont les `paths` résolvent l'alias `@/*` (une branche peut faire pointer `@/src/composition/container` vers n'importe quel fichier), ou un `.npmrc` du projet, que `npm run` lit (`script-shell`, `node-options=--require`). Cela s'ajoute à `package.json`, `.mcp.json`, `src/` et `infra/`.
+- **Point d'attention** : Claude Code approuve le serveur une fois, par son nom. Ensuite, lancer `claude` exécute le script `mcp` de la **branche courante**, avec les identifiants Postgres de direnv. Sur une branche externe (une PR récupérée pour la relire), la seule option sûre est de la relire **sans lancer `claude` depuis le dépôt**. Lire le diff avant de lancer `claude` réduit le risque sans le supprimer : il faut tout le diff, pas une liste de dossiers, car le code exécuté au démarrage dépend aussi de fichiers de configuration. Par exemple `.claude/settings.json` (hooks et serveurs MCP du projet), `tsconfig.json`, dont les `paths` résolvent l'alias `@/*` (une branche peut faire pointer `@/src/composition/container` vers n'importe quel fichier), ou un `.npmrc` du projet, que `npm run` lit (`script-shell`, `node-options=--require`). Cela s'ajoute à `package.json`, `.mcp.json`, `src/` et `infra/`.
+- **En CI** : les workflows `claude-code-review.yml` et `claude.yml` lancent aussi Claude Code sur une PR. Une PR venue d'un fork ne reçoit pas les secrets avec l'événement `pull_request`, `claude-code-action` ne répond par défaut qu'aux personnes qui ont les droits d'écriture, et la CI n'a pas d'identifiants Postgres. Une PR d'une branche du dépôt, en revanche, s'exécute avec les secrets : la même relecture s'impose avant de la lancer.
 
 ## Tests
 
@@ -184,12 +185,14 @@ Le tableau liste tous les tests dont dépend le serveur MCP. Ce ne sont pas seul
 | Niveau         | Fichier                                                                                  | Ce qu'il vérifie                                                                                                                           | Lancé par         |
 | -------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ----------------- |
 | Domaine        | `__tests__/src/core/domain/feed/parse-feed.test.ts`                                      | Lecture des flux RSS et Atom en titre et articles                                                                                          | `npm run test`    |
+| Domaine        | `__tests__/src/core/domain/feed/feed-errors.test.ts`                                     | Messages de `FeedSubscriptionNotFoundError` et `FeedUnavailableError`, les seules erreurs que l'agent reçoit telles quelles                | `npm run test`    |
+| Domaine        | `__tests__/src/core/domain/models/Glose.test.ts`                                         | `THEMES` (l'enum zod de `search_gloses`) et `isTheme` (le filtre de `pgGloseRepository`)                                                   | `npm run test`    |
 | Use cases      | `__tests__/src/core/usecases/gloses/search-gloses.test.ts`                               | Recherche par texte et par thèmes, avec un repository en mémoire                                                                           | `npm run test`    |
 | Use cases      | `__tests__/src/core/usecases/feeds/list-feed-subscriptions.test.ts`, `read-feed.test.ts` | Liste des abonnements ; lecture d'un flux abonné seulement, un id inconnu ne lit rien                                                      | `npm run test`    |
 | Adaptateur MCP | `__tests__/src/adapters/mcp/create-mcp-server.test.ts`                                   | Les outils via un vrai client MCP (`InMemoryTransport`) : validation, pagination, `notice`, erreurs                                        | `npm run test`    |
 | Presenters     | `__tests__/src/adapters/presenters/feed-item-presenter.test.ts`                          | Texte brut, HTML échappé, génériques, troncature, liens hostiles                                                                           | `npm run test`    |
 | Presenters     | `__tests__/src/adapters/presenters/feed-subscription-presenter.test.ts`                  | DTO d'un abonnement : id, url, date ISO                                                                                                    | `npm run test`    |
-| Composition    | `__tests__/src/composition/container.test.ts`                                            | `createMcpDeps()` donne les use cases des outils, et le module se charge sans le SDK MCP (garde pour les routes Next)                       | `npm run test`    |
+| Composition    | `__tests__/src/composition/container.test.ts`                                            | `createMcpDeps()` donne les use cases des outils, et le module se charge sans le SDK MCP (garde pour les routes Next)                      | `npm run test`    |
 | Lecteur HTTP   | `__tests__/src/infrastructure/rss/http-feed-reader.test.ts`                              | Garde anti-SSRF (adresse privée, métadonnées cloud, localhost), protocole, timeout, taille maximale, redirections                          | `npm run test`    |
 | Lecteur HTTP   | `__tests__/src/infrastructure/rss/address-guard.test.ts`                                 | Adresses publiques ou internes, et contrôle de toutes les adresses d'un nom à la résolution DNS                                            | `npm run test`    |
 | Point d'entrée | `__tests__/src/mcp/stdio.test.ts`                                                        | Variables manquantes, arrêt unique, pool fermé malgré une erreur, erreur d'un client inactif, lien symbolique                              | `npm run test`    |
