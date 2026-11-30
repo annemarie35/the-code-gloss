@@ -7,6 +7,7 @@ import { spawn } from 'child_process'
 import { once } from 'events'
 import { readFileSync } from 'fs'
 import { createInterface } from 'readline'
+import packageJson from '@/package.json'
 import { resolve } from 'path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
@@ -72,9 +73,10 @@ describe('npm run mcp', () => {
         expect(result.isError).toBe(true)
     })
 
-    // Its own process, driven by hand: the SDK client hides the exit code and sends SIGTERM after 2s
-    it('should exit cleanly on its own when stdin closes, with a pool that has open connections', async () => {
-        const server = spawn('npm', ['run', '--silent', 'mcp'], {
+    // Its own process, driven by hand: the SDK client hides the exit code and sends SIGTERM after 2s.
+    // A query leaves an idle client in the pool, the one that would keep the process alive
+    const startQueriedServer = async (command: string, args: string[]) => {
+        const server = spawn(command, args, {
             env: { ...process.env, ...serverEnv },
             stdio: ['pipe', 'pipe', 'inherit'] as const
         })
@@ -82,23 +84,28 @@ describe('npm run mcp', () => {
         const responses = createInterface({ input: server.stdout })[Symbol.asyncIterator]()
         const send = (message: object) => server.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', ...message })}\n`)
 
-        try {
-            send({
-                id: 1,
-                method: 'initialize',
-                params: {
-                    protocolVersion: LATEST_PROTOCOL_VERSION,
-                    capabilities: {},
-                    clientInfo: { name: 'exit-test', version: '1.0.0' }
-                }
-            })
-            await responses.next()
-            send({ method: 'notifications/initialized' })
-            // A query leaves an idle client in the pool, the one that would keep the process alive
-            send({ id: 2, method: 'tools/call', params: { name: 'search_gloses', arguments: {} } })
-            const { value } = await responses.next()
-            expect(JSON.parse(value ?? '{}').result.structuredContent.total).toBe(1)
+        send({
+            id: 1,
+            method: 'initialize',
+            params: {
+                protocolVersion: LATEST_PROTOCOL_VERSION,
+                capabilities: {},
+                clientInfo: { name: 'exit-test', version: '1.0.0' }
+            }
+        })
+        await responses.next()
+        send({ method: 'notifications/initialized' })
+        send({ id: 2, method: 'tools/call', params: { name: 'search_gloses', arguments: {} } })
+        const { value } = await responses.next()
+        expect(JSON.parse(value ?? '{}').result.structuredContent.total).toBe(1)
 
+        return { server, exited }
+    }
+
+    it('should exit cleanly on its own when stdin closes, with a pool that has open connections', async () => {
+        const { server, exited } = await startQueriedServer('npm', ['run', '--silent', 'mcp'])
+
+        try {
             server.stdin.end()
 
             // A crash on shutdown exits with 1, a hang hits the test timeout
@@ -107,4 +114,23 @@ describe('npm run mcp', () => {
             server.kill('SIGKILL') // no-op once it has exited
         }
     }, 30_000)
+
+    // node itself, not npm, so the signal reaches the server and not npm's handling of its child
+    it.each(['SIGTERM', 'SIGINT'] as const)(
+        'should exit cleanly on %s, with stdin still open and a pool that has open connections',
+        async (signal) => {
+            const [command, ...args] = packageJson.scripts.mcp.split(' ')
+            const { server, exited } = await startQueriedServer(command, args)
+
+            try {
+                server.kill(signal)
+
+                // Without the handler, node dies from the signal ([null, signal]): only a clean stop exits with 0
+                expect(await exited).toEqual([0, null])
+            } finally {
+                server.kill('SIGKILL') // no-op once it has exited
+            }
+        },
+        30_000
+    )
 })
