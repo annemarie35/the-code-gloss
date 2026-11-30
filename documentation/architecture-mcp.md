@@ -8,7 +8,7 @@ Le serveur MCP permet à un agent (Claude Code, l'Inspector MCP ou tout autre cl
 - **Stdio** : il dialogue par stdin et stdout. stdout est réservé au protocole, donc tous les logs vont sur stderr.
 - **Lecture seule** : les trois outils sont annotés `readOnlyHint` et n'appellent que des use cases de lecture.
 
-C'est le deuxième point d'entrée construit selon l'architecture cible, après les routes des abonnements aux flux. Il **réutilise les mêmes use cases et les mêmes adaptateurs secondaires** que ces routes : seul l'adaptateur d'entrée change.
+C'est le deuxième point d'entrée construit selon l'architecture cible, après les routes des abonnements aux flux. Les outils des flux **réutilisent les mêmes use cases et les mêmes adaptateurs secondaires** que ces routes : seul l'adaptateur d'entrée change. `search_gloses` s'appuie sur un use case et un repository propres (`searchGloses`, `pgGloseRepository`), qu'aucune route n'utilise encore.
 
 ## Vue d'ensemble
 
