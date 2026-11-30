@@ -55,7 +55,8 @@ flowchart TB
     Deps --> UCs
     Deps --> PgGlose & PgSub & Http
     Server --> ItemPres & SubPres
-    Server -.->|"type McpDeps"| UCs
+    Server -->|"import type GloseSearch"| UCs
+    Deps -.->|"import type McpDeps<br/>(le SDK n'est pas chargé)"| Server
     UCs --> Ports & Domain
     PgGlose & PgSub -.->|implémente| Ports
     Http -.->|implémente| Ports
