@@ -86,9 +86,41 @@ describe('createMcpServer', () => {
                 gloses: [tdd],
                 total: 2,
                 truncated: true,
-                hint: 'Showing 1 of 2 gloses: narrow the search with a query or themes.'
+                hint: 'Showing gloses 1 to 1 of 2: narrow the search with a query or themes, or call again with offset 1 for the next ones.',
+                nextOffset: 1
             })
-            expect(result.content).toEqual([{ type: 'text', text: expect.stringContaining('1 of 2') }])
+            expect(result.content).toEqual([{ type: 'text', text: expect.stringContaining('1 to 1 of 2') }])
+        })
+
+        // Without paging, every glose past the first page was unreachable without a query
+        it('should reach the gloses after the first page with an offset', async () => {
+            const searchGloses = vi.fn(async () => [tdd, sympathy])
+            const c = await connect(deps({ searchGloses }), { maxItems: 1 })
+
+            const result = await call(c, 'search_gloses', { offset: 1 })
+
+            expect(searchGloses).toHaveBeenCalledWith({ query: undefined, themes: undefined })
+            expect(result.structuredContent).toEqual({ gloses: [sympathy], total: 2, truncated: false })
+        })
+
+        it('should reject an offset that is not a non-negative integer', async () => {
+            const searchGloses = vi.fn(async () => [tdd])
+            const c = await connect(deps({ searchGloses }))
+
+            for (const offset of [-1, 1.5, '1']) {
+                expect((await call(c, 'search_gloses', { offset })).isError).toBe(true)
+            }
+            expect(searchGloses).not.toHaveBeenCalled()
+        })
+
+        it('should not promise every glose in one answer', async () => {
+            const c = await connect(deps())
+
+            const { tools } = await c.listTools()
+
+            const description = tools.find((tool) => tool.name === 'search_gloses')?.description
+            expect(description).not.toMatch(/returns every glose/i)
+            expect(description).toMatch(/offset/i)
         })
     })
 

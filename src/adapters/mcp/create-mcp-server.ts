@@ -37,6 +37,9 @@ const pageShape = { total: z.number(), truncated: z.boolean(), hint: z.string().
 
 const readOnly = { readOnlyHint: true }
 
+const offsetInput = (items: string) =>
+    z.number().int().min(0).optional().describe(`Index of the first ${items}, 0 by default`)
+
 // The session reading this answer may have a shell: say where the text comes from, in the data itself,
 // since clients that read structuredContent never show the model the text block
 const UNTRUSTED_FEED_WARNING =
@@ -57,19 +60,25 @@ export const createMcpServer = (deps: McpDeps, { maxItems = DEFAULT_MAX_ITEMS }:
             title: 'Search gloses',
             description:
                 'Search the code glossary. The query matches the title, the description or the tags, ignoring case; ' +
-                'themes keep gloses having at least one of them. Without criteria, returns every glose.',
+                'themes keep gloses having at least one of them. Without criteria, matches every glose. ' +
+                'Long results come in pages: call again with the nextOffset of the answer.',
             inputSchema: z.object({
                 query: z.string().optional().describe('Text to look for'),
-                themes: z.array(theme).optional().describe('Keep gloses with at least one of these themes')
+                themes: z.array(theme).optional().describe('Keep gloses with at least one of these themes'),
+                offset: offsetInput('glose')
             }),
-            outputSchema: z.object({ gloses: z.array(glose), ...pageShape }),
+            outputSchema: z.object({ gloses: z.array(glose), ...pageShape, nextOffset: z.number().optional() }),
             annotations: readOnly
         },
-        async ({ query, themes }) =>
+        async ({ query, themes, offset = 0 }) =>
             answer(async () => {
-                const { items, page } = limit(await deps.searchGloses({ query, themes }))
+                const { items, page } = limit(await deps.searchGloses({ query, themes }), offset)
+                const nextOffset = offset + items.length
                 return toResult({ gloses: items, ...page }, 'gloses', {
-                    hint: `Showing ${items.length} of ${page.total} gloses: narrow the search with a query or themes.`
+                    hint:
+                        `Showing gloses ${offset + 1} to ${nextOffset} of ${page.total}: ` +
+                        `narrow the search with a query or themes, or call again with offset ${nextOffset} for the next ones.`,
+                    extra: { nextOffset }
                 })
             })
     )
@@ -82,7 +91,7 @@ export const createMcpServer = (deps: McpDeps, { maxItems = DEFAULT_MAX_ITEMS }:
                 'List the RSS/Atom feeds subscribed to, with their id to read them with read_feed. ' +
                 'Long lists come in pages: call again with the nextOffset of the answer.',
             inputSchema: z.object({
-                offset: z.number().int().min(0).optional().describe('Index of the first subscription, 0 by default')
+                offset: offsetInput('subscription')
             }),
             outputSchema: z.object({
                 subscriptions: z.array(feedSubscription),

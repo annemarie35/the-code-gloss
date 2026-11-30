@@ -60,11 +60,11 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 The code gloss also runs as a local [MCP](https://modelcontextprotocol.io) server, so an AI agent such as Claude Code can search your gloses and read your feeds during a session.
 It runs on your machine over stdio and is read-only: it never adds, changes or deletes anything.
 
-| Tool                      | Parameters                                                   | What it does                                                                          |
-| ------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
-| `search_gloses`           | `query` (text), `themes` (`CRAFT`, `TEST`, …), both optional | Searches the gloses by text (title, description, tags, case ignored) and/or by themes |
-| `list_feed_subscriptions` | `offset`, optional, `0` by default                           | Lists the feeds you subscribed to, with the id `read_feed` needs                      |
-| `read_feed`               | `id` of a subscription                                       | Reads the articles of a subscribed feed                                               |
+| Tool                      | Parameters                                                            | What it does                                                                          |
+| ------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `search_gloses`           | `query` (text), `themes` (`CRAFT`, `TEST`, …), `offset`, all optional | Searches the gloses by text (title, description, tags, case ignored) and/or by themes |
+| `list_feed_subscriptions` | `offset`, optional, `0` by default                                    | Lists the feeds you subscribed to, with the id `read_feed` needs                      |
+| `read_feed`               | `id` of a subscription                                                | Reads the articles of a subscribed feed                                               |
 
 It reads the same database as the app: start it and seed it first (see [Start database & run migrations](#start-database--run-migrations)), and have the `POSTGRESQL_*` variables loaded with `direnv allow`.
 
@@ -104,7 +104,7 @@ To try the tools interactively, use the [MCP Inspector](https://github.com/model
 
 Every answer is JSON, with at most 50 items so that it fits in the agent's context. `total` gives the full count, and when the list is cut, `truncated` is `true` and `hint` tells the agent what to do:
 
-- `search_gloses`: narrow the search with a `query` or `themes`
+- `search_gloses`: narrow the search with a `query` or `themes`, or call again with the `nextOffset` of the answer to get the next gloses
 - `list_feed_subscriptions`: call again with the `nextOffset` of the answer to get the next subscriptions
 - `read_feed`: only the first 50 articles, in the order of the feed
 
