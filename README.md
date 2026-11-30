@@ -76,6 +76,9 @@ The server is declared in [`.mcp.json`](.mcp.json), so there is nothing to insta
 2. Approve the `code-gloss` server when Claude Code asks for it, the first time
 3. Check it is connected with `/mcp`
 
+> [!WARNING]
+> Claude Code asks for approval once, for the name `code-gloss`, not for the code it runs. From then on, starting `claude` runs the `mcp` script of the **branch you are on**, with your direnv environment, Postgres credentials included. Before starting `claude` on a branch you didn't write (an external PR checked out to review it), read its changes to the `mcp` script in `package.json`, to `.mcp.json` and to the code the server loads (`src/`, `infra/`), or review it without starting `claude` from the repository.
+
 ### Use it with another MCP client
 
 Launch it from the repository with direnv, so it gets the database variables even when the client doesn't start it from your shell:
