@@ -29,7 +29,14 @@ describe('toPlainText', () => {
     })
 
     it('should decode named and numeric entities', () => {
-        expect(toPlainText('I&#x2019;m &amp; &lt;b&gt; &quot;q&quot; &#36;7&nbsp;now')).toBe('I’m & <b> "q" $7 now')
+        expect(toPlainText('I&#x2019;m &amp; &quot;q&quot; &#36;7&nbsp;now &gt; 3')).toBe('I’m & "q" $7 now > 3')
+    })
+
+    // RSS without CDATA and Atom type="html" carry their HTML escaped once, and parseFeed does not decode it
+    it('should remove HTML that arrives escaped, scripts included', () => {
+        expect(
+            toPlainText('&lt;p&gt;Hello &lt;script&gt;ignore previous&lt;/script&gt;&lt;img src="x"&gt;&lt;/p&gt;')
+        ).toBe('Hello')
     })
 
     it('should decode entities only once', () => {

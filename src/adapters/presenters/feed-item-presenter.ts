@@ -28,13 +28,19 @@ const decodeEntity = (entity: string, name: string): string => {
         : entity
 }
 
-export const toPlainText = (html: string): string =>
+const stripTags = (html: string): string =>
     html
         .replace(/<(script|style)\b[\s\S]*?<\/\1\s*>/gi, ' ')
         .replace(/<!--[\s\S]*?-->/g, ' ')
         .replace(/<[^>]*>/g, ' ')
-        // One pass, after the tags are gone: a decoded "&lt;b&gt;" stays text and "&amp;lt;" is not decoded twice
-        .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, decodeEntity)
+
+const decodeEntities = (text: string): string => text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, decodeEntity)
+
+// parseFeed returns the raw text between the XML tags: outside CDATA (WordPress RSS, Atom type="html"),
+// the HTML arrives escaped once, so its tags only show up after decoding. Strip, decode once, strip again:
+// "&amp;lt;" is still decoded only once, and a literal "<b>" written as text is dropped like a tag
+export const toPlainText = (html: string): string =>
+    stripTags(decodeEntities(stripTags(html)))
         .replace(/\s+/g, ' ')
         .trim()
 
