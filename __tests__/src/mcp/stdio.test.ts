@@ -1,7 +1,11 @@
 // @vitest-environment node
 import { Client, InMemoryTransport } from '@modelcontextprotocol/client'
+import { mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { missingDatabaseVariables, runMcpStdio } from '@/src/mcp/stdio'
+import { isEntryPoint, missingDatabaseVariables, runMcpStdio } from '@/src/mcp/stdio'
 import { pgConnectionPool } from '@/infra/database/connectionPool'
 
 vi.mock('pg')
@@ -24,6 +28,36 @@ describe('missingDatabaseVariables', () => {
             'POSTGRESQL_HOST',
             'POSTGRESQL_PASSWORD'
         ])
+    })
+})
+
+describe('isEntryPoint', () => {
+    let directory: string
+    let script: string
+
+    beforeEach(() => {
+        // import.meta.url is a real path, and the temp directory itself may sit behind a symlink (macOS)
+        directory = realpathSync(mkdtempSync(join(tmpdir(), 'stdio-entry-')))
+        script = join(directory, 'stdio.ts')
+        writeFileSync(script, '')
+    })
+
+    afterEach(() => rmSync(directory, { recursive: true, force: true }))
+
+    it('should recognise the script launched by node', () => {
+        expect(isEntryPoint(pathToFileURL(script).href, script)).toBe(true)
+    })
+
+    it('should recognise the script launched through a symlinked path', () => {
+        const link = join(directory, 'link')
+        symlinkSync(directory, link)
+
+        expect(isEntryPoint(pathToFileURL(script).href, join(link, 'stdio.ts'))).toBe(true)
+    })
+
+    it('should not start when imported by another module', () => {
+        expect(isEntryPoint(pathToFileURL(script).href, join(directory, 'other.ts'))).toBe(false)
+        expect(isEntryPoint(pathToFileURL(script).href, undefined)).toBe(false)
     })
 })
 
@@ -87,5 +121,16 @@ describe('runMcpStdio', () => {
 
         await clientClosed
         expect(pgConnectionPool.end).toHaveBeenCalledTimes(1)
+    })
+
+    it('should log a failure on stop instead of rejecting', async () => {
+        vi.mocked(pgConnectionPool.end).mockRejectedValueOnce(new Error('connection lost'))
+        const [, serverTransport] = InMemoryTransport.createLinkedPair()
+        const server = await runMcpStdio({ env, transport: serverTransport })
+
+        await expect(server?.stop()).resolves.toBeUndefined()
+
+        expect(stderr).toHaveBeenCalledWith('[code-gloss mcp] error on stop', expect.any(Error))
+        expect(process.exitCode).toBe(1)
     })
 })

@@ -1,3 +1,4 @@
+import { realpathSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import type { Transport } from '@modelcontextprotocol/server'
 import { serveStdio, StdioServerTransport } from '@modelcontextprotocol/server/stdio'
@@ -44,8 +45,14 @@ export const runMcpStdio = async ({ env = process.env, transport = new StdioServ
     let stopping: Promise<void> | undefined
     const stop = () =>
         (stopping ??= (async () => {
-            await handle.close()
-            await pgConnectionPool.end()
+            try {
+                await handle.close()
+                await pgConnectionPool.end()
+            } catch (error) {
+                // Called from event handlers that drop the promise: a rejection would crash the process unlogged
+                log('error on stop', error)
+                process.exitCode = 1
+            }
         })())
 
     // serveStdio owns transport.onclose: chain on it rather than replace it
@@ -58,9 +65,17 @@ export const runMcpStdio = async ({ env = process.env, transport = new StdioServ
     return { stop }
 }
 
-const isEntryPoint = process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href
+// Node resolves symlinks in import.meta.url but not in argv[1]: compare real paths
+export const isEntryPoint = (moduleUrl: string, scriptPath: string | undefined): boolean => {
+    if (scriptPath === undefined) return false
+    try {
+        return moduleUrl === pathToFileURL(realpathSync(scriptPath)).href
+    } catch {
+        return false
+    }
+}
 
-if (isEntryPoint) {
+if (isEntryPoint(import.meta.url, process.argv[1])) {
     const server = await runMcpStdio()
     if (server) {
         for (const signal of ['SIGINT', 'SIGTERM'] as const) process.once(signal, () => void server.stop())
