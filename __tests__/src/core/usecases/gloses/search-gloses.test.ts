@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { searchGloses } from '@/src/core/usecases/gloses/search-gloses'
-import { aGlose, inMemoryGloseReader } from '@/__tests__/fakes/in-memory-glose-reader'
+import { aGlose, inMemoryGloseRepository } from '@/__tests__/fakes/in-memory-glose-repository'
 
 const sympathy = aGlose({
     id: 1,
@@ -25,7 +25,7 @@ const index = aGlose({
 })
 const bare = aGlose({ id: 4, title: 'Bare glose', description: 'No tags, no themes.', tags: '', themes: [] })
 
-const search = searchGloses({ gloseReader: inMemoryGloseReader([sympathy, tdd, index, bare]) })
+const search = searchGloses({ gloseRepository: inMemoryGloseRepository([sympathy, tdd, index, bare]) })
 
 describe('searchGloses', () => {
     it('should return every glose without criteria', async () => {

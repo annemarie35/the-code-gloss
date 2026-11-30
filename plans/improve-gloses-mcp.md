@@ -8,12 +8,12 @@ La revue signalait aussi que le SDK v1 (`@modelcontextprotocol/sdk`) ajoutait Ex
 
 ## Priorité haute
 
-- [ ] **1. Mapper les lignes `gloses` au lieu de les caster**
+- [x] **1. Mapper les lignes `gloses` au lieu de les caster**
     - **Problème** : `getGlosesInMemory` (`src/lib/service/get-gloses.ts`) fait `data as GloseComplete`. Or, en base, `title`, `description`, `tags` et `created_at` n'ont pas de contrainte `NOT NULL`, `themes` peut être NULL malgré son `DEFAULT '{}'`, et pg renvoie `created_at` (`timestamptz`) comme un `Date`, pas comme une `string`. Le type ment :
         - une glose sans `tags` fait planter une recherche en `glose.tags.toLowerCase()` (étape 3 du plan MCP) ;
         - une glose avec `themes` NULL fait planter `filterByThemes` sur `glose.themes.some`, ce qui touche aussi le filtre par thème de la page d'accueil ;
         - un `outputSchema` MCP qui attend `created_at: z.string()` rejette un `Date`.
-    - **Préconisation** : une fonction de mapping `toGlose(row)` dans l'adaptateur `pg-glose-reader.ts` (étape 4 du plan MCP) : NULL → `''` pour les textes, NULL → `[]` pour `themes`, `Date` → chaîne ISO, et les thèmes inconnus sont écartés. On ne touche à `getGlosesInMemory` que si on décide de la brancher sur le même mapping.
+    - **Préconisation** : une fonction de mapping `toGlose(row)` dans l'adaptateur `pg-glose-repository.ts` (étape 4 du plan MCP) : NULL → `''` pour les textes, NULL → `[]` pour `themes`, `Date` → chaîne ISO, et les thèmes inconnus sont écartés. On ne touche à `getGlosesInMemory` que si on décide de la brancher sur le même mapping.
     - **Tests** : lignes avec chaque colonne NULL, `created_at` en `Date`, thème inconnu. Les tests du use case `searchGloses` couvrent une glose sans tags ni thèmes.
     - **Ordre** : à faire **avec l'étape 4** du plan MCP, pas après.
 
@@ -35,9 +35,9 @@ La revue signalait aussi que le SDK v1 (`@modelcontextprotocol/sdk`) ajoutait Ex
     - **Tests** : variable manquante → message qui la nomme, et sortie en erreur ; configuration complète → démarrage.
 
 - [x] **5. Filtrer les gloses en SQL plutôt qu'en mémoire** — **tranché : on garde `findAll`**, voir [ADR 002](../documentation/adr/002-glose-reader-find-all-and-filter-in-use-case.md). Le volume est faible, `ILIKE '%…%'` lit toute la table de toute façon, et la règle de correspondance reste dans le use case, testable sans base. L'ADR dit quand revenir sur ce choix.
-    - **Problème** : `searchGloses` est prévu comme `GloseReader.findAll()` (`SELECT *`) suivi d'un filtre en JavaScript. Chaque appel de l'agent lit toute la table pour en renvoyer au plus 50 lignes.
-    - **Préconisation** : comme le port `GloseReader` est neuf, lui donner directement la bonne forme : `search({ query, themes, limit })`, avec `ILIKE` sur le titre, la description et les tags, `themes && $1` et `LIMIT`, plus un `count` pour le `total` du point 2. Pour une base perso de quelques centaines de gloses, `findAll` reste acceptable : c'est un choix à trancher **avant l'étape 2** du plan MCP.
-    - **Tests** : testcontainers pour la requête (casse ignorée, thèmes, limite, total), faux reader pour le use case.
+    - **Problème** : `searchGloses` est prévu comme `GloseRepository.findAll()` (`SELECT *`) suivi d'un filtre en JavaScript. Chaque appel de l'agent lit toute la table pour en renvoyer au plus 50 lignes.
+    - **Préconisation** : comme le port `GloseRepository` est neuf, lui donner directement la bonne forme : `search({ query, themes, limit })`, avec `ILIKE` sur le titre, la description et les tags, `themes && $1` et `LIMIT`, plus un `count` pour le `total` du point 2. Pour une base perso de quelques centaines de gloses, `findAll` reste acceptable : c'est un choix à trancher **avant l'étape 2** du plan MCP.
+    - **Tests** : testcontainers pour la requête (casse ignorée, thèmes, limite, total), faux repository pour le use case.
 
 - [ ] **6. Tester le lancement réel de `npm run mcp`**
     - **Problème** : les tests des étapes 2 à 8 passent par le résolveur de Vitest. `tsx` résout l'alias `@/*` (vérifié à l'étape 1), mais pas forcément tous les imports du chemin réel, comme ceux qui finissent en `.ts` (`'@/src/core/domain/models/Glose.ts'`). Une erreur `ERR_MODULE_NOT_FOUND` n'apparaîtrait qu'à l'étape 9, avec l'Inspector.

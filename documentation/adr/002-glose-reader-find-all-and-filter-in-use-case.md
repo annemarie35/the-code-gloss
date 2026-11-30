@@ -1,11 +1,11 @@
-# ADR 002 — GloseReader exposes findAll; searchGloses filters in the use case
+# ADR 002 — GloseRepository exposes findAll; searchGloses filters in the use case
 
 - **Date**: 2026-11-26
 - **Status**: Accepted
 
 ## Context
 
-The local MCP server (`plans/mcp-server.md`) exposes a `search_gloses` tool that takes an optional text `query` and optional `themes`. It is the first gloses feature built with the target architecture (`documentation/architecture-cible.md`), so it needs a new port, `src/core/ports/glose-reader.ts`, and that port's shape has to be chosen before it is written.
+The local MCP server (`plans/mcp-server.md`) exposes a `search_gloses` tool that takes an optional text `query` and optional `themes`. It is the first gloses feature built with the target architecture (`documentation/architecture-cible.md`), so it needs a new port, `src/core/ports/glose-repository.ts`, and that port's shape has to be chosen before it is written.
 
 The code review of the plan (point 5 of `plans/improve-gloses-mcp.md`) raised the question: should the port be `findAll()` with the filtering done in memory by the use case, or `search({ query, themes, limit })` with the filtering, the limit and the count done in SQL?
 
@@ -22,20 +22,20 @@ Facts that weigh on the choice:
 The port exposes a single read method:
 
 ```ts
-export interface GloseReader {
+export interface GloseRepository {
     findAll(): Promise<GloseComplete[]>
 }
 ```
 
 The `searchGloses` use case loads every glose through the port, then filters by text (title, description and tags, case-insensitive) and by themes (reusing `filterByThemes`), and returns the matches. The MCP adapter applies the result limit and reports `total` and `truncated` (point 2 of `plans/improve-gloses-mcp.md`). `total` is simply the length of the filtered list.
 
-The Postgres adapter (`pg-glose-reader.ts`) still maps each row to a valid `GloseComplete` (NULL text → `''`, NULL themes → `[]`, `Date` → ISO string), as required by point 1 of `plans/improve-gloses-mcp.md`. That mapping is needed whatever the port's shape.
+The Postgres adapter (`pg-glose-repository.ts`) still maps each row to a valid `GloseComplete` (NULL text → `''`, NULL themes → `[]`, `Date` → ISO string), as required by point 1 of `plans/improve-gloses-mcp.md`. That mapping is needed whatever the port's shape.
 
 ## Consequences
 
 **Positive**
 
-- The matching rule lives in the core and is covered by fast unit tests with a fake `GloseReader`. Only the row mapping needs testcontainers.
+- The matching rule lives in the core and is covered by fast unit tests with a fake `GloseRepository`. Only the row mapping needs testcontainers.
 - The port is minimal and the adapter is a thin wrapper around the existing `selectAllGloses`, which matches step 4 of the MCP plan.
 - Theme matching is defined once (`filterByThemes`) for both the UI and the MCP tool.
 - `total` for the truncation flag comes for free, with no second `COUNT` query.

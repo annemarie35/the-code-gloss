@@ -1,7 +1,7 @@
 import { GloseComplete } from '@/src/core/domain/models/Glose'
-import { GloseReader } from '@/src/core/ports/glose-reader'
+import { GloseRepository } from '@/src/core/ports/glose-repository'
 
-export const inMemoryGloseReader = (gloses: GloseComplete[] = []): GloseReader => ({
+export const inMemoryGloseRepository = (gloses: GloseComplete[] = []): GloseRepository => ({
     async findAll() {
         return [...gloses]
     }

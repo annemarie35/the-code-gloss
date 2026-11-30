@@ -1,0 +1,22 @@
+import type { QueryResultRow } from 'pg'
+import { GloseComplete, isTheme } from '@/src/core/domain/models/Glose'
+import { GloseRepository } from '@/src/core/ports/glose-repository'
+import type { PgPoolQuery } from '@/infra/database/connectionPool'
+import { SELECT_ALL_GLOSES_BY_ID } from '@/infra/database/sql_queries'
+
+export const pgGloseRepository = (query: PgPoolQuery, schema = 'public'): GloseRepository => ({
+    async findAll() {
+        const { rows } = await query(SELECT_ALL_GLOSES_BY_ID(schema), [])
+        return rows.map(toGlose)
+    }
+})
+
+// No NOT NULL constraint on these columns, and pg returns timestamptz as a Date: map instead of casting
+const toGlose = (row: QueryResultRow): GloseComplete => ({
+    id: row.id as number,
+    title: row.title ?? '',
+    description: row.description ?? '',
+    tags: row.tags ?? '',
+    created_at: row.created_at ? new Date(row.created_at).toISOString() : '',
+    themes: ((row.themes as unknown[] | null) ?? []).filter(isTheme)
+})
