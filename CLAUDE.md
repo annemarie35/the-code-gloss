@@ -67,6 +67,16 @@ npm run build    # production build
 npm run start    # production server
 ```
 
+### MCP server
+
+```bash
+npm run --silent mcp   # read-only MCP server over stdio (search_gloses, list_feed_subscriptions, read_feed)
+```
+
+Declared in `.mcp.json`, so Claude Code started from the repository connects to it (`/mcp`). It reads `POSTGRESQL_*` from the environment: for a client that doesn't go through the repository's shell, use `direnv exec . npm run --silent mcp`. Logs go to stderr, since stdout carries the protocol.
+
+The approval covers the name `code-gloss`, not the code: `claude` runs the current branch's `mcp` script with the direnv credentials. On a branch from an external PR, read the changes to `package.json`'s `mcp` script, `.mcp.json` and the code the server loads (`src/`, `infra/`) before starting `claude`.
+
 ## Testing
 
 ```bash
