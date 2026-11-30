@@ -128,6 +128,21 @@ describe('runMcpStdio', () => {
         expect(pgConnectionPool.end).toHaveBeenCalledTimes(1)
     })
 
+    // Without a listener, pg's 'error' on an idle client (Postgres restarted) is an uncaught exception
+    it('should log an idle database client error instead of crashing', async () => {
+        const [, serverTransport] = InMemoryTransport.createLinkedPair()
+        const server = await runMcpStdio({ env, transport: serverTransport })
+
+        const onError = vi.mocked(pgConnectionPool.on).mock.calls.find(([event]) => event === 'error')?.[1] as
+            ((error: Error) => void) | undefined
+        const lost = new Error('terminating connection due to administrator command')
+        onError?.(lost)
+
+        expect(onError).toBeDefined()
+        expect(stderr).toHaveBeenCalledWith('[code-gloss mcp] idle database client error', lost)
+        await server?.stop()
+    })
+
     it('should log a failure on stop instead of rejecting', async () => {
         vi.mocked(pgConnectionPool.end).mockRejectedValueOnce(new Error('connection lost'))
         const [, serverTransport] = InMemoryTransport.createLinkedPair()

@@ -38,6 +38,10 @@ export const runMcpStdio = async ({ env = process.env, transport = new StdioServ
     const { pgConnectionPool } = await import('@/infra/database/connectionPool')
     const { createMcpServer } = await import('@/src/adapters/mcp/create-mcp-server')
 
+    // An idle client losing its connection (Postgres restarted) makes the pool emit 'error': without a listener,
+    // that is an uncaught exception, and the server lives a whole session with idle clients kept forever
+    pgConnectionPool.on('error', (error) => log('idle database client error', error))
+
     const deps = createMcpDeps()
     const handle = serveStdio(() => createMcpServer(deps), { transport, onerror: (error) => log('error', error) })
 
