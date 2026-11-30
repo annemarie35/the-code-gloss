@@ -77,7 +77,7 @@ The server is declared in [`.mcp.json`](.mcp.json), so there is nothing to insta
 3. Check it is connected with `/mcp`
 
 > [!WARNING]
-> Claude Code asks for approval once, for the name `code-gloss`, not for the code it runs. From then on, starting `claude` runs the `mcp` script of the **branch you are on**, with your direnv environment, Postgres credentials included. Before starting `claude` on a branch you didn't write (an external PR checked out to review it), read its changes to the `mcp` script in `package.json`, to `.mcp.json` and to the code the server loads (`src/`, `infra/`), or review it without starting `claude` from the repository.
+> Claude Code asks for approval once, for the name `code-gloss`, not for the code it runs. From then on, starting `claude` runs the `mcp` script of the **branch you are on**, with your direnv environment, Postgres credentials included. On a branch you didn't write (an external PR checked out to review it), the only safe option is to review it **without starting `claude` from the repository**. Reading its diff before starting `claude` lowers the risk without removing it: read the whole diff, not a list of folders, since what runs at startup also depends on configuration files, such as `.claude/settings.json` (project hooks and MCP servers), `tsconfig.json`, whose `paths` resolve the `@/*` alias, or a project `.npmrc`, which `npm run` reads (`script-shell`, `node-options`), on top of `package.json`, `.mcp.json`, `src/` and `infra/`.
 
 ### Use it with another MCP client
 
