@@ -3,6 +3,8 @@ import { FeedItem } from '@/src/core/domain/models/Feed'
 // Feed content is written by a third party and goes into an agent's context: keep it short and inert
 export const MAX_TITLE_LENGTH = 200
 export const MAX_DESCRIPTION_LENGTH = 500
+export const MAX_LINK_LENGTH = 500
+export const MAX_PUB_DATE_LENGTH = 64
 
 const NAMED_ENTITIES: Record<string, string> = {
     amp: '&',
@@ -41,11 +43,22 @@ const truncate = (text: string, max: number): string => {
     return characters.length <= max ? text : `${characters.slice(0, max - 1).join('')}…`
 }
 
+// A link can carry any text up to the feed size limit: keep it only as a short http(s) url, never cut it
+const safeLink = (link: string): string => {
+    try {
+        const url = new URL(link.trim())
+        const isWeb = url.protocol === 'http:' || url.protocol === 'https:'
+        return isWeb && url.href.length <= MAX_LINK_LENGTH ? url.href : ''
+    } catch {
+        return ''
+    }
+}
+
 export const toFeedItemDto = (item: FeedItem): FeedItem => ({
     title: truncate(toPlainText(item.title), MAX_TITLE_LENGTH),
     description: truncate(toPlainText(item.description), MAX_DESCRIPTION_LENGTH),
-    link: item.link,
-    pubDate: item.pubDate
+    link: safeLink(item.link),
+    pubDate: truncate(toPlainText(item.pubDate), MAX_PUB_DATE_LENGTH)
 })
 
 export const toFeedTitle = (title: string): string => truncate(toPlainText(title), MAX_TITLE_LENGTH)
