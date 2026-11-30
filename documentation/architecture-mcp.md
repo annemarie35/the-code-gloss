@@ -155,7 +155,7 @@ stateDiagram-v2
     Loading --> Serving: imports dynamiques, listener error sur le pool, serveStdio
     Serving --> Serving: erreur d'un client inactif (Postgres redémarré), loguée
     Serving --> Stopping: stdin fermé, SIGINT ou SIGTERM
-    Stopping --> [*]: handle.close() puis pool.end(), une seule fois, exit 0
+    Stopping --> [*]: handle.close() puis pool.end(), une seule fois, exit 0 (1 si l'arrêt échoue)
 ```
 
 - **Les variables d'abord** : le module `connectionPool` lit `POSTGRESQL_*` au chargement. `stdio.ts` vérifie donc les variables **avant** d'importer quoi que ce soit qui touche la base (imports dynamiques).
