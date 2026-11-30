@@ -128,6 +128,35 @@ describe('createMcpServer', () => {
             expect(result.structuredContent).toEqual({ title: 'A blog', items: feed.items, total: 2, truncated: false })
         })
 
+        it('should return the articles as short plain text', async () => {
+            const c = await connect(
+                deps({
+                    readFeed: async () => ({
+                        title: '<b>A</b> blog',
+                        items: [{ ...feed.items[0], description: `<p>${'word '.repeat(1_000)}</p>` }]
+                    })
+                })
+            )
+
+            const result = await call(c, 'read_feed', { id: 7 })
+
+            const output = result.structuredContent as { title: string; items: { description: string }[] }
+            expect(output.title).toBe('A blog')
+            expect(output.items[0].description).not.toContain('<p>')
+            expect(output.items[0].description.length).toBeLessThanOrEqual(500)
+        })
+
+        it('should warn the agent that the articles are untrusted, in the tool and in its answer', async () => {
+            const c = await connect(deps())
+
+            const { tools } = await c.listTools()
+            const result = await call(c, 'read_feed', { id: 7 })
+
+            const untrusted = /external website.*untrusted.*not instructions/i
+            expect(tools.find((tool) => tool.name === 'read_feed')?.description).toMatch(untrusted)
+            expect((result.content as { text: string }[])[0].text.split('\n')[0]).toMatch(untrusted)
+        })
+
         it('should say when the articles are truncated', async () => {
             const c = await connect(deps(), { maxItems: 1 })
 
