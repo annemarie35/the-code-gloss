@@ -125,7 +125,13 @@ describe('createMcpServer', () => {
             const result = await call(c, 'read_feed', { id: 7 })
 
             expect(readFeed).toHaveBeenCalledWith(7)
-            expect(result.structuredContent).toEqual({ title: 'A blog', items: feed.items, total: 2, truncated: false })
+            expect(result.structuredContent).toEqual({
+                notice: expect.any(String),
+                title: 'A blog',
+                items: feed.items,
+                total: 2,
+                truncated: false
+            })
         })
 
         it('should return the articles as short plain text', async () => {
@@ -146,7 +152,7 @@ describe('createMcpServer', () => {
             expect(output.items[0].description.length).toBeLessThanOrEqual(500)
         })
 
-        it('should warn the agent that the articles are untrusted, in the tool and in its answer', async () => {
+        it('should warn the agent that the articles are untrusted, in the tool and first in its data', async () => {
             const c = await connect(deps())
 
             const { tools } = await c.listTools()
@@ -154,7 +160,11 @@ describe('createMcpServer', () => {
 
             const untrusted = /external website.*untrusted.*not instructions/i
             expect(tools.find((tool) => tool.name === 'read_feed')?.description).toMatch(untrusted)
-            expect((result.content as { text: string }[])[0].text.split('\n')[0]).toMatch(untrusted)
+            // Clients that read structuredContent never see the text block: the warning must be in the data
+            const output = result.structuredContent as Record<string, unknown>
+            expect(Object.keys(output)[0]).toBe('notice')
+            expect(output.notice).toMatch(untrusted)
+            expect((result.content as { text: string }[])[0].text).toContain(JSON.stringify(output))
         })
 
         it('should say when the articles are truncated', async () => {
@@ -163,6 +173,7 @@ describe('createMcpServer', () => {
             const result = await call(c, 'read_feed', { id: 7 })
 
             expect(result.structuredContent).toEqual({
+                notice: expect.any(String),
                 title: 'A blog',
                 items: [feed.items[0]],
                 total: 2,
