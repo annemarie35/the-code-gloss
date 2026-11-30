@@ -20,6 +20,12 @@ export const INSERT_FEED_SUBSCRIPTION = (schema: string) => `INSERT INTO ${schem
     VALUES ($1, $2)
     RETURNING id, url, created_at`
 
+// Seeds run again on a database that may already hold these feeds: skip them instead of failing on the unique url
+export const SEED_FEED_SUBSCRIPTION = (schema: string) => `INSERT INTO ${schema}.feed_subscriptions
+    (url, created_at)
+    VALUES ($1, $2)
+    ON CONFLICT (url) DO NOTHING`
+
 export const SELECT_ALL_FEED_SUBSCRIPTIONS = (schema: string) =>
     `SELECT id, url, created_at FROM ${schema}.feed_subscriptions ORDER BY created_at, id`
 

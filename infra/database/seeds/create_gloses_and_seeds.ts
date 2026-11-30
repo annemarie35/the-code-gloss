@@ -2,7 +2,7 @@ import { importJsonFile } from '../../import_json_file.ts'
 import type { Seeds } from '../../import_json_file.ts'
 import { pgConnectionPool, query } from '../connectionPool.ts'
 import type { PgPoolQuery } from '../connectionPool.ts'
-import INSERT_GLOSE, { INSERT_PERSON } from '../sql_queries.ts'
+import INSERT_GLOSE, { INSERT_PERSON, SEED_FEED_SUBSCRIPTION } from '../sql_queries.ts'
 
 export async function createAndSeedDatabase({
     dataFilePath,
@@ -11,7 +11,7 @@ export async function createAndSeedDatabase({
     closePool
 }: CreateAndSeedDatabaseDependencies): Promise<void> {
     try {
-        const { gloses, people }: Seeds = importingFileFunction(dataFilePath)
+        const { gloses, people, feeds }: Seeds = importingFileFunction(dataFilePath)
         const created_at: string = new Date().toISOString()
         for (const glose of gloses) {
             await poolDb(INSERT_GLOSE('public'), [glose.description, glose.title, glose.tags, created_at, glose.themes])
@@ -28,6 +28,9 @@ export async function createAndSeedDatabase({
                 person.tags,
                 created_at
             ])
+        }
+        for (const feed of feeds) {
+            await poolDb(SEED_FEED_SUBSCRIPTION('public'), [feed.url, created_at])
         }
     } catch (error: unknown) {
         const message = error instanceof Error ? error.message : 'unknown error'

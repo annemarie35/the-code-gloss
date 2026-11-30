@@ -317,3 +317,18 @@ INSERT INTO gloses
 VALUES
     ('Understanding how the underlying hardware works, such as CPU caches, memory access and disks, in order to write software that works with it rather than against it. Data laid out to fit cache lines and read sequentially can run orders of magnitude faster. The phrase comes from the racing driver Jackie Stewart, who said drivers need it with their car; Martin Thompson brought it to software, notably with the LMAX Disruptor.', 'Mechanical sympathy', 'Performance, Hardware, Low latency', ARRAY['SOFTWARE_ENGINEERING'], NOW())
 ;
+
+-- Feed subscriptions: ON CONFLICT keeps the seed runnable on a database that already has them
+INSERT INTO feed_subscriptions
+(url, created_at)
+VALUES
+    ('https://www.wheresyoured.at/rss/', NOW()),
+    ('https://martinfowler.com/feed.atom', NOW()),
+    ('https://abailly.github.io/atom.xml', NOW()),
+    ('https://blog.octo.com/feed', NOW()),
+    ('https://www.arolla.fr/actualites/feed/', NOW()),
+    ('https://touilleur-express.fr/feed', NOW()),
+    ('https://christophethibaut.com/feed', NOW()),
+    ('https://www.craftletter.fr/feeds/all.rss.xml', NOW())
+ON CONFLICT (url) DO NOTHING
+;

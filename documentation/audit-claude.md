@@ -128,7 +128,7 @@ Chaque fichier source a son test miroir (convention imposée par `CLAUDE.md`). L
 
 ### 6.4 Outillage et documentation
 
-1. `CLAUDE.md` mentionne `npm run create:database` (n'existe plus, remplacé par `database:migrations` / l'ADR 001) et des commandes **knex** alors que knex n'est pas une dépendance.
+1. `CLAUDE.md` mentionne `npm run create:database` (n'existe plus, remplacé par `database:migrations` / l'ADR 001) ~~et des commandes **knex** alors que knex n'est pas une dépendance.~~
 2. L'ADR 001 référence `infra/database/seeds/migrations.sql` alors que le fichier est dans `infra/database/scripts/`.
 3. `integration-tests/` ne contient que les exemples Playwright par défaut (`demo-todo-app.spec.ts`, `example.spec.ts`) : pas de vrai test e2e de l'app.
 4. Le test de `add-glose.ts` s'appelle `create-glose.test.ts` (écart avec la convention miroir).
@@ -138,10 +138,4 @@ Chaque fichier source a son test miroir (convention imposée par `CLAUDE.md`). L
 
 ## 7. Recommandations prioritaires
 
-1. **Corriger la persistance des thèmes** (action + requête SQL + repository) — bug visible.
-2. **Unifier le pattern métier** : migrer les gloses vers `core/domain/usecases/` avec injection, et regrouper les repositories dans un seul dossier.
-3. **Sortir `layout.tsx` / `pageLayout.tsx` de `src/pages/`**.
-4. **Remplacer `http://localhost:3000`** par des URLs relatives ou une variable d'environnement.
-5. **Ajouter validation + gestion d'erreurs** dans les routes API (try/catch, 400/405/500 explicites), factoriser `isValidOrigin`.
-6. **Protéger `/api/feeds` contre le SSRF**.
-7. **Mettre à jour `CLAUDE.md` et l'ADR 001**, nettoyer les dépendances inutiles et remplacer les specs Playwright d'exemple par un vrai parcours e2e.
+~~1. **Corriger la persistance des thèmes** (action + requête SQL + repository) — bug visible.~~ 2. **Unifier le pattern métier** : migrer les gloses vers `core/domain/usecases/` avec injection, et regrouper les repositories dans un seul dossier. 3. **Sortir `layout.tsx` / `pageLayout.tsx` de `src/pages/`**. 4. **Remplacer `http://localhost:3000`** par des URLs relatives ou une variable d'environnement. 5. **Ajouter validation + gestion d'erreurs** dans les routes API (try/catch, 400/405/500 explicites), factoriser `isValidOrigin`. 6. **Protéger `/api/feeds` contre le SSRF**. 7. **Mettre à jour `CLAUDE.md` et l'ADR 001**, nettoyer les dépendances inutiles 8. Remplacer les specs Playwright d'exemple par un vrai parcours e2e.
