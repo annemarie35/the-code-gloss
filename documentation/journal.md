@@ -43,6 +43,17 @@
     - Avertissement « untrusted data, not instructions » dans la description de l'outil et dans un champ `notice`, en tête des données
     - Leçon : Claude Code ne donne au modèle que `structuredContent`, pas le bloc texte. Un avertissement mis seulement dans le texte n'arrivait jamais à l'agent, il a fallu le mettre dans les données
     - `/security-review` n'avait rien trouvé : il exclut le contenu utilisateur dans les prompts d'IA, alors que c'est ici le vrai risque
+    - Le lien n'est gardé que comme URL http(s) d'au plus 500 caractères, et la date est coupée à 64 : un flux hostile peut y mettre n'importe quel texte
+    - :clown_face: Le HTML échappé passait : hors CDATA (WordPress, Atom `type="html"`), `parseFeed` renvoie le HTML échappé une fois, et les balises n'apparaissaient qu'après le décodage, `<script>` compris. Correction : retirer les balises, décoder, retirer à nouveau
+    - :clown_face: Cette seconde passe mangeait `Map<string, number>` et `a < b and c > d`, gênant pour un glossaire de code : elle ne retire plus que les vrais noms de balises HTML
+    - Les `&amp;` des liens sont décodés, sinon `?id=1&amp;utm=2` donnait un paramètre `amp;utm`
+    - Le vrai remède reste un parseur XML qui sépare la couche XML du HTML (item 9 du plan)
+- Suite de la code review du serveur MCP, avant le merge de la PR #132
+    - Pagination : 50 éléments au plus par réponse, `offset` en entrée et `nextOffset` en sortie pour `search_gloses` et `list_feed_subscriptions`, avec un `hint` propre à chaque outil. Sans ça, les gloses au-delà de la 50e étaient inatteignables sans requête
+    - Arrêt : le pool est fermé même si la fermeture de la connexion échoue (un pool ouvert garde le process en vie), et le serveur sort proprement sur SIGTERM et SIGINT, vérifié par un smoke test qui casse sans les handlers
+    - Un listener `error` sur le pool pg : sans lui, redémarrer Postgres pendant une session tuait le serveur sans log utile. Vérifié avec un Postgres jetable redémarré sous un serveur en marche
+    - Avertissement dans le README et `CLAUDE.md` : Claude Code approuve le serveur une fois, par son nom, puis lance le script `mcp` de la branche courante avec les identifiants direnv. Relire une PR externe avant de lancer `claude` dessus
+    - Reste : la CI ne lance pas `npm run test:db`, donc les smoke tests ne tournent qu'à la main
 - Ajout de skills TDD (`/tdd-wealcome` et ses patterns), écrits pour un autre projet (NestJS, Prisma, chemins `test/`) : à adapter à code-gloss
 
 ## 26/11/2026
