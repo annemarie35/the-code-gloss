@@ -39,6 +39,16 @@ describe('toPlainText', () => {
         ).toBe('Hello')
     })
 
+    // A code glossary's feeds write generics and comparisons: once decoded, they are text, not tags
+    it.each([
+        ['Map&lt;string, number&gt; in TypeScript', 'Map<string, number> in TypeScript'],
+        ['<p>Use <code>Promise&lt;T&gt;</code> for async</p>', 'Use Promise<T> for async'],
+        ['if a &lt; b and c &gt; d then', 'if a < b and c > d then'],
+        ['&lt;p&gt;Use &lt;code&gt;Promise&amp;lt;T&amp;gt;&lt;/code&gt;&lt;/p&gt;', 'Use Promise&lt;T&gt;']
+    ])('should keep the text between < and > that is not an HTML tag: %s', (input, expected) => {
+        expect(toPlainText(input)).toBe(expected)
+    })
+
     it('should decode entities only once', () => {
         expect(toPlainText('&amp;lt;script&amp;gt;')).toBe('&lt;script&gt;')
     })

@@ -28,19 +28,31 @@ const decodeEntity = (entity: string, name: string): string => {
         : entity
 }
 
-const stripTags = (html: string): string =>
+const ANY_TAG = /<[^>]*>/g
+
+// After decoding, "<" may be text: "Map<string, number>", "a < b and c > d". Only real HTML names are tags then
+const HTML_NAMES = [
+    'a abbr article aside audio b blockquote body br button caption center cite code dd del details div dl dt',
+    'em embed figcaption figure font footer form h[1-6] head header hr html i iframe img input ins kbd li link',
+    'main mark meta nav noscript object ol p picture pre q s section small source span strike strong sub summary',
+    'sup svg table tbody td tfoot th thead time tr u ul video wbr'
+].join(' ')
+const HTML_TAG = new RegExp(`</?(?:${HTML_NAMES.split(' ').join('|')})\\b[^<>]*>`, 'gi')
+
+const stripTags = (html: string, tag: RegExp): string =>
     html
         .replace(/<(script|style)\b[\s\S]*?<\/\1\s*>/gi, ' ')
         .replace(/<!--[\s\S]*?-->/g, ' ')
-        .replace(/<[^>]*>/g, ' ')
+        .replace(tag, ' ')
 
 const decodeEntities = (text: string): string => text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, decodeEntity)
 
 // parseFeed returns the raw text between the XML tags: outside CDATA (WordPress RSS, Atom type="html"),
 // the HTML arrives escaped once, so its tags only show up after decoding. Strip, decode once, strip again:
-// "&amp;lt;" is still decoded only once, and a literal "<b>" written as text is dropped like a tag
+// "&amp;lt;" is still decoded only once. The second pass removes only HTML names, since what decoding
+// brings back may be text: a generic or a comparison left in plain text is harmless, the answer is inert
 export const toPlainText = (html: string): string =>
-    stripTags(decodeEntities(stripTags(html)))
+    stripTags(decodeEntities(stripTags(html, ANY_TAG)), HTML_TAG)
         .replace(/\s+/g, ' ')
         .trim()
 
