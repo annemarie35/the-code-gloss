@@ -63,6 +63,11 @@ flowchart TB
     Http -.->|implémente| Ports
     PgGlose & PgSub --> Pool --> PG
     Http --> Web
+
+    linkStyle default stroke-width:3px
+    %% Dotted arrows in pink. Indices follow the link order above, each "A & B" counting as two links:
+    %% update them when adding or moving a link
+    linkStyle 12,15,16,17 stroke:#e83e8c,stroke-width:3px
 ```
 
 ## Les couches
