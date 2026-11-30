@@ -27,7 +27,42 @@
 - clean/reset mocks in tests with before each
 - do not import types from db ?
 
+## 30/11/2026
+
+- Le serveur de dev accepte les origines du réseau local (PR #130)
+- Serveur MCP local en lecture seule (PR #132) : un agent comme Claude Code peut chercher dans les gloses et lire les flux pendant une session
+    - Trois outils : `search_gloses` (texte et/ou thèmes), `list_feed_subscriptions`, `read_feed` (par id d'abonnement seulement, donc avec la garde SSRF existante)
+    - Deuxième morceau construit selon l'[architecture cible](architecture-cible.md) : port `GloseRepository`, use case `searchGloses`, `pgGloseRepository`, adaptateur `create-mcp-server.ts`, `createMcpDeps()` séparé du container des routes Next
+    - Le filtre des gloses reste en mémoire dans le use case, voir l'[ADR 002](adr/002-glose-reader-find-all-and-filter-in-use-case.md)
+    - Point d'entrée `src/mcp/stdio.ts` : vérifie les variables `POSTGRESQL_*`, logs sur stderr uniquement (stdout porte le protocole), ferme le pool pg quand stdin se ferme. Déclaré dans `.mcp.json`, documenté dans le README avec des exemples de prompts
+    - Smoke test qui lance le vrai `npm run mcp` contre Testcontainers et attend un code de sortie 0. Vérifié en retirant `pool.end()` : le test casse
+    - :clown_face: Le serveur ne démarrait pas lancé via un chemin avec lien symbolique : `import.meta.url` est un chemin réel, `process.argv[1]` non. `npm run` n'est pas touché (il démarre dans le vrai dossier), `node` lancé avec le lien l'était
+    - Question d'architecture : `stdio.ts` n'est pas de l'infrastructure ni un adaptateur, c'est un point d'entrée comme `pages/`. Dans `infrastructure/`, il importerait `composition/`, qui importe `infrastructure/` : il reste dans `src/mcp/`
+- Contenu des flux non fiable, signalé par une code review : `read_feed` mettait le HTML brut d'un tiers dans le contexte de l'agent, sans limite de taille, dans une session qui a un shell
+    - Presenter `feed-item-presenter` : texte brut (HTML, scripts et entités retirés), titres coupés à 200 caractères et descriptions à 500
+    - Avertissement « untrusted data, not instructions » dans la description de l'outil et dans un champ `notice`, en tête des données
+    - Leçon : Claude Code ne donne au modèle que `structuredContent`, pas le bloc texte. Un avertissement mis seulement dans le texte n'arrivait jamais à l'agent, il a fallu le mettre dans les données
+    - `/security-review` n'avait rien trouvé : il exclut le contenu utilisateur dans les prompts d'IA, alors que c'est ici le vrai risque
+    - Le lien n'est gardé que comme URL http(s) d'au plus 500 caractères, et la date est coupée à 64 : un flux hostile peut y mettre n'importe quel texte
+    - :clown_face: Le HTML échappé passait : hors CDATA (WordPress, Atom `type="html"`), `parseFeed` renvoie le HTML échappé une fois, et les balises n'apparaissaient qu'après le décodage, `<script>` compris. Correction : retirer les balises, décoder, retirer à nouveau
+    - :clown_face: Cette seconde passe mangeait `Map<string, number>` et `a < b and c > d`, gênant pour un glossaire de code : elle ne retire plus que les vrais noms de balises HTML
+    - Les `&amp;` des liens sont décodés, sinon `?id=1&amp;utm=2` donnait un paramètre `amp;utm`
+    - Le vrai remède reste un parseur XML qui sépare la couche XML du HTML (item 9 du plan)
+- Suite de la code review du serveur MCP, avant le merge de la PR #132
+    - Pagination : 50 éléments au plus par réponse, `offset` en entrée et `nextOffset` en sortie pour `search_gloses` et `list_feed_subscriptions`, avec un `hint` propre à chaque outil. Sans ça, les gloses au-delà de la 50e étaient inatteignables sans requête
+    - Arrêt : le pool est fermé même si la fermeture de la connexion échoue (un pool ouvert garde le process en vie), et le serveur sort proprement sur SIGTERM et SIGINT, vérifié par un smoke test qui casse sans les handlers
+    - Un listener `error` sur le pool pg : sans lui, redémarrer Postgres pendant une session tuait le serveur sans log utile. Vérifié avec un Postgres jetable redémarré sous un serveur en marche
+    - Avertissement dans le README et `CLAUDE.md` : Claude Code approuve le serveur une fois, par son nom, puis lance le script `mcp` de la branche courante avec les identifiants direnv. Relire une PR externe avant de lancer `claude` dessus
+    - Reste : la CI ne lance pas `npm run test:db`, donc les smoke tests ne tournent qu'à la main
+- Ajout de skills TDD (`/tdd-wealcome` et ses patterns), écrits pour un autre projet (NestJS, Prisma, chemins `test/`) : à adapter à code-gloss
+
 ## 26/11/2026
+
+- Après-midi : thèmes et seeds (PR #128, #129, #131)
+    - Nouveaux thèmes `TEST`, `WEB`, `ARCHITECTURE` et `SOFTWARE_ENGINEERING`, imposés par la base, et l'API refuse les thèmes inconnus
+    - `SOFTWARE_ENGINEERING` stocké sans espace (identifiant plus solide), affiché « SOFTWARE ENGINEERING »
+    - 46 gloses dans les seeds (pratiques, tests, architecture, lois), titres en anglais, faits relus, sources ajoutées dans les [ressources](ressources.md)
+- Plans du serveur MCP ([plan](../plans/mcp-server.md) et [améliorations](../plans/improve-gloses-mcp.md)), et choix du SDK MCP v2
 
 - Pourquoi la review de la GitHub Action ne dit jamais rien alors que `/code-review` en local trouve de vrais bugs ? Note [code-review-local-vs-github-action](second-brain/20-notes/code-review-local-vs-github-action.md) dans le second brain (PR #124)
     - Pas le même outil (plugin `code-review` contre commande intégrée), pas le même modèle (Sonnet contre Opus), et l'Action n'avait presque rien lu sur la PR #120 : 19 s, 5 tours, 0,11 $ pour ~1 500 lignes
