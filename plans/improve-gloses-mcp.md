@@ -17,7 +17,7 @@ La revue signalait aussi que le SDK v1 (`@modelcontextprotocol/sdk`) ajoutait Ex
     - **Tests** : lignes avec chaque colonne NULL, `created_at` en `Date`, thème inconnu. Les tests du use case `searchGloses` couvrent une glose sans tags ni thèmes.
     - **Ordre** : à faire **avec l'étape 4** du plan MCP, pas après.
 
-- [ ] **2. Signaler la troncature des résultats MCP**
+- [x] **2. Signaler la troncature des résultats MCP**
     - **Problème** : le plan MCP limite chaque liste à environ 50 éléments sans le dire à l'agent. Avec 120 gloses CRAFT, `search_gloses({ themes: ['CRAFT'] })` en renvoie 50, et l'agent répond « tu as 50 gloses CRAFT ».
     - **Préconisation** : chaque outil qui limite ses résultats renvoie `total` et `truncated` dans `structuredContent` (et dans l'`outputSchema`), et le texte le dit explicitement (« 50 sur 120, affine la recherche »).
     - **Tests** : à l'étape 5 du plan MCP, au-dessus de la limite (`truncated: true`, `total` exact) et en dessous (`truncated: false`).

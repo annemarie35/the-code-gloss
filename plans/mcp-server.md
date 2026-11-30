@@ -37,7 +37,7 @@ Tous les outils ont `annotations: { readOnlyHint: true }`, un schéma zod en ent
 - [x] 4. **Adaptateur `src/infrastructure/postgres/pg-glose-repository.ts`**
     - Il enveloppe `selectAllGloses` (`infra/database/repositories`), comme `getGlosesInMemory` (`src/lib/service/get-gloses.ts`).
     - Test avec testcontainers, comme le repository des abonnements.
-- [ ] 5. **Adaptateur MCP `src/adapters/mcp/create-mcp-server.ts`**
+- [x] 5. **Adaptateur MCP `src/adapters/mcp/create-mcp-server.ts`**
     - `createMcpServer(deps)` crée un `McpServer` (`@modelcontextprotocol/server`) nommé `code-gloss` et enregistre les trois outils avec `registerTool(name, { description, inputSchema: z.object(...), outputSchema, annotations }, handler)`, sans dépendre du transport. En v2, `server.tool()` n'existe plus, et une forme brute (sans `z.object`) est dépréciée.
     - `list_feed_subscriptions` réutilise `toFeedSubscriptionDto` (`src/adapters/presenters/`).
     - `FeedSubscriptionNotFoundError` et `FeedUnavailableError` deviennent des résultats `isError: true` avec un message lisible, pas des exceptions.
