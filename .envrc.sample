@@ -10,3 +10,6 @@ export POSTGRESQL_DATABASE_URL="your-database-url"
 # Testcontainers (Colima)
 export TESTCONTAINERS_HOST_OVERRIDE=localhost
 export TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock
+# Next.js dev server: extra hostnames allowed to load dev resources (HMR), comma-separated.
+# Needed to open the app from another device on the network, e.g. 333.333.3.333 or 333.333.3.*
+export ALLOWED_DEV_ORIGINS=
