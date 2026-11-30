@@ -133,7 +133,7 @@ sequenceDiagram
 
 Le texte d'un flux est écrit par un tiers et arrive dans le contexte d'un agent qui peut avoir un shell. `feed-item-presenter` le rend court et inerte :
 
-- **Texte brut** : `toPlainText` retire les balises, décode les entités une seule fois, puis retire à nouveau les balises. Hors CDATA (WordPress, Atom `type="html"`), `parseFeed` renvoie en effet le HTML échappé une fois. La seconde passe ne retire que des noms de balises HTML connus, ce qui préserve `Map<string, number>` ou `a < b`.
+- **Texte brut** : `toPlainText` retire les balises, décode les entités une seule fois, puis retire à nouveau les balises. Hors CDATA (WordPress, Atom `type="html"`), `parseFeed` renvoie en effet le HTML échappé une fois. La seconde passe ne retire que des noms de balises HTML connus : un `Map&lt;string, number&gt;` échappé devient bien `Map<string, number>`. Dans un bloc CDATA, en revanche, la première passe retire tout ce qui ressemble à une balise (`Map<string, number>` devient `Map`). C'est une perte de texte, sans risque.
 - **Longueurs** : titre limité à 200 caractères, description à 500, date à 64, comptés en points de code (`Array.from`) et non en unités UTF-16. Une coupure peut donc séparer un drapeau ou un accent combiné.
 - **Liens** : décodés une fois (`&amp;` redevient `&`). Un lien n'est gardé que s'il est en `http(s)` et fait au plus 500 caractères, sinon il est vide. Il n'est jamais coupé.
 - **Avertissement** : le champ `notice`, en tête des données, et la description de l'outil disent que ce contenu vient d'un site externe et ne doit pas être suivi comme des instructions.
