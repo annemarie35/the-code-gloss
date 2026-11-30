@@ -28,9 +28,9 @@ Tous les outils ont `annotations: { readOnlyHint: true }`, un schéma zod en ent
     - SDK MCP **v2** : `@modelcontextprotocol/server` en dépendance et `@modelcontextprotocol/client` en devDependency, utilisé seulement par les tests. Le paquet unique `@modelcontextprotocol/sdk` est la v1, que la v2 remplace. Le paquet serveur n'embarque ni Express ni Hono : les adaptateurs HTTP sont des paquets séparés.
     - `zod` en dépendance directe (la v2 exige `zod >= 4.2` ; jusqu'ici, il n'était qu'une dépendance transitive). On l'importe avec `import * as z from 'zod/v4'`, comme la doc du SDK.
     - `tsx` en devDependency pour lancer le serveur hors de Next : le repo est en ESM (`"type": "module"`) avec l'alias `@/*`, et ni `tsx` ni `ts-node` ne sont installés.
-- [ ] 2. **Port `src/core/ports/glose-reader.ts`** : `findAll(): Promise<GloseComplete[]>`.
+- [x] 2. **Port `src/core/ports/glose-reader.ts`** : `findAll(): Promise<GloseComplete[]>`.
     - Test de type (`expectTypeOf`) dans `__tests__/src/core/ports/glose-reader.test.ts`, comme les autres ports.
-- [ ] 3. **Use case `src/core/usecases/gloses/search-gloses.ts`**
+- [x] 3. **Use case `src/core/usecases/gloses/search-gloses.ts`**
     - Il filtre par texte dans le titre, la description et les tags, sans tenir compte de la casse, et par thèmes en réutilisant `filterByThemes` (`src/lib/filter-by-themes.ts`).
     - Tests avec un faux `GloseReader` : texte seul, thèmes seuls, les deux, aucun résultat, casse ignorée.
     - La route `/api/gloses` n'est pas migrée : ce point ne la touche pas.
