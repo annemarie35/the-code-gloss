@@ -170,7 +170,7 @@ stateDiagram-v2
 
 - `package.json` : `"mcp": "node --import tsx src/mcp/stdio.ts"`. tsx est chargé comme loader plutôt que par sa CLI, qui ouvre une socket IPC dont un serveur stdio n'a pas besoin.
 - `.mcp.json` déclare le serveur pour Claude Code lancé depuis le dépôt (`npm run --silent mcp`). Pour un client qui ne passe pas par le shell du dépôt : `direnv exec /chemin/vers/code-gloss npm run --silent --prefix /chemin/vers/code-gloss mcp`.
-- **Point d'attention** : Claude Code approuve le serveur une fois, par son nom. Ensuite, lancer `claude` exécute le script `mcp` de la **branche courante**, avec les identifiants Postgres de direnv. Avant de lancer `claude` sur une branche externe, relire ses changements dans `package.json`, `.mcp.json`, `src/` et `infra/`.
+- **Point d'attention** : Claude Code approuve le serveur une fois, par son nom. Ensuite, lancer `claude` exécute le script `mcp` de la **branche courante**, avec les identifiants Postgres de direnv. Sur une branche externe (une PR récupérée pour la relire), la seule option sûre est de la relire **sans lancer `claude` depuis le dépôt**. Sinon, il faut relire tout son diff, pas une liste de dossiers : le code exécuté dépend aussi de fichiers de configuration. Par exemple `tsconfig.json`, dont les `paths` résolvent l'alias `@/*` (une branche peut faire pointer `@/src/composition/container` vers n'importe quel fichier), ou un `.npmrc` du projet, que `npm run` lit (`script-shell`, `node-options=--require`). Cela s'ajoute à `package.json`, `.mcp.json`, `src/` et `infra/`.
 
 ## Tests
 
