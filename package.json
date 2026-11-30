@@ -15,6 +15,7 @@
         "seed:database:pg": "docker exec postgresql psql --dbname \"host=localhost port=5432 user=username password=password123 dbname=postgres\" --file=/tmp/seeds/gloses_seeds.sql",
         "seed:database:ts": "npx ts-node infra/database/seeds/create_gloses_and_seeds.ts",
         "lint": "eslint .",
+        "mcp": "node --import tsx src/mcp/stdio.ts",
         "lint:fix": "eslint --fix --cache .",
         "test": "vitest --exclude \"*/integration-tests\"",
         "test:db": "vitest --config vitest.config.db.mts",

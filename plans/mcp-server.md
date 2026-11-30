@@ -49,10 +49,10 @@ Tous les outils ont `annotations: { readOnlyHint: true }`, un schéma zod en ent
     - **Rien sur stdout** en dehors du protocole : les logs vont sur stderr. Il faut vérifier que ce chemin n'importe pas le logger pino de `src/lib/http.ts`.
     - Il ferme le pool pg (`pgConnectionPool.end()`) quand stdin se ferme ou à la réception de SIGINT ou SIGTERM.
     - Test : avec un transport et un pool injectés, le démarrage connecte le transport, et l'arrêt appelle `handle.close()` puis ferme le pool.
-- [ ] 8. **Lancement**
-    - Script `"mcp": "tsx src/mcp/stdio.ts"` dans `package.json`.
+- [x] 8. **Lancement**
+    - Script `"mcp": "node --import tsx src/mcp/stdio.ts"` dans `package.json`. tsx est chargé comme loader plutôt que par sa CLI, qui ouvre une socket IPC inutile pour un serveur stdio.
     - `.mcp.json` à la racine, en portée projet et versionné : `{"mcpServers": {"code-gloss": {"command": "npm", "args": ["run", "--silent", "mcp"]}}}`. Les variables `POSTGRESQL_*` viennent de direnv, puisque Claude Code est lancé depuis le repo. Aucun secret dans le fichier.
-    - Une ligne sur `npm run mcp` dans la section Development de `CLAUDE.md`.
+    - Une section sur `npm run mcp` dans la partie Development de `CLAUDE.md`, avec `direnv exec . npm run --silent mcp` pour les clients lancés hors du repo (point 4 de [improve-gloses-mcp](improve-gloses-mcp.md)).
 - [ ] 9. **Vérifications**
     - `npm run test`, `npm run type-check`, `npm run lint`, puis les tests DB (testcontainers).
     - Base démarrée (`npm run start:database`), puis `npx @modelcontextprotocol/inspector npm run --silent mcp` :
