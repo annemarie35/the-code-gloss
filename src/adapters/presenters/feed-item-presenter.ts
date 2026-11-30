@@ -49,10 +49,11 @@ const truncate = (text: string, max: number): string => {
     return characters.length <= max ? text : `${characters.slice(0, max - 1).join('')}…`
 }
 
-// A link can carry any text up to the feed size limit: keep it only as a short http(s) url, never cut it
+// A link can carry any text up to the feed size limit: keep it only as a short http(s) url, never cut it.
+// Outside CDATA, the & of a query string is written &amp;: decode once, or "amp;utm" becomes a parameter
 const safeLink = (link: string): string => {
     try {
-        const url = new URL(link.trim())
+        const url = new URL(decodeEntities(link.trim()))
         const isWeb = url.protocol === 'http:' || url.protocol === 'https:'
         return isWeb && url.href.length <= MAX_LINK_LENGTH ? url.href : ''
     } catch {
