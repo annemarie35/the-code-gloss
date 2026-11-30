@@ -55,22 +55,53 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-~~## Create and run a migration with knex~~
+## Local MCP server
 
-~~- add a migration file with an explicit name, example "update_users_name_column_to_text_type" `npx knex migrate:make migration_name`~~
-~~- add the code to create query~~
-~~- run the migration with `npx knex migrate:latest`~~
-~~- rollback migration if needed with `npx knex migrate:rollba[package.json](package.json)`~~
+The code gloss also runs as a local [MCP](https://modelcontextprotocol.io) server, so an AI agent such as Claude Code can search your gloses and read your feeds during a session.
+It runs on your machine over stdio and is read-only: it never adds, changes or deletes anything.
 
-~~## Create and add seeds~~
+| Tool                      | What it does                                                                                               |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `search_gloses`           | Searches the gloses by text (title, description, tags, case ignored) and/or by themes (`CRAFT`, `TEST`, …) |
+| `list_feed_subscriptions` | Lists the feeds you subscribed to                                                                          |
+| `read_feed`               | Reads the latest items of a subscribed feed                                                                |
 
-~~- create a new seed file `npx knex seed:make add_gloses`~~
-~~- run the seed `npx knex seed:run`~~
+It reads the same database as the app: start it and seed it first (see [Start database & run migrations](#start-database--run-migrations)), and have the `POSTGRESQL_*` variables loaded with `direnv allow`.
 
-~~[source](https://knexjs.org/guide/migrations.html#migration-cli)~~
+### Use it with Claude Code
 
-~~## Deploy on Scalingo~~
+The server is declared in [`.mcp.json`](.mcp.json), so there is nothing to install:
 
-~~There is a tutorial I wrote [here](https://github.com/annemarie35/TIL/blob/master/OPSERIES/SCALINGO/deployement.md)~~
+1. Start Claude Code from the repository folder: `claude`
+2. Approve the `code-gloss` server when Claude Code asks for it, the first time
+3. Check it is connected with `/mcp`
 
-~~Now I use `git push frontend-scalingo main` to push the code in production.~~
+### Use it with another MCP client
+
+Launch it from the repository with direnv, so it gets the database variables even when the client doesn't start it from your shell:
+
+```json
+{
+    "mcpServers": {
+        "code-gloss": {
+            "command": "direnv",
+            "args": ["exec", "/path/to/code-gloss", "npm", "run", "--silent", "--prefix", "/path/to/code-gloss", "mcp"]
+        }
+    }
+}
+```
+
+### Run it by hand
+
+```bash
+npm run --silent mcp
+```
+
+It waits for MCP messages on stdin and answers on stdout; logs go to stderr. If a database variable is missing, it says which one and exits.
+To try the tools interactively, use the [MCP Inspector](https://github.com/modelcontextprotocol/inspector): `npx @modelcontextprotocol/inspector npm run --silent mcp`.
+
+### Example prompts
+
+- `Quelles gloses ai-je sur le thème CRAFT ?`
+- `What do my gloses say about refactoring legacy code? Quote the ones you use.`
+- `Read my feeds and tell me which new articles relate to a glose I already have.`
