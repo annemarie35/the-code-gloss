@@ -14,12 +14,12 @@ This two-step process was error-prone: the app would fail if a developer forgot 
 
 ## Decision
 
-Introduce a `Dockerfile` that extends `bitnami/postgresql:latest` and copies `infra/database/seeds/` into `/docker-entrypoint-initdb.d/`.
+Introduce a `Dockerfile` that extends `bitnami/postgresql:latest` and copies `infra/database/scripts/migrations.sql` into `/docker-entrypoint-initdb.d/`.
 
 ```dockerfile
 # syntax=docker/dockerfile:1
 FROM bitnami/postgresql:latest
-COPY infra/database/seeds/migrations.sql /docker-entrypoint-initdb.d/
+COPY infra/database/scripts/migrations.sql /docker-entrypoint-initdb.d/
 ```
 
 The `migrations.sql` file contains the full schema (`CREATE TABLE IF NOT EXISTS` for `gloses` and `people`) plus any `ALTER TABLE` statements needed to keep it up to date.

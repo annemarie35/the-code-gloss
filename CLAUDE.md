@@ -53,7 +53,7 @@ direnv allow
 
 ```bash
 npm run start:database        # starts Docker PostgreSQL container
-npm run create:database       # creates the gloses table
+npm run database:migrations      # creates the gloses table
 npm run seed:database:pg      # seeds with SQL
 # or
 npm run seed:database:ts      # seeds with TypeScript script
