@@ -7,8 +7,13 @@ import { pathToFileURL } from 'node:url'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { isEntryPoint, missingDatabaseVariables, runMcpStdio } from '@/src/mcp/stdio'
 import { pgConnectionPool } from '@/infra/database/connectionPool'
+import { serveStdio } from '@modelcontextprotocol/server/stdio'
 
 vi.mock('pg')
+vi.mock('@modelcontextprotocol/server/stdio', async (importOriginal) => {
+    const original = await importOriginal<typeof import('@modelcontextprotocol/server/stdio')>()
+    return { ...original, serveStdio: vi.fn(original.serveStdio) }
+})
 
 const env = {
     POSTGRESQL_HOST: 'localhost',
@@ -131,6 +136,27 @@ describe('runMcpStdio', () => {
         await expect(server?.stop()).resolves.toBeUndefined()
 
         expect(stderr).toHaveBeenCalledWith('[code-gloss mcp] error on stop', expect.any(Error))
+        expect(process.exitCode).toBe(1)
+    })
+
+    // serveStdio 2.4 reports close errors instead of rejecting: this guards against a version that rejects,
+    // since an open pool keeps the process alive
+    it('should still close the pool when closing the connection rejects', async () => {
+        vi.mocked(serveStdio).mockReturnValueOnce({
+            close: async () => {
+                throw new Error('connection stuck')
+            }
+        })
+        const [, serverTransport] = InMemoryTransport.createLinkedPair()
+        const server = await runMcpStdio({ env, transport: serverTransport })
+
+        await expect(server?.stop()).resolves.toBeUndefined()
+
+        expect(pgConnectionPool.end).toHaveBeenCalledTimes(1)
+        expect(stderr).toHaveBeenCalledWith(
+            '[code-gloss mcp] error on stop',
+            expect.objectContaining({ message: 'connection stuck' })
+        )
         expect(process.exitCode).toBe(1)
     })
 })

@@ -43,16 +43,20 @@ export const runMcpStdio = async ({ env = process.env, transport = new StdioServ
 
     // An idle pool keeps the process alive: close it on every end of connection, once
     let stopping: Promise<void> | undefined
+    // Called from event handlers that drop the promise: a rejection would crash the process unlogged
+    const attempt = async (step: () => Promise<unknown>) => {
+        try {
+            await step()
+        } catch (error) {
+            log('error on stop', error)
+            process.exitCode = 1
+        }
+    }
     const stop = () =>
         (stopping ??= (async () => {
-            try {
-                await handle.close()
-                await pgConnectionPool.end()
-            } catch (error) {
-                // Called from event handlers that drop the promise: a rejection would crash the process unlogged
-                log('error on stop', error)
-                process.exitCode = 1
-            }
+            // The pool is closed even if the connection fails to close: an open pool keeps the process alive
+            await attempt(() => handle.close())
+            await attempt(() => pgConnectionPool.end())
         })())
 
     // serveStdio owns transport.onclose: chain on it rather than replace it
