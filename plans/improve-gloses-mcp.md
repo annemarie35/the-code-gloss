@@ -40,7 +40,7 @@ La revue signalait aussi que le SDK v1 (`@modelcontextprotocol/sdk`) ajoutait Ex
     - **Préconisation** : comme le port `GloseRepository` est neuf, lui donner directement la bonne forme : `search({ query, themes, limit })`, avec `ILIKE` sur le titre, la description et les tags, `themes && $1` et `LIMIT`, plus un `count` pour le `total` du point 2. Pour une base perso de quelques centaines de gloses, `findAll` reste acceptable : c'est un choix à trancher **avant l'étape 2** du plan MCP.
     - **Tests** : testcontainers pour la requête (casse ignorée, thèmes, limite, total), faux repository pour le use case.
 
-- [ ] **6. Tester le lancement réel de `npm run mcp`**
+- [x] **6. Tester le lancement réel de `npm run mcp`**
     - **Problème** : les tests des étapes 2 à 8 passent par le résolveur de Vitest. `tsx` résout l'alias `@/*` (vérifié à l'étape 1), mais pas forcément tous les imports du chemin réel, comme ceux qui finissent en `.ts` (`'@/src/core/domain/models/Glose.ts'`). Une erreur `ERR_MODULE_NOT_FOUND` n'apparaîtrait qu'à l'étape 9, avec l'Inspector.
     - **Préconisation** : un test de fumée qui lance le serveur avec `StdioClientTransport` (`@modelcontextprotocol/client/stdio`), appelle `listTools`, vérifie les trois outils, puis ferme stdin et vérifie que le processus se termine (point 3). Il a besoin de la base : il va avec les tests DB.
 

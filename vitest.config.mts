@@ -14,6 +14,7 @@ export default defineConfig({
             '**/.{idea,git,cache,output,temp}/**',
             '__tests__/infra/**/!(create_gloses_and_seeds).test.ts',
             '__tests__/src/infrastructure/postgres/**',
+            '__tests__/src/mcp/**/*.process.test.ts',
             '.agents/**',
             '.claude/**'
         ],
