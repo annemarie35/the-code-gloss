@@ -117,6 +117,16 @@ describe('httpFeedReader', () => {
             expect(error.reason).toMatch(/protocole refusé/)
         })
 
+        // The test server speaks plain http: an https client fails the handshake, an http client would get the feed
+        it('should read an https url over TLS, never in plain text', async () => {
+            routes['/rss'] = xml(RSS)
+
+            const error = await readError(reader().read(`https://blog.test:${port}/rss`))
+
+            expect(error.reason).toMatch(/SSL|TLS|socket|ECONNRESET/i)
+            expect(hits).toEqual([])
+        })
+
         it('should let dns errors become an unavailable feed', async () => {
             const error = await readError(reader().read('http://unknown.test/rss'))
             expect(error.reason).toMatch(/ENOTFOUND/)
