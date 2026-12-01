@@ -55,6 +55,17 @@
     - Avertissement dans le README et `CLAUDE.md` : Claude Code approuve le serveur une fois, par son nom, puis lance le script `mcp` de la branche courante avec les identifiants direnv. Relire une PR externe avant de lancer `claude` dessus
     - Reste : la CI ne lance pas `npm run test:db`, donc les smoke tests ne tournent qu'à la main
 - Ajout de skills TDD (`/tdd-wealcome` et ses patterns), écrits pour un autre projet (NestJS, Prisma, chemins `test/`) : à adapter à code-gloss
+- Documentation de l'architecture du serveur MCP (PR #135) : [architecture-mcp.md](architecture-mcp.md), avec trois schémas Mermaid (vue d'ensemble, lecture d'un flux, cycle de vie du process)
+    - Deux code reviews de la doc elle-même : légende du schéma contredite par ses propres flèches, tableau des tests qui ne citait que ceux de la PR #132 (la garde anti-SSRF de `read_feed` semblait non testée), promesses trop fortes (« lecture seule » alors que `read_feed` contacte des sites tiers)
+    - :clown_face: La liste des fichiers à relire avant de lancer `claude` sur une branche externe oubliait `tsconfig.json` (les `paths` de l'alias `@/*`), un `.npmrc` et `.claude/settings.json`. Leçon : aucune liste n'est complète, la seule option sûre est de relire sans lancer `claude` depuis le dépôt
+    - Mermaid ne style les flèches que par leur numéro d'ordre (`linkStyle 10,12,15,16,17`) : ajouter une flèche décale les couleurs
+- Seeds des flux : les 8 abonnements de la base de dev dans `seeds.json` et `gloses_seeds.sql`, avec `ON CONFLICT (url) DO NOTHING` pour qu'un seed relancé ne casse pas sur la contrainte d'unicité. Vérifié sur une base jetable, chaque seed lancé deux fois
+- Plan du premier vrai test e2e, sur la page des flux (PR #136), sans code encore
+    - Next 16 refuse un second `next dev` sur le même projet : le test tournera sur `next build` puis `next start`, sur le port 3100, avec sa propre base `code_gloss_e2e`
+    - Playwright démarre les `webServer` avant `globalSetup` : une base Testcontainers ne peut pas être transmise au serveur Next
+    - Décision à prendre : la garde anti-SSRF refuse un faux flux servi en local, et `page.route` ne voit pas une requête partie du serveur
+- Jardinage de la documentation : section knex retirée de `CLAUDE.md` (knex n'est pas installé), `create:database` remplacé par `database:migrations`, chemin de `migrations.sql` corrigé dans l'ADR 001, test `create-glose.test.ts` renommé `add-glose.test.ts`, points 2 et 13 du [plan](plan.md) cochés
+    - :clown_face: Un `git switch` interrompu par le sandbox (écriture de `.git/config` refusée) a mis les fichiers de `main` sans déplacer `HEAD` : `git status` montrait l'inverse de tous les commits de la branche. Rien n'était perdu, il ne manquait que `git symbolic-ref HEAD`
 
 ## 26/11/2026
 
