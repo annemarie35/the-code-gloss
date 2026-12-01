@@ -113,7 +113,7 @@ Lu sur le commit [`bd8faa6`](https://github.com/1024pix/pix/blob/bd8faa6b4bf373a
 
     Un `kind` ajouté sans statut fait échouer `npm run type-check`. Test ligne par ligne.
 
-- [ ] 9. **Controller** `src/adapters/api/feeds-controller.ts` :
+- [x] 9. **Controller** `src/adapters/api/feeds-controller.ts` :
     - sur `err`, le statut vient de la table et le corps est `{ error: message, code: kind }` ;
     - sur `unavailable`, `reason` est journalisée côté serveur ;
     - les erreurs de saisie de l'adaptateur renvoient `{ error, code: 'invalid-request' }` en français ;

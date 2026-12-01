@@ -1,72 +1,84 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
 import { PersistedFeedSubscription } from '@/src/core/domain/feed/FeedSubscription'
 import {
-    FeedAlreadySubscribedError,
-    FeedSubscriptionNotFoundError,
-    FeedUnavailableError,
-    InvalidFeedSubscriptionError
+    FeedAlreadySubscribed,
+    FeedError,
+    FeedInvalidUrl,
+    FeedNotFound,
+    FeedUnavailable
 } from '@/src/core/domain/feed/feed-errors'
 import { Feed } from '@/src/core/domain/models/Feed'
+import { Result } from '@/src/core/shared/result'
 import { toFeedSubscriptionDto } from '@/src/adapters/presenters/feed-subscription-presenter'
+import { feedErrorStatus } from '@/src/adapters/api/feed-error-status'
 
 type Deps = {
-    subscribeToFeed: (url: string) => Promise<PersistedFeedSubscription>
+    subscribeToFeed: (url: string) => Promise<Result<PersistedFeedSubscription, FeedInvalidUrl | FeedAlreadySubscribed>>
     listFeedSubscriptions: () => Promise<PersistedFeedSubscription[]>
     unsubscribeFromFeed: (id: number) => Promise<void>
-    readFeed: (id: number) => Promise<Feed>
+    readFeed: (id: number) => Promise<Result<Feed, FeedNotFound | FeedUnavailable>>
 }
 
+const LOG_PREFIX = '[code-gloss api]'
+
 export const feedsController = ({ subscribeToFeed, listFeedSubscriptions, unsubscribeFromFeed, readFeed }: Deps) => ({
-    async list(_req: NextApiRequest, res: NextApiResponse) {
-        try {
+    list: (_req: NextApiRequest, res: NextApiResponse) =>
+        orInternalError(res, async () => {
             const subscriptions = await listFeedSubscriptions()
             return res
                 .status(200)
                 .json({ message: 'Voici vos flux', subscriptions: subscriptions.map(toFeedSubscriptionDto) })
-        } catch {
-            return res.status(500).json({ error: 'Erreur interne' })
-        }
-    },
+        }),
 
-    async subscribe(req: NextApiRequest, res: NextApiResponse) {
+    subscribe: (req: NextApiRequest, res: NextApiResponse) => {
         const url = parseSubscribeInput(req.body)
-        if (url === null) return res.status(400).json({ error: 'Le champ url est obligatoire' })
-        try {
-            const subscription = await subscribeToFeed(url)
+        if (url === null) return invalidRequest(res, 'Le champ url est obligatoire')
+        return orInternalError(res, async () => {
+            const result = await subscribeToFeed(url)
+            if (!result.ok) return feedError(res, result.error)
             return res
                 .status(201)
-                .json({ message: 'Flux ajouté avec succès', subscription: toFeedSubscriptionDto(subscription) })
-        } catch (error) {
-            if (error instanceof InvalidFeedSubscriptionError) return res.status(400).json({ error: error.message })
-            if (error instanceof FeedAlreadySubscribedError) return res.status(409).json({ error: error.message })
-            return res.status(500).json({ error: 'Erreur interne' })
-        }
+                .json({ message: 'Flux ajouté avec succès', subscription: toFeedSubscriptionDto(result.value) })
+        })
     },
 
-    async unsubscribe(req: NextApiRequest, res: NextApiResponse) {
+    unsubscribe: (req: NextApiRequest, res: NextApiResponse) => {
         const id = parseId(req.query.id)
-        if (id === null) return res.status(400).json({ error: 'Invalid id' })
-        try {
+        if (id === null) return invalidRequest(res, 'Identifiant de flux invalide')
+        return orInternalError(res, async () => {
             await unsubscribeFromFeed(id)
             return res.status(200).json({ message: 'Flux supprimé avec succès' })
-        } catch {
-            return res.status(500).json({ error: 'Erreur interne' })
-        }
+        })
     },
 
-    async items(req: NextApiRequest, res: NextApiResponse) {
+    items: (req: NextApiRequest, res: NextApiResponse) => {
         const id = parseId(req.query.id)
-        if (id === null) return res.status(400).json({ error: 'Invalid id' })
-        try {
-            return res.status(200).json(await readFeed(id))
-        } catch (error) {
-            if (error instanceof FeedSubscriptionNotFoundError) return res.status(404).json({ error: error.message })
-            // The reason (blocked address, timeout...) stays on the server: it would help probe the network
-            if (error instanceof FeedUnavailableError) return res.status(502).json({ error: error.message })
-            return res.status(500).json({ error: 'Erreur interne' })
-        }
+        if (id === null) return invalidRequest(res, 'Identifiant de flux invalide')
+        return orInternalError(res, async () => {
+            const result = await readFeed(id)
+            if (!result.ok) return feedError(res, result.error)
+            return res.status(200).json(result.value)
+        })
     }
 })
+
+const invalidRequest = (res: NextApiResponse, error: string) => res.status(400).json({ error, code: 'invalid-request' })
+
+const feedError = (res: NextApiResponse, error: FeedError) => {
+    // The reason (blocked address, timeout...) stays on the server: it would help probe the network
+    if (error.kind === 'unavailable') console.warn(`${LOG_PREFIX} ${error.message} (${error.reason})`)
+    return res.status(feedErrorStatus[error.kind]).json({ error: error.message, code: error.kind })
+}
+
+// Only the exceptional is left to catch (database down, bug): log it, never expose its message
+const orInternalError = async (res: NextApiResponse, run: () => Promise<void>) => {
+    try {
+        return await run()
+    } catch (error) {
+        console.error(LOG_PREFIX, error)
+        return res.status(500).json({ error: 'Erreur interne' })
+    }
+}
 
 const parseSubscribeInput = (body: unknown): string | null => {
     let data: unknown = body

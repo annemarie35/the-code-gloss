@@ -1,11 +1,12 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { feedsController } from '@/src/adapters/api/feeds-controller'
 import {
-    FeedAlreadySubscribedError,
-    FeedSubscriptionNotFoundError,
-    FeedUnavailableError,
-    InvalidFeedSubscriptionError
+    feedAlreadySubscribed,
+    feedInvalidUrl,
+    feedNotFound,
+    feedUnavailable
 } from '@/src/core/domain/feed/feed-errors'
+import { err, ok } from '@/src/core/shared/result'
 import { createMockApiResponse } from '@/__tests__/test-helpers.ts'
 
 const subscription = {
@@ -19,16 +20,25 @@ const feed = { title: 'Blog', items: [{ title: 'Article', description: '', link:
 
 const buildController = (overrides: Partial<Parameters<typeof feedsController>[0]> = {}) => {
     const deps = {
-        subscribeToFeed: vi.fn().mockResolvedValue(subscription),
+        subscribeToFeed: vi.fn().mockResolvedValue(ok(subscription)),
         listFeedSubscriptions: vi.fn().mockResolvedValue([subscription]),
         unsubscribeFromFeed: vi.fn().mockResolvedValue(undefined),
-        readFeed: vi.fn().mockResolvedValue(feed),
+        readFeed: vi.fn().mockResolvedValue(ok(feed)),
         ...overrides
     }
     return { deps, controller: feedsController(deps) }
 }
 
 describe('feedsController', () => {
+    beforeEach(() => {
+        vi.spyOn(console, 'error').mockImplementation(() => {})
+        vi.spyOn(console, 'warn').mockImplementation(() => {})
+    })
+
+    afterEach(() => {
+        vi.restoreAllMocks()
+    })
+
     describe('list', () => {
         it('should return 200 with the subscriptions as DTOs', async () => {
             const { controller } = buildController()
@@ -41,8 +51,9 @@ describe('feedsController', () => {
             expect(json).toHaveBeenCalledWith({ message: 'Voici vos flux', subscriptions: [subscriptionDto] })
         })
 
-        it('should return 500 when listing fails', async () => {
-            const { controller } = buildController({ listFeedSubscriptions: vi.fn().mockRejectedValue(new Error()) })
+        it('should return 500 and log the error when listing fails', async () => {
+            const failure = new Error('db down')
+            const { controller } = buildController({ listFeedSubscriptions: vi.fn().mockRejectedValue(failure) })
             const { res, json } = createMockApiResponse()
 
             // @ts-expect-error -- partial request and response mocks
@@ -50,6 +61,7 @@ describe('feedsController', () => {
 
             expect(res.status).toHaveBeenCalledWith(500)
             expect(json).toHaveBeenCalledWith({ error: 'Erreur interne' })
+            expect(console.error).toHaveBeenCalledWith('[code-gloss api]', failure)
         })
     })
 
@@ -92,14 +104,14 @@ describe('feedsController', () => {
 
             expect(deps.subscribeToFeed).not.toHaveBeenCalled()
             expect(res.status).toHaveBeenCalledWith(400)
-            expect(json).toHaveBeenCalledWith({ error: 'Le champ url est obligatoire' })
+            expect(json).toHaveBeenCalledWith({ error: 'Le champ url est obligatoire', code: 'invalid-request' })
         })
 
-        it('should return 400 with the domain message when the url is invalid', async () => {
+        it('should return 400 with the domain message and its code when the url is invalid', async () => {
             const { controller } = buildController({
                 subscribeToFeed: vi
                     .fn()
-                    .mockRejectedValue(new InvalidFeedSubscriptionError('Seules les URLs http et https sont acceptées'))
+                    .mockResolvedValue(err(feedInvalidUrl('Seules les URLs http et https sont acceptées')))
             })
             const { res, json } = createMockApiResponse()
 
@@ -107,14 +119,17 @@ describe('feedsController', () => {
             await controller.subscribe({ body: '{"url":"ftp://example.com"}' }, res)
 
             expect(res.status).toHaveBeenCalledWith(400)
-            expect(json).toHaveBeenCalledWith({ error: 'Seules les URLs http et https sont acceptées' })
+            expect(json).toHaveBeenCalledWith({
+                error: 'Seules les URLs http et https sont acceptées',
+                code: 'invalid-url'
+            })
         })
 
-        it('should return 409 when the feed is already subscribed', async () => {
+        it('should return 409 with its code when the feed is already subscribed', async () => {
             const { controller } = buildController({
                 subscribeToFeed: vi
                     .fn()
-                    .mockRejectedValue(new FeedAlreadySubscribedError('https://blog.example.com/feed.xml'))
+                    .mockResolvedValue(err(feedAlreadySubscribed('https://blog.example.com/feed.xml')))
             })
             const { res, json } = createMockApiResponse()
 
@@ -122,11 +137,16 @@ describe('feedsController', () => {
             await controller.subscribe({ body: '{"url":"https://blog.example.com/feed.xml"}' }, res)
 
             expect(res.status).toHaveBeenCalledWith(409)
-            expect(json).toHaveBeenCalledWith({ error: 'Flux déjà ajouté : https://blog.example.com/feed.xml' })
+            expect(console.error).not.toHaveBeenCalled()
+            expect(json).toHaveBeenCalledWith({
+                error: 'Flux déjà ajouté : https://blog.example.com/feed.xml',
+                code: 'already-subscribed'
+            })
         })
 
-        it('should return 500 on an unexpected error', async () => {
-            const { controller } = buildController({ subscribeToFeed: vi.fn().mockRejectedValue(new Error('db down')) })
+        it('should return 500 and log the error on an unexpected error, without its message', async () => {
+            const failure = new Error('db down')
+            const { controller } = buildController({ subscribeToFeed: vi.fn().mockRejectedValue(failure) })
             const { res, json } = createMockApiResponse()
 
             // @ts-expect-error -- partial request and response mocks
@@ -134,6 +154,7 @@ describe('feedsController', () => {
 
             expect(res.status).toHaveBeenCalledWith(500)
             expect(json).toHaveBeenCalledWith({ error: 'Erreur interne' })
+            expect(console.error).toHaveBeenCalledWith('[code-gloss api]', failure)
         })
     })
 
@@ -161,12 +182,13 @@ describe('feedsController', () => {
 
                 expect(deps.unsubscribeFromFeed).not.toHaveBeenCalled()
                 expect(res.status).toHaveBeenCalledWith(400)
-                expect(json).toHaveBeenCalledWith({ error: 'Invalid id' })
+                expect(json).toHaveBeenCalledWith({ error: 'Identifiant de flux invalide', code: 'invalid-request' })
             }
         )
 
-        it('should return 500 when the deletion fails', async () => {
-            const { controller } = buildController({ unsubscribeFromFeed: vi.fn().mockRejectedValue(new Error()) })
+        it('should return 500 and log the error when the deletion fails', async () => {
+            const failure = new Error('db down')
+            const { controller } = buildController({ unsubscribeFromFeed: vi.fn().mockRejectedValue(failure) })
             const { res, json } = createMockApiResponse()
 
             // @ts-expect-error -- partial request and response mocks
@@ -174,6 +196,7 @@ describe('feedsController', () => {
 
             expect(res.status).toHaveBeenCalledWith(500)
             expect(json).toHaveBeenCalledWith({ error: 'Erreur interne' })
+            expect(console.error).toHaveBeenCalledWith('[code-gloss api]', failure)
         })
     })
 
@@ -200,30 +223,28 @@ describe('feedsController', () => {
                 await controller.items({ query: { id } }, res)
 
                 expect(res.status).toHaveBeenCalledWith(400)
-                expect(json).toHaveBeenCalledWith({ error: 'Invalid id' })
+                expect(json).toHaveBeenCalledWith({ error: 'Identifiant de flux invalide', code: 'invalid-request' })
                 expect(deps.readFeed).not.toHaveBeenCalled()
             }
         )
 
-        it('should return 404 when the subscription does not exist', async () => {
-            const { controller } = buildController({
-                readFeed: vi.fn().mockRejectedValue(new FeedSubscriptionNotFoundError(1))
-            })
+        it('should return 404 with its code when the subscription does not exist', async () => {
+            const { controller } = buildController({ readFeed: vi.fn().mockResolvedValue(err(feedNotFound(1))) })
             const { res, json } = createMockApiResponse()
 
             // @ts-expect-error -- partial request and response mocks
             await controller.items({ query: { id: '1' } }, res)
 
             expect(res.status).toHaveBeenCalledWith(404)
-            expect(json).toHaveBeenCalledWith({ error: 'Flux introuvable : 1' })
+            expect(json).toHaveBeenCalledWith({ error: 'Flux introuvable : 1', code: 'not-found' })
         })
 
-        it('should return 502 without the reason when the feed cannot be read', async () => {
+        it('should return 502 without the reason when the feed cannot be read, and log the reason', async () => {
             const { controller } = buildController({
                 readFeed: vi
                     .fn()
-                    .mockRejectedValue(
-                        new FeedUnavailableError('https://blog.example.com/feed.xml', 'adresse interdite : 10.0.0.1')
+                    .mockResolvedValue(
+                        err(feedUnavailable('https://blog.example.com/feed.xml', 'adresse interdite : 10.0.0.1'))
                     )
             })
             const { res, json } = createMockApiResponse()
@@ -232,11 +253,18 @@ describe('feedsController', () => {
             await controller.items({ query: { id: '1' } }, res)
 
             expect(res.status).toHaveBeenCalledWith(502)
-            expect(json).toHaveBeenCalledWith({ error: 'Flux inaccessible : https://blog.example.com/feed.xml' })
+            expect(json).toHaveBeenCalledWith({
+                error: 'Flux inaccessible : https://blog.example.com/feed.xml',
+                code: 'unavailable'
+            })
+            expect(console.warn).toHaveBeenCalledWith(
+                '[code-gloss api] Flux inaccessible : https://blog.example.com/feed.xml (adresse interdite : 10.0.0.1)'
+            )
         })
 
-        it('should return 500 on any other error', async () => {
-            const { controller } = buildController({ readFeed: vi.fn().mockRejectedValue(new Error('boom')) })
+        it('should return 500 and log the error on any other error', async () => {
+            const failure = new Error('boom')
+            const { controller } = buildController({ readFeed: vi.fn().mockRejectedValue(failure) })
             const { res, json } = createMockApiResponse()
 
             // @ts-expect-error -- partial request and response mocks
@@ -244,6 +272,7 @@ describe('feedsController', () => {
 
             expect(res.status).toHaveBeenCalledWith(500)
             expect(json).toHaveBeenCalledWith({ error: 'Erreur interne' })
+            expect(console.error).toHaveBeenCalledWith('[code-gloss api]', failure)
         })
     })
 })
