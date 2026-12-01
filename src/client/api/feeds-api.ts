@@ -2,12 +2,10 @@ import { httpRequest, HttpError } from '@/src/client/api/http-client'
 import { Feed } from '@/src/core/domain/models/Feed'
 import type { FeedSubscriptionDto } from '@/src/adapters/presenters/feed-subscription-presenter'
 
-// Relative: called from the browser on the same origin, so it works outside localhost
 const FEEDS_API_URL = '/api/feeds'
 
-// The API says what went wrong; only an unreachable server needs a message of our own
-const messageOf = (error: HttpError, whenUnreachable: string) =>
-    error.kind === 'http' ? error.message : whenUnreachable
+const messageOf = (error: HttpError, fallback: string) =>
+    error.kind === 'http' && error.code ? error.message : fallback
 
 export async function getFeedItems(id: number): Promise<FeedResponse> {
     const result = await httpRequest<Feed>(`${FEEDS_API_URL}/${id}/items`, { method: 'GET' })

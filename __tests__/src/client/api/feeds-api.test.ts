@@ -74,10 +74,23 @@ describe('Feeds API client', () => {
             expect(fetch).toHaveBeenCalledWith('/api/feeds', expect.objectContaining({ method: 'GET', mode: 'cors' }))
         })
 
-        it('should return an empty list and the message of the api when the request fails', async () => {
-            mockApiError(500, 'Erreur interne')
+        // Only the errors of the feeds slice have a code: the others (route guards, proxy pages) are not for the user
+        it.each([
+            ['a generic server error', 500, { error: 'Erreur interne' }],
+            ['a rate limit', 429, { error: 'Too Many Requests' }],
+            ['a refused origin', 403, { error: 'Forbidden' }],
+            ['an error page that is not json', 502, undefined]
+        ])('should return an empty list and its own message for %s', async (_label, status, body) => {
+            global.fetch = vi.fn().mockResolvedValue({
+                ok: false,
+                status,
+                json: () => (body ? Promise.resolve(body) : Promise.reject(new SyntaxError('Unexpected token <')))
+            })
 
-            expect(await listFeedSubscriptions()).toEqual({ subscriptions: [], error: 'Erreur interne' })
+            expect(await listFeedSubscriptions()).toEqual({
+                subscriptions: [],
+                error: 'Une erreur est survenue en récupérant vos flux'
+            })
         })
 
         it('should return an empty list and an error message on network error', async () => {
