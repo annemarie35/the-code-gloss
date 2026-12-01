@@ -10,9 +10,9 @@ Plus, I want to add more and more features. Looks like an addictive effect, don'
 
 Well, I am turning this project onto a good legacy project to practice making refactoring, improve architecture, and tests.
 
-Since I joined [Shodo Boost](https://shodo.io/) in november 2026, this project is a perfect playground to learn how to use Claude Code following an internal course about AI Engineering.
+Since I joined [Shodo Boost](https://shodo.io/) in November 2026, this project is a perfect playground to learn how to use Claude Code following an internal course about AI Engineering.
 
-![img.png](img.png)
+![Code Gloss home page: the form to add a gloss, the theme filters and the first gloss cards](documentation/home-page.png)
 
 ## Why code gloss?
 
