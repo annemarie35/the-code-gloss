@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { subscribeToFeed } from '@/src/core/usecases/feeds/subscribe-to-feed'
-import { FeedAlreadySubscribedError, InvalidFeedSubscriptionError } from '@/src/core/domain/feed/feed-errors'
+import { feedAlreadySubscribed, feedInvalidUrl } from '@/src/core/domain/feed/feed-errors'
+import { err, ok } from '@/src/core/shared/result'
 import {
     fixedClock,
     inMemoryFeedSubscriptionRepository
@@ -13,9 +14,9 @@ describe('subscribeToFeed', () => {
         const feedSubscriptionRepository = inMemoryFeedSubscriptionRepository()
         const subscribe = subscribeToFeed({ feedSubscriptionRepository, clock: fixedClock(now) })
 
-        const subscription = await subscribe(' https://blog.example.com/feed.xml ')
+        const subscription = { id: 1, url: 'https://blog.example.com/feed.xml', createdAt: now }
 
-        expect(subscription).toEqual({ id: 1, url: 'https://blog.example.com/feed.xml', createdAt: now })
+        expect(await subscribe(' https://blog.example.com/feed.xml ')).toEqual(ok(subscription))
         expect(feedSubscriptionRepository.subscriptions).toEqual([subscription])
     })
 
@@ -24,8 +25,8 @@ describe('subscribeToFeed', () => {
         const feedSubscriptionRepository = inMemoryFeedSubscriptionRepository([existing])
         const subscribe = subscribeToFeed({ feedSubscriptionRepository, clock: fixedClock(now) })
 
-        await expect(subscribe('https://blog.example.com/feed.xml ')).rejects.toThrow(
-            new FeedAlreadySubscribedError('https://blog.example.com/feed.xml')
+        expect(await subscribe('https://blog.example.com/feed.xml ')).toEqual(
+            err(feedAlreadySubscribed('https://blog.example.com/feed.xml'))
         )
         expect(feedSubscriptionRepository.subscriptions).toEqual([existing])
     })
@@ -38,8 +39,8 @@ describe('subscribeToFeed', () => {
         feedSubscriptionRepository.findByUrl = async () => null
         const subscribe = subscribeToFeed({ feedSubscriptionRepository, clock: fixedClock(now) })
 
-        await expect(subscribe('https://blog.example.com/feed.xml')).rejects.toThrow(
-            new FeedAlreadySubscribedError('https://blog.example.com/feed.xml')
+        expect(await subscribe('https://blog.example.com/feed.xml')).toEqual(
+            err(feedAlreadySubscribed('https://blog.example.com/feed.xml'))
         )
         expect(feedSubscriptionRepository.subscriptions).toEqual([existing])
     })
@@ -49,8 +50,8 @@ describe('subscribeToFeed', () => {
         const feedSubscriptionRepository = inMemoryFeedSubscriptionRepository([existing])
         const subscribe = subscribeToFeed({ feedSubscriptionRepository, clock: fixedClock(now) })
 
-        await expect(subscribe('ftp://example.com/feed.xml')).rejects.toThrow(
-            new InvalidFeedSubscriptionError('Seules les URLs http et https sont acceptées')
+        expect(await subscribe('ftp://example.com/feed.xml')).toEqual(
+            err(feedInvalidUrl('Seules les URLs http et https sont acceptées'))
         )
         expect(feedSubscriptionRepository.subscriptions).toEqual([existing])
     })

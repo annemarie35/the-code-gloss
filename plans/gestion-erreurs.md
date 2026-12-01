@@ -90,13 +90,15 @@ Lu sur le commit [`bd8faa6`](https://github.com/1024pix/pix/blob/bd8faa6b4bf373a
     - dans `http-feed-reader.ts`, seul le `catch` de `read` change : il renvoie `err(feedUnavailable(url, reason))` au lieu de lever. `ReadError` et `BlockedAddressError` restent internes ;
     - mettre à jour `__tests__/fakes/fake-feed-reader.ts`, `__tests__/src/core/ports/feed-reader.test.ts` et `__tests__/src/infrastructure/rss/http-feed-reader.test.ts`.
 - [x] 6. **Repository** : `save` renvoie `Promise<Result<PersistedFeedSubscription, FeedAlreadySubscribed>>`. La violation `23505` devient `err(feedAlreadySubscribed(url))`, et le reste est relancé, car c'est exceptionnel. Mettre à jour le port, `__tests__/fakes/in-memory-feed-subscription-repository.ts`, puis vérifier avec `npm run test:db`.
-- [ ] 7. **Use cases** :
+- [x] 7. **Use cases** :
     - `subscribeToFeed` renvoie `Result<PersistedFeedSubscription, FeedInvalidUrl | FeedAlreadySubscribed>` ;
     - `readFeed` renvoie `Result<Feed, FeedNotFound | FeedUnavailable>` ;
     - `unsubscribeFromFeed` ne change pas : un id inconnu reste un 200 idempotent (ADR 003) ;
     - `listFeedSubscriptions` ne change pas, puisqu'il n'a que de l'exceptionnel.
 
     Tests avec les faux en mémoire existants.
+
+    **Transition** : le controller et le serveur MCP attrapent encore les anciennes exceptions. `src/composition/feed-error-bridge.ts` (`orThrowFeedError`) reconvertit donc le `err` des use cases en exception dans `container.ts`. Les use cases sont purs dès cette étape, et les adaptateurs ne changent qu'aux étapes 9 et 10.
 
 - [ ] 8. **Table de statuts** `src/adapters/api/feed-error-status.ts` :
 
@@ -117,9 +119,11 @@ Lu sur le commit [`bd8faa6`](https://github.com/1024pix/pix/blob/bd8faa6b4bf373a
     - les erreurs de saisie de l'adaptateur renvoient `{ error, code: 'invalid-request' }` en français ;
     - un seul helper journalise l'exceptionnel et renvoie le 500 générique, au lieu des quatre `catch` muets.
 
+    Dans `container.ts`, le controller reçoit les use cases sans `orThrowFeedError`.
+
     Mettre à jour `__tests__/src/adapters/api/feeds-controller.test.ts` et les tests des routes (`__tests__/src/api/feeds.test.ts`, `__tests__/src/api/feeds/[id]/items.test.ts`).
 
-- [ ] 10. **Serveur MCP** : dans `src/adapters/mcp/create-mcp-server.ts`, `answer` lit le `Result` au lieu de faire des `instanceof`. Le message d'un cas alternatif reste lisible par l'agent, l'exceptionnel reste générique et part dans les logs (stderr). Mettre à jour `__tests__/src/adapters/mcp/create-mcp-server.test.ts`.
+- [ ] 10. **Serveur MCP** : dans `src/adapters/mcp/create-mcp-server.ts`, `answer` lit le `Result` au lieu de faire des `instanceof`. Le message d'un cas alternatif reste lisible par l'agent, l'exceptionnel reste générique et part dans les logs (stderr). Mettre à jour `__tests__/src/adapters/mcp/create-mcp-server.test.ts`. Le MCP était le dernier utilisateur du pont : supprimer `src/composition/feed-error-bridge.ts` et son test.
 - [ ] 11. **Client HTTP de la cible** `src/client/api/http-client.ts` (nouveau, avec son test) :
     - il renvoie `Result<T, HttpError>`, avec `HttpError = { kind: 'http'; status; code?; message } | { kind: 'network' }`, et lit le `{ error, code }` de l'API ;
     - `src/client/api/feeds-api.ts` l'utilise à la place de `src/lib/http.ts`, que les gloses et les personnes gardent ;
