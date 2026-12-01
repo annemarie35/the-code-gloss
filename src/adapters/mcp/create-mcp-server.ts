@@ -3,7 +3,8 @@ import * as z from 'zod/v4'
 import { GloseComplete, THEMES } from '@/src/core/domain/models/Glose'
 import { Feed } from '@/src/core/domain/models/Feed'
 import { PersistedFeedSubscription } from '@/src/core/domain/feed/FeedSubscription'
-import { FeedSubscriptionNotFoundError, FeedUnavailableError } from '@/src/core/domain/feed/feed-errors'
+import { FeedNotFound, FeedUnavailable } from '@/src/core/domain/feed/feed-errors'
+import { Result } from '@/src/core/shared/result'
 import { GloseSearch } from '@/src/core/usecases/gloses/search-gloses'
 import { toFeedSubscriptionDto } from '@/src/adapters/presenters/feed-subscription-presenter'
 import { toFeedItemDto, toFeedTitle } from '@/src/adapters/presenters/feed-item-presenter'
@@ -11,7 +12,7 @@ import { toFeedItemDto, toFeedTitle } from '@/src/adapters/presenters/feed-item-
 export type McpDeps = {
     searchGloses: (search: GloseSearch) => Promise<GloseComplete[]>
     listFeedSubscriptions: () => Promise<PersistedFeedSubscription[]>
-    readFeed: (id: number) => Promise<Feed>
+    readFeed: (id: number) => Promise<Result<Feed, FeedNotFound | FeedUnavailable>>
 }
 
 // Keeps a tool answer small enough for the agent's context
@@ -132,7 +133,9 @@ export const createMcpServer = (deps: McpDeps, { maxItems = DEFAULT_MAX_ITEMS }:
         },
         async ({ id }) =>
             answer(async () => {
-                const feed = await deps.readFeed(id)
+                const result = await deps.readFeed(id)
+                if (!result.ok) return feedErrorResult(result.error)
+                const feed = result.value
                 const { items, page } = limit(feed.items)
                 return toResult(
                     {
@@ -173,14 +176,17 @@ const toResult = <T extends { total: number; truncated: boolean }>(
 
 const errorResult = (text: string) => ({ content: [{ type: 'text' as const, text }], isError: true })
 
-// The SDK would send any thrown message to the agent: only domain errors are meant to be read
+// An expected error is meant to be read by the agent; the reason of an unavailable feed stays in the logs
+const feedErrorResult = (error: FeedNotFound | FeedUnavailable) => {
+    if (error.kind === 'unavailable') console.warn(`[code-gloss mcp] ${error.message} (${error.reason})`)
+    return errorResult(error.message)
+}
+
+// The SDK would send any thrown message to the agent: only the exceptional is left to catch, never shown
 const answer = async <T>(run: () => Promise<T>) => {
     try {
         return await run()
     } catch (error) {
-        if (error instanceof FeedSubscriptionNotFoundError || error instanceof FeedUnavailableError) {
-            return errorResult(error.message)
-        }
         console.error('[code-gloss mcp]', error)
         return errorResult('Unexpected error on the code-gloss server, see its logs.')
     }

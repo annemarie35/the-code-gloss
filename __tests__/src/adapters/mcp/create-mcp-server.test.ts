@@ -2,7 +2,8 @@
 import { Client, InMemoryTransport } from '@modelcontextprotocol/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createMcpServer, McpDeps } from '@/src/adapters/mcp/create-mcp-server'
-import { FeedSubscriptionNotFoundError, FeedUnavailableError } from '@/src/core/domain/feed/feed-errors'
+import { feedNotFound, feedUnavailable } from '@/src/core/domain/feed/feed-errors'
+import { err, ok } from '@/src/core/shared/result'
 import { aGlose } from '@/__tests__/fakes/in-memory-glose-repository'
 
 const tdd = aGlose({ id: 1, title: 'TDD', themes: ['CRAFT'] })
@@ -19,7 +20,7 @@ const feed = {
 const deps = (overrides: Partial<McpDeps> = {}): McpDeps => ({
     searchGloses: async () => [tdd, sympathy],
     listFeedSubscriptions: async () => [subscription],
-    readFeed: async () => feed,
+    readFeed: async () => ok(feed),
     ...overrides
 })
 
@@ -189,7 +190,7 @@ describe('createMcpServer', () => {
 
     describe('read_feed', () => {
         it('should return the title and the articles of a subscribed feed', async () => {
-            const readFeed = vi.fn(async () => feed)
+            const readFeed = vi.fn(async () => ok(feed))
             const c = await connect(deps({ readFeed }))
 
             const result = await call(c, 'read_feed', { id: 7 })
@@ -207,10 +208,11 @@ describe('createMcpServer', () => {
         it('should return the articles as short plain text', async () => {
             const c = await connect(
                 deps({
-                    readFeed: async () => ({
-                        title: '<b>A</b> blog',
-                        items: [{ ...feed.items[0], description: `<p>${'word '.repeat(1_000)}</p>` }]
-                    })
+                    readFeed: async () =>
+                        ok({
+                            title: '<b>A</b> blog',
+                            items: [{ ...feed.items[0], description: `<p>${'word '.repeat(1_000)}</p>` }]
+                        })
                 })
             )
 
@@ -253,7 +255,7 @@ describe('createMcpServer', () => {
         })
 
         it('should reject an id that is not a positive integer', async () => {
-            const readFeed = vi.fn(async () => feed)
+            const readFeed = vi.fn(async () => ok(feed))
             const c = await connect(deps({ readFeed }))
 
             for (const id of [1.5, '7', -1]) {
@@ -265,9 +267,7 @@ describe('createMcpServer', () => {
         it('should answer an unknown subscription with a readable error', async () => {
             const c = await connect(
                 deps({
-                    readFeed: async (id) => {
-                        throw new FeedSubscriptionNotFoundError(id)
-                    }
+                    readFeed: async (id) => err(feedNotFound(id))
                 })
             )
 
@@ -277,13 +277,11 @@ describe('createMcpServer', () => {
             expect(result.content).toEqual([{ type: 'text', text: 'Flux introuvable : 99' }])
         })
 
-        it('should answer an unavailable feed with a readable error', async () => {
+        it('should answer an unavailable feed with a readable error, and keep the reason on stderr', async () => {
+            const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+            const stderr = vi.spyOn(console, 'error').mockImplementation(() => {})
             const c = await connect(
-                deps({
-                    readFeed: async () => {
-                        throw new FeedUnavailableError('https://a.example.com/feed.xml', 'timeout')
-                    }
-                })
+                deps({ readFeed: async () => err(feedUnavailable('https://a.example.com/feed.xml', 'timeout')) })
             )
 
             const result = await call(c, 'read_feed', { id: 7 })
@@ -292,6 +290,10 @@ describe('createMcpServer', () => {
             expect(result.content).toEqual([
                 { type: 'text', text: 'Flux inaccessible : https://a.example.com/feed.xml' }
             ])
+            expect(warn).toHaveBeenCalledWith(
+                '[code-gloss mcp] Flux inaccessible : https://a.example.com/feed.xml (timeout)'
+            )
+            expect(stderr).not.toHaveBeenCalled()
         })
     })
 

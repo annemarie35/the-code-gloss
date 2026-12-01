@@ -123,7 +123,7 @@ Lu sur le commit [`bd8faa6`](https://github.com/1024pix/pix/blob/bd8faa6b4bf373a
 
     Mettre à jour `__tests__/src/adapters/api/feeds-controller.test.ts` et les tests des routes (`__tests__/src/api/feeds.test.ts`, `__tests__/src/api/feeds/[id]/items.test.ts`).
 
-- [ ] 10. **Serveur MCP** : dans `src/adapters/mcp/create-mcp-server.ts`, `answer` lit le `Result` au lieu de faire des `instanceof`. Le message d'un cas alternatif reste lisible par l'agent, l'exceptionnel reste générique et part dans les logs (stderr). Mettre à jour `__tests__/src/adapters/mcp/create-mcp-server.test.ts`. Le MCP était le dernier utilisateur du pont : supprimer `src/composition/feed-error-bridge.ts` et son test.
+- [x] 10. **Serveur MCP** : dans `src/adapters/mcp/create-mcp-server.ts`, `answer` lit le `Result` au lieu de faire des `instanceof`. Le message d'un cas alternatif reste lisible par l'agent, l'exceptionnel reste générique et part dans les logs (stderr). Mettre à jour `__tests__/src/adapters/mcp/create-mcp-server.test.ts`. Le MCP était le dernier utilisateur du pont : supprimer `src/composition/feed-error-bridge.ts` et son test.
 - [ ] 11. **Client HTTP de la cible** `src/client/api/http-client.ts` (nouveau, avec son test) :
     - il renvoie `Result<T, HttpError>`, avec `HttpError = { kind: 'http'; status; code?; message } | { kind: 'network' }`, et lit le `{ error, code }` de l'API ;
     - `src/client/api/feeds-api.ts` l'utilise à la place de `src/lib/http.ts`, que les gloses et les personnes gardent ;
