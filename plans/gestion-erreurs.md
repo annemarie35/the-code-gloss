@@ -100,7 +100,7 @@ Lu sur le commit [`bd8faa6`](https://github.com/1024pix/pix/blob/bd8faa6b4bf373a
 
     **Transition** : le controller et le serveur MCP attrapent encore les anciennes exceptions. `src/composition/feed-error-bridge.ts` (`orThrowFeedError`) reconvertit donc le `err` des use cases en exception dans `container.ts`. Les use cases sont purs dès cette étape, et les adaptateurs ne changent qu'aux étapes 9 et 10.
 
-- [ ] 8. **Table de statuts** `src/adapters/api/feed-error-status.ts` :
+- [x] 8. **Table de statuts** `src/adapters/api/feed-error-status.ts` :
 
     ```ts
     const feedErrorStatus = {
