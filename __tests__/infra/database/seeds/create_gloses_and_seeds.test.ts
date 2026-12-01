@@ -3,7 +3,7 @@ import { describe, it, expect, vi, afterEach, beforeEach, Mock, MockedObject } f
 import { createAndSeedDatabase } from '@/infra/database/seeds/create_gloses_and_seeds.ts'
 import { query } from '@/infra/database/connectionPool.ts'
 import { importJsonFile } from '@/infra/import_json_file.ts'
-import INSERT_GLOSE, { INSERT_PERSON } from '@/infra/database/sql_queries.ts'
+import INSERT_GLOSE, { INSERT_PERSON, SEED_FEED_SUBSCRIPTION } from '@/infra/database/sql_queries.ts'
 
 vi.mock('pg')
 
@@ -39,7 +39,8 @@ describe('CreateAndSeedDatabase', () => {
                         year_of_birth: 1953,
                         tags: 'Craft, Architecture'
                     }
-                ]
+                ],
+                feeds: [{ url: 'https://martinfowler.com/feed.atom' }]
             }
             importingFileFunctionMock = vi.fn().mockReturnValue(seeds)
             queryMock = vi.fn().mockResolvedValue({ rowCount: 1 })
@@ -142,7 +143,7 @@ describe('CreateAndSeedDatabase', () => {
         })
 
         describe('Insert entries', () => {
-            it('should insert gloses and people in database', async () => {
+            it('should insert gloses, people and feeds in database', async () => {
                 await createAndSeedDatabase({
                     dataFilePath: 'path-to/file-to-import',
                     importingFileFunction: importingFileFunctionMock,
@@ -150,7 +151,7 @@ describe('CreateAndSeedDatabase', () => {
                     closePool: closePoolMock
                 })
 
-                expect(queryMock).toHaveBeenCalledTimes(3)
+                expect(queryMock).toHaveBeenCalledTimes(4)
             })
 
             it('should insert each glose with its properties', async () => {
@@ -191,10 +192,26 @@ describe('CreateAndSeedDatabase', () => {
                 ])
             })
 
-            it('should only insert gloses when there is no people', async () => {
+            // Re-running the seed must not fail on the unique url: the query skips a feed already subscribed
+            it('should insert each feed with SEED_FEED_SUBSCRIPTION, its url and a creation date', async () => {
+                await createAndSeedDatabase({
+                    dataFilePath: 'path-to/file-to-import',
+                    importingFileFunction: importingFileFunctionMock,
+                    poolDb: queryMock,
+                    closePool: closePoolMock
+                })
+
+                expect(queryMock).toHaveBeenNthCalledWith(4, SEED_FEED_SUBSCRIPTION('public'), [
+                    'https://martinfowler.com/feed.atom',
+                    expect.any(String)
+                ])
+            })
+
+            it('should only insert gloses when there is no people and no feeds', async () => {
                 const glosesOnlyMock = vi.fn().mockReturnValue({
                     gloses: [{ description: 'Invented by Eric Evans in 2003', tags: 'DDD', title: 'DDD', themes: [] }],
-                    people: []
+                    people: [],
+                    feeds: []
                 })
 
                 await createAndSeedDatabase({

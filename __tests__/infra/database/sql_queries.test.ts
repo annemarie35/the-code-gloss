@@ -12,7 +12,8 @@ import INSERT_GLOSE, {
     SELECT_ALL_FEED_SUBSCRIPTIONS,
     SELECT_ALL_PEOPLE,
     SELECT_FEED_SUBSCRIPTION_BY_ID,
-    SELECT_FEED_SUBSCRIPTION_BY_URL
+    SELECT_FEED_SUBSCRIPTION_BY_URL,
+    SEED_FEED_SUBSCRIPTION
 } from '@/infra/database/sql_queries'
 
 const { Pool } = pkg
@@ -101,6 +102,18 @@ describe('Sql Queries', () => {
             await expect(
                 pool.query(INSERT_FEED_SUBSCRIPTION('public'), [url, new Date().toISOString()])
             ).rejects.toThrow(/duplicate key/)
+        })
+
+        it('should seed a subscription only once, so the seed can run again', async () => {
+            const seeded = 'https://seed.example.com/feed.xml'
+
+            await pool.query(SEED_FEED_SUBSCRIPTION('public'), [seeded, new Date().toISOString()])
+            const again = await pool.query(SEED_FEED_SUBSCRIPTION('public'), [seeded, new Date().toISOString()])
+
+            expect(again.rowCount).toBe(0)
+            const { rows } = await pool.query(SELECT_FEED_SUBSCRIPTION_BY_URL('public'), [seeded])
+            expect(rows).toHaveLength(1)
+            await pool.query(DELETE_FEED_SUBSCRIPTION('public'), [rows[0].id])
         })
 
         it('should refuse a subscription without url', async () => {

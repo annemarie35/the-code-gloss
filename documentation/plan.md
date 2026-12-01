@@ -14,7 +14,7 @@ Les modifications sont classées de la plus critique à la moins critique :
 | #   | Priorité | Modification                                                   | Fichiers principaux              | Fait  |
 | --- | -------- | -------------------------------------------------------------- | -------------------------------- | ----- |
 | 1   | Critique | Persister les thèmes des gloses                                | `src/actions/gloses-actions.ts`… | [ x ] |
-| 2   | Critique | Protéger `/api/feeds` contre le SSRF                           | `src/pages/api/feeds.ts`…        | [ ]   |
+| 2   | Critique | Protéger `/api/feeds` contre le SSRF                           | `src/pages/api/feeds.ts`…        | [ x ] |
 | 3   | Critique | Valider les entrées et gérer les erreurs dans les routes API   | `src/pages/api/gloses.ts`…       | [ ]   |
 | 4   | Élevée   | Retirer les routes parasites de `src/pages/`                   | `src/pages/layout.tsx`…          | [ ]   |
 | 5   | Élevée   | Supprimer les URLs `http://localhost:3000` codées en dur       | `src/actions/*.ts`…              | [ ]   |
@@ -25,7 +25,7 @@ Les modifications sont classées de la plus critique à la moins critique :
 | 10  | Moyenne  | Unifier le pattern métier et les repositories                  | `src/lib/service/`…              | [ ]   |
 | 11  | Faible   | Ranger les types dans le domaine et supprimer les duplications | `src/lib/service/add-glose.ts`…  | [ ]   |
 | 12  | Faible   | Retirer les directives `'use server'` sans effet               | `src/actions/*.ts`…              | [ x ] |
-| 13  | Faible   | Mettre à jour la documentation                                 | `CLAUDE.md`…                     | [ ]   |
+| 13  | Faible   | Mettre à jour la documentation                                 | `CLAUDE.md`…                     | [ x ] |
 | 14  | Faible   | Écrire de vrais tests e2e                                      | `integration-tests/`…            | [ ]   |
 | 15  | Faible   | Nettoyer les dépendances et fichiers inutiles                  | `package.json`…                  | [ x ] |
 
@@ -141,7 +141,7 @@ Les modifications sont classées de la plus critique à la moins critique :
 
 **Problème :** `CLAUDE.md` cite `npm run create:database` (n'existe plus) et des commandes knex (non installé) ; l'ADR 001 indique `infra/database/seeds/migrations.sql` au lieu de `scripts/`.
 
-**Fichiers :** `CLAUDE.md`, ``
+**Fichiers :** `CLAUDE.md`, `README.md`, `documentation/adr/001-dockerfile-for-database-initialization.md`
 
 **Modification :** Aligner les commandes et les chemins sur l'état réel du projet.
 
@@ -151,7 +151,7 @@ Les modifications sont classées de la plus critique à la moins critique :
 
 **Fichiers :** `integration-tests/`, `__tests__/src/lib/service/create-glose.test.ts`
 
-**Modification :** Remplacer les exemples par un parcours ajout/filtre de glose et ajout/suppression de personne ; renommer le test en `add-glose.test.ts`.
+**Modification :** Remplacer les exemples par un parcours ajout/filtre de glose et ajout/suppression de personne ; renommer le test en `add-glose.test.ts` (fait). Un premier parcours, sur la page des flux, est planifié dans la PR #136.
 
 #### 15. Nettoyer les dépendances et fichiers inutiles
 

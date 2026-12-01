@@ -328,5 +328,31 @@
             "year_of_birth": null,
             "tags": "Testing, Security, Reliability"
         }
+    ],
+    "feeds": [
+        {
+            "url": "https://www.wheresyoured.at/rss/"
+        },
+        {
+            "url": "https://martinfowler.com/feed.atom"
+        },
+        {
+            "url": "https://abailly.github.io/atom.xml"
+        },
+        {
+            "url": "https://blog.octo.com/feed"
+        },
+        {
+            "url": "https://www.arolla.fr/actualites/feed/"
+        },
+        {
+            "url": "https://touilleur-express.fr/feed"
+        },
+        {
+            "url": "https://christophethibaut.com/feed"
+        },
+        {
+            "url": "https://www.craftletter.fr/feeds/all.rss.xml"
+        }
     ]
 }

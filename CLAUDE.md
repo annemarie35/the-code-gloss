@@ -53,7 +53,7 @@ direnv allow
 
 ```bash
 npm run start:database        # starts Docker PostgreSQL container
-npm run create:database       # creates the gloses table
+npm run database:migrations   # creates the tables (infra/database/scripts/migrations.sql)
 npm run seed:database:pg      # seeds with SQL
 # or
 npm run seed:database:ts      # seeds with TypeScript script
@@ -98,15 +98,13 @@ npm run type-check  # TypeScript type check
 
 Pre-commit hooks run `format` and `lint:fix` automatically on staged files.
 
-## Database Migrations (knex)
+## Database Migrations
 
-```bash
-npx knex migrate:make migration_name   # create migration
-npx knex migrate:latest                # run migrations
-npx knex migrate:rollback              # rollback last migration
-npx knex seed:make add_gloses          # create seed file
-npx knex seed:run                      # run seeds
-```
+No migration tool: the whole schema lives in `infra/database/scripts/migrations.sql` (`CREATE TABLE IF NOT EXISTS` plus `ALTER TABLE` statements), so it can run again on an existing database.
+
+- Change the schema by editing `migrations.sql`, keeping each statement safe to run twice
+- Apply it to an existing database with `npm run database:migrations`. A brand-new container runs it on its first start (see ADR 001); `docker compose up -d --build` alone does not re-run it on a database that already has data
+- Seeds live in `infra/database/seeds/` (`seeds.json` for `seed:database:ts`, `gloses_seeds.sql` for `seed:database:pg`)
 
 ## Key Conventions
 
