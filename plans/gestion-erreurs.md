@@ -1,4 +1,4 @@
-# Plan — Une gestion d'erreurs explicite (exceptions ou valeurs de retour)
+# Plan — Une gestion d'erreurs explicite dans la tranche feeds
 
 ## Contexte
 
@@ -11,89 +11,119 @@ La grille à appliquer distingue trois scénarios :
 
 Un cas fréquent n'est pas une exception. Un appel externe sans SLA renvoie une réponse typée.
 
-Aujourd'hui, code-gloss n'a pas de règle écrite :
-- `src/lib/http.ts` avale le statut HTTP et relance `' encore une erreur dans le catch de http client'` (issue #10). Les appelants ne distinguent ni un 400, ni un 409, ni une panne.
-- La tranche feeds lève des erreurs de domaine (`src/core/domain/feed/feed-errors.ts`). `src/adapters/api/feeds-controller.ts` et `answer` dans `src/adapters/mcp/create-mcp-server.ts` les rattrapent par `instanceof`. Un flux distant en panne, qui est un cas fréquent, voyage donc comme une exception depuis `src/infrastructure/rss/http-feed-reader.ts`.
-- `src/lib/service/add-glose.ts` contient un `//TODO throw`.
+**Périmètre** : uniquement la tranche feeds, la plus proche de l'architecture cible (`documentation/architecture-cible.md`). Les gloses, les personnes et `src/lib/` (dont `src/lib/http.ts` et l'issue #10) ne sont pas touchés. Ils suivront quand ils migreront.
+
+## État actuel de la tranche feeds
+
+Lu dans le code :
+
+| Fichier | Ce qu'il fait aujourd'hui |
+| --- | --- |
+| `src/core/domain/feed/feed-errors.ts` | 4 classes `extends Error` : `InvalidFeedSubscriptionError`, `FeedAlreadySubscribedError`, `FeedSubscriptionNotFoundError`, `FeedUnavailableError(url, reason)`. |
+| `src/core/domain/feed/FeedSubscription.ts` | `createFeedSubscription` lève `InvalidFeedSubscriptionError` avec 4 messages : URL vide, invalide, pas en http(s), plus de 500 caractères. |
+| `src/core/usecases/feeds/subscribe-to-feed.ts` | Lève `FeedAlreadySubscribedError` si `findByUrl` trouve l'URL. |
+| `src/core/usecases/feeds/read-feed.ts` | Lève `FeedSubscriptionNotFoundError`. Laisse remonter ce que lève `feedReader.read`. |
+| `src/core/usecases/feeds/unsubscribe-from-feed.ts` | Supprime sans vérifier : un id inconnu renvoie 200. |
+| `src/core/ports/feed-reader.ts` | Le contrat dit en commentaire « Throws FeedUnavailableError ». Rien ne le dit dans le type. |
+| `src/infrastructure/rss/http-feed-reader.ts` | En interne, lève `ReadError` (protocole, statut HTTP, type de contenu, taille, redirections) et `BlockedAddressError` (via `address-guard.ts`). Un seul `catch`, dans `read`, convertit tout en `FeedUnavailableError(url, reason)`. La frontière existe déjà. |
+| `src/infrastructure/postgres/pg-feed-subscription-repository.ts` | Traduit la violation d'unicité (`23505`, deux abonnements simultanés) en `FeedAlreadySubscribedError`, et relance le reste. |
+| `src/adapters/api/feeds-controller.ts` | Un `try/catch` par action, avec des `instanceof` qui donnent 400, 409, 404 ou 502. Les quatre `catch` génériques renvoient 500 **sans journaliser l'erreur**. `reason` reste côté serveur, volontairement, mais **n'est journalisée nulle part** : elle est perdue. Les erreurs de saisie de l'adaptateur (`Le champ url est obligatoire`, `Invalid id`) mélangent français et anglais. |
+| `src/adapters/mcp/create-mcp-server.ts` | `answer` fait des `instanceof` sur 2 erreurs et renvoie leur message. Le reste donne un message générique, et l'erreur part dans `console.error`. |
+| `src/client/api/feeds-api.ts` | Passe par `httpClient` de `src/lib/http.ts`, qui jette le statut et le corps de la réponse. Chaque fonction renvoie un message générique : le 409 et le 400 de l'API ne parviennent jamais à l'UI. |
+| `src/pages/feeds.tsx` | Recopie côté navigateur la détection de doublon, avec son propre texte `Flux déjà ajouté`, parce que l'API ne lui transmet pas le 409. Un 404 et un 502 deviennent tous les deux `Impossible de charger : <url>`. |
+| `documentation/architecture-cible.md` | Prescrit le modèle actuel : `throw new InvalidGloseError` dans l'entité, `instanceof` dans le controller. Il faut le mettre à jour, sinon il contredira l'ADR. |
 
 ## Ce que fait Pix
 
 Lu sur le commit [`bd8faa6`](https://github.com/1024pix/pix/blob/bd8faa6b4bf373aca8ea5511732c46d2e3d11573/api/src/shared/domain/errors.js) : `api/src/shared/domain/errors.js` et `api/src/shared/application/errors/`.
 
-**Côté domaine**, Pix utilise des exceptions partout :
-- un seul fichier partagé de 1 140 lignes définit 126 classes ;
-- presque toutes héritent de `DomainError(message, code, meta)` ;
-- `message` est un texte par défaut en français ;
-- `code` est un identifiant stable que le front et l'i18n peuvent lire sans analyser le texte (par exemple `ACCOUNT_WITH_EMAIL_ALREADY_EXISTS`, présent sur 22 classes) ;
-- `meta` porte des données de contexte.
-
-**La traduction en HTTP est centralisée hors du domaine.** Un hook Hapi `onPreResponse` appelle `HapiErrorMapper.handle` :
-1. une `BaseHttpError` est renvoyée telle quelle ;
-2. une `EntityValidationError` devient une 422 JSON:API, avec un `source.pointer` par attribut invalide et un message traduit ;
-3. une `DomainError` passe d'abord par un `ErrorMappingRegistry`, où chaque contexte enregistre son mapping par nom de classe, puis par `mapToHttpError`. Cette fonction contient une liste de classes par statut (404, 403, 409, 412, 400, 422, 401, 503) testée par `instanceof` ;
-4. une `DomainError` non mappée tombe sur `BaseHttpError`, soit un **400 par défaut** ;
-5. toute autre erreur est laissée à Hapi, qui répond 500.
-
-**Ce qu'on garde** :
-- un `code` stable sur chaque erreur, exposé dans la réponse, pour que le client et le serveur MCP décident sans lire le message ;
-- un mapping erreur → statut écrit à un seul endroit, dans les adaptateurs, et non dans chaque controller ;
-- un message par défaut en français porté par l'erreur ;
-- une distinction claire entre erreurs de validation, refus métier et erreurs inattendues.
-
-**Ce qu'on ne reprend pas** :
-- **les exceptions pour les cas alternatifs** : on garde le `Result` décidé plus bas. En TypeScript, il rend les erreurs visibles dans la signature ;
-- **le mapping par nom de classe et listes d'`instanceof`** : une erreur oubliée dans les listes devient un 400 sans que rien ne le signale. Chez nous, une table typée `Record<kind, status>` fait échouer la compilation si un `kind` n'est pas mappé ;
-- **le fichier d'erreurs unique** : chaque tranche garde son fichier, comme `feed-errors.ts` ;
-- **les méthodes de présentation dans une erreur de domaine** (`AssessmentEndedError.getErrorMessage()` renvoie un corps de réponse) : c'est une fuite de la présentation dans le domaine ;
-- **l'i18n et le format JSON:API** : hors périmètre.
+- **Domaine** : des exceptions partout. Un fichier partagé de 1 140 lignes définit 126 classes qui héritent presque toutes de `DomainError(message, code, meta)`. `code` est un identifiant stable, comme `ACCOUNT_WITH_EMAIL_ALREADY_EXISTS`.
+- **Traduction en HTTP centralisée hors du domaine** : un hook Hapi `onPreResponse` appelle `HapiErrorMapper`. Celui-ci consulte un registre par contexte (par nom de classe), puis `mapToHttpError` et ses listes d'`instanceof` par statut. Une `DomainError` non mappée devient un **400 par défaut**, et toute autre erreur un 500.
+- **On garde** : le `code` stable exposé au client, la traduction en statut écrite à un seul endroit, le message par défaut en français.
+- **On ne reprend pas** : les exceptions pour les cas alternatifs, les listes d'`instanceof`, le 400 silencieux, le fichier unique, et les erreurs de domaine qui construisent leur propre réponse HTTP (`AssessmentEndedError.getErrorMessage()`).
 
 ## Décisions
 
-- **Approche hybride.** Les erreurs sont des valeurs (`Result`) aux frontières externes et pour les cas alternatifs. Les exceptions sont réservées à l'exceptionnel : base indisponible, invariant cassé, bug.
+- **Approche hybride.** Les erreurs sont des valeurs (`Result`) aux frontières externes et pour les cas alternatifs. Les exceptions sont réservées à l'exceptionnel : base indisponible, erreur SQL inattendue, bug.
 - **Le domaine ne connaît pas HTTP.** Seuls les adaptateurs (controller, serveur MCP) traduisent une erreur en statut ou en message.
 - **Chaque erreur porte un `code` stable** (`kind`) et un message par défaut en français. L'API renvoie `{ error: message, code }`, et le client décide sur `code`, jamais sur le texte.
-- **Le mapping erreur → statut est une table unique et exhaustive**, vérifiée par le compilateur, et non un `switch` par controller ni des listes d'`instanceof` comme chez Pix.
-- **Une erreur exceptionnelle n'expose jamais son message** : 500 générique, détail dans les logs.
+- **La table erreur → statut est unique et exhaustive**, vérifiée par le compilateur.
+- **L'exceptionnel est toujours journalisé** dans les adaptateurs, et n'expose jamais son message. `reason` d'un flux indisponible est journalisée aussi, sans être renvoyée au client.
+- **À l'intérieur d'un adaptateur, une exception locale reste permise** si elle est convertie à la frontière. `http-feed-reader.ts` garde donc `ReadError` en interne : seul `read` change de forme.
 - **Pas de dépendance** : on écrit `Result` nous-mêmes (une dizaine de lignes) plutôt qu'ajouter `neverthrow`.
-- **Périmètre** : la tranche feeds (architecture cible) et le client HTTP. Les gloses et les personnes ne migrent pas, `src/lib/http.ts` reçoit seulement une correction minimale.
 
-## Classement des erreurs existantes
+## Classement des erreurs de la tranche
 
-| Cas | Catégorie | Forme | HTTP |
-| --- | --- | --- | --- |
-| URL de flux vide, invalide, pas en http(s), trop longue | alternatif (saisie) | `Result` | 400 |
-| Flux déjà suivi | alternatif | `Result` | 409 |
-| Abonnement introuvable | alternatif | `Result` | 404 |
-| Flux distant en panne, trop gros, mauvais type, adresse bloquée | alternatif (externe sans SLA) | `Result` | 502 |
-| Réponse non-2xx reçue par le client HTTP | alternatif | `Result` qui garde le statut | — |
-| Base indisponible, erreur SQL inattendue, bug | exceptionnel | exception | 500 |
+| Cas | Où il naît | Catégorie | `kind` | HTTP |
+| --- | --- | --- | --- | --- |
+| URL vide, invalide, pas en http(s), plus de 500 caractères | `createFeedSubscription` | alternatif (saisie) | `invalid-url` | 400 |
+| Flux déjà suivi, par `findByUrl` ou par la contrainte `UNIQUE` | use case, repository | alternatif | `already-subscribed` | 409 |
+| Abonnement introuvable à la lecture | `readFeed` | alternatif | `not-found` | 404 |
+| Flux distant en panne, délai dépassé, statut non-2xx, mauvais type, trop gros, trop de redirections, adresse bloquée | `http-feed-reader.ts` | alternatif (externe sans SLA) | `unavailable` | 502 |
+| Corps de requête sans `url`, id non numérique | controller | alternatif (saisie, adaptateur) | `invalid-request` | 400 |
+| Désabonnement d'un id inconnu | `unsubscribeFromFeed` | à trancher dans l'ADR : on garde 200 (suppression idempotente) ou on passe à 404 | — | 200 ou 404 |
+| Base indisponible, erreur SQL autre que `23505`, bug | partout | exceptionnel | — | 500 générique et log |
 
 ## Étapes (TDD : test rouge → code → vert)
 
-- [x] 0. **Second brain** : deux fiches dans `30-sources`, la note atomique `nominal-alternatif-exceptionnel`, les liens dans les areas architecture et leadership, la note hebdo `2026-W49`, et les personnes, livres et papiers ajoutés dans `documentation/ressources.md`.
+- [x] 0. **Second brain** : deux fiches dans `30-sources`, la note atomique `nominal-alternatif-exceptionnel`, les liens dans les areas architecture et leadership, la note hebdo `2026-W49`, et les références dans `documentation/ressources.md`.
 - [ ] 1. **ADR 003** `documentation/adr/003-error-handling-result-vs-exceptions.md`, au format des ADR 001 et 002 :
-    - contexte : les deux articles et l'état actuel ;
-    - décision : le tableau de classement ci-dessus et les règles ;
-    - options écartées : les exceptions avec mapping central à la Pix (section « Ce que fait Pix »), et `Result` partout ;
-    - conséquences, et quand revoir la décision (par exemple si les gloses migrent, ou si un cas classé alternatif devient rare).
-- [ ] 2. **Type `Result`** `src/core/shared/result.ts` : `type Result<T, E> = { ok: true; value: T } | { ok: false; error: E }`, avec les helpers `ok()` et `err()`. Test `__tests__/src/core/shared/result.test.ts`.
-- [ ] 3. **Erreurs de domaine comme valeurs** dans `src/core/domain/feed/feed-errors.ts` : une union discriminée par `kind` (`invalid-url`, `already-subscribed`, `not-found`, `unavailable`) qui remplace les classes `extends Error` pour les cas alternatifs. Chaque variante porte un `message` par défaut en français, comme les `DomainError` de Pix, et ses données utiles (`url`, `id`, `reason`) à la place du `meta` de Pix. On ajoute une fabrique par variante (`feedNotFound(id)`, …) pour ne pas réécrire les messages.
-- [ ] 4. **Entité** `createFeedSubscription` (`src/core/domain/feed/FeedSubscription.ts`) renvoie `Result<FeedSubscription, InvalidUrl>`. Mettre à jour le seed `infra/database/seeds/create_gloses_and_seeds.ts` : il échoue sur `err` en citant l'URL.
-- [ ] 5. **Port et lecteur RSS** : `FeedReader.read(url)` (`src/core/ports/feed-reader.ts`) renvoie `Promise<Result<string, FeedUnavailable>>`. `src/infrastructure/rss/http-feed-reader.ts` renvoie `err(...)` au lieu de lever `ReadError`, `BlockedAddressError` ou `FeedUnavailableError`.
-- [ ] 6. **Repository** `src/infrastructure/postgres/pg-feed-subscription-repository.ts` : la violation d'unicité devient `err({ kind: 'already-subscribed' })`. Les autres erreurs SQL restent levées, car elles sont exceptionnelles. Test avec `npm run test:db`.
-- [ ] 7. **Use cases** `src/core/usecases/feeds/read-feed.ts` et `subscribe-to-feed.ts` renvoient un `Result`. Ils sont testés avec les faux en mémoire existants.
-- [ ] 8. **Table de mapping** `src/adapters/api/feed-error-status.ts`, l'équivalent typé de `mapToHttpError` chez Pix : `const feedErrorStatus = { 'invalid-url': 400, 'already-subscribed': 409, 'not-found': 404, 'unavailable': 502 } satisfies Record<FeedError['kind'], number>`. Ajouter un `kind` sans le mapper fait échouer `npm run type-check`. Le test vérifie chaque ligne.
-- [ ] 9. **Adaptateurs** :
-    - `src/adapters/api/feeds-controller.ts` : sur `err`, le statut vient de la table et le corps est `{ error: message, code: kind }`. Le `try/catch` ne garde que l'exceptionnel : 500 générique et log, comme le 500 que Hapi renvoie chez Pix ;
-    - `src/adapters/mcp/create-mcp-server.ts` : `answer` lit le `Result` au lieu de faire des `instanceof`. Le message des cas alternatifs reste lisible par l'agent, l'exceptionnel reste générique.
-- [ ] 10. **Client HTTP** `src/client/api/http-client.ts` (nouveau) : renvoie `Result<T, HttpError>`, avec `HttpError = { kind: 'http'; status; code?; message } | { kind: 'network' }`. Il lit le `{ error, code }` renvoyé par l'API. `src/client/api/feeds-api.ts` l'utilise et remonte le vrai message à la page `/feeds`, par exemple « flux déjà suivi ». Le client décide sur `code`, pas sur le texte.
-- [ ] 11. **Correction minimale** de `src/lib/http.ts` (gloses, people), sans migration : l'erreur relancée garde le statut et le message de l'API, et le texte « encore une erreur dans le catch » disparaît. Fermer l'issue #10 si ça suffit.
-- [ ] 12. **Sensor** : règle ESLint `no-restricted-syntax` qui interdit `throw` dans `src/core/usecases/**`, avec un message qui renvoie à l'ADR 003. Pix a une règle de lint du même genre, qui réserve les erreurs de domaine aux use cases.
-- [ ] 13. `npm run type-check`, `npm run lint`, `npm run test`, `npm run test:db`
-- [ ] 14. **Vérification de bout en bout** (`/verify`) :
-    - sur `/feeds`, s'abonner deux fois à la même URL affiche le message 409 de l'API, avec `code: 'already-subscribed'` dans la réponse, et une URL invalide donne un 400 lisible ;
-    - un flux injoignable donne un 502 avec un message, pas un 500 ;
-    - `curl -H 'Origin: http://localhost:3000' -H 'Content-Type: text/plain' -X POST http://localhost:3000/api/feeds -d '{"url":"ftp://x"}'` répond 400 ;
+    - contexte : les deux articles et le tableau « État actuel » ;
+    - décision : le tableau de classement et les règles, y compris le choix pour le désabonnement d'un id inconnu ;
+    - options écartées : les exceptions avec traduction centrale à la Pix, et `Result` partout, y compris pour l'exceptionnel ;
+    - quand revoir la décision : à la migration des gloses, ou si un cas classé alternatif devient rare.
+
+    Dans le même commit, mettre à jour les exemples d'erreurs de `documentation/architecture-cible.md` (entité, use case, controller) pour qu'ils suivent l'ADR.
+- [ ] 2. **Type `Result`** `src/core/shared/result.ts` : `type Result<T, E> = { ok: true; value: T } | { ok: false; error: E }`, avec les helpers `ok()` et `err()`. Test : `__tests__/src/core/shared/result.test.ts`.
+- [ ] 3. **Erreurs comme valeurs** dans `src/core/domain/feed/feed-errors.ts` :
+    - une union `FeedError` discriminée par `kind` (`invalid-url`, `already-subscribed`, `not-found`, `unavailable`) remplace les 4 classes ;
+    - une fabrique par variante (`invalidUrl(message)`, `alreadySubscribed(url)`, `feedNotFound(id)`, `feedUnavailable(url, reason)`) garde les messages français actuels ;
+    - adapter `__tests__/src/core/domain/feed/feed-errors.test.ts`.
+- [ ] 4. **Entité** : `createFeedSubscription` renvoie `Result<FeedSubscription, InvalidUrl>` et garde ses 4 messages. Mettre à jour son seul appelant hors tranche, `infra/database/seeds/create_gloses_and_seeds.ts` : le seed échoue sur `err` en citant l'URL.
+- [ ] 5. **Port et lecteur RSS** :
+    - `FeedReader.read(url)` renvoie `Promise<Result<string, FeedUnavailable>>`, et le commentaire « Throws » disparaît ;
+    - dans `http-feed-reader.ts`, seul le `catch` de `read` change : il renvoie `err(feedUnavailable(url, reason))` au lieu de lever. `ReadError` et `BlockedAddressError` restent internes ;
+    - mettre à jour `__tests__/fakes/fake-feed-reader.ts`, `__tests__/src/core/ports/feed-reader.test.ts` et `__tests__/src/infrastructure/rss/http-feed-reader.test.ts`.
+- [ ] 6. **Repository** : `save` renvoie `Promise<Result<PersistedFeedSubscription, AlreadySubscribed>>`. La violation `23505` devient `err(alreadySubscribed(url))`, et le reste est relancé, car c'est exceptionnel. Mettre à jour le port, `__tests__/fakes/in-memory-feed-subscription-repository.ts`, puis vérifier avec `npm run test:db`.
+- [ ] 7. **Use cases** :
+    - `subscribeToFeed` renvoie `Result<PersistedFeedSubscription, InvalidUrl | AlreadySubscribed>` ;
+    - `readFeed` renvoie `Result<Feed, NotFound | FeedUnavailable>` ;
+    - `unsubscribeFromFeed` suit le choix de l'ADR ;
+    - `listFeedSubscriptions` ne change pas, puisqu'il n'a que de l'exceptionnel.
+
+    Tests avec les faux en mémoire existants.
+- [ ] 8. **Table de statuts** `src/adapters/api/feed-error-status.ts` :
+
+    ```ts
+    const feedErrorStatus = { 'invalid-url': 400, 'already-subscribed': 409, 'not-found': 404, unavailable: 502 } satisfies Record<FeedError['kind'], number>
+    ```
+
+    Un `kind` ajouté sans statut fait échouer `npm run type-check`. Test ligne par ligne.
+- [ ] 9. **Controller** `src/adapters/api/feeds-controller.ts` :
+    - sur `err`, le statut vient de la table et le corps est `{ error: message, code: kind }` ;
+    - sur `unavailable`, `reason` est journalisée côté serveur ;
+    - les erreurs de saisie de l'adaptateur renvoient `{ error, code: 'invalid-request' }` en français ;
+    - un seul helper journalise l'exceptionnel et renvoie le 500 générique, au lieu des quatre `catch` muets.
+
+    Mettre à jour `__tests__/src/adapters/api/feeds-controller.test.ts` et les tests des routes (`__tests__/src/api/feeds.test.ts`, `__tests__/src/api/feeds/[id]/items.test.ts`).
+- [ ] 10. **Serveur MCP** : dans `src/adapters/mcp/create-mcp-server.ts`, `answer` lit le `Result` au lieu de faire des `instanceof`. Le message d'un cas alternatif reste lisible par l'agent, l'exceptionnel reste générique et part dans les logs (stderr). Mettre à jour `__tests__/src/adapters/mcp/create-mcp-server.test.ts`.
+- [ ] 11. **Client HTTP de la cible** `src/client/api/http-client.ts` (nouveau, avec son test) :
+    - il renvoie `Result<T, HttpError>`, avec `HttpError = { kind: 'http'; status; code?; message } | { kind: 'network' }`, et lit le `{ error, code }` de l'API ;
+    - `src/client/api/feeds-api.ts` l'utilise à la place de `src/lib/http.ts`, que les gloses et les personnes gardent ;
+    - chaque fonction remonte le message de l'API.
+- [ ] 12. **Page** `src/pages/feeds.tsx` :
+    - afficher le message renvoyé par l'API ;
+    - garder la détection de doublon côté navigateur, qui évite un aller-retour, mais lui faire réutiliser le message du domaine au lieu de recopier « Flux déjà ajouté » ;
+    - distinguer « flux introuvable » (404) de « flux injoignable » (502).
+
+    Mettre à jour `__tests__/src/pages/feeds.test.tsx`.
+- [ ] 13. **Sensor** : une règle ESLint `no-restricted-syntax` interdit `throw` dans `src/core/usecases/feeds/**` et `src/core/domain/feed/**`, avec un message qui renvoie à l'ADR 003. On l'étendra aux autres tranches quand elles migreront.
+- [ ] 14. `npm run type-check`, `npm run lint`, `npm run test`, `npm run test:db`
+- [ ] 15. **Vérification de bout en bout** (`/verify`) :
+    - sur `/feeds`, une URL invalide affiche le message 400 de l'API ;
+    - un doublon envoyé directement à l'API (`curl`) répond 409 avec `code: 'already-subscribed'` ;
+    - un flux injoignable affiche « injoignable », et non un 500, et sa `reason` apparaît dans les logs du serveur ;
+    - `curl -H 'Origin: http://localhost:3000' -H 'Content-Type: text/plain' -X POST http://localhost:3000/api/feeds -d '{"url":"ftp://x"}'` répond 400 avec `code: 'invalid-url'` ;
     - l'outil MCP `read_feed` sur un id inconnu, puis sur un flux injoignable, renvoie un message lisible avec `isError: true`.
 
 ## Suivi
