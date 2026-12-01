@@ -4,6 +4,7 @@ import { getFeedItems, listFeedSubscriptions, subscribeToFeed, unsubscribeFromFe
 import type { FeedSubscriptionDto } from '@/src/adapters/presenters/feed-subscription-presenter'
 import { Feed, FeedItem } from '@/src/core/domain/models/Feed'
 import { normalizeFeedUrl } from '@/src/core/domain/feed/FeedSubscription'
+import { feedAlreadySubscribed } from '@/src/core/domain/feed/feed-errors'
 
 type LoadedFeed = Feed & { url: string }
 
@@ -27,10 +28,10 @@ export default function FeedsPage() {
     }, [])
 
     async function loadFeed({ id, url }: FeedSubscriptionDto) {
-        const { feed, error } = await getFeedItems(id)
+        const { feed, error, code } = await getFeedItems(id)
 
         if (error || !feed) {
-            setError(`Impossible de charger : ${url}`)
+            setError(feedLoadError(url, code))
             return
         }
         setFeeds((prev) => {
@@ -46,7 +47,7 @@ export default function FeedsPage() {
         const url = normalizeFeedUrl(rawUrl)
         setError('')
         if (subscriptions.some((s) => s.url === url)) {
-            setError(`Flux déjà ajouté : ${url}`)
+            setError(feedAlreadySubscribed(url).message)
             return
         }
         const { subscription, error } = await subscribeToFeed(url)
@@ -155,4 +156,11 @@ export default function FeedsPage() {
             </PageLayout>
         </div>
     )
+}
+
+// The page names the feed by its url, which the user knows, rather than the id of the API message
+const feedLoadError = (url: string, code?: string) => {
+    if (code === 'not-found') return `Flux introuvable : ${url}`
+    if (code === 'unavailable') return `Flux injoignable : ${url}`
+    return `Impossible de charger : ${url}`
 }

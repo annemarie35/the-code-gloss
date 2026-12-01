@@ -291,6 +291,30 @@ describe('Feeds page', () => {
             expect(await screen.findByText(`Impossible de charger : ${FEED_A_URL}`)).toBeInTheDocument()
         })
 
+        it.each([
+            ['not-found', `Flux introuvable : ${FEED_A_URL}`],
+            ['unavailable', `Flux injoignable : ${FEED_A_URL}`]
+        ])('should tell from the %s code why the feed cannot be loaded', async (code, message) => {
+            getFeedItemsMock.mockResolvedValue({ feed: null, error: 'message of the api', code })
+            render(<FeedsPage />)
+
+            await addFeed(FEED_A_URL)
+
+            expect(await screen.findByText(message)).toBeInTheDocument()
+        })
+
+        it('should display the message of the api when the feed cannot be saved', async () => {
+            subscribeToFeedMock.mockResolvedValue({
+                subscription: null,
+                error: 'Seules les URLs http et https sont acceptées'
+            })
+            render(<FeedsPage />)
+
+            await addFeed('ftp://example.com/feed.xml')
+
+            expect(await screen.findByText('Seules les URLs http et https sont acceptées')).toBeInTheDocument()
+        })
+
         it('should display an error when no feed is returned', async () => {
             getFeedItemsMock.mockResolvedValue({ feed: null, error: null })
             render(<FeedsPage />)
