@@ -85,7 +85,7 @@ Lu sur le commit [`bd8faa6`](https://github.com/1024pix/pix/blob/bd8faa6b4bf373a
     **Transition** : les 4 classes restent pour l'instant, car 7 fichiers source et 9 fichiers de test les importent encore. Les supprimer maintenant casserait la compilation avant les étapes 4 à 10. Elles reprennent les messages des fabriques, pour que chaque texte ne soit écrit qu'une fois. Chaque étape retire les classes dont elle migre le dernier utilisateur, et l'étape 10 supprime les dernières.
 
 - [x] 4. **Entité** : `createFeedSubscription` renvoie `Result<FeedSubscription, FeedInvalidUrl>` et garde ses 4 messages. Mettre à jour son seul appelant hors tranche, `infra/database/seeds/create_gloses_and_seeds.ts` : le seed échoue sur `err` en citant l'URL.
-- [ ] 5. **Port et lecteur RSS** :
+- [x] 5. **Port et lecteur RSS** :
     - `FeedReader.read(url)` renvoie `Promise<Result<string, FeedUnavailable>>`, et le commentaire « Throws » disparaît ;
     - dans `http-feed-reader.ts`, seul le `catch` de `read` change : il renvoie `err(feedUnavailable(url, reason))` au lieu de lever. `ReadError` et `BlockedAddressError` restent internes ;
     - mettre à jour `__tests__/fakes/fake-feed-reader.ts`, `__tests__/src/core/ports/feed-reader.test.ts` et `__tests__/src/infrastructure/rss/http-feed-reader.test.ts`.

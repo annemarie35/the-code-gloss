@@ -37,6 +37,6 @@ describe('readFeed', () => {
             feedReader: fakeFeedReader({})
         })
 
-        await expect(read(3)).rejects.toBeInstanceOf(FeedUnavailableError)
+        await expect(read(3)).rejects.toThrow(new FeedUnavailableError(subscription.url, 'inconnu du faux lecteur'))
     })
 })

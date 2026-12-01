@@ -16,7 +16,8 @@ export default defineConfig({
             '__tests__/src/infrastructure/postgres/**',
             '__tests__/src/mcp/**/*.process.test.ts',
             '.agents/**',
-            '.claude/**'
+            '.claude/**',
+            '.stryker-tmp/**'
         ],
         environment: 'jsdom',
         setupFiles: ['setup-tests.ts']
