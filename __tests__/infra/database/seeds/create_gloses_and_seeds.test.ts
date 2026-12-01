@@ -207,6 +207,28 @@ describe('CreateAndSeedDatabase', () => {
                 ])
             })
 
+            it('should fail on an invalid feed url, naming the url, before inserting it', async () => {
+                vi.spyOn(console, 'error').mockImplementation(() => {})
+                const invalidFeedMock = vi.fn().mockReturnValue({
+                    gloses: [],
+                    people: [],
+                    feeds: [{ url: 'ftp://example.com/feed.xml' }]
+                })
+
+                await expect(
+                    createAndSeedDatabase({
+                        dataFilePath: 'path-to/file-to-import',
+                        importingFileFunction: invalidFeedMock,
+                        poolDb: queryMock,
+                        closePool: closePoolMock
+                    })
+                ).rejects.toThrow(
+                    'Flux de seed invalide (ftp://example.com/feed.xml) : Seules les URLs http et https sont acceptées'
+                )
+                expect(queryMock).not.toHaveBeenCalled()
+                expect(closePoolMock).toHaveBeenCalledTimes(1)
+            })
+
             it('should only insert gloses when there is no people and no feeds', async () => {
                 const glosesOnlyMock = vi.fn().mockReturnValue({
                     gloses: [{ description: 'Invented by Eric Evans in 2003', tags: 'DDD', title: 'DDD', themes: [] }],

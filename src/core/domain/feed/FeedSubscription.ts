@@ -1,4 +1,5 @@
-import { InvalidFeedSubscriptionError } from './feed-errors'
+import { feedInvalidUrl, FeedInvalidUrl } from './feed-errors'
+import { err, ok, Result } from '@/src/core/shared/result'
 
 export type FeedSubscription = {
     id?: number
@@ -20,24 +21,24 @@ export const normalizeFeedUrl = (rawUrl: string): string => {
     }
 }
 
-export const createFeedSubscription = (rawUrl: string, now: Date): FeedSubscription => {
+export const createFeedSubscription = (rawUrl: string, now: Date): Result<FeedSubscription, FeedInvalidUrl> => {
     const trimmed = rawUrl.trim()
-    if (!trimmed) throw new InvalidFeedSubscriptionError("L'URL du flux est obligatoire")
+    if (!trimmed) return err(feedInvalidUrl("L'URL du flux est obligatoire"))
 
     let parsed: URL
     try {
         parsed = new URL(trimmed)
     } catch {
-        throw new InvalidFeedSubscriptionError(`URL de flux invalide : ${trimmed}`)
+        return err(feedInvalidUrl(`URL de flux invalide : ${trimmed}`))
     }
     if (!ALLOWED_PROTOCOLS.includes(parsed.protocol)) {
-        throw new InvalidFeedSubscriptionError('Seules les URLs http et https sont acceptées')
+        return err(feedInvalidUrl('Seules les URLs http et https sont acceptées'))
     }
 
     const url = parsed.href
     if (url.length > MAX_URL_LENGTH) {
-        throw new InvalidFeedSubscriptionError(`L'URL du flux ne doit pas dépasser ${MAX_URL_LENGTH} caractères`)
+        return err(feedInvalidUrl(`L'URL du flux ne doit pas dépasser ${MAX_URL_LENGTH} caractères`))
     }
 
-    return { url, createdAt: now }
+    return ok({ url, createdAt: now })
 }
