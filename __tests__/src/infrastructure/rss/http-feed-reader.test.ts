@@ -4,7 +4,8 @@ import http, { type IncomingMessage, type ServerResponse } from 'http'
 import type { AddressInfo } from 'net'
 import type { LookupAddress, LookupOptions } from 'dns'
 import { httpFeedReader } from '@/src/infrastructure/rss/http-feed-reader'
-import { FeedUnavailableError } from '@/src/core/domain/feed/feed-errors'
+import { FeedUnavailable } from '@/src/core/domain/feed/feed-errors'
+import { ok, Result } from '@/src/core/shared/result'
 
 const RSS = '<rss><channel><title>Blog</title></channel></rss>'
 
@@ -34,13 +35,12 @@ const reader = (options: Parameters<typeof httpFeedReader>[0] = {}) =>
     httpFeedReader({ lookup: fakeDns(dns), isAllowedAddress: onlyTestServer, ...options })
 const blogUrl = (path: string) => `http://blog.test:${port}${path}`
 
-const readError = async (promise: Promise<string>): Promise<FeedUnavailableError> => {
-    const error = await promise.then(
-        () => null,
-        (e: unknown) => e
-    )
-    expect(error).toBeInstanceOf(FeedUnavailableError)
-    return error as FeedUnavailableError
+// The reader never rejects: a feed that cannot be read comes back as an error value
+const readError = async (promise: Promise<Result<string, FeedUnavailable>>): Promise<FeedUnavailable> => {
+    const result = await promise
+    if (result.ok) throw new Error(`expected an error, got a document: ${result.value}`)
+    expect(result.error.kind).toBe('unavailable')
+    return result.error
 }
 
 beforeAll(async () => {
@@ -78,7 +78,7 @@ describe('httpFeedReader', () => {
         it('should return the document of a public feed', async () => {
             routes['/rss'] = xml(RSS)
 
-            expect(await reader().read(blogUrl('/rss'))).toBe(RSS)
+            expect(await reader().read(blogUrl('/rss'))).toEqual(ok(RSS))
         })
 
         it.each([['text/xml'], ['application/xml'], ['application/atom+xml'], ['application/rss+xml']])(
@@ -86,7 +86,7 @@ describe('httpFeedReader', () => {
             async (contentType) => {
                 routes['/rss'] = xml(RSS, contentType)
 
-                expect(await reader().read(blogUrl('/rss'))).toBe(RSS)
+                expect(await reader().read(blogUrl('/rss'))).toEqual(ok(RSS))
             }
         )
 
@@ -170,7 +170,7 @@ describe('httpFeedReader', () => {
             routes['/middle'] = redirect(blogUrl('/rss'), 307)
             routes['/rss'] = xml(RSS)
 
-            expect(await reader().read(blogUrl('/old'))).toBe(RSS)
+            expect(await reader().read(blogUrl('/old'))).toEqual(ok(RSS))
             expect(hits).toEqual(['/old', '/middle', '/rss'])
         })
 
@@ -249,7 +249,7 @@ describe('httpFeedReader', () => {
         it('should accept a body of exactly the limit', async () => {
             routes['/exact'] = xml('a'.repeat(1_000), 'text/xml')
 
-            expect(await reader({ maxBytes: 1_000 }).read(blogUrl('/exact'))).toHaveLength(1_000)
+            expect(await reader({ maxBytes: 1_000 }).read(blogUrl('/exact'))).toEqual(ok('a'.repeat(1_000)))
         })
     })
 })

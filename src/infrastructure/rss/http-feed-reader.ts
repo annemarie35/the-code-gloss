@@ -2,7 +2,8 @@ import http, { type IncomingMessage } from 'http'
 import https from 'https'
 import { isIP } from 'net'
 import { FeedReader } from '@/src/core/ports/feed-reader'
-import { FeedUnavailableError } from '@/src/core/domain/feed/feed-errors'
+import { feedUnavailable } from '@/src/core/domain/feed/feed-errors'
+import { err, ok } from '@/src/core/shared/result'
 import { BlockedAddressError, guardedLookup, isPublicAddress } from '@/src/infrastructure/rss/address-guard'
 
 type Options = {
@@ -104,10 +105,10 @@ export const httpFeedReader = ({
         async read(url) {
             const signal = AbortSignal.timeout(timeoutMs)
             try {
-                return await fetchFeed(url, signal)
+                return ok(await fetchFeed(url, signal))
             } catch (error) {
-                if (signal.aborted) throw new FeedUnavailableError(url, `délai dépassé (${timeoutMs} ms)`)
-                throw new FeedUnavailableError(url, error instanceof Error ? error.message : String(error))
+                if (signal.aborted) return err(feedUnavailable(url, `délai dépassé (${timeoutMs} ms)`))
+                return err(feedUnavailable(url, error instanceof Error ? error.message : String(error)))
             }
         }
     }

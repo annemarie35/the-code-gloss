@@ -37,6 +37,12 @@ describe('readFeed', () => {
             feedReader: fakeFeedReader({})
         })
 
-        await expect(read(3)).rejects.toBeInstanceOf(FeedUnavailableError)
+        const error = await read(3).catch((e: unknown) => e)
+
+        expect(error).toBeInstanceOf(FeedUnavailableError)
+        expect(error).toMatchObject({
+            message: `Flux inaccessible : ${subscription.url}`,
+            reason: 'inconnu du faux lecteur'
+        })
     })
 })
