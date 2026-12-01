@@ -13,10 +13,13 @@ tags: [architecture]
 - [[server-action-vs-controller]]
 - [[rate-limiting-fixed-window]]
 - [[agent-harness-guides-and-sensors]]
+- [[nominal-alternatif-exceptionnel]]
 
 ## Sources
 
 - [[ce-qui-rend-un-changement-couteux]]
+- [[considered-harmful-octo]]
+- [[exceptions-retour-du-goto-octo]]
 
 ## Questions ouvertes
 
