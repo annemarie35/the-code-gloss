@@ -3,6 +3,7 @@ import type { Seeds } from '../../import_json_file.ts'
 import { pgConnectionPool, query } from '../connectionPool.ts'
 import type { PgPoolQuery } from '../connectionPool.ts'
 import INSERT_GLOSE, { INSERT_PERSON, SEED_FEED_SUBSCRIPTION } from '../sql_queries.ts'
+import { createFeedSubscription } from '@/src/core/domain/feed/FeedSubscription.ts'
 
 export async function createAndSeedDatabase({
     dataFilePath,
@@ -30,7 +31,8 @@ export async function createAndSeedDatabase({
             ])
         }
         for (const feed of feeds) {
-            await poolDb(SEED_FEED_SUBSCRIPTION('public'), [feed.url, created_at])
+            const subscription = createFeedSubscription(feed.url, new Date(created_at))
+            await poolDb(SEED_FEED_SUBSCRIPTION('public'), [subscription.url, created_at])
         }
     } catch (error: unknown) {
         const message = error instanceof Error ? error.message : 'unknown error'

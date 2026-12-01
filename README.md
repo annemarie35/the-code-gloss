@@ -4,11 +4,15 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 The purpose is to practice React since I didn't work with it since October 2021.
 Also make some practice of [clean archigonale architecture](https://www.youtube.com/watch?v=QV-CHSmlOh8).
 
-Another purpose was added after, use Claude to make an opinion about it. Well, since I used it, I realized that I don't want to do code reviews anymore, even though I enjoy them.
+Another purpose was added after, use Claude Code to make an opinion about it. Well, since I used it, I realized that I don't want to do code reviews anymore, even though I enjoy them.
 
 Plus, I want to add more and more features. Looks like an addictive effect, don't you think ?
 
 Well, I am turning this project onto a good legacy project to practice making refactoring, improve architecture, and tests.
+
+Since I joined [Shodo Boost](https://shodo.io/) in November 2026, this project is a perfect playground to learn how to use Claude Code following an internal course about AI Engineering.
+
+![Code Gloss home page: the form to add a gloss, the theme filters and the first gloss cards](documentation/home-page.png)
 
 ## Why code gloss?
 
