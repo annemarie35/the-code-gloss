@@ -3,12 +3,13 @@ import { Paragraph } from '@/src/components/ui/paragraph'
 import PageLayout from '@/src/pages/pageLayout'
 
 const textsToDisplay: string[] = [
-    'Je prends beaucoup de notes en travaillant, parfois un lien, un mot, une notion, une citation liés à ma pratique quotidienne de développeuse.',
-    "Mais il s'agit de papiers, de carnets, d'un TIL public et d'un TIL privé, et, j'ai essayé evernote, joplin, zetllr, des cartes mentales, en français ou en anglais, et divers outils et ce sont des sources de vérité différentes.",
-    '💎 Mon objectif est donc de créer un glossaire définitif du code, le glossaire du code 💎',
-    "C'est un travail en cours, peut-être que je trouverai un jour la méthodologie ultime pour prendre des notes.",
-    "Mon préféré est un simple fichier markdown, il rete mon entière propriété (l'exportation de fichiers d'un outil à l'autre est parfois un cauchemar ou une perte de temps).",
-    'Donc, code gloss sera une forme simple pour le moment.'
+    'Je prends beaucoup de notes en travaillant : parfois un lien, un mot, une notion ou une citation liés à ma pratique quotidienne de développeuse.',
+    "Mais ces notes sont éparpillées entre des papiers, des carnets, un TIL public et un TIL privé. J'ai aussi essayé Evernote, Joplin, Zettlr, les cartes mentales, en français ou en anglais, et divers autres outils.",
+    'Résultat : autant de sources de vérité différentes.',
+    '💎 Mon objectif est donc de créer un glossaire définitif du code : le glossaire du code. 💎',
+    "C'est un travail en cours. Peut-être trouverai-je un jour la méthode ultime pour prendre des notes.",
+    "Mon format préféré reste un simple fichier Markdown : il demeure mon entière propriété (exporter des fichiers d'un outil à l'autre est parfois un cauchemar, ou du moins une perte de temps).",
+    'Code Gloss prendra donc une forme simple pour le moment.'
 ]
 
 const About = () => (

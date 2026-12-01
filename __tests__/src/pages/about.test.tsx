@@ -11,8 +11,8 @@ describe('About', () => {
         expect(screen.getByRole('heading', { level: 2, name: 'À propos' })).toBeDefined()
     })
 
-    it('should contain 6 paragraphs', async () => {
-        expect(screen.getAllByTestId('paragraph').length).toBe(6)
+    it('should contain 7 paragraphs', async () => {
+        expect(screen.getAllByTestId('paragraph').length).toBe(7)
     })
 
     it('should not render any empty paragraph', () => {
