@@ -18,5 +18,9 @@ export const subscribeToFeed =
             throw new FeedAlreadySubscribedError(subscription.url)
         }
 
-        return feedSubscriptionRepository.save(subscription)
+        const saved = await feedSubscriptionRepository.save(subscription)
+
+        if (!saved.ok) throw new FeedAlreadySubscribedError(saved.error.url)
+
+        return saved.value
     }

@@ -3,11 +3,15 @@ import { FeedSubscriptionRepository } from '@/src/core/ports/feed-subscription-r
 import { FeedSubscription, PersistedFeedSubscription } from '@/src/core/domain/feed/FeedSubscription'
 import { pgFeedSubscriptionRepository } from '@/src/infrastructure/postgres/pg-feed-subscription-repository'
 import { inMemoryFeedSubscriptionRepository } from '@/__tests__/fakes/in-memory-feed-subscription-repository'
+import { FeedAlreadySubscribed } from '@/src/core/domain/feed/feed-errors'
+import { Result } from '@/src/core/shared/result'
 
 describe('FeedSubscriptionRepository', () => {
-    it('should save a subscription without id and give it back with its id', () => {
+    it('should save a subscription without id and give it back with its id, or say it is already subscribed', () => {
         expectTypeOf<FeedSubscriptionRepository['save']>().parameter(0).toEqualTypeOf<FeedSubscription>()
-        expectTypeOf<FeedSubscriptionRepository['save']>().returns.resolves.toEqualTypeOf<PersistedFeedSubscription>()
+        expectTypeOf<FeedSubscriptionRepository['save']>().returns.resolves.toEqualTypeOf<
+            Result<PersistedFeedSubscription, FeedAlreadySubscribed>
+        >()
     })
 
     it('should only read subscriptions that have an id', () => {

@@ -89,7 +89,7 @@ Lu sur le commit [`bd8faa6`](https://github.com/1024pix/pix/blob/bd8faa6b4bf373a
     - `FeedReader.read(url)` renvoie `Promise<Result<string, FeedUnavailable>>`, et le commentaire « Throws » disparaît ;
     - dans `http-feed-reader.ts`, seul le `catch` de `read` change : il renvoie `err(feedUnavailable(url, reason))` au lieu de lever. `ReadError` et `BlockedAddressError` restent internes ;
     - mettre à jour `__tests__/fakes/fake-feed-reader.ts`, `__tests__/src/core/ports/feed-reader.test.ts` et `__tests__/src/infrastructure/rss/http-feed-reader.test.ts`.
-- [ ] 6. **Repository** : `save` renvoie `Promise<Result<PersistedFeedSubscription, FeedAlreadySubscribed>>`. La violation `23505` devient `err(feedAlreadySubscribed(url))`, et le reste est relancé, car c'est exceptionnel. Mettre à jour le port, `__tests__/fakes/in-memory-feed-subscription-repository.ts`, puis vérifier avec `npm run test:db`.
+- [x] 6. **Repository** : `save` renvoie `Promise<Result<PersistedFeedSubscription, FeedAlreadySubscribed>>`. La violation `23505` devient `err(feedAlreadySubscribed(url))`, et le reste est relancé, car c'est exceptionnel. Mettre à jour le port, `__tests__/fakes/in-memory-feed-subscription-repository.ts`, puis vérifier avec `npm run test:db`.
 - [ ] 7. **Use cases** :
     - `subscribeToFeed` renvoie `Result<PersistedFeedSubscription, FeedInvalidUrl | FeedAlreadySubscribed>` ;
     - `readFeed` renvoie `Result<Feed, FeedNotFound | FeedUnavailable>` ;

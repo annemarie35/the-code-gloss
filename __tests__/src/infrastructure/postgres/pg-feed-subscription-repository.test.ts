@@ -6,7 +6,8 @@ import { resolve } from 'path'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { pgFeedSubscriptionRepository } from '@/src/infrastructure/postgres/pg-feed-subscription-repository'
 import { FeedSubscriptionRepository } from '@/src/core/ports/feed-subscription-repository'
-import { FeedAlreadySubscribedError } from '@/src/core/domain/feed/feed-errors'
+import { feedAlreadySubscribed } from '@/src/core/domain/feed/feed-errors'
+import { err, ok } from '@/src/core/shared/result'
 
 const { Pool } = pkg
 
@@ -41,14 +42,14 @@ describe('pgFeedSubscriptionRepository', () => {
     const second = { url: 'https://b.example.com/atom.xml', createdAt: new Date('2026-11-25T10:00:00.000Z') }
 
     it('should save a subscription and return it with its id', async () => {
-        expect(await repository.save(first)).toEqual({ id: 1, ...first })
+        expect(await repository.save(first)).toEqual(ok({ id: 1, ...first }))
     })
 
-    it('should refuse to save an url already saved, as a domain error', async () => {
+    it('should refuse to save an url already saved, as an error value', async () => {
         await repository.save(first)
 
-        await expect(repository.save({ ...first, createdAt: second.createdAt })).rejects.toThrow(
-            new FeedAlreadySubscribedError(first.url)
+        expect(await repository.save({ ...first, createdAt: second.createdAt })).toEqual(
+            err(feedAlreadySubscribed(first.url))
         )
         expect(await repository.findAll()).toEqual([{ id: 1, ...first }])
     })
