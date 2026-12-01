@@ -6,6 +6,7 @@ import { listFeedSubscriptions } from '@/src/core/usecases/feeds/list-feed-subsc
 import { unsubscribeFromFeed } from '@/src/core/usecases/feeds/unsubscribe-from-feed'
 import { readFeed } from '@/src/core/usecases/feeds/read-feed'
 import { httpFeedReader } from '@/src/infrastructure/rss/http-feed-reader'
+import { orThrowFeedError } from '@/src/composition/feed-error-bridge'
 import { feedsController } from '@/src/adapters/api/feeds-controller'
 import { pgGloseRepository } from '@/src/infrastructure/postgres/pg-glose-repository'
 import { searchGloses } from '@/src/core/usecases/gloses/search-gloses'
@@ -17,15 +18,15 @@ const feedReader = httpFeedReader()
 
 export const container = {
     feedsController: feedsController({
-        subscribeToFeed: subscribeToFeed({ feedSubscriptionRepository, clock: systemClock }),
+        subscribeToFeed: orThrowFeedError(subscribeToFeed({ feedSubscriptionRepository, clock: systemClock })),
         listFeedSubscriptions: listFeedSubscriptions({ feedSubscriptionRepository }),
         unsubscribeFromFeed: unsubscribeFromFeed({ feedSubscriptionRepository }),
-        readFeed: readFeed({ feedSubscriptionRepository, feedReader })
+        readFeed: orThrowFeedError(readFeed({ feedSubscriptionRepository, feedReader }))
     })
 }
 
 export const createMcpDeps = (): McpDeps => ({
     searchGloses: searchGloses({ gloseRepository: pgGloseRepository(query) }),
     listFeedSubscriptions: listFeedSubscriptions({ feedSubscriptionRepository }),
-    readFeed: readFeed({ feedSubscriptionRepository, feedReader })
+    readFeed: orThrowFeedError(readFeed({ feedSubscriptionRepository, feedReader }))
 })

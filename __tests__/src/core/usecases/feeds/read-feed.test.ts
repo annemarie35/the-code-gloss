@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { readFeed } from '@/src/core/usecases/feeds/read-feed'
-import { FeedSubscriptionNotFoundError, FeedUnavailableError } from '@/src/core/domain/feed/feed-errors'
+import { feedNotFound, feedUnavailable } from '@/src/core/domain/feed/feed-errors'
+import { err, ok } from '@/src/core/shared/result'
 import { inMemoryFeedSubscriptionRepository } from '@/__tests__/fakes/in-memory-feed-subscription-repository'
 import { fakeFeedReader } from '@/__tests__/fakes/fake-feed-reader'
 
@@ -16,10 +17,12 @@ describe('readFeed', () => {
             feedReader
         })
 
-        expect(await read(3)).toEqual({
-            title: 'Blog',
-            items: [{ title: 'Article', description: '', link: 'https://blog.example.com/1', pubDate: '' }]
-        })
+        expect(await read(3)).toEqual(
+            ok({
+                title: 'Blog',
+                items: [{ title: 'Article', description: '', link: 'https://blog.example.com/1', pubDate: '' }]
+            })
+        )
         expect(feedReader.readUrls).toEqual([url])
     })
 
@@ -27,7 +30,7 @@ describe('readFeed', () => {
         const feedReader = fakeFeedReader({})
         const read = readFeed({ feedSubscriptionRepository: inMemoryFeedSubscriptionRepository(), feedReader })
 
-        await expect(read(3)).rejects.toThrow(new FeedSubscriptionNotFoundError(3))
+        expect(await read(3)).toEqual(err(feedNotFound(3)))
         expect(feedReader.readUrls).toEqual([])
     })
 
@@ -37,6 +40,6 @@ describe('readFeed', () => {
             feedReader: fakeFeedReader({})
         })
 
-        await expect(read(3)).rejects.toThrow(new FeedUnavailableError(subscription.url, 'inconnu du faux lecteur'))
+        expect(await read(3)).toEqual(err(feedUnavailable(subscription.url, 'inconnu du faux lecteur')))
     })
 })
