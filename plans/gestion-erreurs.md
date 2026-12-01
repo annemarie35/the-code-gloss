@@ -5,6 +5,7 @@
 Les deux articles de Pierre Top (OCTO) défendent la même idée. Il n'y a pas de bonne réponse générale entre lever une exception et renvoyer une valeur. L'équipe choisit selon son contexte, puis écrit son choix pour pouvoir le revoir. Fiches de lecture : `documentation/second-brain/30-sources/considered-harmful-octo.md` et `exceptions-retour-du-goto-octo.md`. Note : `documentation/second-brain/20-notes/nominal-alternatif-exceptionnel.md`.
 
 La grille à appliquer distingue trois scénarios :
+
 - **nominal** : tout se passe bien ;
 - **alternatif** : un cas prévu, même s'il n'est pas le chemin heureux ;
 - **exceptionnel** : un cas rare et imprévu.
@@ -17,21 +18,21 @@ Un cas fréquent n'est pas une exception. Un appel externe sans SLA renvoie une 
 
 Lu dans le code :
 
-| Fichier | Ce qu'il fait aujourd'hui |
-| --- | --- |
-| `src/core/domain/feed/feed-errors.ts` | 4 classes `extends Error` : `InvalidFeedSubscriptionError`, `FeedAlreadySubscribedError`, `FeedSubscriptionNotFoundError`, `FeedUnavailableError(url, reason)`. |
-| `src/core/domain/feed/FeedSubscription.ts` | `createFeedSubscription` lève `InvalidFeedSubscriptionError` avec 4 messages : URL vide, invalide, pas en http(s), plus de 500 caractères. |
-| `src/core/usecases/feeds/subscribe-to-feed.ts` | Lève `FeedAlreadySubscribedError` si `findByUrl` trouve l'URL. |
-| `src/core/usecases/feeds/read-feed.ts` | Lève `FeedSubscriptionNotFoundError`. Laisse remonter ce que lève `feedReader.read`. |
-| `src/core/usecases/feeds/unsubscribe-from-feed.ts` | Supprime sans vérifier : un id inconnu renvoie 200. |
-| `src/core/ports/feed-reader.ts` | Le contrat dit en commentaire « Throws FeedUnavailableError ». Rien ne le dit dans le type. |
-| `src/infrastructure/rss/http-feed-reader.ts` | En interne, lève `ReadError` (protocole, statut HTTP, type de contenu, taille, redirections) et `BlockedAddressError` (via `address-guard.ts`). Un seul `catch`, dans `read`, convertit tout en `FeedUnavailableError(url, reason)`. La frontière existe déjà. |
-| `src/infrastructure/postgres/pg-feed-subscription-repository.ts` | Traduit la violation d'unicité (`23505`, deux abonnements simultanés) en `FeedAlreadySubscribedError`, et relance le reste. |
-| `src/adapters/api/feeds-controller.ts` | Un `try/catch` par action, avec des `instanceof` qui donnent 400, 409, 404 ou 502. Les quatre `catch` génériques renvoient 500 **sans journaliser l'erreur**. `reason` reste côté serveur, volontairement, mais **n'est journalisée nulle part** : elle est perdue. Les erreurs de saisie de l'adaptateur (`Le champ url est obligatoire`, `Invalid id`) mélangent français et anglais. |
-| `src/adapters/mcp/create-mcp-server.ts` | `answer` fait des `instanceof` sur 2 erreurs et renvoie leur message. Le reste donne un message générique, et l'erreur part dans `console.error`. |
-| `src/client/api/feeds-api.ts` | Passe par `httpClient` de `src/lib/http.ts`, qui jette le statut et le corps de la réponse. Chaque fonction renvoie un message générique : le 409 et le 400 de l'API ne parviennent jamais à l'UI. |
-| `src/pages/feeds.tsx` | Recopie côté navigateur la détection de doublon, avec son propre texte `Flux déjà ajouté`, parce que l'API ne lui transmet pas le 409. Un 404 et un 502 deviennent tous les deux `Impossible de charger : <url>`. |
-| `documentation/architecture-cible.md` | Prescrit le modèle actuel : `throw new InvalidGloseError` dans l'entité, `instanceof` dans le controller. Il faut le mettre à jour, sinon il contredira l'ADR. |
+| Fichier                                                          | Ce qu'il fait aujourd'hui                                                                                                                                                                                                                                                                                                                                                               |
+| ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/core/domain/feed/feed-errors.ts`                            | 4 classes `extends Error` : `InvalidFeedSubscriptionError`, `FeedAlreadySubscribedError`, `FeedSubscriptionNotFoundError`, `FeedUnavailableError(url, reason)`.                                                                                                                                                                                                                         |
+| `src/core/domain/feed/FeedSubscription.ts`                       | `createFeedSubscription` lève `InvalidFeedSubscriptionError` avec 4 messages : URL vide, invalide, pas en http(s), plus de 500 caractères.                                                                                                                                                                                                                                              |
+| `src/core/usecases/feeds/subscribe-to-feed.ts`                   | Lève `FeedAlreadySubscribedError` si `findByUrl` trouve l'URL.                                                                                                                                                                                                                                                                                                                          |
+| `src/core/usecases/feeds/read-feed.ts`                           | Lève `FeedSubscriptionNotFoundError`. Laisse remonter ce que lève `feedReader.read`.                                                                                                                                                                                                                                                                                                    |
+| `src/core/usecases/feeds/unsubscribe-from-feed.ts`               | Supprime sans vérifier : un id inconnu renvoie 200.                                                                                                                                                                                                                                                                                                                                     |
+| `src/core/ports/feed-reader.ts`                                  | Le contrat dit en commentaire « Throws FeedUnavailableError ». Rien ne le dit dans le type.                                                                                                                                                                                                                                                                                             |
+| `src/infrastructure/rss/http-feed-reader.ts`                     | En interne, lève `ReadError` (protocole, statut HTTP, type de contenu, taille, redirections) et `BlockedAddressError` (via `address-guard.ts`). Un seul `catch`, dans `read`, convertit tout en `FeedUnavailableError(url, reason)`. La frontière existe déjà.                                                                                                                          |
+| `src/infrastructure/postgres/pg-feed-subscription-repository.ts` | Traduit la violation d'unicité (`23505`, deux abonnements simultanés) en `FeedAlreadySubscribedError`, et relance le reste.                                                                                                                                                                                                                                                             |
+| `src/adapters/api/feeds-controller.ts`                           | Un `try/catch` par action, avec des `instanceof` qui donnent 400, 409, 404 ou 502. Les quatre `catch` génériques renvoient 500 **sans journaliser l'erreur**. `reason` reste côté serveur, volontairement, mais **n'est journalisée nulle part** : elle est perdue. Les erreurs de saisie de l'adaptateur (`Le champ url est obligatoire`, `Invalid id`) mélangent français et anglais. |
+| `src/adapters/mcp/create-mcp-server.ts`                          | `answer` fait des `instanceof` sur 2 erreurs et renvoie leur message. Le reste donne un message générique, et l'erreur part dans `console.error`.                                                                                                                                                                                                                                       |
+| `src/client/api/feeds-api.ts`                                    | Passe par `httpClient` de `src/lib/http.ts`, qui jette le statut et le corps de la réponse. Chaque fonction renvoie un message générique : le 409 et le 400 de l'API ne parviennent jamais à l'UI.                                                                                                                                                                                      |
+| `src/pages/feeds.tsx`                                            | Recopie côté navigateur la détection de doublon, avec son propre texte `Flux déjà ajouté`, parce que l'API ne lui transmet pas le 409. Un 404 et un 502 deviennent tous les deux `Impossible de charger : <url>`.                                                                                                                                                                       |
+| `documentation/architecture-cible.md`                            | Prescrit le modèle actuel : `throw new InvalidGloseError` dans l'entité, `instanceof` dans le controller. Il faut le mettre à jour, sinon il contredira l'ADR.                                                                                                                                                                                                                          |
 
 ## Ce que fait Pix
 
@@ -54,26 +55,27 @@ Lu sur le commit [`bd8faa6`](https://github.com/1024pix/pix/blob/bd8faa6b4bf373a
 
 ## Classement des erreurs de la tranche
 
-| Cas | Où il naît | Catégorie | `kind` | HTTP |
-| --- | --- | --- | --- | --- |
-| URL vide, invalide, pas en http(s), plus de 500 caractères | `createFeedSubscription` | alternatif (saisie) | `invalid-url` | 400 |
-| Flux déjà suivi, par `findByUrl` ou par la contrainte `UNIQUE` | use case, repository | alternatif | `already-subscribed` | 409 |
-| Abonnement introuvable à la lecture | `readFeed` | alternatif | `not-found` | 404 |
-| Flux distant en panne, délai dépassé, statut non-2xx, mauvais type, trop gros, trop de redirections, adresse bloquée | `http-feed-reader.ts` | alternatif (externe sans SLA) | `unavailable` | 502 |
-| Corps de requête sans `url`, id non numérique | controller | alternatif (saisie, adaptateur) | `invalid-request` | 400 |
-| Désabonnement d'un id inconnu | `unsubscribeFromFeed` | à trancher dans l'ADR : on garde 200 (suppression idempotente) ou on passe à 404 | — | 200 ou 404 |
-| Base indisponible, erreur SQL autre que `23505`, bug | partout | exceptionnel | — | 500 générique et log |
+| Cas                                                                                                                  | Où il naît               | Catégorie                                                                         | `kind`               | HTTP                 |
+| -------------------------------------------------------------------------------------------------------------------- | ------------------------ | --------------------------------------------------------------------------------- | -------------------- | -------------------- |
+| URL vide, invalide, pas en http(s), plus de 500 caractères                                                           | `createFeedSubscription` | alternatif (saisie)                                                               | `invalid-url`        | 400                  |
+| Flux déjà suivi, par `findByUrl` ou par la contrainte `UNIQUE`                                                       | use case, repository     | alternatif                                                                        | `already-subscribed` | 409                  |
+| Abonnement introuvable à la lecture                                                                                  | `readFeed`               | alternatif                                                                        | `not-found`          | 404                  |
+| Flux distant en panne, délai dépassé, statut non-2xx, mauvais type, trop gros, trop de redirections, adresse bloquée | `http-feed-reader.ts`    | alternatif (externe sans SLA)                                                     | `unavailable`        | 502                  |
+| Corps de requête sans `url`, id non numérique                                                                        | controller               | alternatif (saisie, adaptateur)                                                   | `invalid-request`    | 400                  |
+| Désabonnement d'un id inconnu                                                                                        | `unsubscribeFromFeed`    | nominal : `DELETE` est idempotent, et l'état demandé (« pas abonné ») est atteint | —                    | 200                  |
+| Base indisponible, erreur SQL autre que `23505`, bug                                                                 | partout                  | exceptionnel                                                                      | —                    | 500 générique et log |
 
 ## Étapes (TDD : test rouge → code → vert)
 
 - [x] 0. **Second brain** : deux fiches dans `30-sources`, la note atomique `nominal-alternatif-exceptionnel`, les liens dans les areas architecture et leadership, la note hebdo `2026-W49`, et les références dans `documentation/ressources.md`.
-- [ ] 1. **ADR 003** `documentation/adr/003-error-handling-result-vs-exceptions.md`, au format des ADR 001 et 002 :
+- [x] 1. **ADR 003** `documentation/adr/003-error-handling-result-vs-exceptions.md`, au format des ADR 001 et 002 :
     - contexte : les deux articles et le tableau « État actuel » ;
-    - décision : le tableau de classement et les règles, y compris le choix pour le désabonnement d'un id inconnu ;
+    - décision : le tableau de classement et les règles. Le désabonnement d'un id inconnu reste un 200 idempotent ;
     - options écartées : les exceptions avec traduction centrale à la Pix, et `Result` partout, y compris pour l'exceptionnel ;
     - quand revoir la décision : à la migration des gloses, ou si un cas classé alternatif devient rare.
 
     Dans le même commit, mettre à jour les exemples d'erreurs de `documentation/architecture-cible.md` (entité, use case, controller) pour qu'ils suivent l'ADR.
+
 - [ ] 2. **Type `Result`** `src/core/shared/result.ts` : `type Result<T, E> = { ok: true; value: T } | { ok: false; error: E }`, avec les helpers `ok()` et `err()`. Test : `__tests__/src/core/shared/result.test.ts`.
 - [ ] 3. **Erreurs comme valeurs** dans `src/core/domain/feed/feed-errors.ts` :
     - une union `FeedError` discriminée par `kind` (`invalid-url`, `already-subscribed`, `not-found`, `unavailable`) remplace les 4 classes ;
@@ -88,17 +90,24 @@ Lu sur le commit [`bd8faa6`](https://github.com/1024pix/pix/blob/bd8faa6b4bf373a
 - [ ] 7. **Use cases** :
     - `subscribeToFeed` renvoie `Result<PersistedFeedSubscription, InvalidUrl | AlreadySubscribed>` ;
     - `readFeed` renvoie `Result<Feed, NotFound | FeedUnavailable>` ;
-    - `unsubscribeFromFeed` suit le choix de l'ADR ;
+    - `unsubscribeFromFeed` ne change pas : un id inconnu reste un 200 idempotent (ADR 003) ;
     - `listFeedSubscriptions` ne change pas, puisqu'il n'a que de l'exceptionnel.
 
     Tests avec les faux en mémoire existants.
+
 - [ ] 8. **Table de statuts** `src/adapters/api/feed-error-status.ts` :
 
     ```ts
-    const feedErrorStatus = { 'invalid-url': 400, 'already-subscribed': 409, 'not-found': 404, unavailable: 502 } satisfies Record<FeedError['kind'], number>
+    const feedErrorStatus = {
+        'invalid-url': 400,
+        'already-subscribed': 409,
+        'not-found': 404,
+        unavailable: 502
+    } satisfies Record<FeedError['kind'], number>
     ```
 
     Un `kind` ajouté sans statut fait échouer `npm run type-check`. Test ligne par ligne.
+
 - [ ] 9. **Controller** `src/adapters/api/feeds-controller.ts` :
     - sur `err`, le statut vient de la table et le corps est `{ error: message, code: kind }` ;
     - sur `unavailable`, `reason` est journalisée côté serveur ;
@@ -106,6 +115,7 @@ Lu sur le commit [`bd8faa6`](https://github.com/1024pix/pix/blob/bd8faa6b4bf373a
     - un seul helper journalise l'exceptionnel et renvoie le 500 générique, au lieu des quatre `catch` muets.
 
     Mettre à jour `__tests__/src/adapters/api/feeds-controller.test.ts` et les tests des routes (`__tests__/src/api/feeds.test.ts`, `__tests__/src/api/feeds/[id]/items.test.ts`).
+
 - [ ] 10. **Serveur MCP** : dans `src/adapters/mcp/create-mcp-server.ts`, `answer` lit le `Result` au lieu de faire des `instanceof`. Le message d'un cas alternatif reste lisible par l'agent, l'exceptionnel reste générique et part dans les logs (stderr). Mettre à jour `__tests__/src/adapters/mcp/create-mcp-server.test.ts`.
 - [ ] 11. **Client HTTP de la cible** `src/client/api/http-client.ts` (nouveau, avec son test) :
     - il renvoie `Result<T, HttpError>`, avec `HttpError = { kind: 'http'; status; code?; message } | { kind: 'network' }`, et lit le `{ error, code }` de l'API ;
@@ -117,6 +127,7 @@ Lu sur le commit [`bd8faa6`](https://github.com/1024pix/pix/blob/bd8faa6b4bf373a
     - distinguer « flux introuvable » (404) de « flux injoignable » (502).
 
     Mettre à jour `__tests__/src/pages/feeds.test.tsx`.
+
 - [ ] 13. **Sensor** : une règle ESLint `no-restricted-syntax` interdit `throw` dans `src/core/usecases/feeds/**` et `src/core/domain/feed/**`, avec un message qui renvoie à l'ADR 003. On l'étendra aux autres tranches quand elles migreront.
 - [ ] 14. `npm run type-check`, `npm run lint`, `npm run test`, `npm run test:db`
 - [ ] 15. **Vérification de bout en bout** (`/verify`) :
