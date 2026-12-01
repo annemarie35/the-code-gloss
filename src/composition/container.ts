@@ -18,10 +18,10 @@ const feedReader = httpFeedReader()
 
 export const container = {
     feedsController: feedsController({
-        subscribeToFeed: orThrowFeedError(subscribeToFeed({ feedSubscriptionRepository, clock: systemClock })),
+        subscribeToFeed: subscribeToFeed({ feedSubscriptionRepository, clock: systemClock }),
         listFeedSubscriptions: listFeedSubscriptions({ feedSubscriptionRepository }),
         unsubscribeFromFeed: unsubscribeFromFeed({ feedSubscriptionRepository }),
-        readFeed: orThrowFeedError(readFeed({ feedSubscriptionRepository, feedReader }))
+        readFeed: readFeed({ feedSubscriptionRepository, feedReader })
     })
 }
 
