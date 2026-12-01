@@ -235,6 +235,7 @@ describe('feedsController', () => {
             // @ts-expect-error -- partial request and response mocks
             await controller.items({ query: { id: '1' } }, res)
 
+            expect(console.warn).not.toHaveBeenCalled()
             expect(res.status).toHaveBeenCalledWith(404)
             expect(json).toHaveBeenCalledWith({ error: 'Flux introuvable : 1', code: 'not-found' })
         })
