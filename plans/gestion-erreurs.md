@@ -77,19 +77,22 @@ Lu sur le commit [`bd8faa6`](https://github.com/1024pix/pix/blob/bd8faa6b4bf373a
     Dans le même commit, mettre à jour les exemples d'erreurs de `documentation/architecture-cible.md` (entité, use case, controller) pour qu'ils suivent l'ADR.
 
 - [x] 2. **Type `Result`** `src/core/shared/result.ts` : `type Result<T, E> = { ok: true; value: T } | { ok: false; error: E }`, avec les helpers `ok()` et `err()`. Test : `__tests__/src/core/shared/result.test.ts`.
-- [ ] 3. **Erreurs comme valeurs** dans `src/core/domain/feed/feed-errors.ts` :
-    - une union `FeedError` discriminée par `kind` (`invalid-url`, `already-subscribed`, `not-found`, `unavailable`) remplace les 4 classes ;
-    - une fabrique par variante (`invalidUrl(message)`, `alreadySubscribed(url)`, `feedNotFound(id)`, `feedUnavailable(url, reason)`) garde les messages français actuels ;
+- [x] 3. **Erreurs comme valeurs** dans `src/core/domain/feed/feed-errors.ts` :
+    - une union `FeedError` (`FeedInvalidUrl | FeedAlreadySubscribed | FeedNotFound | FeedUnavailable`), discriminée par `kind` (`invalid-url`, `already-subscribed`, `not-found`, `unavailable`), aux champs `readonly` ;
+    - une fabrique par variante (`feedInvalidUrl(message)`, `feedAlreadySubscribed(url)`, `feedNotFound(id)`, `feedUnavailable(url, reason)`) garde les messages français actuels. `reason` reste hors du message ;
     - adapter `__tests__/src/core/domain/feed/feed-errors.test.ts`.
-- [ ] 4. **Entité** : `createFeedSubscription` renvoie `Result<FeedSubscription, InvalidUrl>` et garde ses 4 messages. Mettre à jour son seul appelant hors tranche, `infra/database/seeds/create_gloses_and_seeds.ts` : le seed échoue sur `err` en citant l'URL.
+
+    **Transition** : les 4 classes restent pour l'instant, car 7 fichiers source et 9 fichiers de test les importent encore. Les supprimer maintenant casserait la compilation avant les étapes 4 à 10. Elles reprennent les messages des fabriques, pour que chaque texte ne soit écrit qu'une fois. Chaque étape retire les classes dont elle migre le dernier utilisateur, et l'étape 10 supprime les dernières.
+
+- [ ] 4. **Entité** : `createFeedSubscription` renvoie `Result<FeedSubscription, FeedInvalidUrl>` et garde ses 4 messages. Mettre à jour son seul appelant hors tranche, `infra/database/seeds/create_gloses_and_seeds.ts` : le seed échoue sur `err` en citant l'URL.
 - [ ] 5. **Port et lecteur RSS** :
     - `FeedReader.read(url)` renvoie `Promise<Result<string, FeedUnavailable>>`, et le commentaire « Throws » disparaît ;
     - dans `http-feed-reader.ts`, seul le `catch` de `read` change : il renvoie `err(feedUnavailable(url, reason))` au lieu de lever. `ReadError` et `BlockedAddressError` restent internes ;
     - mettre à jour `__tests__/fakes/fake-feed-reader.ts`, `__tests__/src/core/ports/feed-reader.test.ts` et `__tests__/src/infrastructure/rss/http-feed-reader.test.ts`.
-- [ ] 6. **Repository** : `save` renvoie `Promise<Result<PersistedFeedSubscription, AlreadySubscribed>>`. La violation `23505` devient `err(alreadySubscribed(url))`, et le reste est relancé, car c'est exceptionnel. Mettre à jour le port, `__tests__/fakes/in-memory-feed-subscription-repository.ts`, puis vérifier avec `npm run test:db`.
+- [ ] 6. **Repository** : `save` renvoie `Promise<Result<PersistedFeedSubscription, FeedAlreadySubscribed>>`. La violation `23505` devient `err(feedAlreadySubscribed(url))`, et le reste est relancé, car c'est exceptionnel. Mettre à jour le port, `__tests__/fakes/in-memory-feed-subscription-repository.ts`, puis vérifier avec `npm run test:db`.
 - [ ] 7. **Use cases** :
-    - `subscribeToFeed` renvoie `Result<PersistedFeedSubscription, InvalidUrl | AlreadySubscribed>` ;
-    - `readFeed` renvoie `Result<Feed, NotFound | FeedUnavailable>` ;
+    - `subscribeToFeed` renvoie `Result<PersistedFeedSubscription, FeedInvalidUrl | FeedAlreadySubscribed>` ;
+    - `readFeed` renvoie `Result<Feed, FeedNotFound | FeedUnavailable>` ;
     - `unsubscribeFromFeed` ne change pas : un id inconnu reste un 200 idempotent (ADR 003) ;
     - `listFeedSubscriptions` ne change pas, puisqu'il n'a que de l'exceptionnel.
 
