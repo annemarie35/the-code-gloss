@@ -1,6 +1,7 @@
 import type { QueryResultRow } from 'pg'
 import { PersistedFeedSubscription } from '@/src/core/domain/feed/FeedSubscription'
-import { FeedAlreadySubscribedError } from '@/src/core/domain/feed/feed-errors'
+import { feedAlreadySubscribed } from '@/src/core/domain/feed/feed-errors'
+import { err, ok } from '@/src/core/shared/result'
 import { FeedSubscriptionRepository } from '@/src/core/ports/feed-subscription-repository'
 import type { PgPoolQuery } from '@/infra/database/connectionPool'
 import {
@@ -18,9 +19,9 @@ export const pgFeedSubscriptionRepository = (query: PgPoolQuery, schema = 'publi
                 subscription.url,
                 subscription.createdAt.toISOString()
             ])
-            return toFeedSubscription(rows[0])
+            return ok(toFeedSubscription(rows[0]))
         } catch (error) {
-            if (isUniqueViolation(error)) throw new FeedAlreadySubscribedError(subscription.url)
+            if (isUniqueViolation(error)) return err(feedAlreadySubscribed(subscription.url))
             throw error
         }
     },
