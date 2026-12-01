@@ -59,6 +59,12 @@
 - [ ] Larry Smith
 - [ ] Martin Thompson
 - [ ] Jackie Stewart
+- [ ] Pierre Top
+- [ ] Edsger W. Dijkstra
+- [ ] Donald Knuth
+- [ ] Beau Sheil
+- [ ] Steve McConnell
+- [ ] Douglas Crockford
 
 ## BOOKS
 
@@ -76,6 +82,8 @@
 - [ ] Pair Programming Illuminated, Laurie Williams et Robert Kessler (2002) — synthèse des études sur les effets du pair programming
 - [ ] Clean Code: A Handbook of Agile Software Craftsmanship, Robert C. Martin (2008) — règles pour écrire du code lisible, dont la Boy Scout Rule
 - [ ] The Pragmatic Programmer, Andy Hunt et Dave Thomas (1999) — conseils pratiques pour développeurs, dont le principe DRY
+- [ ] Code Complete, Steve McConnell (1993) — guide de construction du logiciel, dont le chapitre « Defensive programming » qui compare l'exception au GOTO
+- [ ] How JavaScript Works, Douglas Crockford (2018) — défend les valeurs de retour et réserve les exceptions aux cas désespérés
 - [ ] Object-Oriented Software Construction, Bertrand Meyer (1988) — ouvrage de référence sur la conception objet, qui énonce la séparation commande-requête (CQS)
 - [ ] Software Engineering at Google, Titus Winters, Tom Manshreck et Hyrum Wright (2020) — pratiques d'ingénierie logicielle à grande échelle chez Google, dont la loi de Hyrum
 - [ ] The DevOps Handbook, Gene Kim, Jez Humble, Patrick Debois et John Willis (2016) — guide des pratiques DevOps (flux, feedback, apprentissage continu)
@@ -97,6 +105,11 @@
 - [ ] Blameless PostMortems and a Just Culture, John Allspaw (2012) — article du blog d'ingénierie d'Etsy qui a popularisé les postmortems sans coupable
 - [ ] Shift-Left Testing, Larry Smith (2001) — article qui introduit l'expression « shift left »
 - [ ] Refactoring Object-Oriented Frameworks, William Opdyke (1992) — thèse de doctorat qui formalise le refactoring
+- [ ] Go To Statement Considered Harmful, Edsger W. Dijkstra (1968) — lettre aux Communications of the ACM qui lance la querelle du GOTO et la mode des titres « considered harmful »
+- [ ] Structured Programming with go to Statements, Donald Knuth (1974) — réponse nuancée à Dijkstra : le GOTO se justifie selon le contexte
+- [ ] The Psychological Study of Programming, Beau Sheil (1981) — bilan des études empiriques sur la programmation, qui ne tranchent pas la question du GOTO
+- [ ] Considered harmful, Pierre Top (2024) — article du blog OCTO : pas de règle universelle, des décisions d'équipe écrites dans des ADR
+- [ ] Les exceptions ou le retour du GOTO, Pierre Top (2024) — article du blog OCTO : exception ou valeur de retour selon que le cas est alternatif ou exceptionnel
 
 ## STANDARDS
 

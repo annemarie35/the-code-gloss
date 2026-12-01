@@ -59,6 +59,7 @@ flowchart LR
 ```
 src/
   core/                          # aucun import de next, pg, react ou fetch
+    shared/       result.ts      # Result<T, E> : les erreurs prévues sont des valeurs (ADR 003)
     domain/
       glose/      Glose.ts, Theme.ts, glose-errors.ts
       person/     Person.ts
@@ -110,9 +111,25 @@ src/
 
 ### 1. Entité — `src/core/domain/glose/Glose.ts`
 
+Une erreur prévue (saisie invalide, doublon, ressource introuvable, service externe indisponible) est une **valeur** renvoyée dans un `Result`, pas une exception. Les exceptions sont réservées à l'inattendu : base indisponible, bug. Voir `documentation/adr/003-error-handling-result-vs-exceptions.md`.
+
+```ts
+// src/core/shared/result.ts
+export type Result<T, E> = { ok: true; value: T } | { ok: false; error: E }
+export const ok = <T>(value: T): Result<T, never> => ({ ok: true, value })
+export const err = <E>(error: E): Result<never, E> => ({ ok: false, error })
+```
+
+```ts
+// src/core/domain/glose/glose-errors.ts : des valeurs discriminées par un code stable, pas des classes
+export type InvalidGlose = { kind: 'invalid-glose'; message: string }
+export const invalidGlose = (message: string): InvalidGlose => ({ kind: 'invalid-glose', message })
+```
+
 ```ts
 import { Theme, isTheme } from './Theme'
-import { InvalidGloseError } from './glose-errors'
+import { InvalidGlose, invalidGlose } from './glose-errors'
+import { Result, ok, err } from '@/src/core/shared/result'
 
 export type Glose = {
     id?: number
@@ -125,11 +142,11 @@ export type Glose = {
 
 export type GloseInput = Omit<Glose, 'id' | 'createdAt' | 'themes'> & { themes: string[] }
 
-export const createGlose = (input: GloseInput, now: Date): Glose => {
-    if (!input.title.trim()) throw new InvalidGloseError('Le titre est obligatoire')
+export const createGlose = (input: GloseInput, now: Date): Result<Glose, InvalidGlose> => {
+    if (!input.title.trim()) return err(invalidGlose('Le titre est obligatoire'))
     const unknown = input.themes.filter((t) => !isTheme(t))
-    if (unknown.length) throw new InvalidGloseError(`Thèmes inconnus : ${unknown.join(', ')}`)
-    return { ...input, themes: input.themes as Theme[], createdAt: now }
+    if (unknown.length) return err(invalidGlose(`Thèmes inconnus : ${unknown.join(', ')}`))
+    return ok({ ...input, themes: input.themes as Theme[], createdAt: now })
 }
 ```
 
@@ -156,18 +173,24 @@ Même style que `add-person.ts` aujourd'hui (injection des dépendances), mais v
 
 ```ts
 import { createGlose, GloseInput } from '@/src/core/domain/glose/Glose'
+import { InvalidGlose } from '@/src/core/domain/glose/glose-errors'
 import { GloseRepository } from '@/src/core/ports/glose-repository'
 import { Clock } from '@/src/core/ports/clock'
+import { Result, ok } from '@/src/core/shared/result'
 
 type Deps = { gloseRepository: GloseRepository; clock: Clock }
 
 export const addGlose =
     ({ gloseRepository, clock }: Deps) =>
-    async (input: GloseInput): Promise<void> => {
+    async (input: GloseInput): Promise<Result<void, InvalidGlose>> => {
         const glose = createGlose(input, clock.now())
-        await gloseRepository.save(glose)
+        if (!glose.ok) return glose
+        await gloseRepository.save(glose.value) // une base indisponible lève : c'est exceptionnel
+        return ok(undefined)
     }
 ```
+
+Le type de retour dit comment le use case peut échouer. Une erreur prévue ne se lève jamais dans `core/` : une règle ESLint l'interdit tranche par tranche (voir l'ADR 003).
 
 ### 4. Adaptateur sortant — `src/infrastructure/postgres/pg-glose-repository.ts`
 
@@ -208,21 +231,30 @@ const toGlose = (row: Record<string, unknown>): Glose => ({
 ```ts
 import type { NextApiRequest, NextApiResponse } from 'next'
 import { Glose, GloseInput } from '@/src/core/domain/glose/Glose'
-import { InvalidGloseError } from '@/src/core/domain/glose/glose-errors'
+import { InvalidGlose } from '@/src/core/domain/glose/glose-errors'
+import { Result } from '@/src/core/shared/result'
 import { toGloseDto } from '@/src/adapters/presenters/glose-presenter'
 
 type Deps = {
-    addGlose: (input: GloseInput) => Promise<void>
+    addGlose: (input: GloseInput) => Promise<Result<void, InvalidGlose>>
     listGloses: () => Promise<Glose[]>
 }
+
+// Une seule table code → statut : un code ajouté sans statut fait échouer la compilation
+const gloseErrorStatus = { 'invalid-glose': 400 } satisfies Record<InvalidGlose['kind'], number>
 
 export const glosesController = ({ addGlose, listGloses }: Deps) => ({
     async post(req: NextApiRequest, res: NextApiResponse) {
         try {
-            await addGlose(parseGloseInput(req.body))
+            const result = await addGlose(parseGloseInput(req.body))
+            if (!result.ok) {
+                const { kind, message } = result.error
+                return res.status(gloseErrorStatus[kind]).json({ error: message, code: kind })
+            }
             res.status(201).json({ message: 'Glose ajoutée avec succès' })
         } catch (error) {
-            if (error instanceof InvalidGloseError) return res.status(400).json({ error: error.message })
+            // Exceptionnel : journalisé, jamais renvoyé tel quel au client
+            console.error(error)
             res.status(500).json({ error: 'Erreur interne' })
         }
     },
@@ -234,6 +266,8 @@ export const glosesController = ({ addGlose, listGloses }: Deps) => ({
 ```
 
 `parseGloseInput` vérifie la forme du body (types, champs présents) ; les règles métier restent dans `createGlose`.
+
+L'API répond `{ error, code }` : le client (`client/api`, la page, un agent MCP) décide sur `code`, jamais sur le texte du message.
 
 ### 6. Composition — `src/composition/container.ts`
 
@@ -293,7 +327,7 @@ sequenceDiagram
     Ctrl->>Ctrl: parseGloseInput(body)
     Ctrl->>UC: addGlose(input)
     UC->>Ent: createGlose(input, clock.now())
-    Ent-->>UC: Glose valide
+    Ent-->>UC: Result (ok : Glose valide, err : invalid-glose)
     UC->>Port: save(glose)
     Port->>Pg: (implémentation)
     Pg->>DB: INSERT_GLOSE
@@ -305,13 +339,13 @@ sequenceDiagram
 
 Les tests restent sous `__tests__/` en miroir des sources, comme l'exige `CLAUDE.md`.
 
-| Couche       | Comment tester                                                                 | Outil                           |
-| ------------ | ------------------------------------------------------------------------------ | ------------------------------- |
-| Entités      | Tests purs, sans mock : `createGlose` refuse un titre vide ou un thème inconnu | Vitest                          |
-| Use cases    | Faux repository en mémoire + horloge fixe ; aucun `vi.mock` de module          | Vitest                          |
-| Contrôleurs  | Use cases remplacés par des stubs ; on vérifie les codes HTTP (201, 400, 500)  | Vitest + `node-mocks-http`      |
-| Repositories | Contre une vraie base PostgreSQL                                               | Vitest (`vitest.config.db.mts`) |
-| Bout en bout | Parcours utilisateur réel                                                      | Playwright                      |
+| Couche       | Comment tester                                                                                     | Outil                           |
+| ------------ | -------------------------------------------------------------------------------------------------- | ------------------------------- |
+| Entités      | Tests purs, sans mock : `createGlose` renvoie `err` pour un titre vide ou un thème inconnu         | Vitest                          |
+| Use cases    | Faux repository en mémoire + horloge fixe ; aucun `vi.mock` de module                              | Vitest                          |
+| Contrôleurs  | Use cases remplacés par des stubs ; on vérifie les codes HTTP (201, 400, 500) et le `code` renvoyé | Vitest + `node-mocks-http`      |
+| Repositories | Contre une vraie base PostgreSQL                                                                   | Vitest (`vitest.config.db.mts`) |
+| Bout en bout | Parcours utilisateur réel                                                                          | Playwright                      |
 
 Exemple de faux repository, réutilisable dans tous les tests de use cases :
 
