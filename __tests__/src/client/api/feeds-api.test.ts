@@ -18,8 +18,8 @@ const subscription = { id: 1, url: 'https://example.com/feed.xml', createdAt: '2
 const mockFetchOk = (body: unknown) => {
     global.fetch = vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve(body) })
 }
-const mockFetchStatus = (status: number) => {
-    global.fetch = vi.fn().mockResolvedValue({ ok: false, status, json: () => Promise.resolve({}) })
+const mockApiError = (status: number, error: string, code?: string) => {
+    global.fetch = vi.fn().mockResolvedValue({ ok: false, status, json: () => Promise.resolve({ error, code }) })
 }
 const mockNetworkError = () => {
     global.fetch = vi.fn().mockRejectedValue(new Error('network error'))
@@ -39,13 +39,19 @@ describe('Feeds API client', () => {
             )
         })
 
-        it('should return an error message when the feed is unavailable', async () => {
-            mockFetchStatus(502)
+        it('should return the message of the api when the feed is unavailable', async () => {
+            mockApiError(502, 'Flux inaccessible : https://example.com/feed.xml', 'unavailable')
 
             expect(await getFeedItems(12)).toEqual({
                 feed: null,
-                error: 'Une erreur est survenue en récupérant le flux'
+                error: 'Flux inaccessible : https://example.com/feed.xml'
             })
+        })
+
+        it('should return the message of the api when the subscription does not exist', async () => {
+            mockApiError(404, 'Flux introuvable : 12', 'not-found')
+
+            expect(await getFeedItems(12)).toEqual({ feed: null, error: 'Flux introuvable : 12' })
         })
 
         it('should return an error message on network error', async () => {
@@ -68,8 +74,27 @@ describe('Feeds API client', () => {
             expect(fetch).toHaveBeenCalledWith('/api/feeds', expect.objectContaining({ method: 'GET', mode: 'cors' }))
         })
 
-        it('should return an empty list and an error message when the request fails', async () => {
-            mockFetchStatus(500)
+        // Only the errors of the feeds slice have a code: the others (route guards, proxy pages) are not for the user
+        it.each([
+            ['a generic server error', 500, { error: 'Erreur interne' }],
+            ['a rate limit', 429, { error: 'Too Many Requests' }],
+            ['a refused origin', 403, { error: 'Forbidden' }],
+            ['an error page that is not json', 502, undefined]
+        ])('should return an empty list and its own message for %s', async (_label, status, body) => {
+            global.fetch = vi.fn().mockResolvedValue({
+                ok: false,
+                status,
+                json: () => (body ? Promise.resolve(body) : Promise.reject(new SyntaxError('Unexpected token <')))
+            })
+
+            expect(await listFeedSubscriptions()).toEqual({
+                subscriptions: [],
+                error: 'Une erreur est survenue en récupérant vos flux'
+            })
+        })
+
+        it('should return an empty list and an error message on network error', async () => {
+            mockNetworkError()
 
             expect(await listFeedSubscriptions()).toEqual({
                 subscriptions: [],
@@ -95,8 +120,26 @@ describe('Feeds API client', () => {
             )
         })
 
-        it('should return an error message when the request fails', async () => {
-            mockFetchStatus(409)
+        it('should return the message of the api when the feed is already subscribed', async () => {
+            mockApiError(409, 'Flux déjà ajouté : https://example.com/feed.xml', 'already-subscribed')
+
+            expect(await subscribeToFeed('https://example.com/feed.xml')).toEqual({
+                subscription: null,
+                error: 'Flux déjà ajouté : https://example.com/feed.xml'
+            })
+        })
+
+        it('should return the message of the api when the url is invalid', async () => {
+            mockApiError(400, 'Seules les URLs http et https sont acceptées', 'invalid-url')
+
+            expect(await subscribeToFeed('ftp://example.com')).toEqual({
+                subscription: null,
+                error: 'Seules les URLs http et https sont acceptées'
+            })
+        })
+
+        it('should return an error message on network error', async () => {
+            mockNetworkError()
 
             expect(await subscribeToFeed('https://example.com/feed.xml')).toEqual({
                 subscription: null,
@@ -118,7 +161,13 @@ describe('Feeds API client', () => {
             )
         })
 
-        it('should return an error message when the request fails', async () => {
+        it('should return the message of the api when the request fails', async () => {
+            mockApiError(400, 'Identifiant de flux invalide', 'invalid-request')
+
+            expect(await unsubscribeFromFeed(12)).toEqual({ error: 'Identifiant de flux invalide' })
+        })
+
+        it('should return an error message on network error', async () => {
             mockNetworkError()
 
             expect(await unsubscribeFromFeed(12)).toEqual({
