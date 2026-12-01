@@ -13,7 +13,7 @@
         "start:database": "docker compose up --wait --detach",
         "database:migrations": "docker exec postgresql psql --dbname \"host=localhost port=5432 user=username password=password123 dbname=postgres\" --file=/tmp/scripts/migrations.sql",
         "seed:database:pg": "docker exec postgresql psql --dbname \"host=localhost port=5432 user=username password=password123 dbname=postgres\" --file=/tmp/seeds/gloses_seeds.sql",
-        "seed:database:ts": "npx ts-node infra/database/seeds/create_gloses_and_seeds.ts",
+        "seed:database:ts": "node --import tsx infra/database/seeds/create_gloses_and_seeds.ts",
         "lint": "eslint .",
         "mcp": "node --import tsx src/mcp/stdio.ts",
         "lint:fix": "eslint --fix --cache .",
