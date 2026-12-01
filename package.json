@@ -27,11 +27,11 @@
     },
     "lint-staged": {
         "*.{ts,tsx}": [
-            "npm run format",
-            "npm run lint:fix"
+            "prettier --write",
+            "eslint --fix --cache"
         ],
         "*.{json,html,yml}": [
-            "npm run format"
+            "prettier --write"
         ]
     },
     "dependencies": {
