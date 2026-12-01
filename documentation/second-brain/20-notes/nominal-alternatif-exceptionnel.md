@@ -14,12 +14,12 @@ Une exception ne sert qu'aux cas **exceptionnels**, c'est-à-dire rares et impr�
 
 Dans code-gloss, pour la lecture d'un flux RSS :
 
-| Scénario | Catégorie | Forme |
-| --- | --- | --- |
-| Le flux répond et se parse | nominal | valeur |
-| Le flux distant est en panne ou trop gros | alternatif : un site externe sans SLA tombe souvent | `Result` en erreur |
-| L'abonnement demandé n'existe pas | alternatif | `Result` en erreur |
-| La base PostgreSQL ne répond plus | exceptionnel | exception, 500, log |
+| Scénario                                  | Catégorie                                           | Forme               |
+| ----------------------------------------- | --------------------------------------------------- | ------------------- |
+| Le flux répond et se parse                | nominal                                             | valeur              |
+| Le flux distant est en panne ou trop gros | alternatif : un site externe sans SLA tombe souvent | `Result` en erreur  |
+| L'abonnement demandé n'existe pas         | alternatif                                          | `Result` en erreur  |
+| La base PostgreSQL ne répond plus         | exceptionnel                                        | exception, 500, log |
 
 ```ts
 type Result<T, E> = { ok: true; value: T } | { ok: false; error: E }

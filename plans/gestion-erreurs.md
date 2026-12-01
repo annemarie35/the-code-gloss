@@ -76,7 +76,7 @@ Lu sur le commit [`bd8faa6`](https://github.com/1024pix/pix/blob/bd8faa6b4bf373a
 
     Dans le même commit, mettre à jour les exemples d'erreurs de `documentation/architecture-cible.md` (entité, use case, controller) pour qu'ils suivent l'ADR.
 
-- [ ] 2. **Type `Result`** `src/core/shared/result.ts` : `type Result<T, E> = { ok: true; value: T } | { ok: false; error: E }`, avec les helpers `ok()` et `err()`. Test : `__tests__/src/core/shared/result.test.ts`.
+- [x] 2. **Type `Result`** `src/core/shared/result.ts` : `type Result<T, E> = { ok: true; value: T } | { ok: false; error: E }`, avec les helpers `ok()` et `err()`. Test : `__tests__/src/core/shared/result.test.ts`.
 - [ ] 3. **Erreurs comme valeurs** dans `src/core/domain/feed/feed-errors.ts` :
     - une union `FeedError` discriminée par `kind` (`invalid-url`, `already-subscribed`, `not-found`, `unavailable`) remplace les 4 classes ;
     - une fabrique par variante (`invalidUrl(message)`, `alreadySubscribed(url)`, `feedNotFound(id)`, `feedUnavailable(url, reason)`) garde les messages français actuels ;
