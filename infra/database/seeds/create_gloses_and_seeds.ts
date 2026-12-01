@@ -32,7 +32,10 @@ export async function createAndSeedDatabase({
         }
         for (const feed of feeds) {
             const subscription = createFeedSubscription(feed.url, new Date(created_at))
-            await poolDb(SEED_FEED_SUBSCRIPTION('public'), [subscription.url, created_at])
+            if (!subscription.ok) {
+                throw new Error(`Flux de seed invalide (${feed.url}) : ${subscription.error.message}`)
+            }
+            await poolDb(SEED_FEED_SUBSCRIPTION('public'), [subscription.value.url, created_at])
         }
     } catch (error: unknown) {
         const message = error instanceof Error ? error.message : 'unknown error'
