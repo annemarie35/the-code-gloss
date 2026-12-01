@@ -33,34 +33,3 @@ export const feedUnavailable = (url: string, reason: string): FeedUnavailable =>
     url,
     reason
 })
-
-export class InvalidFeedSubscriptionError extends Error {
-    constructor(message: string) {
-        super(feedInvalidUrl(message).message)
-        this.name = 'InvalidFeedSubscriptionError'
-    }
-}
-
-export class FeedAlreadySubscribedError extends Error {
-    constructor(url: string) {
-        super(feedAlreadySubscribed(url).message)
-        this.name = 'FeedAlreadySubscribedError'
-    }
-}
-
-export class FeedSubscriptionNotFoundError extends Error {
-    constructor(id: number) {
-        super(feedNotFound(id).message)
-        this.name = 'FeedSubscriptionNotFoundError'
-    }
-}
-
-export class FeedUnavailableError extends Error {
-    constructor(
-        url: string,
-        readonly reason: string
-    ) {
-        super(feedUnavailable(url, reason).message)
-        this.name = 'FeedUnavailableError'
-    }
-}
