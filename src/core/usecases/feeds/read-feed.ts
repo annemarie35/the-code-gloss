@@ -6,7 +6,6 @@ import { FeedReader } from '@/src/core/ports/feed-reader'
 
 type Deps = { feedSubscriptionRepository: FeedSubscriptionRepository; feedReader: FeedReader }
 
-// Only subscribed feeds are read: the server never fetches an url given in the request
 export const readFeed =
     ({ feedSubscriptionRepository, feedReader }: Deps) =>
     async (id: number): Promise<Feed> => {
