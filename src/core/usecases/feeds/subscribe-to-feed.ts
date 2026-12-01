@@ -9,10 +9,14 @@ export const subscribeToFeed =
     ({ feedSubscriptionRepository, clock }: Deps) =>
     async (url: string): Promise<PersistedFeedSubscription> => {
         const created = createFeedSubscription(url, clock.now())
+
         if (!created.ok) throw new InvalidFeedSubscriptionError(created.error.message)
+
         const subscription = created.value
+
         if (await feedSubscriptionRepository.findByUrl(subscription.url)) {
             throw new FeedAlreadySubscribedError(subscription.url)
         }
+
         return feedSubscriptionRepository.save(subscription)
     }

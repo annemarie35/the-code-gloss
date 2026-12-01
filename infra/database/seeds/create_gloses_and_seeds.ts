@@ -13,7 +13,8 @@ export async function createAndSeedDatabase({
 }: CreateAndSeedDatabaseDependencies): Promise<void> {
     try {
         const { gloses, people, feeds }: Seeds = importingFileFunction(dataFilePath)
-        const created_at: string = new Date().toISOString()
+        const created_at = new Date().toISOString()
+
         for (const glose of gloses) {
             await poolDb(INSERT_GLOSE('public'), [glose.description, glose.title, glose.tags, created_at, glose.themes])
         }
