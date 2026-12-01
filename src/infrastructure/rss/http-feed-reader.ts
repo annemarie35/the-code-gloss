@@ -107,6 +107,7 @@ export const httpFeedReader = ({
             try {
                 return ok(await fetchFeed(url, signal))
             } catch (error) {
+                // TODO Erreur réseau, devrait être catché par une autre méthode qu'une erreur métier identifiée
                 if (signal.aborted) return err(feedUnavailable(url, `délai dépassé (${timeoutMs} ms)`))
                 return err(feedUnavailable(url, error instanceof Error ? error.message : String(error)))
             }
