@@ -103,7 +103,7 @@ Pre-commit hooks run `format` and `lint:fix` automatically on staged files.
 No migration tool: the whole schema lives in `infra/database/scripts/migrations.sql` (`CREATE TABLE IF NOT EXISTS` plus `ALTER TABLE` statements), so it can run again on an existing database.
 
 - Change the schema by editing `migrations.sql`, keeping each statement safe to run twice
-- Apply it with `npm run database:migrations`, or rebuild the container with `docker compose up -d --build`, which runs it on a fresh volume (see ADR 001)
+- Apply it to an existing database with `npm run database:migrations`. A brand-new container runs it on its first start (see ADR 001); `docker compose up -d --build` alone does not re-run it on a database that already has data
 - Seeds live in `infra/database/seeds/` (`seeds.json` for `seed:database:ts`, `gloses_seeds.sql` for `seed:database:pg`)
 
 ## Key Conventions
