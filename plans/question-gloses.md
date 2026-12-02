@@ -28,7 +28,7 @@ index.tsx ─▶ GlossQuestion (composant) ─▶ src/client/api/ask-api.ts (htt
     - **Alternative plus simple** : appeler directement le use case `searchGloses` comme outil Claude, sans MCP. Ce serait moins de code, mais cela ne répond plus à l'issue (« via le MCP »).
 - **Le container des routes ne charge pas le SDK MCP** : c'est la règle du point 7 de `plans/archives/improve-gloses-mcp.md`. Le câblage se fait dans une fonction séparée, `createAskDeps()` dans `src/composition/`, importée seulement par la route `/api/ask`.
 - **`@modelcontextprotocol/client` passe des `devDependencies` aux `dependencies`**, puisqu'il sert en production.
-- **Gestion des erreurs selon l'ADR 003** : le use case et le port renvoient un `Result`. Les erreurs attendues sont `invalid-question` (vide ou trop longue, 400) et `assistant-unavailable` (erreur ou refus de l'API Claude, 502). L'API répond `{ error, code }`. La garde de route répond 405, 403 ou 429 sans `code`. Une exception devient un 500 générique, journalisé.
+- **Gestion des erreurs selon l'ADR 003** : le use case et le port renvoient un `Result`. Les erreurs attendues sont `invalid-question` (vide ou trop longue, 400) et `assistant-unavailable` (erreur ou refus de l'API Claude, 502). L'API répond `{ error, code }`. La garde de route répond 405 ou 403 sans `code`. Le 429 a le code `too-many-questions`, parce qu'un visiteur peut l'atteindre en usage normal et que la page doit pouvoir l'expliquer. Une exception devient un 500 générique, journalisé.
 
 ## Appel Claude
 
@@ -90,16 +90,17 @@ index.tsx ─▶ GlossQuestion (composant) ─▶ src/client/api/ask-api.ts (htt
     - `askGloses(question)` passe par `httpRequest` (`src/client/api/http-client.ts`).
     - Il renvoie `{ answer }` ou `{ error, code? }`.
     - Tests : succès, erreur avec un `code`, erreur sans `code`, réseau coupé.
-- [ ] 8. **Composant `GlossQuestion`** (`src/components/gloss-question.tsx`)
+- [x] 8. Un 429 n'a pas de code, donc la page affichera le texte générique quand un visiteur pose trop de questions. Je préfères un message clair, comme « Trop de questions, réessaie dans une minute », il faudra ajouter un code (too-many-questions) à la réponse 429 de la route.
+- [x] 9. **Composant `GlossQuestion`** (`src/components/gloss-question.tsx`)
     - Un champ texte (`textbox` « Your question »), un bouton « Ask », et l'état « Thinking… » pendant l'appel, avec le bouton désactivé.
-    - La réponse s'affiche en dessous, en texte brut. Une erreur s'affiche avec un texte choisi selon le `code`.
+    - La réponse s'affiche en dessous, en texte brut. Une erreur affiche le message de l'API quand il a un `code`, et un texte générique sinon : c'est le client (étape 7) qui fait ce tri. Le champ est limité à 500 caractères, comme l'API.
     - Il est placé dans `src/pages/index.tsx`, premier enfant de `PageLayout`, donc juste sous le menu (`Header`) et avant `GlossTermsForm`.
     - Tests : saisie et envoi, chargement, réponse, erreur, bouton désactivé si la question est vide.
-- [ ] 9. **Vérifications**
+- [ ] 10. **Vérifications**
     - `npm run test`, `npm run type-check`, `npm run lint`, `npm run test:db`.
     - De bout en bout avec `/verify` : la base démarrée, `npm run dev`, la question d'exemple posée dans la page, et une réponse qui cite des gloses existantes. Vérifier aussi le 429 au-delà de la limite, et le 403 pour une autre origine.
     - Noter le coût d'une question (`usage`) et le résultat du cache.
-- [ ] 10. **Documentation** : une entrée dans `documentation/journal.md`, la nouvelle route dans `CLAUDE.md`, et `ANTHROPIC_API_KEY` dans la mise en place.
+- [ ] 11. **Documentation** : une entrée dans `documentation/journal.md`, la nouvelle route dans `CLAUDE.md`, et `ANTHROPIC_API_KEY` dans la mise en place.
 
 ## Décisions
 
