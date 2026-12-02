@@ -2,72 +2,72 @@
 
 ## PEOPLE
 
-- [ ] Alec Sharp
-- [ ] Andy Hunt
-- [ ] Dave Thomas
-- [ ] Eric Brewer
-- [ ] Seth Gilbert
-- [ ] Nancy Lynch
-- [ ] Robert C. Martin
-- [ ] Michael Feathers
-- [ ] Eric Evans
-- [ ] Alistair Cockburn
-- [ ] Fred Brooks
-- [ ] Ben Moseley
-- [ ] Peter Marks
-- [ ] Jeff Bezos
-- [ ] Melvin Conway
-- [ ] Kent Beck
-- [ ] Martin Fowler
-- [ ] Pete Hodgson
-- [ ] Greg Young
-- [ ] Michael Nygard
-- [ ] Richard Lipton
-- [ ] Richard DeMillo
-- [ ] Frederick Sayward
-- [ ] Llewellyn Falco
-- [ ] Gerald Weinberg
-- [ ] Nicole Forsgren
-- [ ] Jez Humble
-- [ ] Gene Kim
-- [ ] Erich Gamma
-- [ ] Richard Helm
-- [ ] Ralph Johnson
-- [ ] John Vlissides
-- [ ] Christopher Alexander
-- [ ] Laurie Williams
-- [ ] Robert Kessler
-- [ ] Woody Zuill
-- [ ] Grady Booch
-- [ ] Patrick Debois
-- [ ] Paul Hammant
-- [ ] Steve Freeman
-- [ ] Nat Pryce
-- [ ] Ward Cunningham
-- [ ] William Opdyke
-- [ ] Karl Lieberherr
-- [ ] Ian Holland
-- [ ] Ron Jeffries
-- [ ] Adam Wiggins
-- [ ] Kelly Johnson
-- [ ] Bertrand Meyer
-- [ ] Charles Goodhart
-- [ ] Marilyn Strathern
-- [ ] Hyrum Wright
-- [ ] Jon Postel
-- [ ] John Allspaw
-- [ ] Larry Smith
-- [ ] Martin Thompson
-- [ ] Jackie Stewart
-- [ ] Pierre Top
-- [ ] Edsger W. Dijkstra
-- [ ] Donald Knuth
-- [ ] Beau Sheil
-- [ ] Steve McConnell
-- [ ] Douglas Crockford
-- [ ] Ola Ellnestam
-- [ ] Daniel Brolund
-- [ ] Harrison Owen
+- [x] Alec Sharp
+- [x] Andy Hunt
+- [x] Dave Thomas
+- [x] Eric Brewer
+- [x] Seth Gilbert
+- [x] Nancy Lynch
+- [x] Robert C. Martin
+- [x] Michael Feathers
+- [x] Eric Evans
+- [x] Alistair Cockburn
+- [x] Fred Brooks
+- [x] Ben Moseley
+- [x] Peter Marks
+- [x] Jeff Bezos
+- [x] Melvin Conway
+- [x] Kent Beck
+- [x] Martin Fowler
+- [x] Pete Hodgson
+- [x] Greg Young
+- [x] Michael Nygard
+- [x] Richard Lipton
+- [x] Richard DeMillo
+- [x] Frederick Sayward
+- [x] Llewellyn Falco
+- [x] Gerald Weinberg
+- [x] Nicole Forsgren
+- [x] Jez Humble
+- [x] Gene Kim
+- [x] Erich Gamma
+- [x] Richard Helm
+- [x] Ralph Johnson
+- [x] John Vlissides
+- [x] Christopher Alexander
+- [x] Laurie Williams
+- [x] Robert Kessler
+- [x] Woody Zuill
+- [x] Grady Booch
+- [x] Patrick Debois
+- [x] Paul Hammant
+- [x] Steve Freeman
+- [x] Nat Pryce
+- [x] Ward Cunningham
+- [x] William Opdyke
+- [x] Karl Lieberherr
+- [x] Ian Holland
+- [x] Ron Jeffries
+- [x] Adam Wiggins
+- [x] Kelly Johnson
+- [x] Bertrand Meyer
+- [x] Charles Goodhart
+- [x] Marilyn Strathern
+- [x] Hyrum Wright
+- [x] Jon Postel
+- [x] John Allspaw
+- [x] Larry Smith
+- [x] Martin Thompson
+- [x] Jackie Stewart
+- [x] Pierre Top
+- [x] Edsger W. Dijkstra
+- [x] Donald Knuth
+- [x] Beau Sheil
+- [x] Steve McConnell
+- [x] Douglas Crockford
+- [x] Ola Ellnestam
+- [x] Daniel Brolund
+- [x] Harrison Owen
 
 ## BOOKS
 
