@@ -117,7 +117,6 @@ describe('People actions', () => {
 
             it('should return an error message and report the error', async () => {
                 vi.spyOn(console, 'error').mockImplementation(() => {})
-                vi.spyOn(console, 'log').mockImplementation(() => {})
                 const fetchResponse = createMockFetchResponse({ ok: true, status: 200 })
                 global.fetch = vi.fn().mockRejectedValue(createMockFetchResponse(fetchResponse))
 

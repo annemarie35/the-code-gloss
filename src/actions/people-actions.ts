@@ -78,7 +78,6 @@ export async function addPerson(previousState: InitialState, formData: FormData)
         return { message: `${formData.get('first-name') as string} ajouté(e) avec succès`, error: null }
     } catch (err) {
         console.error(err)
-        console.log(err)
         return { message: null, error: "Une erreur est survenue dans l'ajout d'une personne" }
     }
 }
