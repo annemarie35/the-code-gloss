@@ -1,8 +1,6 @@
 import { FormEvent, useState } from 'react'
 import { askGloses } from '@/src/client/api/ask-api'
-
-// Same limit as the api, so a visitor cannot type a question that would be refused
-const MAX_QUESTION_LENGTH = 500
+import { MAX_QUESTION_LENGTH } from '@/src/core/domain/question/question'
 
 export default function GlossQuestion() {
     const [question, setQuestion] = useState('')

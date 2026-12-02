@@ -1,11 +1,9 @@
 import { GlossaryAssistant } from '@/src/core/ports/glossary-assistant'
 import { QuestionError, questionInvalid } from '@/src/core/domain/question/question-errors'
 import { err, Result } from '@/src/core/shared/result'
+import { MAX_QUESTION_LENGTH } from '@/src/core/domain/question/question'
 
 type Deps = { glossaryAssistant: GlossaryAssistant }
-
-// The page is public and every question spends API tokens
-const MAX_QUESTION_LENGTH = 500
 
 export const askGloses =
     ({ glossaryAssistant }: Deps) =>
