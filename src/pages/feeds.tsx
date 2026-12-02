@@ -2,11 +2,17 @@ import PageLayout from '@/src/pages/pageLayout'
 import { useEffect, useRef, useState } from 'react'
 import { getFeedItems, listFeedSubscriptions, subscribeToFeed, unsubscribeFromFeed } from '@/src/client/api/feeds-api'
 import type { FeedSubscriptionDto } from '@/src/adapters/presenters/feed-subscription-presenter'
+import type { FeedError } from '@/src/core/domain/feed/feed-errors'
 import { Feed, FeedItem } from '@/src/core/domain/models/Feed'
 import { normalizeFeedUrl } from '@/src/core/domain/feed/FeedSubscription'
 import { feedAlreadySubscribed } from '@/src/core/domain/feed/feed-errors'
 
 type LoadedFeed = Feed & { url: string }
+
+const LOAD_ERRORS: Partial<Record<FeedError['kind'], (url: string) => string>> = {
+    'not-found': (url) => `Flux introuvable : ${url}`,
+    unavailable: (url) => `Flux injoignable : ${url}`
+}
 
 export default function FeedsPage() {
     const [subscriptions, setSubscriptions] = useState<FeedSubscriptionDto[]>([])
@@ -70,7 +76,6 @@ export default function FeedsPage() {
         setFeeds((prev) => prev.filter((f) => f.url !== subscription.url))
     }
 
-    // A feed still loading when it was removed comes back in `feeds`: only show subscribed ones
     const subscribedFeeds = feeds.filter((feed) => subscriptions.some((s) => s.url === feed.url))
     const allItems: (FeedItem & { feedTitle: string })[] = subscribedFeeds.flatMap((feed) =>
         feed.items.map((item) => ({ ...item, feedTitle: feed.title }))
@@ -158,9 +163,6 @@ export default function FeedsPage() {
     )
 }
 
-// The page names the feed by its url, which the user knows, rather than the id of the API message
 const feedLoadError = (url: string, code?: string) => {
-    if (code === 'not-found') return `Flux introuvable : ${url}`
-    if (code === 'unavailable') return `Flux injoignable : ${url}`
-    return `Impossible de charger : ${url}`
+    return LOAD_ERRORS[code as FeedError['kind']]?.(url) ?? `Impossible de charger : ${url}`
 }

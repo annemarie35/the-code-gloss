@@ -42,7 +42,6 @@ export async function unsubscribeFromFeed(id: number): Promise<UnsubscribeRespon
     return { error: null }
 }
 
-// code tells the page why a feed cannot be loaded: it decides on it, never on the message
 export type FeedResponse = { feed: Feed | null; error: null | string; code?: string }
 export type FeedSubscriptionsResponse = { subscriptions: FeedSubscriptionDto[]; error: null | string }
 export type SubscribeResponse = { subscription: FeedSubscriptionDto | null; error: null | string }
