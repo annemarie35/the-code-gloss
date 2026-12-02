@@ -65,12 +65,10 @@ export const feedsController = ({ subscribeToFeed, listFeedSubscriptions, unsubs
 const invalidRequest = (res: NextApiResponse, error: string) => res.status(400).json({ error, code: 'invalid-request' })
 
 const feedError = (res: NextApiResponse, error: FeedError) => {
-    // The reason (blocked address, timeout...) stays on the server: it would help probe the network
     if (error.kind === 'unavailable') console.warn(`${LOG_PREFIX} ${error.message} (${error.reason})`)
     return res.status(feedErrorStatus[error.kind]).json({ error: error.message, code: error.kind })
 }
 
-// Only the exceptional is left to catch (database down, bug): log it, never expose its message
 const orInternalError = async (res: NextApiResponse, run: () => Promise<void>) => {
     try {
         return await run()

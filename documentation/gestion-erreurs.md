@@ -62,8 +62,8 @@ flowchart LR
   INREQ --> HC
   HC --> FAPI
   FAPI -->|code| PAGE
-  PG -. throw .-> CATCH
-  PG -. throw .-> MCP
+  PG -. 500 sans code .-> CATCH
+  PG -. 500 sans code .-> MCP
   CATCH -->|500 sans code| HC
 ```
 
