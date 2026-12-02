@@ -25,16 +25,16 @@ describe('Ask API client', () => {
     it.each([
         [400, 'La question ne doit pas dépasser 500 caractères', 'invalid-question'],
         [502, "L'assistant ne peut pas répondre pour le moment", 'assistant-unavailable'],
-        [400, 'Le champ question est obligatoire', 'invalid-request']
+        [400, 'Le champ question est obligatoire', 'invalid-request'],
+        [429, 'Trop de questions, réessaie dans une minute', 'too-many-questions']
     ])('should return the message and the code of the api for a %i %s', async (status, error, code) => {
         mockApiError(status, { error, code })
 
         expect(await askGloses('What about TDD?')).toEqual({ answer: null, error, code })
     })
 
-    // Only the errors of the question box have a code: the others (route guards, 500) are not for the user
+    // Only the errors of the question box have a code: the others (origin guard, 500) are not for the user
     it.each([
-        ['too many questions', 429, { error: 'Too Many Requests' }],
         ['a refused origin', 403, { error: 'Forbidden' }],
         ['a generic server error', 500, { error: 'Erreur interne' }]
     ])('should return the fallback message, without code, for %s', async (_label, status, body) => {

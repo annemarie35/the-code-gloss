@@ -39,7 +39,7 @@ describe('Ask API', () => {
         expect(rateLimitSpy).toHaveBeenCalledWith('127.0.0.1:ask', 5, 60_000)
     })
 
-    it('should return 429 when the question limit is exceeded', async () => {
+    it('should return 429 with a code the page can explain when the question limit is exceeded', async () => {
         vi.spyOn(rateLimiterMod, 'rateLimit').mockReturnValueOnce(false)
         const { res, json } = createMockApiResponse()
 
@@ -48,7 +48,10 @@ describe('Ask API', () => {
 
         expect(askContainer.askController.ask).not.toHaveBeenCalled()
         expect(res.status).toHaveBeenCalledWith(429)
-        expect(json).toHaveBeenCalledWith({ error: 'Too Many Requests' })
+        expect(json).toHaveBeenCalledWith({
+            error: 'Trop de questions, réessaie dans une minute',
+            code: 'too-many-questions'
+        })
     })
 
     it('should return 403 when the origin does not match the host, without spending the limit', async () => {

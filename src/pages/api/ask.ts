@@ -18,7 +18,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
 
     if (!rateLimit(`${getIp(req)}:ask`, ASK_LIMIT, WINDOW_MS)) {
-        return res.status(429).json({ error: 'Too Many Requests' })
+        // A visitor can hit this limit in normal use: unlike the other guards, it gets a code the page can explain
+        return res
+            .status(429)
+            .json({ error: 'Trop de questions, réessaie dans une minute', code: 'too-many-questions' })
     }
 
     return askContainer.askController.ask(req, res)
