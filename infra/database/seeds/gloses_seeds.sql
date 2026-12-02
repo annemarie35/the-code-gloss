@@ -318,6 +318,13 @@ VALUES
     ('Understanding how the underlying hardware works, such as CPU caches, memory access and disks, in order to write software that works with it rather than against it. Data laid out to fit cache lines and read sequentially can run orders of magnitude faster. The phrase comes from the racing driver Jackie Stewart, who said drivers need it with their car; Martin Thompson brought it to software, notably with the LMAX Disruptor.', 'Mechanical sympathy', 'Performance, Hardware, Low latency', ARRAY['SOFTWARE_ENGINEERING'], NOW())
 ;
 
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at)
+VALUES
+    ('Technique for making a large change to a codebase without breaking it: write down the goal, try it naively, note in a graph the prerequisites revealed by what breaks, then revert. Repeat for each prerequisite and make the changes from the leaves of the graph up, so the code keeps working and every step can be committed. Suited to big refactorings in legacy code. Described by Ola Ellnestam and Daniel Brolund in The Mikado Method (2014).', 'Mikado method', 'Refactoring, Legacy', ARRAY['CRAFT'], NOW())
+;
+
 -- Feed subscriptions: ON CONFLICT keeps the seed runnable on a database that already has them
 INSERT INTO feed_subscriptions
 (url, created_at)
