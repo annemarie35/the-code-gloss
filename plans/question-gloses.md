@@ -32,7 +32,7 @@ index.tsx ─▶ GlossQuestion (composant) ─▶ src/client/api/ask-api.ts (htt
 
 ## Appel Claude
 
-- **SDK** : `@anthropic-ai/sdk`, avec le tool runner `client.beta.messages.toolRunner(...)` et `betaTool()` de `@anthropic-ai/sdk/helpers/beta/json-schema`. Le schéma d'entrée vient directement du `inputSchema` que renvoie `listTools` du MCP, sans rien recopier.
+- **SDK** : `@anthropic-ai/sdk`, avec le tool runner `client.beta.messages.toolRunner(...)` et un `BetaRunnableTool` construit à partir de la définition que renvoie `listTools` du MCP (nom, description, `inputSchema`), sans rien recopier. `betaTool()` n'est pas utilisé : il attend un schéma connu à la compilation pour en déduire les types. Seul `search_gloses` est exposé : `read_feed` donnerait des pages web externes, non fiables, à un modèle qui répond à des visiteurs anonymes.
 - **Modèle** : `claude-opus-5-5`, avec `output_config.effort` à `low`, puisque c'est une question-réponse simple. À mesurer avant de changer de modèle ou d'effort.
 - **Refus** : on ajoute le paramètre `fallbacks: "default"` (beta `server-side-fallback-2026-07-01`). Avec lui, un refus de sécurité est relancé côté serveur sur un autre modèle. Si `stop_reason` vaut encore `refusal` à la fin, l'adaptateur renvoie `err(assistant-unavailable)`.
 - **Prompt système** stable, en anglais :
@@ -42,7 +42,7 @@ index.tsx ─▶ GlossQuestion (composant) ─▶ src/client/api/ask-api.ts (htt
     - répondre dans la langue de la question.
 - **Garde-fous de coût**, puisque la page est publique et qu'un visiteur dépense le crédit API :
     - une question de 500 caractères au plus, vérifiée par le use case ;
-    - `max_tokens` à environ 2 000 ;
+    - `max_tokens` à 4 000, la réflexion du modèle comptant dans cette limite ;
     - 5 appels d'outil au plus (`max_iterations` du tool runner) ;
     - un rate limit dédié sur `/api/ask`, plus serré que la lecture des gloses, par exemple 5 questions par minute et par IP ;
     - la vérification d'origine sur le `POST`.
@@ -65,9 +65,9 @@ index.tsx ─▶ GlossQuestion (composant) ─▶ src/client/api/ask-api.ts (htt
     - Sinon, il délègue au port.
     - Tests avec un faux assistant : vide, trop longue, réponse transmise, erreur de l'assistant transmise.
     - Étendre la règle ESLint `no-restricted-syntax` qui interdit `throw` (ADR 003, `eslint.config.mjs`) à `src/core/domain/question/**` et `src/core/usecases/gloses/ask-gloses.ts`, avec un cas dans `__tests__/eslint.config.test.ts`.
-- [ ] 4. **Adaptateur `claudeGlossaryAssistant`** (`src/infrastructure/claude/claude-glossary-assistant.ts`)
+- [x] 4. **Adaptateur `claudeGlossaryAssistant`** (`src/infrastructure/claude/claude-glossary-assistant.ts`)
     - Il reçoit un client Anthropic et un `Client` MCP déjà connecté, pour pouvoir les remplacer dans les tests.
-    - `listTools` → `betaTool` pour `search_gloses` → tool runner.
+    - `listTools` → `BetaRunnableTool` pour `search_gloses` → tool runner.
     - Il renvoie le texte final, ou `err(assistant-unavailable)` si l'API échoue (erreurs typées du SDK), si `stop_reason` vaut `refusal`, ou s'il n'y a pas de texte.
     - Tests :
         - un faux client Anthropic, et un vrai client MCP relié en mémoire à `createMcpServer` avec un faux `searchGloses` ;
