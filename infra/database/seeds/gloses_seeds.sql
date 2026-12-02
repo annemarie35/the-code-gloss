@@ -140,7 +140,7 @@ VALUES
 INSERT INTO gloses
 (description, title, tags, themes, created_at)
 VALUES
-    ('Research programme that measures software delivery performance with four key metrics: deployment frequency, lead time for changes, change failure rate and time to restore service. Its studies show that speed and stability go together instead of trading off. Founded by Nicole Forsgren, Jez Humble and Gene Kim, it publishes its findings in the yearly Accelerate State of DevOps report; they are summarised in the book Accelerate (2018).', 'DORA (DevOps Research and Assessment)', 'DevOps, Metrics, Continuous Delivery', ARRAY['OPS'], NOW())
+    ('Research programme that measures software delivery performance. Its metrics are change lead time, deployment frequency, change fail rate and failed deployment recovery time (called time to restore service until 2023), plus deployment rework rate since 2024. Its studies show that speed and stability go together instead of trading off. Founded by Nicole Forsgren, Jez Humble and Gene Kim; its findings are summarised in the book Accelerate (2018).', 'DORA (DevOps Research and Assessment)', 'DevOps, Metrics, Continuous Delivery', ARRAY['OPS'], NOW())
 ;
 
 
