@@ -140,7 +140,7 @@ VALUES
 INSERT INTO gloses
 (description, title, tags, themes, created_at)
 VALUES
-    ('Research programme that measures software delivery performance with four key metrics: deployment frequency, lead time for changes, change failure rate and time to restore service. Its studies show that speed and stability go together instead of trading off. Founded by Nicole Forsgren, Jez Humble and Gene Kim, it publishes its findings in the yearly Accelerate State of DevOps report; they are summarised in the book Accelerate (2018).', 'DORA (DevOps Research and Assessment)', 'DevOps, Metrics, Continuous Delivery', ARRAY['OPS'], NOW())
+    ('Research programme that measures software delivery performance. Its metrics are change lead time, deployment frequency, change fail rate and failed deployment recovery time (called time to restore service until 2023), plus deployment rework rate since 2024. Its studies show that speed and stability go together instead of trading off. Founded by Nicole Forsgren, Jez Humble and Gene Kim; its findings are summarised in the book Accelerate (2018).', 'DORA (DevOps Research and Assessment)', 'DevOps, Metrics, Continuous Delivery', ARRAY['OPS'], NOW())
 ;
 
 
@@ -316,6 +316,13 @@ INSERT INTO gloses
 (description, title, tags, themes, created_at)
 VALUES
     ('Understanding how the underlying hardware works, such as CPU caches, memory access and disks, in order to write software that works with it rather than against it. Data laid out to fit cache lines and read sequentially can run orders of magnitude faster. The phrase comes from the racing driver Jackie Stewart, who said drivers need it with their car; Martin Thompson brought it to software, notably with the LMAX Disruptor.', 'Mechanical sympathy', 'Performance, Hardware, Low latency', ARRAY['SOFTWARE_ENGINEERING'], NOW())
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at)
+VALUES
+    ('Technique for making a large change to a codebase without breaking it: write down the goal, try it naively, note in a graph the prerequisites revealed by what breaks, then revert. Repeat for each prerequisite and make the changes from the leaves of the graph up, so the code keeps working and every step can be committed. Suited to big refactorings in legacy code. Described by Ola Ellnestam and Daniel Brolund in The Mikado Method (2014).', 'Mikado method', 'Refactoring, Legacy', ARRAY['CRAFT'], NOW())
 ;
 
 -- Feed subscriptions: ON CONFLICT keeps the seed runnable on a database that already has them

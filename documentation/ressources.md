@@ -65,6 +65,8 @@
 - [ ] Beau Sheil
 - [ ] Steve McConnell
 - [ ] Douglas Crockford
+- [ ] Ola Ellnestam
+- [ ] Daniel Brolund
 
 ## BOOKS
 
@@ -89,6 +91,7 @@
 - [ ] The DevOps Handbook, Gene Kim, Jez Humble, Patrick Debois et John Willis (2016) — guide des pratiques DevOps (flux, feedback, apprentissage continu)
 - [ ] Growing Object-Oriented Software, Guided by Tests, Steve Freeman et Nat Pryce (2009) — TDD outside-in, en partant d'un walking skeleton
 - [ ] Refactoring: Improving the Design of Existing Code, Martin Fowler (1999) — catalogue des refactorings et de leur mise en œuvre pas à pas
+- [ ] The Mikado Method, Ola Ellnestam et Daniel Brolund (2014) — méthode pour mener un gros changement dans du code legacy, guidée par un graphe de prérequis
 
 ## PAPERS
 

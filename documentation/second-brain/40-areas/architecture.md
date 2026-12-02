@@ -20,6 +20,9 @@ tags: [architecture]
 - [[ce-qui-rend-un-changement-couteux]]
 - [[considered-harmful-octo]]
 - [[exceptions-retour-du-goto-octo]]
+- [[tests-isoles-2-octo]]
+- [[tests-isoles-3-octo]]
+- [[ai-prompts-legacy-code-carlo]]
 
 ## Questions ouvertes
 
