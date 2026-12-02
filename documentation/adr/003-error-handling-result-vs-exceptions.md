@@ -2,6 +2,7 @@
 
 - **Date**: 2026-12-01
 - **Status**: Accepted
+- **Diagram**: [how an error goes through the feeds slice](../gestion-erreurs.md), layer by layer and end to end
 
 ## Context
 
