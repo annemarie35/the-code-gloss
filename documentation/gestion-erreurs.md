@@ -62,8 +62,8 @@ flowchart LR
   INREQ --> HC
   HC --> FAPI
   FAPI -->|code| PAGE
-  PG -. 500 sans code .-> CATCH
-  PG -. 500 sans code .-> MCP
+  PG -. throws and exception .-> CATCH
+  PG -. logs an exception to stderr .-> MCP
   CATCH -->|500 sans code| HC
 ```
 
