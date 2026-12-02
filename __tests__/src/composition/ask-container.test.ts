@@ -31,6 +31,15 @@ describe('createAskDeps', () => {
         expect(connect).toHaveBeenCalledTimes(1)
     })
 
+    it('should build the use case once, with its Claude client, and give it to every question', async () => {
+        const { createAskDeps } = await import('@/src/composition/ask-container')
+
+        const first = await createAskDeps()
+        const second = await createAskDeps()
+
+        expect(second.askGloses).toBe(first.askGloses)
+    })
+
     it('should expose an ask controller that connects only when a question comes', async () => {
         const connect = vi.spyOn(Client.prototype, 'connect')
         const { askContainer } = await import('@/src/composition/ask-container')
