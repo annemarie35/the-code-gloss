@@ -14,6 +14,7 @@
         "database:migrations": "docker exec postgresql psql --dbname \"host=localhost port=5432 user=username password=password123 dbname=postgres\" --file=/tmp/scripts/migrations.sql",
         "seed:database:pg": "docker exec postgresql psql --dbname \"host=localhost port=5432 user=username password=password123 dbname=postgres\" --file=/tmp/seeds/gloses_seeds.sql",
         "seed:database:ts": "node --import tsx infra/database/seeds/create_gloses_and_seeds.ts",
+        "truncate:database": "docker exec postgresql psql --dbname \"host=localhost port=5432 user=username password=password123 dbname=postgres\" --command=\"TRUNCATE people, gloses, urls, feed_subscriptions RESTART IDENTITY CASCADE\"",
         "lint": "eslint .",
         "mcp": "node --import tsx src/mcp/stdio.ts",
         "lint:fix": "eslint --fix --cache .",
