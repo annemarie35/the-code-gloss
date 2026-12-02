@@ -86,7 +86,7 @@ index.tsx ─▶ GlossQuestion (composant) ─▶ src/client/api/ask-api.ts (htt
     - `src/pages/api/ask.ts` : route mince. `POST` seulement (sinon 405), même origine (sinon 403), rate limit dédié (sinon 429). Le compteur a sa propre clé, `${ip}:ask`, pour ne pas partager celui des autres routes (issue #159). La route passe par `askContainer`, qui ne se connecte au MCP qu'à la première question : une connexion ratée devient un 500 journalisé dans le controller.
     - Tests : les tests du controller, et ceux de la route dans `__tests__/src/api/ask.test.ts`.
     - Suite possible, hors de ce plan : `orInternalError` et la lecture du corps JSON sont recopiés de `feeds-controller.ts`. Les partager dans `src/adapters/api/` quand un troisième controller en aura besoin.
-- [ ] 7. **Client HTTP** : `src/client/api/ask-api.ts`
+- [x] 7. **Client HTTP** : `src/client/api/ask-api.ts`
     - `askGloses(question)` passe par `httpRequest` (`src/client/api/http-client.ts`).
     - Il renvoie `{ answer }` ou `{ error, code? }`.
     - Tests : succès, erreur avec un `code`, erreur sans `code`, réseau coupé.
