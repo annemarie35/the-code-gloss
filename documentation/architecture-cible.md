@@ -111,7 +111,7 @@ src/
 
 ### 1. Entité — `src/core/domain/glose/Glose.ts`
 
-Une erreur prévue (saisie invalide, doublon, ressource introuvable, service externe indisponible) est une **valeur** renvoyée dans un `Result`, pas une exception. Les exceptions sont réservées à l'inattendu : base indisponible, bug. Voir `documentation/adr/003-error-handling-result-vs-exceptions.md`.
+Une erreur prévue (saisie invalide, doublon, ressource introuvable, service externe indisponible) est une **valeur** renvoyée dans un `Result`, pas une exception. Les exceptions sont réservées à l'inattendu : base indisponible, bug. Voir `documentation/adr/003-error-handling-result-vs-exceptions.md`, et [le schéma de la gestion des erreurs](gestion-erreurs.md) pour le parcours d'une erreur dans la tranche feeds.
 
 ```ts
 // src/core/shared/result.ts
