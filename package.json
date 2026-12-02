@@ -23,6 +23,7 @@
         "test:coverage": "vitest --coverage",
         "test:watch": "npm run test -- --watch",
         "test:mutation": "stryker run",
+        "test:mutation:db": "stryker run stryker.db.config.json",
         "type-check": "npx tsc --build "
     },
     "lint-staged": {

@@ -1,0 +1,13 @@
+{
+    "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+    "_comment": "Mutation testing of the Postgres adapters against the testcontainers tests (vitest.config.db.mts). Needs Docker.",
+    "packageManager": "npm",
+    "testRunner": "vitest",
+    "vitest": { "configFile": "vitest.config.db.mts" },
+    "mutate": ["src/infrastructure/postgres/**/*.ts"],
+    "coverageAnalysis": "perTest",
+    "concurrency": 2,
+    "reporters": ["html", "clear-text", "progress"],
+    "htmlReporter": { "fileName": "reports/mutation/db.html" },
+    "ignorePatterns": [".claude", ".agents"]
+}
