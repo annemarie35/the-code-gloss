@@ -23,6 +23,20 @@ const eslintConfig = [
             '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }]
         }
     },
+    {
+        // Sensor for ADR 003: extend the files to each slice as it migrates to Result
+        files: ['src/core/usecases/feeds/**', 'src/core/domain/feed/**'],
+        rules: {
+            'no-restricted-syntax': [
+                'error',
+                {
+                    selector: 'ThrowStatement',
+                    message:
+                        'No throw in the feed slice: return the error as a Result (ADR 003, documentation/adr/003-error-handling-result-vs-exceptions.md).'
+                }
+            ]
+        }
+    },
     { ignores: ['**/node_modules/', '**/.next/', '.agents/'] }
 ]
 
