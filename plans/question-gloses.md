@@ -59,7 +59,7 @@ index.tsx ─▶ GlossQuestion (composant) ─▶ src/client/api/ask-api.ts (htt
     - `src/core/domain/question/question-errors.ts` : `QuestionInvalid` (`invalid-question`) et `AssistantUnavailable` (`assistant-unavailable`, avec une `reason` qui reste côté serveur), et leurs fabriques.
     - `src/core/ports/glossary-assistant.ts` : `answer(question: string): Promise<Result<string, AssistantUnavailable>>`.
     - Tests : un test de contrat avec `expectTypeOf`, comme pour `feed-subscription-repository.test.ts`.
-- [ ] 3. **Use case `askGloses`** (`src/core/usecases/gloses/ask-gloses.ts`)
+- [x] 3. **Use case `askGloses`** (`src/core/usecases/gloses/ask-gloses.ts`)
     - Il enlève les espaces autour de la question.
     - Une question vide ou de plus de 500 caractères donne `err(invalid-question)`.
     - Sinon, il délègue au port.
