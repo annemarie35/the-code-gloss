@@ -73,6 +73,16 @@ describe('GlossQuestion', () => {
         expect(screen.queryByText(ANSWER)).not.toBeInTheDocument()
     })
 
+    it('should free the button and show an error even if the call fails unexpectedly', async () => {
+        askGlosesMock.mockRejectedValue(new Error('unexpected'))
+        render(<GlossQuestion />)
+
+        await askQuestion('What about TDD?')
+
+        expect(await screen.findByText('Une erreur est survenue en posant la question')).toBeInTheDocument()
+        expect(screen.getByRole('button', { name: 'Ask' })).toBeEnabled()
+    })
+
     it('should show the answer as plain text, never as HTML', async () => {
         askGlosesMock.mockResolvedValue({ answer: '<img src=x onerror="alert(1)"> **TDD**', error: null })
         const { container } = render(<GlossQuestion />)

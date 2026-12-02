@@ -13,13 +13,19 @@ export default function GlossQuestion() {
         setIsPending(true)
         setAnswer('')
         setError('')
-        const response = await askGloses(question)
-        setIsPending(false)
-        if (response.error !== null) {
-            setError(response.error)
-            return
+        try {
+            const response = await askGloses(question)
+            if (response.error !== null) {
+                setError(response.error)
+                return
+            }
+            setAnswer(response.answer)
+        } catch {
+            // The client returns its errors as values: this only guards against a future change that throws
+            setError('Une erreur est survenue en posant la question')
+        } finally {
+            setIsPending(false)
         }
-        setAnswer(response.answer)
     }
 
     return (
