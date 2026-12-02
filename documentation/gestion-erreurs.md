@@ -28,17 +28,18 @@ flowchart LR
       RP["FeedSubscriptionRepository.save()<br/>→ Result#lt;…, FeedAlreadySubscribed#gt;"]
     end
     subgraph UC["Use cases"]
-      SUB["subscribeToFeed(url)<br/>invalid-url · already-subscribed"]
+      SUB["subscribeToFeed(url)<br/>invalid-url<br/>findByUrl trouve l'URL → err(already-subscribed)"]
       READ["readFeed(id)<br/>not-found (id inconnu) · unavailable"]
     end
   end
 
   subgraph ADAPT["Adaptateurs entrants"]
     direction TB
+    ROUTE["routes Next · pages/api/feeds*.ts<br/>405 méthode · 429 trop de requêtes (GET) · 403 origine (POST, DELETE)<br/>→ { error } sans code, avant le controller"]
     CTRL["feeds-controller.ts<br/>feedErrorStatus[kind] → 400 · 409 · 404 · 502<br/>corps { error: message, code: kind }<br/>reason → console.warn"]
     INREQ["saisie invalide (url absente, id non numérique)<br/>→ 400 { code: invalid-request }"]
     CATCH["orInternalError()<br/>console.error + 500 « Erreur interne »"]
-    MCP["create-mcp-server.ts · answer()<br/>err → isError + message<br/>throw → stderr + message générique"]
+    MCP["create-mcp-server.ts · answer()<br/>lecture seule : list_feed_subscriptions, read_feed<br/>err → isError + message<br/>throw → stderr + message générique"]
   end
 
   subgraph CLIENT["Client · navigateur"]
@@ -51,13 +52,13 @@ flowchart LR
   HTTPR -->|implémente| FR
   PG -->|implémente| RP
   ENT -->|err invalid-url| SUB
-  RP -->|err already-subscribed| SUB
+  RP -->|"err already-subscribed (requêtes concurrentes, 23505)"| SUB
   FR -->|err unavailable| READ
   SUB --> CTRL
   READ --> CTRL
-  SUB --> MCP
   READ --> MCP
   CTRL -->|"HTTP 4xx/5xx + { error, code }"| HC
+  ROUTE -->|sans code| HC
   INREQ --> HC
   HC --> FAPI
   FAPI -->|code| PAGE
@@ -77,13 +78,16 @@ sequenceDiagram
   participant Page as pages/feeds.tsx
   participant Api as feeds-api.ts
   participant Http as http-client.ts
+  participant Route as api/feeds/[id]/items.ts
   participant Ctrl as feeds-controller.ts
   participant UC as readFeed
   participant Repo as FeedSubscriptionRepository
   participant Reader as http-feed-reader
   Page->>Api: getFeedItems(95)
   Api->>Http: GET /api/feeds/95/items
-  Http->>Ctrl: items(req, res)
+  Http->>Route: GET
+  Note over Route: 405 si autre méthode, 429 si trop de requêtes<br/>{ error } sans code, le controller n'est pas appelé
+  Route->>Ctrl: items(req, res)
   Ctrl->>UC: readFeed(95)
   UC->>Repo: findById(95)
   Repo-->>UC: abonnement (url)
@@ -100,20 +104,21 @@ sequenceDiagram
 
 ## Classement des cas
 
-| Cas                                                                                                                  | Créé par                 | `kind`               | HTTP | Page `/feeds`                                                                        | MCP                                               |
-| -------------------------------------------------------------------------------------------------------------------- | ------------------------ | -------------------- | ---- | ------------------------------------------------------------------------------------ | ------------------------------------------------- |
-| URL vide, malformée, non http(s) ou de plus de 500 caractères                                                        | `createFeedSubscription` | `invalid-url`        | 400  | message du domaine, ex. « Seules les URLs http et https sont acceptées »             | `isError` + message                               |
-| Flux déjà abonné, vu par `findByUrl` ou par la contrainte `UNIQUE` (`23505`)                                         | use case, repository     | `already-subscribed` | 409  | « Flux déjà ajouté : url », aussi vérifié côté navigateur avec le message du domaine | `isError` + message                               |
-| Abonnement inconnu à la lecture                                                                                      | `readFeed`               | `not-found`          | 404  | « Abonnement introuvable : url »                                                     | « Flux introuvable : id »                         |
-| Flux distant en panne, délai dépassé, statut non-2xx, mauvais type, trop gros, trop de redirections, adresse bloquée | `http-feed-reader.ts`    | `unavailable`        | 502  | « Flux injoignable : url »                                                           | « Flux inaccessible : url », `reason` dans stderr |
-| Corps sans `url`, id non numérique                                                                                   | controller               | `invalid-request`    | 400  | texte français du client                                                             | validé par le schéma de l'outil                   |
-| Désabonnement d'un id inconnu                                                                                        | `unsubscribeFromFeed`    | aucun (nominal)      | 200  | rien à afficher                                                                      | —                                                 |
-| Base en panne, erreur SQL autre que `23505`, bug                                                                     | n'importe où             | `throw`              | 500  | texte générique du client                                                            | message générique, erreur dans stderr             |
+| Cas                                                                                                                  | Créé par                 | `kind`                | HTTP            | Page `/feeds`                                                                                                                | MCP                                               |
+| -------------------------------------------------------------------------------------------------------------------- | ------------------------ | --------------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| URL vide, malformée, non http(s) ou de plus de 500 caractères                                                        | `createFeedSubscription` | `invalid-url`         | 400             | message du domaine, ex. « Seules les URLs http et https sont acceptées »                                                     | — (le MCP est en lecture seule)                   |
+| Flux déjà abonné, vu par `findByUrl` ou, entre deux requêtes concurrentes, par la contrainte `UNIQUE` (`23505`)      | use case, repository     | `already-subscribed`  | 409             | « Flux déjà ajouté : url », aussi vérifié côté navigateur avec le message du domaine                                         | — (le MCP est en lecture seule)                   |
+| Abonnement inconnu à la lecture                                                                                      | `readFeed`               | `not-found`           | 404             | « Abonnement introuvable : url »                                                                                             | « Flux introuvable : id »                         |
+| Flux distant en panne, délai dépassé, statut non-2xx, mauvais type, trop gros, trop de redirections, adresse bloquée | `http-feed-reader.ts`    | `unavailable`         | 502             | « Flux injoignable : url »                                                                                                   | « Flux inaccessible : url », `reason` dans stderr |
+| Corps sans `url`, id non numérique                                                                                   | controller               | `invalid-request`     | 400             | à l'ajout, le message de l'API (« Le champ url est obligatoire ») ; au chargement d'un flux, « Impossible de charger : url » | validé par le schéma de l'outil                   |
+| Mauvaise méthode, trop de requêtes en lecture, origine refusée en écriture (`POST`, `DELETE`)                        | route Next               | aucun (pas de `code`) | 405 · 429 · 403 | au chargement d'un flux, « Impossible de charger : url » ; ailleurs, le texte générique du client                            | —                                                 |
+| Désabonnement d'un id inconnu                                                                                        | `unsubscribeFromFeed`    | aucun (nominal)       | 200             | rien à afficher                                                                                                              | —                                                 |
+| Base en panne, erreur SQL autre que `23505`, bug                                                                     | n'importe où             | `throw`               | 500             | au chargement d'un flux, « Impossible de charger : url » ; ailleurs, le texte générique du client                            | message générique, erreur dans stderr             |
 
 ## Les règles derrière le schéma
 
 - **Erreurs comme valeurs** : une erreur attendue est un objet `{ kind, message, … }` construit par une fabrique, sans classe. Le type de chaque use case liste ses échecs possibles.
 - **Le cœur ne connaît pas HTTP** : seul `feedErrorStatus` traduit un `kind` en statut. Un `kind` ajouté sans statut fait échouer `npm run type-check`.
-- **Décider sur le code, jamais sur le texte** : l'API répond `{ error, code }`. Le client, la page et l'agent MCP choisissent leur comportement selon `code`.
+- **Décider sur le code, jamais sur le texte** : l'API répond `{ error, code }`. Le client et la page choisissent leur comportement selon `code` ; une réponse sans `code` (garde de route, 500) tombe sur un texte de repli.
 - **Exceptions locales converties à la frontière** : `http-feed-reader` lève en interne, mais `read()` ne renvoie que `err(unavailable)`.
 - **L'exceptionnel est journalisé, jamais exposé** : un seul `catch` par adaptateur, 500 générique pour l'API, message générique pour le MCP. La `reason` d'un flux injoignable reste dans les logs du serveur.
