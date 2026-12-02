@@ -42,7 +42,7 @@ const eslintConfig = [
             ]
         }
     },
-    { ignores: ['**/node_modules/', '**/.next/', '.agents/'] }
+    { ignores: ['**/node_modules/', '**/.next/', '.agents/', 'coverage/'] }
 ]
 
 export default eslintConfig

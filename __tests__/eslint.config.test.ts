@@ -43,4 +43,14 @@ describe('ESLint config', () => {
             expect(await restrictedSyntaxMessages(throwingCode, filePath)).toEqual([])
         })
     })
+
+    describe('ignored files', () => {
+        it('should not lint the generated coverage report', async () => {
+            expect(await eslint.isPathIgnored('coverage/block-navigation.js')).toBe(true)
+        })
+
+        it('should still lint the source files', async () => {
+            expect(await eslint.isPathIgnored('src/pages/index.tsx')).toBe(false)
+        })
+    })
 })
