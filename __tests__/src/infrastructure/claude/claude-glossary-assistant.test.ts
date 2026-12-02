@@ -162,4 +162,59 @@ describe('claudeGlossaryAssistant', () => {
             error: { kind: 'assistant-unavailable' }
         })
     })
+
+    it('should say it is unavailable when the SDK fails outside an API error, such as a missing key', async () => {
+        const { anthropic } = scriptedAnthropic([text('unused')])
+        vi.spyOn(anthropic.beta.messages, 'toolRunner').mockImplementation(() => {
+            throw new Error('Could not resolve authentication method')
+        })
+        const assistant = claudeGlossaryAssistant({ anthropic, mcp: await connectMcp(async () => []) })
+
+        const answer = await assistant.answer('What about TDD?')
+
+        expect(answer).toMatchObject({ ok: false, error: { kind: 'assistant-unavailable' } })
+        expect(!answer.ok && answer.error.reason).toContain('Could not resolve authentication method')
+    })
+
+    it('should say it is unavailable when the MCP tools cannot be listed', async () => {
+        const { anthropic, requests } = scriptedAnthropic([text('unused')])
+        const brokenMcp = await connectMcp(async () => [])
+        vi.spyOn(brokenMcp, 'listTools').mockRejectedValue(new Error('Not connected'))
+        const assistant = claudeGlossaryAssistant({ anthropic, mcp: brokenMcp })
+
+        expect(await assistant.answer('What about TDD?')).toMatchObject({
+            ok: false,
+            error: { kind: 'assistant-unavailable' }
+        })
+        expect(requests).toHaveLength(0)
+    })
+
+    it('should tell Claude that the tool failed, instead of passing the error as gloses', async () => {
+        const { anthropic, requests } = scriptedAnthropic([toolUse({ query: 'legacy' }), text('The search failed.')])
+        vi.spyOn(console, 'error').mockImplementation(() => {})
+        const failingSearch = async () => {
+            throw new Error('database down')
+        }
+        const assistant = claudeGlossaryAssistant({ anthropic, mcp: await connectMcp(failingSearch) })
+
+        await assistant.answer('What about legacy code?')
+
+        const toolResult = (requests[1].body.messages as { content: unknown }[])
+            .flatMap((m) => (Array.isArray(m.content) ? m.content : []))
+            .find((block: { type?: string }) => block.type === 'tool_result')
+        expect(toolResult).toMatchObject({ type: 'tool_result', is_error: true })
+        vi.restoreAllMocks()
+    })
+
+    it('should list the MCP tools once, then reuse them for the next questions', async () => {
+        const { anthropic } = scriptedAnthropic([text('First.'), text('Second.')])
+        const mcpClient = await connectMcp(async () => [])
+        const listTools = vi.spyOn(mcpClient, 'listTools')
+        const assistant = claudeGlossaryAssistant({ anthropic, mcp: mcpClient })
+
+        await assistant.answer('First question?')
+        await assistant.answer('Second question?')
+
+        expect(listTools).toHaveBeenCalledTimes(1)
+    })
 })
