@@ -325,6 +325,27 @@ VALUES
     ('Technique for making a large change to a codebase without breaking it: write down the goal, try it naively, note in a graph the prerequisites revealed by what breaks, then revert. Repeat for each prerequisite and make the changes from the leaves of the graph up, so the code keeps working and every step can be committed. Suited to big refactorings in legacy code. Described by Ola Ellnestam and Daniel Brolund in The Mikado Method (2014).', 'Mikado method', 'Refactoring, Legacy', ARRAY['CRAFT'], NOW())
 ;
 
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at)
+VALUES
+    ('Access control flaw where an application uses an identifier sent by the client, such as an id in a URL, to fetch an object without checking that the requester may access it: changing /invoices/42 to /invoices/43 shows someone else''s invoice. The fix is an authorization check on every access, on the server; unguessable ids only hide the flaw. OWASP listed it in its Top 10 of 2007 and 2013, then merged it into Broken Access Control in 2017.', 'IDOR (Insecure Direct Object Reference)', 'Security, Access control, API', ARRAY['WEB'], NOW())
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at)
+VALUES
+    ('Attack where a malicious site makes the victim''s browser send a request to another site where the victim is logged in. The browser attaches the session cookies, so the request runs with the victim''s rights: changing an email, making a transfer. Defenses check that the request comes from the site itself: an anti-CSRF token in each form, SameSite cookies, or a check of the Origin header. The OWASP Top 10 listed it in 2007 and 2013.', 'CSRF (Cross-Site Request Forgery)', 'Security, Web, Cookies', ARRAY['WEB'], NOW())
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at)
+VALUES
+    ('Meeting format with no agenda set in advance: participants open the sessions they want on a shared board, then join the ones that interest them. The law of two feet says to leave a session where you neither learn nor contribute. Agile communities use it for unconferences and for retrospectives or kick-offs at scale, since the people facing a problem pick what to work on. Created by Harrison Owen in the mid-1980s and described in his book Open Space Technology: A User''s Guide (1997).', 'Open Space Technology (OST)', 'Facilitation, Unconference, Self-organization', ARRAY['AGILE'], NOW())
+;
+
 -- Feed subscriptions: ON CONFLICT keeps the seed runnable on a database that already has them
 INSERT INTO feed_subscriptions
 (url, created_at)
