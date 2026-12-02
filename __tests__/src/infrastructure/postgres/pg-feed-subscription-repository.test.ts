@@ -54,12 +54,34 @@ describe('pgFeedSubscriptionRepository', () => {
         expect(await repository.findAll()).toEqual([{ id: 1, ...first }])
     })
 
+    it('should let only one of two concurrent saves of the same url through', async () => {
+        const results = await Promise.all([repository.save(first), repository.save(first)])
+
+        expect(results.filter((result) => result.ok)).toHaveLength(1)
+        expect(results.filter((result) => !result.ok)).toEqual([err(feedAlreadySubscribed(first.url))])
+        expect(await repository.findAll()).toEqual([expect.objectContaining(first)])
+    })
+
+    it('should throw a sql error other than a unique violation', async () => {
+        const withoutTable = pgFeedSubscriptionRepository((sql, values) => pool.query(sql, values), 'missing_schema')
+
+        await expect(withoutTable.save(first)).rejects.toMatchObject({ code: '42P01' })
+    })
+
     it('should let other database errors through', async () => {
         const failing = pgFeedSubscriptionRepository(async () => {
             throw Object.assign(new Error('connection refused'), { code: 'ECONNREFUSED' })
         })
 
         await expect(failing.save(first)).rejects.toThrow('connection refused')
+    })
+
+    it.each([null, 'boom'])('should let a thrown value that is not an object (%s) through as is', async (thrown) => {
+        const throwing = pgFeedSubscriptionRepository(async () => {
+            throw thrown
+        })
+
+        await expect(throwing.save(first)).rejects.toBe(thrown)
     })
 
     it('should find all subscriptions as entities, oldest first', async () => {
@@ -104,5 +126,12 @@ describe('pgFeedSubscriptionRepository', () => {
         await repository.delete(1)
 
         expect(await repository.findAll()).toEqual([{ id: 2, ...second }])
+    })
+
+    it('should do nothing when deleting an unknown id', async () => {
+        await repository.save(first)
+
+        await expect(repository.delete(99)).resolves.toBeUndefined()
+        expect(await repository.findAll()).toEqual([{ id: 1, ...first }])
     })
 })
