@@ -81,7 +81,7 @@ describe('askController', () => {
             code: 'assistant-unavailable'
         })
         expect(console.warn).toHaveBeenCalledWith(
-            "[code-gloss api] L'assistant ne peut pas répondre pour le moment (529 overloaded_error)"
+            "[code-gloss ask-controller] L'assistant ne peut pas répondre pour le moment (529 overloaded_error)"
         )
     })
 
@@ -95,6 +95,6 @@ describe('askController', () => {
 
         expect(res.status).toHaveBeenCalledWith(500)
         expect(json).toHaveBeenCalledWith({ error: 'Erreur interne' })
-        expect(console.error).toHaveBeenCalledWith('[code-gloss api]', failure)
+        expect(console.error).toHaveBeenCalledWith('[code-gloss ask-controller]', failure)
     })
 })

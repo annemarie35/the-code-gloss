@@ -7,7 +7,7 @@ type Deps = {
     askGloses: (question: string) => Promise<Result<string, QuestionError>>
 }
 
-const LOG_PREFIX = '[code-gloss api]'
+const LOG_PREFIX = '[code-gloss ask-controller]'
 
 export const askController = ({ askGloses }: Deps) => ({
     ask: (req: NextApiRequest, res: NextApiResponse) => {

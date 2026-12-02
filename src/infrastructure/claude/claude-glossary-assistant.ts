@@ -40,7 +40,6 @@ export const claudeGlossaryAssistant = ({ anthropic, mcp }: Deps): GlossaryAssis
                 .trim()
             return answer ? ok(answer) : err(assistantUnavailable('empty answer'))
         } catch (error) {
-            // An unreachable or failing API is expected; anything else is a bug and goes on
             if (error instanceof Anthropic.APIError) {
                 return err(assistantUnavailable(`${error.status ?? 'no status'} ${error.message}`))
             }
