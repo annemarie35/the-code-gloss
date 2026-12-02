@@ -128,7 +128,7 @@ Lu sur le commit [`bd8faa6`](https://github.com/1024pix/pix/blob/bd8faa6b4bf373a
     - il renvoie `Result<T, HttpError>`, avec `HttpError = { kind: 'http'; status; code?; message } | { kind: 'network' }`, et lit le `{ error, code }` de l'API ;
     - `src/client/api/feeds-api.ts` l'utilise à la place de `src/lib/http.ts`, que les gloses et les personnes gardent ;
     - chaque fonction remonte le message de l'API.
-- [ ] 12. **Page** `src/pages/feeds.tsx` :
+- [x] 12. **Page** `src/pages/feeds.tsx` :
     - afficher le message renvoyé par l'API ;
     - garder la détection de doublon côté navigateur, qui évite un aller-retour, mais lui faire réutiliser le message du domaine au lieu de recopier « Flux déjà ajouté » ;
     - distinguer « flux introuvable » (404) de « flux injoignable » (502).

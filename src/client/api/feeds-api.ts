@@ -9,8 +9,11 @@ const messageOf = (error: HttpError, fallback: string) =>
 
 export async function getFeedItems(id: number): Promise<FeedResponse> {
     const result = await httpRequest<Feed>(`${FEEDS_API_URL}/${id}/items`, { method: 'GET' })
-    if (!result.ok)
-        return { feed: null, error: messageOf(result.error, 'Une erreur est survenue en récupérant le flux') }
+    if (!result.ok) {
+        const error = messageOf(result.error, 'Une erreur est survenue en récupérant le flux')
+        const code = result.error.kind === 'http' ? result.error.code : undefined
+        return code ? { feed: null, error, code } : { feed: null, error }
+    }
     return { feed: result.value, error: null }
 }
 
@@ -39,7 +42,7 @@ export async function unsubscribeFromFeed(id: number): Promise<UnsubscribeRespon
     return { error: null }
 }
 
-export type FeedResponse = { feed: Feed | null; error: null | string }
+export type FeedResponse = { feed: Feed | null; error: null | string; code?: string }
 export type FeedSubscriptionsResponse = { subscriptions: FeedSubscriptionDto[]; error: null | string }
 export type SubscribeResponse = { subscription: FeedSubscriptionDto | null; error: null | string }
 export type UnsubscribeResponse = { error: null | string }

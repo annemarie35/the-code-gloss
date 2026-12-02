@@ -44,14 +44,15 @@ describe('Feeds API client', () => {
 
             expect(await getFeedItems(12)).toEqual({
                 feed: null,
-                error: 'Flux inaccessible : https://example.com/feed.xml'
+                error: 'Flux inaccessible : https://example.com/feed.xml',
+                code: 'unavailable'
             })
         })
 
         it('should return the message of the api when the subscription does not exist', async () => {
             mockApiError(404, 'Flux introuvable : 12', 'not-found')
 
-            expect(await getFeedItems(12)).toEqual({ feed: null, error: 'Flux introuvable : 12' })
+            expect(await getFeedItems(12)).toEqual({ feed: null, error: 'Flux introuvable : 12', code: 'not-found' })
         })
 
         it('should return an error message on network error', async () => {
