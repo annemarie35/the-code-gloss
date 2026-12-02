@@ -35,6 +35,14 @@ describe('Page', () => {
             expect(screen.getAllByTestId('gloss-terms-form')).toBeDefined()
         })
 
+        it('should show the question box right under the menu, before the form to add a gloss', () => {
+            const question = screen.getByRole('textbox', { name: 'Your question' })
+            const addForm = screen.getByTestId('gloss-terms-form')
+
+            expect(question.compareDocumentPosition(addForm) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+            expect(screen.getByRole('button', { name: 'Ask' })).toBeInTheDocument()
+        })
+
         it('should contain a glose', async () => {
             expect(await screen.findByText(/Hexagonale architecture/i)).toBeInTheDocument()
         })
