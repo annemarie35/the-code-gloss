@@ -1,0 +1,105 @@
+# Plan — Poser une question aux gloses depuis la page d'accueil
+
+> Issue [#160](https://github.com/annemarie35/the-code-gloss/issues/160) · branche `feat/ask-gloses`
+
+## Contexte
+
+Une boîte de dialogue sur la page des gloses (`src/pages/index.tsx`), juste sous le menu. Un visiteur pose une question, par exemple « What do my gloses say about refactoring legacy code? Quote the ones you use. », et la réponse s'affiche juste en dessous.
+
+La réponse vient de Claude, qui consulte les gloses par l'outil `search_gloses` du serveur MCP existant (`src/adapters/mcp/create-mcp-server.ts`).
+
+**Version simple.** Les gloses ne sont pas encore migrées vers l'architecture cible. On ne touche donc ni à `src/pages/api/gloses.ts`, ni à `src/actions/`, ni à `GlossTermsForm`. On réutilise ce qui existe déjà en architecture cible : le use case `searchGloses`, le port `GloseRepository`, `pgGloseRepository` et le serveur MCP.
+
+Hors périmètre de cette version : le streaming de la réponse, l'historique de conversation, et un rendu Markdown riche.
+
+## Choix d'architecture
+
+```
+index.tsx ─▶ GlossQuestion (composant) ─▶ src/client/api/ask-api.ts (http-client, Result)
+   ─▶ POST /api/ask (route Next mince : méthode, origine, rate limit)
+      ─▶ ask-controller.ts ─▶ use case askGloses(question) ─▶ port GlossaryAssistant
+         ─▶ adaptateur claudeGlossaryAssistant
+               ├─ Claude API (@anthropic-ai/sdk, tool runner)
+               └─ client MCP en mémoire ─▶ createMcpServer(deps) ─▶ search_gloses ─▶ searchGloses ─▶ Postgres
+```
+
+- **Un vrai appel MCP, mais dans le même processus.** Le serveur MCP actuel tourne en stdio, pour Claude Code. L'adaptateur relie un `Client` MCP (`@modelcontextprotocol/client`) à `createMcpServer` par `InMemoryTransport.createLinkedPair()`, comme les tests du serveur MCP. Il liste les outils, puis passe `search_gloses` à Claude, avec une fonction `run` qui appelle `client.callTool`. Il n'y a ni processus ni port en plus, et l'outil reste celui de Claude Code.
+    - **Alternative écartée pour la v1** : le connecteur MCP de l'API Claude (`mcp_servers`). Il demande un serveur MCP joignable en HTTP par Anthropic, donc public, alors que le serveur actuel est en stdio et en lecture seule sur la base perso.
+    - **Alternative plus simple** : appeler directement le use case `searchGloses` comme outil Claude, sans MCP. Ce serait moins de code, mais cela ne répond plus à l'issue (« via le MCP »).
+- **Le container des routes ne charge pas le SDK MCP** : c'est la règle du point 7 de `plans/archives/improve-gloses-mcp.md`. Le câblage se fait dans une fonction séparée, `createAskDeps()` dans `src/composition/`, importée seulement par la route `/api/ask`.
+- **`@modelcontextprotocol/client` passe des `devDependencies` aux `dependencies`**, puisqu'il sert en production.
+- **Gestion des erreurs selon l'ADR 003** : le use case et le port renvoient un `Result`. Les erreurs attendues sont `invalid-question` (vide ou trop longue, 400) et `assistant-unavailable` (erreur ou refus de l'API Claude, 502). L'API répond `{ error, code }`. La garde de route répond 405, 403 ou 429 sans `code`. Une exception devient un 500 générique, journalisé.
+
+## Appel Claude
+
+- **SDK** : `@anthropic-ai/sdk`, avec le tool runner `client.beta.messages.toolRunner(...)` et `betaTool()` de `@anthropic-ai/sdk/helpers/beta/json-schema`. Le schéma d'entrée vient directement du `inputSchema` que renvoie `listTools` du MCP, sans rien recopier.
+- **Modèle** : `claude-opus-5-5`, avec `output_config.effort` à `low`, puisque c'est une question-réponse simple. À mesurer avant de changer de modèle ou d'effort.
+- **Refus** : on ajoute le paramètre `fallbacks: "default"` (beta `server-side-fallback-2026-07-01`). Avec lui, un refus de sécurité est relancé côté serveur sur un autre modèle. Si `stop_reason` vaut encore `refusal` à la fin, l'adaptateur renvoie `err(assistant-unavailable)`.
+- **Prompt système** stable, en anglais :
+    - répondre seulement à partir des gloses trouvées ;
+    - citer les gloses utilisées par leur titre, entre guillemets ;
+    - dire « je n'ai pas de glose là-dessus » plutôt qu'inventer ;
+    - répondre dans la langue de la question.
+- **Garde-fous de coût**, puisque la page est publique et qu'un visiteur dépense le crédit API :
+    - une question de 500 caractères au plus, vérifiée par le use case ;
+    - `max_tokens` à environ 2 000 ;
+    - 5 appels d'outil au plus (`max_iterations` du tool runner) ;
+    - un rate limit dédié sur `/api/ask`, plus serré que la lecture des gloses, par exemple 5 questions par minute et par IP ;
+    - la vérification d'origine sur le `POST`.
+- **Cache de prompt** : `cache_control` sur le prompt système et les outils, qui ne changent pas. Le préfixe est peut-être trop court pour être mis en cache (le minimum dépend du modèle). On le vérifie avec `usage.cache_read_input_tokens`, et on n'insiste pas s'il reste à 0.
+- **Clé API** : `ANTHROPIC_API_KEY`, côté serveur uniquement, à ajouter dans `.envrc.sample` sans valeur. Elle n'est jamais envoyée au navigateur.
+- **Sécurité de l'affichage** : la réponse s'affiche en texte brut (`whitespace-pre-wrap`), jamais en HTML. Les gloses sont des données, pas des instructions, et le prompt système le dit.
+
+## Étapes (TDD : test rouge → code → vert)
+
+- [ ] 1. **Dépendances et configuration**
+    - `npm install @anthropic-ai/sdk`, et `@modelcontextprotocol/client` passe dans `dependencies`.
+    - `ANTHROPIC_API_KEY=` dans `.envrc.sample`.
+- [ ] 2. **Domaine : erreurs et port**
+    - `src/core/domain/question/question-errors.ts` : `QuestionInvalid` (`invalid-question`) et `AssistantUnavailable` (`assistant-unavailable`, avec une `reason` qui reste côté serveur), et leurs fabriques.
+    - `src/core/ports/glossary-assistant.ts` : `answer(question: string): Promise<Result<string, AssistantUnavailable>>`.
+    - Tests : un test de contrat avec `expectTypeOf`, comme pour `feed-subscription-repository.test.ts`.
+- [ ] 3. **Use case `askGloses`** (`src/core/usecases/gloses/ask-gloses.ts`)
+    - Il enlève les espaces autour de la question.
+    - Une question vide ou de plus de 500 caractères donne `err(invalid-question)`.
+    - Sinon, il délègue au port.
+    - Tests avec un faux assistant : vide, trop longue, réponse transmise, erreur de l'assistant transmise.
+- [ ] 4. **Adaptateur `claudeGlossaryAssistant`** (`src/infrastructure/claude/claude-glossary-assistant.ts`)
+    - Il reçoit un client Anthropic et un `Client` MCP déjà connecté, pour pouvoir les remplacer dans les tests.
+    - `listTools` → `betaTool` pour `search_gloses` → tool runner.
+    - Il renvoie le texte final, ou `err(assistant-unavailable)` si l'API échoue (erreurs typées du SDK), si `stop_reason` vaut `refusal`, ou s'il n'y a pas de texte.
+    - Tests :
+        - un faux client Anthropic, et un vrai client MCP relié en mémoire à `createMcpServer` avec un faux `searchGloses` ;
+        - l'outil appelé avec la `query` choisie par le modèle ;
+        - le résultat de l'outil renvoyé au modèle ;
+        - les refus et les erreurs d'API.
+- [ ] 5. **Composition** : `createAskDeps()` dans `src/composition/ask-container.ts`
+    - Elle construit `searchGloses` sur `pgGloseRepository(query)`, le serveur MCP, le client MCP en mémoire, le client Anthropic et le use case.
+    - Le client MCP est connecté une seule fois et gardé en mémoire.
+    - Test : importer `container.ts` ne charge toujours pas le SDK MCP.
+- [ ] 6. **Controller et route**
+    - `src/adapters/api/ask-controller.ts` : il lit `question` dans le corps.
+        - Un corps invalide donne 400 `invalid-request`.
+        - Une erreur métier donne son statut par une table `askErrorStatus`, avec `satisfies Record<kind, number>`.
+        - Une exception passe par `orInternalError`.
+    - `src/pages/api/ask.ts` : route mince. `POST` seulement (sinon 405), même origine (sinon 403), rate limit dédié (sinon 429).
+    - Tests : les tests du controller, et ceux de la route dans `__tests__/src/api/ask.test.ts`.
+- [ ] 7. **Client HTTP** : `src/client/api/ask-api.ts`
+    - `askGloses(question)` passe par `httpRequest` (`src/client/api/http-client.ts`).
+    - Il renvoie `{ answer }` ou `{ error, code? }`.
+    - Tests : succès, erreur avec un `code`, erreur sans `code`, réseau coupé.
+- [ ] 8. **Composant `GlossQuestion`** (`src/components/gloss-question.tsx`)
+    - Un champ texte (`textbox` « Your question »), un bouton « Ask », et l'état « Thinking… » pendant l'appel, avec le bouton désactivé.
+    - La réponse s'affiche en dessous, en texte brut. Une erreur s'affiche avec un texte choisi selon le `code`.
+    - Il est placé dans `src/pages/index.tsx`, premier enfant de `PageLayout`, donc juste sous le menu (`Header`) et avant `GlossTermsForm`.
+    - Tests : saisie et envoi, chargement, réponse, erreur, bouton désactivé si la question est vide.
+- [ ] 9. **Vérifications**
+    - `npm run test`, `npm run type-check`, `npm run lint`, `npm run test:db`.
+    - De bout en bout avec `/verify` : la base démarrée, `npm run dev`, la question d'exemple posée dans la page, et une réponse qui cite des gloses existantes. Vérifier aussi le 429 au-delà de la limite, et le 403 pour une autre origine.
+    - Noter le coût d'une question (`usage`) et le résultat du cache.
+- [ ] 10. **Documentation** : une entrée dans `documentation/journal.md`, la nouvelle route dans `CLAUDE.md`, et `ANTHROPIC_API_KEY` dans la mise en place.
+
+## Questions ouvertes
+
+- Faut-il ouvrir la question à tout visiteur, ou la réserver à l'environnement local tant qu'il n'y a pas d'authentification ? Chaque question coûte des tokens.
+- Les citations restent-elles dans le texte libre (v1), ou deviennent-elles une liste structurée de gloses citées (ids et titres), affichée en cartes sous la réponse (v2, avec des sorties structurées) ?
