@@ -55,7 +55,7 @@ index.tsx ─▶ GlossQuestion (composant) ─▶ src/client/api/ask-api.ts (htt
 - [x] 1. **Dépendances et configuration**
     - `npm install @anthropic-ai/sdk`, et `@modelcontextprotocol/client` passe dans `dependencies`.
     - `ANTHROPIC_API_KEY=` dans `.envrc.sample`.
-- [ ] 2. **Domaine : erreurs et port**
+- [x] 2. **Domaine : erreurs et port**
     - `src/core/domain/question/question-errors.ts` : `QuestionInvalid` (`invalid-question`) et `AssistantUnavailable` (`assistant-unavailable`, avec une `reason` qui reste côté serveur), et leurs fabriques.
     - `src/core/ports/glossary-assistant.ts` : `answer(question: string): Promise<Result<string, AssistantUnavailable>>`.
     - Tests : un test de contrat avec `expectTypeOf`, comme pour `feed-subscription-repository.test.ts`.
@@ -64,6 +64,7 @@ index.tsx ─▶ GlossQuestion (composant) ─▶ src/client/api/ask-api.ts (htt
     - Une question vide ou de plus de 500 caractères donne `err(invalid-question)`.
     - Sinon, il délègue au port.
     - Tests avec un faux assistant : vide, trop longue, réponse transmise, erreur de l'assistant transmise.
+    - Étendre la règle ESLint `no-restricted-syntax` qui interdit `throw` (ADR 003, `eslint.config.mjs`) à `src/core/domain/question/**` et `src/core/usecases/gloses/ask-gloses.ts`, avec un cas dans `__tests__/eslint.config.test.ts`.
 - [ ] 4. **Adaptateur `claudeGlossaryAssistant`** (`src/infrastructure/claude/claude-glossary-assistant.ts`)
     - Il reçoit un client Anthropic et un `Client` MCP déjà connecté, pour pouvoir les remplacer dans les tests.
     - `listTools` → `betaTool` pour `search_gloses` → tool runner.
