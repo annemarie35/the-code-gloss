@@ -1,6 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { Client, InMemoryTransport } from '@modelcontextprotocol/client'
 import { createMcpServer } from '@/src/adapters/mcp/create-mcp-server'
+import { askController } from '@/src/adapters/api/ask-controller'
 import { createMcpDeps } from '@/src/composition/container'
 import { askGloses } from '@/src/core/usecases/gloses/ask-gloses'
 import { claudeGlossaryAssistant } from '@/src/infrastructure/claude/claude-glossary-assistant'
@@ -32,3 +33,10 @@ export const createAskDeps = async () => ({
         glossaryAssistant: claudeGlossaryAssistant({ anthropic: new Anthropic(), mcp: await sharedMcp() })
     })
 })
+
+// Connects when a question comes: a failed connection then becomes a logged 500 inside the controller
+export const askContainer = {
+    askController: askController({
+        askGloses: async (question) => (await createAskDeps()).askGloses(question)
+    })
+}

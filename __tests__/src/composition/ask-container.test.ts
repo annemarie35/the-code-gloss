@@ -31,6 +31,14 @@ describe('createAskDeps', () => {
         expect(connect).toHaveBeenCalledTimes(1)
     })
 
+    it('should expose an ask controller that connects only when a question comes', async () => {
+        const connect = vi.spyOn(Client.prototype, 'connect')
+        const { askContainer } = await import('@/src/composition/ask-container')
+
+        expect(askContainer.askController).toEqual({ ask: expect.any(Function) })
+        expect(connect).not.toHaveBeenCalled()
+    })
+
     it('should try to connect again after a failed connection', async () => {
         const connect = vi.spyOn(Client.prototype, 'connect').mockRejectedValueOnce(new Error('handshake failed'))
         const { createAskDeps } = await import('@/src/composition/ask-container')
