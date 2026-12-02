@@ -15,6 +15,8 @@ tags: [leadership]
 ## Sources
 
 - [[considered-harmful-octo]]
+- [[tests-isoles-1-octo]]
+- [[tests-isoles-3-octo]]
 
 ## Questions ouvertes
 

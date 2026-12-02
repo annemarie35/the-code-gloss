@@ -17,6 +17,10 @@ tags: [testing]
 ## Sources
 
 - [[ce-qui-rend-un-changement-couteux]]
+- [[tests-isoles-1-octo]]
+- [[tests-isoles-2-octo]]
+- [[tests-isoles-3-octo]]
+- [[sandi-metz-rules-for-testing]]
 
 ## Questions ouvertes
 
