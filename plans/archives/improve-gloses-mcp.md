@@ -2,7 +2,7 @@
 
 ## Contexte
 
-Points relevés par la revue de code (`/code-review`) du plan [mcp-server](mcp-server.md), après l'étape 1. Ils ne sont pas intégrés à ce plan pour le garder centré sur la v1 du serveur. Ils sont classés par priorité. Le code neuf suit `documentation/architecture-cible.md`, et chaque point se fait en TDD (test rouge, puis code, puis vert).
+Points relevés par la revue de code (`/code-review`) du plan [mcp-server](../mcp-server.md), après l'étape 1. Ils ne sont pas intégrés à ce plan pour le garder centré sur la v1 du serveur. Ils sont classés par priorité. Le code neuf suit `documentation/architecture-cible.md`, et chaque point se fait en TDD (test rouge, puis code, puis vert).
 
 La revue signalait aussi que le SDK v1 (`@modelcontextprotocol/sdk`) ajoutait Express, Hono, etc. aux dépendances de prod. C'est réglé par le passage au SDK v2 (`@modelcontextprotocol/server`), qui n'embarque pas d'adaptateur HTTP.
 
@@ -35,7 +35,7 @@ La revue signalait aussi que le SDK v1 (`@modelcontextprotocol/sdk`) ajoutait Ex
     - **Préconisation** : au démarrage de `src/mcp/stdio.ts`, vérifier que les variables `POSTGRESQL_*` sont présentes, et sinon écrire un message clair sur stderr et sortir avec un code non nul. Documenter `direnv exec . npm run --silent mcp` pour les clients qui ne passent pas par le shell du repo.
     - **Tests** : variable manquante → message qui la nomme, et sortie en erreur ; configuration complète → démarrage.
 
-- [x] **5. Filtrer les gloses en SQL plutôt qu'en mémoire** — **tranché : on garde `findAll`**, voir [ADR 002](../documentation/adr/002-glose-reader-find-all-and-filter-in-use-case.md). Le volume est faible, `ILIKE '%…%'` lit toute la table de toute façon, et la règle de correspondance reste dans le use case, testable sans base. L'ADR dit quand revenir sur ce choix.
+- [x] **5. Filtrer les gloses en SQL plutôt qu'en mémoire** — **tranché : on garde `findAll`**, voir [ADR 002](../../documentation/adr/002-glose-reader-find-all-and-filter-in-use-case.md). Le volume est faible, `ILIKE '%…%'` lit toute la table de toute façon, et la règle de correspondance reste dans le use case, testable sans base. L'ADR dit quand revenir sur ce choix.
     - **Problème** : `searchGloses` est prévu comme `GloseRepository.findAll()` (`SELECT *`) suivi d'un filtre en JavaScript. Chaque appel de l'agent lit toute la table pour en renvoyer au plus 50 lignes.
     - **Préconisation** : comme le port `GloseRepository` est neuf, lui donner directement la bonne forme : `search({ query, themes, limit })`, avec `ILIKE` sur le titre, la description et les tags, `themes && $1` et `LIMIT`, plus un `count` pour le `total` du point 2. Pour une base perso de quelques centaines de gloses, `findAll` reste acceptable : c'est un choix à trancher **avant l'étape 2** du plan MCP.
     - **Tests** : testcontainers pour la requête (casse ignorée, thèmes, limite, total), faux repository pour le use case.
