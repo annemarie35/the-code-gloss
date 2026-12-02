@@ -85,7 +85,7 @@ The home page asks the gloses a question: Claude (`claude-opus-5-5`) answers thr
 
 - Wired in `src/composition/ask-container.ts`, loaded by `/api/ask` only: `src/composition/container.ts` must keep the MCP and Claude SDKs out of the other routes
 - Only `search_gloses` is given to Claude: `read_feed` returns untrusted web pages, and the visitors are anonymous
-- Every question spends API tokens: keep the guards (500 characters, `max_tokens`, 5 tool turns, 5 questions a minute per IP on the `${ip}:ask` counter, origin check)
+- Every question spends API tokens: keep the guards (500 characters, `max_tokens`, 5 tool turns, 20 gloses per tool call, 5 questions a minute per IP on the `${ip}:ask` counter, origin check)
 - Errors are values (ADR 003): `invalid-question` 400, `assistant-unavailable` 502 (its `reason` stays in the logs), `too-many-questions` 429
 - The answer renders as plain text, never as HTML
 
