@@ -49,6 +49,8 @@ cp .envrc.sample .envrc
 direnv allow
 ```
 
+`ANTHROPIC_API_KEY` (server side only) is needed by the question box of the home page (`/api/ask`). Restart `npm run dev` after setting it: the server reads the environment when it starts.
+
 ### Start database and run migrations
 
 ```bash
@@ -76,6 +78,16 @@ npm run --silent mcp   # read-only MCP server over stdio (search_gloses, list_fe
 Declared in `.mcp.json`, so Claude Code started from the repository connects to it (`/mcp`). It reads `POSTGRESQL_*` from the environment: for a client that doesn't go through the repository's shell, use `direnv exec . npm run --silent mcp`. Logs go to stderr, since stdout carries the protocol.
 
 The approval covers the name `code-gloss`, not the code: `claude` runs the current branch's `mcp` script with the direnv credentials. On a branch from an external PR, the only safe option is to review it without starting `claude` from the repository. Reading its whole diff first lowers the risk without removing it, configuration included (`.claude/settings.json`, `tsconfig.json` paths for the `@/*` alias, a project `.npmrc`), not only `package.json`, `.mcp.json`, `src/` and `infra/`.
+
+### Question box (`POST /api/ask`)
+
+The home page asks the gloses a question: Claude (`claude-opus-5-5`) answers through the `search_gloses` tool of the same MCP server, reached in process with `InMemoryTransport` (plan: `plans/question-gloses.md`).
+
+- Wired in `src/composition/ask-container.ts`, loaded by `/api/ask` only: `src/composition/container.ts` must keep the MCP and Claude SDKs out of the other routes
+- Only `search_gloses` is given to Claude: `read_feed` returns untrusted web pages, and the visitors are anonymous
+- Every question spends API tokens: keep the guards (500 characters, `max_tokens`, 5 tool turns, 5 questions a minute per IP on the `${ip}:ask` counter, origin check)
+- Errors are values (ADR 003): `invalid-question` 400, `assistant-unavailable` 502 (its `reason` stays in the logs), `too-many-questions` 429
+- The answer renders as plain text, never as HTML
 
 ## Testing
 

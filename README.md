@@ -59,6 +59,19 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+## Ask your gloses
+
+The home page has a question box under the menu: ask, for example, `What do my gloses say about refactoring legacy code? Quote the ones you use.` Claude searches your gloses with the `search_gloses` tool of the [local MCP server](#local-mcp-server) and answers from them only, quoting the gloses it uses.
+
+It needs a [Claude API key](https://platform.claude.com/settings/keys), read on the server only:
+
+```bash
+# in .envrc
+export ANTHROPIC_API_KEY=your-key
+```
+
+Then run `direnv allow` and restart `npm run dev`. Every question spends API tokens: a question is limited to 500 characters, and each visitor to 5 questions a minute.
+
 ## Local MCP server
 
 The code gloss also runs as a local [MCP](https://modelcontextprotocol.io) server, so an AI agent such as Claude Code can search your gloses and read your feeds during a session.

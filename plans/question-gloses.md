@@ -100,7 +100,7 @@ index.tsx ─▶ GlossQuestion (composant) ─▶ src/client/api/ask-api.ts (htt
     - `npm run test`, `npm run type-check`, `npm run lint`, `npm run test:db`.
     - De bout en bout avec `/verify` : la base démarrée, `npm run dev`, la question d'exemple posée dans la page, et une réponse qui cite des gloses existantes. Vérifier aussi le 429 au-delà de la limite, et le 403 pour une autre origine.
     - Noter le coût d'une question (`usage`) et le résultat du cache.
-- [ ] 11. **Documentation** : une entrée dans `documentation/journal.md`, la nouvelle route dans `CLAUDE.md`, et `ANTHROPIC_API_KEY` dans la mise en place.
+- [x] 11. **Documentation** : une entrée dans `documentation/journal.md`, la nouvelle route dans `CLAUDE.md`, et `ANTHROPIC_API_KEY` dans la mise en place.
 
 ## Décisions
 

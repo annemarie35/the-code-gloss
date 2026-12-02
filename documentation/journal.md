@@ -27,6 +27,25 @@
 - clean/reset mocks in tests with before each
 - do not import types from db ?
 
+## 02/12/2026
+
+- Boîte de question sur la page des gloses (issue #160, PR #163, [plan](../plans/question-gloses.md)) : un visiteur pose une question, Claude répond à partir des gloses seulement, en citant celles qu'il utilise
+    - Troisième morceau en [architecture cible](architecture-cible.md) : erreurs `invalid-question` et `assistant-unavailable`, port `GlossaryAssistant`, use case `askGloses`, adaptateur `claudeGlossaryAssistant`, controller, route `POST /api/ask`, client `ask-api.ts`, composant `GlossQuestion`
+    - Un vrai appel MCP, mais dans le même processus : le serveur MCP de Claude Code est relié à un client par `InMemoryTransport`, donc la page et Claude Code partagent le même `search_gloses`. Le connecteur MCP de l'API Claude aurait demandé un serveur public en HTTP
+    - Seul `search_gloses` est donné à Claude : `read_feed` lui ferait lire des pages web non fiables pour des visiteurs anonymes
+    - Garde-fous de coût, puisque chaque question dépense des tokens : 500 caractères, `max_tokens` à 4 000, 5 tours d'outil, 5 questions par minute et par IP sur un compteur à part (`${ip}:ask`, pour ne pas toucher au compteur partagé de l'issue #159)
+    - Le 429 a un code, `too-many-questions` : un visiteur peut l'atteindre en usage normal, la page doit pouvoir l'expliquer. Les autres gardes de route restent sans code
+    - La règle ESLint qui interdit `throw` (ADR 003) couvre aussi le code de la question
+    - Tests de l'adaptateur avec un vrai client Anthropic dont le `fetch` rejoue un script : c'est la vraie boucle du tool runner qui tourne, contre un vrai serveur MCP en mémoire
+    - :clown_face: `betaTool()` attend un schéma connu à la compilation pour typer l'outil, alors que celui de `search_gloses` arrive du MCP à l'exécution : l'outil est construit directement en `BetaRunnableTool`
+    - :clown_face: La vérification de bout en bout a trouvé un 500 au chargement de `/api/ask` : le serveur de dev tournait depuis avant l'installation du SDK, et ne trouvait pas `@opentelemetry/api`. Node chargeait le SDK sans problème. Reste à refaire avec la clé API et un serveur redémarré
+- Scout rule pendant la PR
+    - `npm run lint` ignore le rapport de couverture généré (`coverage/`)
+    - Les controllers se nomment dans leurs logs (`[code-gloss feeds-controller]`, `[code-gloss ask-controller]`)
+    - Les tests n'écrivent plus d'erreurs dans la sortie : pino est remplacé par un faux logger, et les tests vérifient que l'erreur est journalisée au lieu de l'afficher
+    - :clown_face: Une première recherche de `ERROR (` dans la sortie des tests ne trouvait rien : pino colore sa sortie, et les codes ANSI coupent le motif. Il faut retirer les couleurs avant de chercher
+    - `addPerson` journalisait la même erreur deux fois (`console.error` puis `console.log`)
+
 ## 30/11/2026
 
 - Le serveur de dev accepte les origines du réseau local (PR #130)
