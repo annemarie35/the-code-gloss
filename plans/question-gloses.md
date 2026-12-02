@@ -74,9 +74,9 @@ index.tsx ─▶ GlossQuestion (composant) ─▶ src/client/api/ask-api.ts (htt
         - l'outil appelé avec la `query` choisie par le modèle ;
         - le résultat de l'outil renvoyé au modèle ;
         - les refus et les erreurs d'API.
-- [ ] 5. **Composition** : `createAskDeps()` dans `src/composition/ask-container.ts`
-    - Elle construit `searchGloses` sur `pgGloseRepository(query)`, le serveur MCP, le client MCP en mémoire, le client Anthropic et le use case.
-    - Le client MCP est connecté une seule fois et gardé en mémoire.
+- [x] 5. **Composition** : `createAskDeps()` dans `src/composition/ask-container.ts`
+    - Elle construit le serveur MCP sur `createMcpDeps()` (déjà câblé sur `pgGloseRepository(query)`), le client MCP en mémoire, le client Anthropic et le use case.
+    - Le client MCP est connecté une seule fois et gardé en mémoire. Une connexion qui échoue est oubliée, pour que la question suivante réessaie.
     - Test : importer `container.ts` ne charge toujours pas le SDK MCP.
 - [ ] 6. **Controller et route**
     - `src/adapters/api/ask-controller.ts` : il lit `question` dans le corps.
