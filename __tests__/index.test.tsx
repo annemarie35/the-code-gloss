@@ -8,6 +8,10 @@ import { createMockFetchResponse, gloses } from '@/__tests__/test-helpers'
 import Page from '@/src/pages/index'
 import { GloseComplete } from '@/src/core/domain/models/Glose'
 
+// The http client logs its failures with pino: keep them out of the test output, and check them
+const { loggerErrorMock } = vi.hoisted(() => ({ loggerErrorMock: vi.fn() }))
+vi.mock('pino', () => ({ pino: () => ({ error: loggerErrorMock }) }))
+
 const glosesWithThemes: GloseComplete[] = [
     { ...gloses[0], id: 1, title: 'Hexagonale architecture', themes: ['CRAFT'] },
     { ...gloses[0], id: 2, title: 'Bounded context', themes: ['DDD'] }
@@ -61,14 +65,17 @@ describe('Page', () => {
     })
 
     describe('Render with errors retrieving gloses', () => {
+        const failure = new Error('network down')
+
         beforeEach(() => {
-            global.fetch = vi.fn().mockRejectedValue(new Error('network down'))
+            global.fetch = vi.fn().mockRejectedValue(failure)
             render(<Page />)
         })
 
-        it('should display an error message', async () => {
+        it('should display an error message and log the error', async () => {
             expect(await screen.findByText('Une erreur est survenue.')).toBeInTheDocument()
             expect(screen.queryByText(/Chargement des données en cours/i)).not.toBeInTheDocument()
+            expect(loggerErrorMock).toHaveBeenCalledWith(failure)
         })
     })
 
