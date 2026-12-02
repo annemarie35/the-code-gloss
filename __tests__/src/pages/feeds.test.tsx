@@ -292,7 +292,7 @@ describe('Feeds page', () => {
         })
 
         it.each([
-            ['not-found', `Flux introuvable : ${FEED_A_URL}`],
+            ['not-found', `Abonnement introuvable : ${FEED_A_URL}`],
             ['unavailable', `Flux injoignable : ${FEED_A_URL}`],
             ['unknown-code', `Impossible de charger : ${FEED_A_URL}`]
         ])('should tell from the %s code why the feed cannot be loaded', async (code, message) => {

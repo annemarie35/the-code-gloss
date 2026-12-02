@@ -10,7 +10,7 @@ import { feedAlreadySubscribed } from '@/src/core/domain/feed/feed-errors'
 type LoadedFeed = Feed & { url: string }
 
 const LOAD_ERRORS: Partial<Record<FeedError['kind'], (url: string) => string>> = {
-    'not-found': (url) => `Flux introuvable : ${url}`,
+    'not-found': (url) => `Abonnement introuvable : ${url}`,
     unavailable: (url) => `Flux injoignable : ${url}`
 }
 
