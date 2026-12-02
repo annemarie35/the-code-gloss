@@ -73,7 +73,7 @@
     - Nouveaux thèmes `TEST`, `WEB`, `ARCHITECTURE` et `SOFTWARE_ENGINEERING`, imposés par la base, et l'API refuse les thèmes inconnus
     - `SOFTWARE_ENGINEERING` stocké sans espace (identifiant plus solide), affiché « SOFTWARE ENGINEERING »
     - 46 gloses dans les seeds (pratiques, tests, architecture, lois), titres en anglais, faits relus, sources ajoutées dans les [ressources](ressources.md)
-- Plans du serveur MCP ([plan](../plans/mcp-server.md) et [améliorations](../plans/improve-gloses-mcp.md)), et choix du SDK MCP v2
+- Plans du serveur MCP ([plan](../plans/mcp-server.md) et [améliorations](../plans/archives/improve-gloses-mcp.md)), et choix du SDK MCP v2
 
 - Pourquoi la review de la GitHub Action ne dit jamais rien alors que `/code-review` en local trouve de vrais bugs ? Note [code-review-local-vs-github-action](second-brain/20-notes/code-review-local-vs-github-action.md) dans le second brain (PR #124)
     - Pas le même outil (plugin `code-review` contre commande intégrée), pas le même modèle (Sonnet contre Opus), et l'Action n'avait presque rien lu sur la PR #120 : 19 s, 5 tours, 0,11 $ pour ~1 500 lignes
