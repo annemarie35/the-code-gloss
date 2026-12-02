@@ -52,7 +52,7 @@ index.tsx ─▶ GlossQuestion (composant) ─▶ src/client/api/ask-api.ts (htt
 
 ## Étapes (TDD : test rouge → code → vert)
 
-- [ ] 1. **Dépendances et configuration**
+- [x] 1. **Dépendances et configuration**
     - `npm install @anthropic-ai/sdk`, et `@modelcontextprotocol/client` passe dans `dependencies`.
     - `ANTHROPIC_API_KEY=` dans `.envrc.sample`.
 - [ ] 2. **Domaine : erreurs et port**

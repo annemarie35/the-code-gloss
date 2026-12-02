@@ -6,6 +6,9 @@ export POSTGRESQL_PORT=5432
 export POSTGRESQL_DATABASE=postgres
 export POSTGRESQL_DATABASE_URL="your-database-url"
 
+# Claude API, server side only: answers the questions asked on the gloses page (/api/ask)
+export ANTHROPIC_API_KEY=
+
 
 # Testcontainers (Colima)
 export TESTCONTAINERS_HOST_OVERRIDE=localhost
