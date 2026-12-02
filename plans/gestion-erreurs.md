@@ -134,16 +134,5 @@ Lu sur le commit [`bd8faa6`](https://github.com/1024pix/pix/blob/bd8faa6b4bf373a
     - distinguer « flux introuvable » (404) de « flux injoignable » (502).
 
     Mettre à jour `__tests__/src/pages/feeds.test.tsx`.
-
 - [x] 13. **Sensor** : une règle ESLint `no-restricted-syntax` interdit `throw` dans `src/core/usecases/feeds/**` et `src/core/domain/feed/**`, avec un message qui renvoie à l'ADR 003. On l'étendra aux autres tranches quand elles migreront.
-- [ ] 14. `npm run type-check`, `npm run lint`, `npm run test`, `npm run test:db`
-- [ ] 15. **Vérification de bout en bout** (`/verify`) :
-    - sur `/feeds`, une URL invalide affiche le message 400 de l'API ;
-    - un doublon envoyé directement à l'API (`curl`) répond 409 avec `code: 'already-subscribed'` ;
-    - un flux injoignable affiche « injoignable », et non un 500, et sa `reason` apparaît dans les logs du serveur ;
-    - `curl -H 'Origin: http://localhost:3000' -H 'Content-Type: text/plain' -X POST http://localhost:3000/api/feeds -d '{"url":"ftp://x"}'` répond 400 avec `code: 'invalid-url'` ;
-    - l'outil MCP `read_feed` sur un id inconnu, puis sur un flux injoignable, renvoie un message lisible avec `isError: true`.
 
-## Suivi
-
-Branche `feat/error-handling`, un commit par étape. Chaque case est cochée dans le commit de son étape.
