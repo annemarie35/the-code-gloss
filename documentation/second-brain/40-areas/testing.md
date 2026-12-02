@@ -21,6 +21,7 @@ tags: [testing]
 - [[tests-isoles-2-octo]]
 - [[tests-isoles-3-octo]]
 - [[sandi-metz-rules-for-testing]]
+- [[ai-prompts-legacy-code-carlo]]
 
 ## Questions ouvertes
 

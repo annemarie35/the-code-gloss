@@ -22,6 +22,7 @@ tags: [architecture]
 - [[exceptions-retour-du-goto-octo]]
 - [[tests-isoles-2-octo]]
 - [[tests-isoles-3-octo]]
+- [[ai-prompts-legacy-code-carlo]]
 
 ## Questions ouvertes
 

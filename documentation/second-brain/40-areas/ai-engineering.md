@@ -18,6 +18,7 @@ tags: [ai-engineering]
 ## Sources
 
 - [[ce-qui-rend-un-changement-couteux]]
+- [[ai-prompts-legacy-code-carlo]]
 
 ## Questions ouvertes
 
