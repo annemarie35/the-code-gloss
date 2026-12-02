@@ -99,7 +99,7 @@ index.tsx ─▶ GlossQuestion (composant) ─▶ src/client/api/ask-api.ts (htt
     - Noter le coût d'une question (`usage`) et le résultat du cache.
 - [ ] 10. **Documentation** : une entrée dans `documentation/journal.md`, la nouvelle route dans `CLAUDE.md`, et `ANTHROPIC_API_KEY` dans la mise en place.
 
-## Questions ouvertes
+## Décisions
 
-- Faut-il ouvrir la question à tout visiteur, ou la réserver à l'environnement local tant qu'il n'y a pas d'authentification ? Chaque question coûte des tokens.
-- Les citations restent-elles dans le texte libre (v1), ou deviennent-elles une liste structurée de gloses citées (ids et titres), affichée en cartes sous la réponse (v2, avec des sorties structurées) ?
+- **Tout visiteur peut poser une question**, sans authentification. L'application ne tourne qu'en local pour l'instant, donc les garde-fous de coût (longueur, `max_tokens`, appels d'outil, rate limit) suffisent. À revoir avant tout déploiement public.
+- **Les citations restent dans le texte de la réponse** pour cette version. Une liste structurée de gloses citées, affichée en cartes sous la réponse, viendra plus tard si le besoin se confirme.
