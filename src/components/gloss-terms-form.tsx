@@ -1,20 +1,15 @@
 'use client'
 import { useActionState, useState } from 'react'
-import { addGlossTerm } from '@/src/actions/gloses-actions'
 import { THEMES, themeLabel } from '@/src/core/domain/models/Glose'
+import { addGlossTermAction, GlossTermsFormState } from '@/src/components/gloss-terms-form-action'
 
-export type InitialState = {
-    message: string | null
-    error: string | null
-}
-
-const initialState: InitialState = {
+const initialState: GlossTermsFormState = {
     message: '',
     error: ''
 }
 
 export default function GlossTermsForm() {
-    const [state, formAction, isPending] = useActionState(addGlossTerm, initialState)
+    const [state, formAction, isPending] = useActionState(addGlossTermAction, initialState)
     const { message, error } = state
     const [title, setTitle] = useState('')
     const [description, setDescription] = useState('')

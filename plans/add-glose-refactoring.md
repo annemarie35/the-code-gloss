@@ -36,7 +36,7 @@ Ce qui existe déjà et qu'on étend plutôt que de le créer :
 flowchart LR
     subgraph browser["Navigateur"]
         form["GlossTermsForm"]
-        formAction["action du formulaire<br/>à côté du composant"]
+        formAction["components/gloss-terms-form-action.ts<br/>addGlossTermAction"]
         client["client/api/gloses-api.ts<br/>httpRequest, Result"]
     end
 
@@ -66,10 +66,10 @@ flowchart LR
     composition -. "injecte pgGloseRepository, systemClock" .-> core
 
     classDef done fill:#d4edda,stroke:#28a745,color:#155724
-    class client,route,controller,core,pgRepo,clock,composition done
+    class form,formAction,client,route,controller,core,pgRepo,clock,composition done
 ```
 
-En vert, ce qui existe déjà : le client HTTP (étape 8), la route (étape 7), le container (étape 6), le contrôleur (étape 5), tout le cœur (étapes 1 à 4) et les adaptateurs sortants. À gauche, le côté qui appelle le cœur (navigateur, route Next, contrôleur). À droite, les adaptateurs sortants : chacun implémente un port du cœur, nommé sur la flèche. Les flèches pleines suivent un appel. Les flèches pointillées montrent ce que le container construit et injecte. Les dépendances du code pointent toutes vers le cœur.
+En vert, ce qui existe déjà : tout le flux, du formulaire (étape 9) aux adaptateurs sortants. Restent la suppression de l'ancien flux, la documentation et les vérifications. À gauche, le côté qui appelle le cœur (navigateur, route Next, contrôleur). À droite, les adaptateurs sortants : chacun implémente un port du cœur, nommé sur la flèche. Les flèches pleines suivent un appel. Les flèches pointillées montrent ce que le container construit et injecte. Les dépendances du code pointent toutes vers le cœur.
 
 ## Décisions
 
@@ -124,8 +124,8 @@ En vert, ce qui existe déjà : le client HTTP (étape 8), la route (étape 7), 
     - Renvoie `{ glose, error }`. Le message de l'API est affiché quand il a un `code`, un texte générique sinon (`messageOf`, comme `feeds-api.ts`).
     - URL relative `/api/gloses` : fin du `http://localhost:3000` en dur.
     - Tests : succès, erreur avec `code` (`invalid-glose`, `too-many-gloses`), erreur sans `code` (500, 403, corps illisible), réseau coupé.
-- [ ] 9. **Formulaire**
-    - L'action passée à `useActionState` vit à côté de `GlossTermsForm` (`architecture-cible.md`, « Pourquoi pas `actions/` ? ») : elle lit le `FormData` et appelle `client/api/gloses-api.ts`.
+- [x] 9. **Formulaire**
+    - L'action passée à `useActionState`, `addGlossTermAction`, vit à côté de `GlossTermsForm`, dans `src/components/gloss-terms-form-action.ts` (`architecture-cible.md`, « Pourquoi pas `actions/` ? ») : elle lit le `FormData` et appelle `client/api/gloses-api.ts`. Le type de l'état, `GlossTermsFormState`, y remplace `InitialState`.
     - `addGlossTerm` est retiré de `src/actions/gloses-actions.ts`, qui garde `getAllGlosesTerms`, avec ses tests dans `__tests__/src/actions/gloses-actions.test.ts`.
     - Le formulaire affiche le message d'une glose invalide.
     - Tests du composant : succès, glose invalide, erreur réseau.

@@ -2,17 +2,28 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import GlossTermsForm from '@/src/components/gloss-terms-form'
 import { cleanup, render } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { createMockFetchResponse, gloses } from '@/__tests__/test-helpers'
 import { THEMES, themeLabel } from '@/src/core/domain/models/Glose'
 
-// The http client logs its failures with pino: keep them out of the test output, and check them
-const { loggerErrorMock } = vi.hoisted(() => ({ loggerErrorMock: vi.fn() }))
-vi.mock('pino', () => ({ pino: () => ({ error: loggerErrorMock }) }))
+const savedGlose = {
+    id: 5,
+    title: 'TDD',
+    description: 'Created by Kent Beck',
+    tags: 'XP',
+    themes: ['CRAFT'],
+    createdAt: '2026-12-03T10:00:00.000Z'
+}
+
+const apiResponse = (status: number, body: unknown) => ({
+    ok: status < 400,
+    status,
+    json: () => Promise.resolve(body)
+})
 
 describe('Gloss Form Terms', () => {
     beforeEach(() => {
-        const fetchResponse = createMockFetchResponse({ data: gloses, ok: true, status: 200 })
-        global.fetch = vi.fn().mockResolvedValue(createMockFetchResponse(fetchResponse))
+        global.fetch = vi
+            .fn()
+            .mockResolvedValue(apiResponse(201, { message: 'Glose ajoutée avec succès', glose: savedGlose }))
         cleanup()
     })
 
@@ -164,19 +175,30 @@ describe('Gloss Form Terms', () => {
             expect(await findByRole('button', { name: 'Loading' })).toBeDisabled()
 
             // Let the pending action settle, otherwise React keeps later actions waiting behind it
-            resolveFetch(createMockFetchResponse({ data: gloses, ok: true, status: 200 }))
+            resolveFetch(apiResponse(201, { glose: savedGlose }))
             expect(await findByRole('button', { name: /ajouter/i })).toBeInTheDocument()
         })
 
-        it('should display an error message and log the error when the glose cannot be saved', async () => {
-            const failure = new Error('network down')
-            global.fetch = vi.fn().mockRejectedValue(failure)
+        it('should display a generic error message when the glose cannot be saved', async () => {
+            global.fetch = vi.fn().mockRejectedValue(new Error('network down'))
             const { getByRole, findByText } = render(<GlossTermsForm />)
 
             await fillAndSubmit(getByRole)
 
             expect(await findByText("Une erreur est survenue dans l'ajout d'un nouveau terme")).toBeInTheDocument()
-            expect(loggerErrorMock).toHaveBeenCalledWith(failure)
+        })
+
+        it('should display the message of the api when the glose is invalid', async () => {
+            global.fetch = vi
+                .fn()
+                .mockResolvedValue(
+                    apiResponse(400, { error: 'Le titre ne doit pas dépasser 100 caractères', code: 'invalid-glose' })
+                )
+            const { getByRole, findByText } = render(<GlossTermsForm />)
+
+            await fillAndSubmit(getByRole)
+
+            expect(await findByText('Le titre ne doit pas dépasser 100 caractères')).toBeInTheDocument()
         })
 
         it('should persist glose and display a success message on submit containing glose title', async () => {
@@ -198,10 +220,9 @@ describe('Gloss Form Terms', () => {
             expect(getByText('Nouveau terme TDD ajouté avec succès')).toBeInTheDocument()
 
             expect(fetch).toHaveBeenCalledWith(
-                'http://localhost:3000/api/gloses',
+                '/api/gloses',
                 expect.objectContaining({
                     method: 'POST',
-                    mode: 'cors',
                     body: '{"title":"TDD","description":"Created by Kent Beck","tags":"XP","themes":["CRAFT"]}'
                 })
             )

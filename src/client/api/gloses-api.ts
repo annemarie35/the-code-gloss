@@ -21,4 +21,4 @@ export async function addGlose(input: NewGloseRequest): Promise<AddGloseResponse
 }
 
 export type NewGloseRequest = { title: string; description: string; tags: string; themes: string[] }
-export type AddGloseResponse = { glose: GloseDto | null; error: null | string }
+export type AddGloseResponse = { glose: GloseDto; error: null } | { glose: null; error: string }
