@@ -207,4 +207,4 @@ La CI ne lance pas encore `npm run test:db` : les repositories et le process ré
 - `parseFeed` ne distingue pas la couche XML du HTML : le presenter compense (item 9 de [`plans/feed-subscriptions-correctifs.md`](../plans/feed-subscriptions-correctifs.md)).
 - Les schémas zod de sortie dupliquent les types du domaine.
 - Les gloses ne sont pas triées par date de création.
-- Pas d'accès à distance : un transport HTTP avec OAuth attend la phase 2 du [plan](../plans/done/mcp-server-local.md).
+- Pas d'accès à distance : un transport HTTP avec OAuth attend le [plan d'accès à distance](../plans/mcp-server-remote.md).

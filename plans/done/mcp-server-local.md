@@ -8,7 +8,7 @@ Choix retenus :
 
 - **v1 en local** : transport stdio, lancé sur le poste et branché sur la base de dev. Il n'y a pas d'auth à gérer et rien n'est exposé sur Internet.
 - **Lecture seule** pour commencer.
-- **Accès à distance plus tard** (phase 2) : Streamable HTTP sur le même cœur.
+- **Accès à distance plus tard** : Streamable HTTP sur le même cœur, dans un plan séparé ([mcp-server-remote](../mcp-server-remote.md)).
 
 Le serveur MCP est un **nouvel adaptateur d'entrée** de la [Clean Architecture](../../documentation/architecture-cible.md), au même niveau que les routes API. Il appelle les use cases, ne contient aucune logique métier et ne passe ni par HTTP ni par les routes Next.
 
@@ -64,13 +64,6 @@ Tous les outils ont `annotations: { readOnlyHint: true }`, un schéma zod en ent
     - Dans Claude Code relancé dans le repo, `/mcp` affiche `code-gloss` connecté, et « quelles gloses ai-je sur le thème CRAFT ? » déclenche `search_gloses`.
 - [ ] 10. **Journal** : une entrée dans `documentation/journal.md`.
 
-## Phase 2 — Accès à distance (pas dans la v1)
-
-- [ ] 11. **Route Streamable HTTP** `src/pages/api/mcp.ts`, construite sur le même `createMcpServer`, sans état (`sessionIdGenerator: undefined`).
-- [ ] 12. **Authentification OAuth** : métadonnées de ressource protégée et validation du jeton sur chaque requête. Sans jeton valide, réponse 401 avec `WWW-Authenticate`.
-- [ ] 13. **Rate limiting** : il dépend des points 2 (compteurs séparés) et 16 (`X-Forwarded-For`) de [feed-subscriptions-correctifs](../feed-subscriptions-correctifs.md).
-- [ ] 14. **Outils d'écriture** (ajouter une glose, s'abonner à un flux) : seulement après le retour d'une limite de débit sur les écritures, aujourd'hui retirée sur toutes les routes.
-
 ## Ordre conseillé
 
-1 → 2 → 3 → 4 (le cœur des gloses), puis 5 → 6 → 7 → 8 (l'adaptateur et le lancement), puis 9 et 10. La phase 2 attend que la v1 serve au quotidien.
+1 → 2 → 3 → 4 (le cœur des gloses), puis 5 → 6 → 7 → 8 (l'adaptateur et le lancement), puis 9 et 10. L'accès à distance ([mcp-server-remote](../mcp-server-remote.md)) attend que la v1 serve au quotidien.
