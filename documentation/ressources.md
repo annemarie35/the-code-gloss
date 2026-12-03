@@ -67,6 +67,7 @@
 - [ ] Douglas Crockford
 - [ ] Ola Ellnestam
 - [ ] Daniel Brolund
+- [ ] Harrison Owen
 
 ## BOOKS
 
@@ -92,6 +93,7 @@
 - [ ] Growing Object-Oriented Software, Guided by Tests, Steve Freeman et Nat Pryce (2009) — TDD outside-in, en partant d'un walking skeleton
 - [ ] Refactoring: Improving the Design of Existing Code, Martin Fowler (1999) — catalogue des refactorings et de leur mise en œuvre pas à pas
 - [ ] The Mikado Method, Ola Ellnestam et Daniel Brolund (2014) — méthode pour mener un gros changement dans du code legacy, guidée par un graphe de prérequis
+- [ ] Open Space Technology: A User's Guide, Harrison Owen (1992), Abbott Publishing — le guide du format Open Space par son créateur : préparation, principes et loi des deux pieds
 
 ## PAPERS
 
@@ -120,6 +122,7 @@
 - [ ] RFC 760 — DoD Standard Internet Protocol, Jon Postel (1980) — spécification d'IP où apparaît déjà le principe de robustesse (loi de Postel)
 - [ ] RFC 761 — Transmission Control Protocol, Jon Postel (1980) — spécification de TCP, publiée le même mois, qui reprend le principe de robustesse
 - [ ] RFC 9413 — Maintaining Robust Protocols, IETF (2023) — discute les limites de la loi de Postel
+- [ ] OWASP Top 10, OWASP (2007, 2013, 2017) — classement des risques de sécurité des applications web ; l'IDOR y est une catégorie en 2007 et 2013, puis rejoint Broken Access Control en 2017 ; le CSRF y figure en 2007 et 2013
 
 ## TOOLS
 
