@@ -1,20 +1,22 @@
 import { GloseComplete } from '@/src/core/domain/models/Glose'
 import { GloseRepository } from '@/src/core/ports/glose-repository'
 
+const copyOf = (glose: GloseComplete): GloseComplete => ({ ...glose, themes: [...glose.themes] })
+
 export const inMemoryGloseRepository = (
     initial: GloseComplete[] = []
 ): GloseRepository & { gloses: GloseComplete[] } => {
-    const gloses = [...initial]
+    const gloses = initial.map(copyOf)
     let nextId = gloses.reduce((max, glose) => Math.max(max, glose.id), 0) + 1
     return {
         gloses,
         async findAll() {
-            return [...gloses]
+            return gloses.map(copyOf)
         },
         async save({ createdAt, ...glose }) {
-            const saved = { ...glose, id: nextId++, created_at: createdAt.toISOString() }
+            const saved = copyOf({ ...glose, id: nextId++, created_at: createdAt.toISOString() })
             gloses.push(saved)
-            return saved
+            return copyOf(saved)
         }
     }
 }

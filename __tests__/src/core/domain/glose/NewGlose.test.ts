@@ -86,10 +86,43 @@ describe('createGlose', () => {
         expect(createGlose({ ...input, title: ` ${'a'.repeat(100)} ` }, now).ok).toBe(true)
     })
 
+    it.each([
+        ['title', 'Le titre contient un caractère interdit'],
+        ['description', 'La description contient un caractère interdit'],
+        ['tags', 'Les tags contiennent un caractère interdit']
+    ])('should refuse a %s with a NUL character, which PostgreSQL cannot store', (field, message) => {
+        expect(createGlose({ ...input, [field]: 'a\u0000b' }, now)).toEqual(err(invalidGlose(message)))
+    })
+
     it('should refuse an unknown theme', () => {
         expect(createGlose({ ...input, themes: ['CRAFT', 'FOO'] }, now)).toEqual(
             err(invalidGlose('Thème inconnu : FOO'))
         )
+    })
+
+    it('should cut a long unknown theme in its message', () => {
+        expect(createGlose({ ...input, themes: ['A'.repeat(1_000_000)] }, now)).toEqual(
+            err(invalidGlose(`Thème inconnu : ${'A'.repeat(30)}…`))
+        )
+    })
+
+    it.each([[{}], [undefined], [null]])('should not show an unknown theme that is not a text (%j)', (theme) => {
+        expect(createGlose({ ...input, themes: ['CRAFT', theme] }, now)).toEqual(err(invalidGlose('Thème inconnu')))
+    })
+
+    it('should keep each theme once', () => {
+        expect(createGlose({ ...input, themes: ['CRAFT', 'TEST', 'CRAFT'] }, now)).toEqual(
+            ok(expect.objectContaining({ themes: ['CRAFT', 'TEST'] }))
+        )
+    })
+
+    it('should not share its themes with the input', () => {
+        const themes = ['CRAFT']
+        const result = createGlose({ ...input, themes }, now)
+
+        themes.push('TEST')
+
+        expect(result).toEqual(ok(expect.objectContaining({ themes: ['CRAFT'] })))
     })
 
     it('should refuse themes that are not a list', () => {
