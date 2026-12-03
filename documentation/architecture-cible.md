@@ -108,7 +108,7 @@ src/
 
 ## Exemple de bout en bout : ajouter une glose
 
-L'ajout de glose est migré ([plan](../plans/add-glose-refactoring.md)). Le code réel s'écarte de cet exemple sur quelques points : l'entité est `src/core/domain/glose/NewGlose.ts` (`GloseComplete` reste dans `models/Glose.ts` pour la lecture), `save` renvoie la glose enregistrée avec son id, et la route garde ses requêtes SQL dans `infra/database/sql_queries.ts`.
+L'ajout de glose est migré ([plan](../plans/done/add-glose-refactoring.md)). Le code réel s'écarte de cet exemple sur quelques points : l'entité est `src/core/domain/glose/NewGlose.ts` (`GloseComplete` reste dans `models/Glose.ts` pour la lecture), `save` renvoie la glose enregistrée avec son id, et la route garde ses requêtes SQL dans `infra/database/sql_queries.ts`.
 
 ### 1. Entité — `src/core/domain/glose/Glose.ts`
 

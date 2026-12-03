@@ -32,7 +32,7 @@
 - Règle de dépendance du cœur (PR #183) : ESLint refuse que `src/core` importe une couche extérieure, un framework ou un SDK
     - Suite d'une code review : un `import()` dont la source est un template literal ou une variable n'était pas vérifié, et un chemin relatif qui commence par `./` passait à travers la regex
     - Les conventions d'architecture passent de `CLAUDE.md` à `ARCHITECTURE.md`
-- Ajout d'une glose en architecture hexagonale (issue #173, branche `refactor/add-glose-hexagonal`, [plan](../plans/add-glose-refactoring.md)) : quatrième morceau en [architecture cible](architecture-cible.md)
+- Ajout d'une glose en architecture hexagonale (issue #173, branche `refactor/add-glose-hexagonal`, [plan](../plans/done/add-glose-refactoring.md)) : quatrième morceau en [architecture cible](architecture-cible.md)
     - Entité `createGlose` (`domain/glose/NewGlose.ts`), erreur `invalid-glose`, `save` sur le port `GloseRepository`, use case `addGlose`, controller, client `gloses-api.ts`, action du formulaire à côté du composant
     - Ce qui change pour l'utilisateur : un champ vide ou trop long (100, 500, 200, les tailles des colonnes) donne une 400 avec un message affiché par le formulaire, au lieu d'une 500 ou d'une ligne vide
     - Les longueurs sont comptées comme PostgreSQL, en caractères : un emoji compte une fois

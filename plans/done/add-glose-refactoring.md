@@ -19,7 +19,7 @@ Défauts de ce flux, que la migration corrige au passage :
 - **Un corps JSON invalide** fait lever `JSON.parse` dans la route, avec le même résultat.
 - **Le service mute son argument** (`glose.created_at = …`) et lit l'heure système, ce qui force ses tests à `vi.useFakeTimers` et `vi.mock`.
 
-On suit [ARCHITECTURE.md](../ARCHITECTURE.md), section « Adding a slice », avec la tranche feeds comme modèle.
+On suit [ARCHITECTURE.md](../../ARCHITECTURE.md), section « Adding a slice », avec la tranche feeds comme modèle.
 
 **Périmètre : l'ajout seulement.** La lecture (`GET /api/gloses`, `getGlosesInMemory`, `getAllGlosesTerms`) reste dans le flux en couches : on ne la migre pas au passage. `src/core/domain/models/Glose.ts` (`THEMES`, `Theme`, `GloseComplete`, `isTheme`) ne bouge pas non plus, parce que la lecture, le serveur MCP et les seeds l'utilisent. Seul `areValidThemes` en sort à la fin : la route était son seul appelant.
 
@@ -137,7 +137,7 @@ En vert, ce qui existe déjà : tout le flux, du formulaire (étape 9) aux adapt
     - `ARCHITECTURE.md` : citer l'ajout de glose parmi les tranches migrées (paragraphe d'introduction de « Hexagonal architecture »).
     - `documentation/architecture-cible.md` : tableau « Correspondance existant → cible » et étapes de « Migration incrémentale ».
     - Une entrée dans `documentation/journal.md`.
-- [ ] 12. **Vérifications**
+- [x] 12. **Vérifications**
     - `npm run test`, `npm run type-check`, `npm run lint`, `npm run test:db`.
     - `/verify` : base démarrée, `npm run dev`, ajout d'une glose depuis le formulaire, puis glose trop longue (message affiché), puis 403 pour une autre origine.
 
