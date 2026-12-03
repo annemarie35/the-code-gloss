@@ -129,7 +129,7 @@ En vert, ce qui existe déjà : tout le flux, du formulaire (étape 9) aux adapt
     - `addGlossTerm` est retiré de `src/actions/gloses-actions.ts`, qui garde `getAllGlosesTerms`, avec ses tests dans `__tests__/src/actions/gloses-actions.test.ts`.
     - Le formulaire affiche le message d'une glose invalide.
     - Tests du composant : succès, glose invalide, erreur réseau.
-- [ ] 10. **Suppression de l'ancien flux**
+- [x] 10. **Suppression de l'ancien flux**
     - `src/lib/service/add-glose.ts` et `__tests__/src/lib/service/add-glose.test.ts`.
     - `insertGlose` dans `infra/database/repositories.ts` et ses tests dans `__tests__/infra/database/repositories.test.ts` (`selectAllGloses` reste pour la lecture).
     - `areValidThemes` dans `src/core/domain/models/Glose.ts` et ses tests : plus aucun appelant.
