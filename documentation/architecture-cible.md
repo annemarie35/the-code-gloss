@@ -392,7 +392,7 @@ export const inMemoryGloseRepository = (initial: Glose[] = []): GloseRepository 
 
 Chaque étape est livrable seule, avec ses tests, sans casser l'existant.
 
-1. **Ports et entités** : créer `src/core/ports/*` et `createGlose` avec leurs tests. Rien d'autre ne change.
+1. **Ports et entités** : créer `src/core/ports/*` et `createGlose`, avec les tests de `createGlose` (un port ne déclare que des types : `npm run type-check` le vérifie). Rien d'autre ne change.
 2. **Use cases gloses** : réécrire `add-glose` et `list-gloses` sur les ports, testés avec le faux repository en mémoire.
 3. **Adaptateurs** : `pgGloseRepository` implémente `GloseRepository` ; déplacer la connexion et les requêtes SQL.
 4. **Contrôleur et composition** : `glosesController` + `container.ts` ; `pages/api/gloses.ts` devient une délégation. Refaire de même pour `people` puis `feeds`.

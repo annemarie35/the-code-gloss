@@ -80,7 +80,7 @@ Les commentaires du gist discutent la règle « ne pas tester les queries sortan
 ## Dans code-gloss
 
 - **Les fakes en mémoire au lieu des mocks.** Les tests des use cases des feeds (`__tests__/src/core/usecases/feeds/`) passent par `inMemoryFeedSubscriptionRepository` plutôt que par des mocks. La lecture (`findByUrl`) est servie par le fake, comme un stub ; la command (`save`) est vérifiée par l'état du fake (`feedSubscriptionRepository.subscriptions`), pas par une vérification d'appel. C'est une variante de la règle 4 : on observe que la command a été reçue sans coupler le test à la forme de l'appel.
-- **Le contract test de `FeedSubscriptionRepository` à compléter.** `__tests__/src/core/ports/feed-subscription-repository.test.ts` ne vérifie aujourd'hui que les types (`expectTypeOf`). Une suite de comportements partagée (save puis findByUrl, doublon, delete), exécutée contre le fake en mémoire et contre l'adapter Postgres, garantirait que le fake se comporte comme le vrai.
+- **Le contract test de `FeedSubscriptionRepository` reste à écrire.** Le test du port ne vérifiait que les types (`expectTypeOf`), ce que `tsc` fait déjà : il a été supprimé (issue #171). Une suite de comportements partagée (save puis findByUrl, doublon, delete), exécutée contre le fake en mémoire et contre l'adapter Postgres, garantirait que le fake se comporte comme le vrai.
 - **La grille dans du code fonctionnel.** Le code TypeScript du projet a plus de fonctions que d'objets ; la grille s'applique aux ports : un port en lecture est une query, un port qui écrit est une command.
 
 ## Pour aller plus loin

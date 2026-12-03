@@ -39,7 +39,7 @@ Gist GitHub (« Rules for good testing ») qui résume les règles de test de Sa
 ## Application concrète
 
 - [ ] (proposé) Revoir les tests des use cases des abonnements aux flux : un stub pour les ports en lecture (queries), une vérification d'appel seulement pour les ports qui écrivent (commands).
-- [ ] (proposé) Compléter le contract test de `FeedSubscriptionRepository`. Aujourd'hui il ne vérifie que les types (`expectTypeOf`), alors qu'il faudrait une suite de comportements partagée (save puis findByUrl, doublon, delete) exécutée contre le fake en mémoire et contre l'adapter Postgres.
+- [ ] (proposé) Écrire un contract test de `FeedSubscriptionRepository`. L'ancien test du port ne vérifiait que les types (`expectTypeOf`) et a été supprimé (issue #171) ; il faudrait une suite de comportements partagée (save puis findByUrl, doublon, delete) exécutée contre le fake en mémoire et contre l'adapter Postgres.
 
 ## Liens
 
