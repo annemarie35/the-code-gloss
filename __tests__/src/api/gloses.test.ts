@@ -1,6 +1,6 @@
 import handler from '@/src/pages/api/gloses'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import * as addGloseMod from '@/src/lib/service/add-glose'
+import { container } from '@/src/composition/container'
 import * as getGlosesModTOI from '../../../src/lib/service/get-gloses'
 import { rateLimit } from '@/src/lib/rate-limiter'
 import { isSameOrigin } from '@/src/infrastructure/http/origin-check'
@@ -14,7 +14,9 @@ vi.mock('@/src/infrastructure/http/origin-check', () => ({
     isSameOrigin: vi.fn().mockReturnValue(true)
 }))
 vi.mock('@/src/lib/service/get-gloses')
-vi.mock('@/src/lib/service/add-glose')
+vi.mock('@/src/composition/container', () => ({
+    container: { glosesController: { add: vi.fn() } }
+}))
 vi.mock('@/src/lib/database/insert-gloses-db-query')
 
 const body = '{"title":"TDD","description":"Created by Kent Beck","tags":"XP"}'
@@ -26,50 +28,14 @@ describe('Gloses API', () => {
     })
 
     describe('POST /api/gloses', () => {
-        it('should create a glose when request method is POST with valid origin', async () => {
-            const createGlosesSpy = vi.spyOn(addGloseMod, 'AddGlose')
-            const { res, json } = createMockApiResponse()
-            const request = {
-                method: 'POST',
-                headers: { origin: 'http://localhost:3000', host: 'localhost:3000' },
-                body
-            }
-
-            // @ts-expect-error -- partial request mock
-            await handler(request, res)
-
-            expect(createGlosesSpy).toHaveBeenCalledWith({
-                title: 'TDD',
-                description: 'Created by Kent Beck',
-                tags: 'XP'
-            })
-            expect(res.status).toHaveBeenCalledWith(201)
-            expect(json).toHaveBeenCalledWith({ message: 'Glose ajouté avec succès', gloses: [] })
-        })
-
-        it('should refuse a glose with an unknown theme with a 400', async () => {
-            const createGlosesSpy = vi.spyOn(addGloseMod, 'AddGlose')
-            const { res, json } = createMockApiResponse()
-            const bodyWithUnknownTheme = JSON.stringify({ ...JSON.parse(body), themes: ['CRAFT', 'FOO'] })
-
-            // @ts-expect-error -- partial request mock
-            await handler({ method: 'POST', headers: validOriginHeaders, body: bodyWithUnknownTheme }, res)
-
-            expect(createGlosesSpy).not.toHaveBeenCalled()
-            expect(res.status).toHaveBeenCalledWith(400)
-            expect(json).toHaveBeenCalledWith({ error: 'Invalid themes' })
-        })
-
-        it('should create a glose with known themes', async () => {
-            const createGlosesSpy = vi.spyOn(addGloseMod, 'AddGlose')
+        it('should delegate a same-origin POST to the controller', async () => {
             const { res } = createMockApiResponse()
-            const bodyWithThemes = JSON.stringify({ ...JSON.parse(body), themes: ['TEST', 'CRAFT'] })
+            const req = { method: 'POST', headers: validOriginHeaders, body }
 
             // @ts-expect-error -- partial request mock
-            await handler({ method: 'POST', headers: validOriginHeaders, body: bodyWithThemes }, res)
+            await handler(req, res)
 
-            expect(createGlosesSpy).toHaveBeenCalledWith(expect.objectContaining({ themes: ['TEST', 'CRAFT'] }))
-            expect(res.status).toHaveBeenCalledWith(201)
+            expect(container.glosesController.add).toHaveBeenCalledWith(req, res)
         })
 
         it('should check the origin of POST requests', async () => {
@@ -81,18 +47,41 @@ describe('Gloses API', () => {
             expect(isSameOrigin).toHaveBeenCalledWith(validOriginHeaders)
         })
 
-        it('should refuse POST requests from another origin', async () => {
+        it('should refuse POST requests from another origin, before counting them', async () => {
             vi.mocked(isSameOrigin).mockReturnValueOnce(false)
-            const createGlosesSpy = vi.spyOn(addGloseMod, 'AddGlose')
             const { res, json } = createMockApiResponse()
 
             // @ts-expect-error -- partial request mock
             await handler({ method: 'POST', headers: validOriginHeaders, body }, res)
 
-            expect(createGlosesSpy).not.toHaveBeenCalled()
+            expect(container.glosesController.add).not.toHaveBeenCalled()
             expect(rateLimit).not.toHaveBeenCalled()
             expect(res.status).toHaveBeenCalledWith(403)
             expect(json).toHaveBeenCalledWith({ error: 'Forbidden' })
+        })
+
+        it('should count the added gloses on their own limit, apart from the reads', async () => {
+            const { res } = createMockApiResponse()
+
+            // @ts-expect-error -- partial request mock
+            await handler({ method: 'POST', headers: validOriginHeaders, body }, res)
+
+            expect(rateLimit).toHaveBeenCalledWith('127.0.0.1:glose-write', 10, 60_000)
+        })
+
+        it('should return 429 past the limit, without adding', async () => {
+            vi.mocked(rateLimit).mockReturnValueOnce(false)
+            const { res, json } = createMockApiResponse()
+
+            // @ts-expect-error -- partial request mock
+            await handler({ method: 'POST', headers: validOriginHeaders, body }, res)
+
+            expect(container.glosesController.add).not.toHaveBeenCalled()
+            expect(res.status).toHaveBeenCalledWith(429)
+            expect(json).toHaveBeenCalledWith({
+                error: 'Trop de gloses ajoutées, réessaie dans une minute',
+                code: 'too-many-gloses'
+            })
         })
     })
 
