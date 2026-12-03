@@ -120,7 +120,8 @@ export const values = [ok, feedNotFound]
             it.each([
                 '../../../lib/filter-by-themes',
                 '../../../infrastructure/postgres/pg-glose-repository',
-                '../../../../infra/database/connectionPool'
+                '../../../../infra/database/connectionPool',
+                './../../../lib/filter-by-themes'
             ])('should refuse a relative import of %s that leaves the core', async (source) => {
                 const code = `import { something } from '${source}'\nexport const value = something\n`
 
@@ -135,16 +136,40 @@ export const values = [ok, feedNotFound]
                 expect(await dependencyRuleMessages(code, 'src/core/domain/feed/FeedSubscription.ts')).toEqual([])
             })
 
-            it.each(['@/src/lib/filter-by-themes', '@/infra/database/connectionPool', 'pg'])(
-                'should refuse a dynamic import of %s from the core',
-                async (source) => {
-                    const code = `export const load = () => import('${source}')\n`
+            it.each([
+                '@/src/lib/filter-by-themes',
+                '@/infra/database/connectionPool',
+                'pg',
+                './../../../lib/filter-by-themes'
+            ])('should refuse a dynamic import of %s from the core', async (source) => {
+                const code = `export const load = () => import('${source}')\n`
+
+                const messages = await dependencyRuleMessages(code, 'src/core/usecases/gloses/new-use-case.ts')
+
+                expect(messages).toHaveLength(1)
+            })
+
+            it.each([
+                ['a template literal', 'import(`@/src/lib/filter-by-themes`)'],
+                ['a variable', 'import(source)']
+            ])(
+                'should refuse a dynamic import of %s from the core, whose source ESLint cannot read',
+                async (_, call) => {
+                    const code = `const source = '@/src/lib/filter-by-themes'\nexport const load = () => ${call}\n`
 
                     const messages = await dependencyRuleMessages(code, 'src/core/usecases/gloses/new-use-case.ts')
 
                     expect(messages).toHaveLength(1)
                 }
             )
+
+            it('should refuse a dynamic import with a template literal in a file with a tolerated import', async () => {
+                const code = 'export const load = () => import(`@/src/lib/filter-by-themes`)\n'
+
+                const messages = await dependencyRuleMessages(code, 'src/core/usecases/gloses/search-gloses.ts')
+
+                expect(messages).toHaveLength(1)
+            })
         })
 
         it('should not apply outside the core', async () => {

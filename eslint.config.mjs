@@ -45,8 +45,8 @@ const toleratedCoreImports = {
 
 const outerLayerNames = outerLayers.map((layer) => layer.replace(/^src\//, ''))
 
-// A relative import that climbs out of the core: no folder of src/core bears an outer layer's name
-const relativeOuterLayersRegex = `^(?:\\.\\./)+(?:src/)?(?:${outerLayerNames.join('|')})(?:/|$)`
+// A relative import that climbs out of the core, with or without a leading ./: no folder of src/core bears an outer layer's name
+const relativeOuterLayersRegex = `^(?:\\./)?(?:\\.\\./)+(?:src/)?(?:${outerLayerNames.join('|')})(?:/|$)`
 
 const relativeOuterLayersPattern = {
     regex: relativeOuterLayersRegex,
@@ -70,11 +70,19 @@ const forbiddenSourceRegex = (tolerated) =>
     ].join('|')
 
 // esquery ends a regex at the first slash, so slashes are written \x2F
-const dynamicImportRestriction = (tolerated) => ({
-    selector: `ImportExpression[source.value=/${forbiddenSourceRegex(tolerated).replaceAll('/', '\\x2F')}/]`,
-    message:
-        'Dependency rule (ARCHITECTURE.md): the core imports no outer layer, framework nor SDK, not even with import().'
-})
+// A template literal or a variable has no source.value to check: the core writes its import() with a plain string
+const dynamicImportRestrictions = (tolerated) => [
+    {
+        selector: `ImportExpression[source.value=/${forbiddenSourceRegex(tolerated).replaceAll('/', '\\x2F')}/]`,
+        message:
+            'Dependency rule (ARCHITECTURE.md): the core imports no outer layer, framework nor SDK, not even with import().'
+    },
+    {
+        selector: "ImportExpression[source.type!='Literal']",
+        message:
+            'Dependency rule (ARCHITECTURE.md): write the source of import() as a plain string in the core, so that ESLint can check it.'
+    }
+]
 
 const throwRestriction = {
     selector: 'ThrowStatement',
@@ -106,7 +114,7 @@ const eslintConfig = [
         files: ['src/core/**'],
         rules: {
             'no-restricted-imports': coreDependencyRule(),
-            'no-restricted-syntax': ['error', dynamicImportRestriction()]
+            'no-restricted-syntax': ['error', ...dynamicImportRestrictions()]
         }
     },
     // Known exceptions named in ARCHITECTURE.md, not to copy: each one keeps every other restriction
@@ -114,7 +122,7 @@ const eslintConfig = [
         files: [file],
         rules: {
             'no-restricted-imports': coreDependencyRule(tolerated),
-            'no-restricted-syntax': ['error', dynamicImportRestriction(tolerated)]
+            'no-restricted-syntax': ['error', ...dynamicImportRestrictions(tolerated)]
         }
     })),
     // Sensor for ADR 003: extend the files to each slice as it migrates to Result.
@@ -126,7 +134,7 @@ const eslintConfig = [
             'src/core/usecases/gloses/ask-gloses.ts',
             'src/core/domain/question/**'
         ],
-        rules: { 'no-restricted-syntax': ['error', throwRestriction, dynamicImportRestriction()] }
+        rules: { 'no-restricted-syntax': ['error', throwRestriction, ...dynamicImportRestrictions()] }
     },
     { ignores: ['**/node_modules/', '**/.next/', '.agents/', 'coverage/'] }
 ]
