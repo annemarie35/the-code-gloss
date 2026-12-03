@@ -92,7 +92,7 @@ Classification of the feeds slice:
 
 **Enforcement**
 
-An ESLint `no-restricted-syntax` rule forbids `throw` in `src/core/domain/feed/**` and `src/core/usecases/feeds/**`, with a message pointing to this ADR (step 13 of `plans/gestion-erreurs.md`). It will be extended to each slice when it migrates.
+An ESLint `no-restricted-syntax` rule forbids `throw` in `src/core/domain/feed/**` and `src/core/usecases/feeds/**`, with a message pointing to this ADR (step 13 of `plans/gestion-erreurs.md`). It also covers the question box (`src/core/domain/question/**` and `src/core/usecases/gloses/ask-gloses.ts`, `plans/question-gloses.md`), new code written with `Result` from the start. It will be extended to each slice when it migrates.
 
 **When to revisit**
 

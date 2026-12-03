@@ -61,7 +61,7 @@ describe('feedsController', () => {
 
             expect(res.status).toHaveBeenCalledWith(500)
             expect(json).toHaveBeenCalledWith({ error: 'Erreur interne' })
-            expect(console.error).toHaveBeenCalledWith('[code-gloss api]', failure)
+            expect(console.error).toHaveBeenCalledWith('[code-gloss feeds-controller]', failure)
         })
     })
 
@@ -154,7 +154,7 @@ describe('feedsController', () => {
 
             expect(res.status).toHaveBeenCalledWith(500)
             expect(json).toHaveBeenCalledWith({ error: 'Erreur interne' })
-            expect(console.error).toHaveBeenCalledWith('[code-gloss api]', failure)
+            expect(console.error).toHaveBeenCalledWith('[code-gloss feeds-controller]', failure)
         })
     })
 
@@ -196,7 +196,7 @@ describe('feedsController', () => {
 
             expect(res.status).toHaveBeenCalledWith(500)
             expect(json).toHaveBeenCalledWith({ error: 'Erreur interne' })
-            expect(console.error).toHaveBeenCalledWith('[code-gloss api]', failure)
+            expect(console.error).toHaveBeenCalledWith('[code-gloss feeds-controller]', failure)
         })
     })
 
@@ -259,7 +259,7 @@ describe('feedsController', () => {
                 code: 'unavailable'
             })
             expect(console.warn).toHaveBeenCalledWith(
-                '[code-gloss api] Flux inaccessible : https://blog.example.com/feed.xml (adresse interdite : 10.0.0.1)'
+                '[code-gloss feeds-controller] Flux inaccessible : https://blog.example.com/feed.xml (adresse interdite : 10.0.0.1)'
             )
         })
 
@@ -273,7 +273,7 @@ describe('feedsController', () => {
 
             expect(res.status).toHaveBeenCalledWith(500)
             expect(json).toHaveBeenCalledWith({ error: 'Erreur interne' })
-            expect(console.error).toHaveBeenCalledWith('[code-gloss api]', failure)
+            expect(console.error).toHaveBeenCalledWith('[code-gloss feeds-controller]', failure)
         })
     })
 })

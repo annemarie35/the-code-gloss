@@ -1,8 +1,11 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { addPerson, deletePerson, getAllPeople } from '@/src/actions/people-actions'
 import { InitialState } from '@/src/components/people-form'
 import { createMockFetchResponse } from '@/__tests__/test-helpers.ts'
 import { Person } from '@/src/core/domain/Types/Person'
+
+// The http client logs its failures with pino: keep them out of the test output
+vi.mock('pino', () => ({ pino: () => ({ error: vi.fn() }) }))
 
 const people: Person[] = [
     {
@@ -108,7 +111,12 @@ describe('People actions', () => {
         })
 
         describe('with error on inserting', async () => {
-            it('should return an error message', async () => {
+            afterEach(() => {
+                vi.restoreAllMocks()
+            })
+
+            it('should return an error message and report the error', async () => {
+                vi.spyOn(console, 'error').mockImplementation(() => {})
                 const fetchResponse = createMockFetchResponse({ ok: true, status: 200 })
                 global.fetch = vi.fn().mockRejectedValue(createMockFetchResponse(fetchResponse))
 
@@ -120,6 +128,7 @@ describe('People actions', () => {
                     error: "Une erreur est survenue dans l'ajout d'une personne",
                     message: null
                 })
+                expect(console.error).toHaveBeenCalledWith(expect.any(Error))
             })
         })
     })

@@ -1,4 +1,5 @@
 import GlossTermsForm from '@/src/components/gloss-terms-form'
+import GlossQuestion from '@/src/components/gloss-question'
 import PageLayout from '@/src/pages/pageLayout'
 import { useEffect, useState } from 'react'
 import { getAllGlosesTerms } from '@/src/actions/gloses-actions'
@@ -35,6 +36,7 @@ export default function Page() {
     return (
         <div>
             <PageLayout title="✨ Make your code knowledge shine ✨">
+                <GlossQuestion />
                 <GlossTermsForm />
                 <ThemeFilter selectedThemes={selectedThemes} onToggle={handleToggleTheme} />
                 <GlossTermsList loading={loading} glosesList={filteredGloses} error={error} />

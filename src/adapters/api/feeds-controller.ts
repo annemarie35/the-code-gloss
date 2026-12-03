@@ -19,7 +19,7 @@ type Deps = {
     readFeed: (id: number) => Promise<Result<Feed, FeedNotFound | FeedUnavailable>>
 }
 
-const LOG_PREFIX = '[code-gloss api]'
+const LOG_PREFIX = '[code-gloss feeds-controller]'
 
 export const feedsController = ({ subscribeToFeed, listFeedSubscriptions, unsubscribeFromFeed, readFeed }: Deps) => ({
     list: (_req: NextApiRequest, res: NextApiResponse) =>

@@ -5,6 +5,10 @@ import userEvent from '@testing-library/user-event'
 import { createMockFetchResponse, gloses } from '@/__tests__/test-helpers'
 import { THEMES, themeLabel } from '@/src/core/domain/models/Glose'
 
+// The http client logs its failures with pino: keep them out of the test output, and check them
+const { loggerErrorMock } = vi.hoisted(() => ({ loggerErrorMock: vi.fn() }))
+vi.mock('pino', () => ({ pino: () => ({ error: loggerErrorMock }) }))
+
 describe('Gloss Form Terms', () => {
     beforeEach(() => {
         const fetchResponse = createMockFetchResponse({ data: gloses, ok: true, status: 200 })
@@ -164,13 +168,15 @@ describe('Gloss Form Terms', () => {
             expect(await findByRole('button', { name: /ajouter/i })).toBeInTheDocument()
         })
 
-        it('should display an error message when the glose cannot be saved', async () => {
-            global.fetch = vi.fn().mockRejectedValue(new Error('network down'))
+        it('should display an error message and log the error when the glose cannot be saved', async () => {
+            const failure = new Error('network down')
+            global.fetch = vi.fn().mockRejectedValue(failure)
             const { getByRole, findByText } = render(<GlossTermsForm />)
 
             await fillAndSubmit(getByRole)
 
             expect(await findByText("Une erreur est survenue dans l'ajout d'un nouveau terme")).toBeInTheDocument()
+            expect(loggerErrorMock).toHaveBeenCalledWith(failure)
         })
 
         it('should persist glose and display a success message on submit containing glose title', async () => {
