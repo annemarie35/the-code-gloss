@@ -66,10 +66,10 @@ flowchart LR
     composition -. "injecte pgGloseRepository, systemClock" .-> core
 
     classDef done fill:#d4edda,stroke:#28a745,color:#155724
-    class controller,core,pgRepo,clock done
+    class controller,core,pgRepo,clock,composition done
 ```
 
-En vert, ce qui existe déjà : le contrôleur (étape 5), tout le cœur (étapes 1 à 4) et les adaptateurs sortants. À gauche, le côté qui appelle le cœur (navigateur, route Next, contrôleur). À droite, les adaptateurs sortants : chacun implémente un port du cœur, nommé sur la flèche. Les flèches pleines suivent un appel. Les flèches pointillées montrent ce que le container construit et injecte. Les dépendances du code pointent toutes vers le cœur.
+En vert, ce qui existe déjà : le container (étape 6), le contrôleur (étape 5), tout le cœur (étapes 1 à 4) et les adaptateurs sortants. À gauche, le côté qui appelle le cœur (navigateur, route Next, contrôleur). À droite, les adaptateurs sortants : chacun implémente un port du cœur, nommé sur la flèche. Les flèches pleines suivent un appel. Les flèches pointillées montrent ce que le container construit et injecte. Les dépendances du code pointent toutes vers le cœur.
 
 ## Décisions
 
@@ -114,7 +114,7 @@ En vert, ce qui existe déjà : le contrôleur (étape 5), tout le cœur (étape
         - une exception devient une 500 journalisée, par `orInternalError(res, logPrefix, run)`, extraite dans `src/adapters/api/or-internal-error.ts` avec son test. `feeds-controller.ts` et `ask-controller.ts` l'utilisent aussi, à la place de leur copie locale ;
         - succès : 201 avec `{ message, glose }`, la glose en DTO.
     - Tests avec un use case remplacé par un stub : 201, 400 `invalid-request`, 400 `invalid-glose`, 500.
-- [ ] 6. **Container** : `glosesController` dans `src/composition/container.ts`, branché sur `addGlose({ gloseRepository, clock: systemClock })`. Un seul `pgGloseRepository(query)` au niveau du module, partagé avec `createMcpDeps` (qui en crée un aujourd'hui à chaque appel).
+- [x] 6. **Container** : `glosesController` dans `src/composition/container.ts`, branché sur `addGlose({ gloseRepository, clock: systemClock })`. Un seul `pgGloseRepository(query)` au niveau du module, partagé avec `createMcpDeps` (qui en crée un aujourd'hui à chaque appel).
 - [ ] 7. **Route** `src/pages/api/gloses.ts`
     - `POST` : même origine (sinon 403, déjà en place), limite de débit `${ip}:glose-write` (décision 4, sinon 429), puis `container.glosesController.add(req, res)`.
     - `GET` : inchangé.
