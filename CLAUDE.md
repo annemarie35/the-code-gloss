@@ -141,34 +141,32 @@ Before creating any new file, read an existing similar file to understand the pa
 New features follow `documentation/architecture-cible.md`. Feed subscriptions are the first slice built this way, then the MCP server and the question box (`/api/ask`): use the feeds slice as the reference. The layered flow further down describes the code not migrated yet (gloses, people); don't migrate it as a side effect of unrelated work.
 
 ```
-driving side                          hexagon (src/core)                       driven side
-pages/api/feeds.ts ─▶ adapters/api/   ─▶ usecases/feeds/subscribe-to-feed ─▶ ports/feed-subscription-repository ◀─ infrastructure/postgres/pg-feed-subscription-repository
-mcp/stdio.ts ──────▶ adapters/mcp/    ─▶ domain/feed (entities, errors)    ─▶ ports/feed-reader                  ◀─ infrastructure/rss/http-feed-reader
-                                                                            ─▶ ports/clock                        ◀─ infrastructure/system-clock
-                         composition/container.ts instantiates the driven adapters and injects them into the use cases
+pages/api/feeds.ts ─▶ adapters/api/ ─┐                      ┌─▶ ports/feed-subscription-repository ◀─ infrastructure/postgres/…
+                                    ├─▶ usecases/feeds/* ──┼─▶ ports/feed-reader                  ◀─ infrastructure/rss/…
+mcp/stdio.ts ──────▶ adapters/mcp/ ─┘   (domain/feed)      └─▶ ports/clock                        ◀─ infrastructure/system-clock
 ```
 
 **Dependency rule.** Dependencies point inwards only.
 
-- `src/core/` imports nothing from `next`, `react`, `pg`, `fetch`, `infra/`, `src/lib/`, `src/adapters/`, `src/infrastructure/` or `src/composition/`. It speaks to the outside world only through its ports.
+- `src/core/` imports nothing from `next`, `react`, `pg`, `infra/`, `src/lib/`, `src/adapters/`, `src/infrastructure/` or `src/composition/`. It speaks to the outside world only through its ports. Calls no I/O (fetch, process.env). Known exceptions, don't copy them, in `src/core/usecases/gloses/search-gloses.ts`, `src/core/domain/usecases/add-person.ts`, `delete-person.ts`
 - Adapters import the core, never the other way round. A driving adapter never imports a driven one: the container connects them.
-- `src/client/api/` and `src/components/` run in the browser: they call the API over HTTP and import only domain types or DTOs from the core.
+- `src/client/api/` and `src/components/` run in the browser: they call the API over HTTP and import only domain types or DTOs from the core. Never a use case, a port implementation or a container.
 
 **What goes where.**
 
-| Folder                       | Role                                                                                                                                          | Feeds slice example                                             |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| `src/core/domain/<slice>/`   | Entities and their invariants, as pure functions (`createX` returns a `Result`); expected errors as `{ kind, … }` values with their factories | `FeedSubscription.ts`, `feed-errors.ts`, `parse-feed.ts`        |
-| `src/core/ports/`            | Interfaces the core needs from the outside world, named after the need, not the technology                                                    | `feed-subscription-repository.ts`, `feed-reader.ts`, `clock.ts` |
-| `src/core/usecases/<slice>/` | One file per user intention: `(deps) => async (input) => Result`, dependencies given as ports                                                 | `subscribe-to-feed.ts`, `read-feed.ts`                          |
-| `src/core/shared/`           | `Result<T, E>`, `ok`, `err`                                                                                                                   | `result.ts`                                                     |
-| `src/adapters/api/`          | Controllers: parse the request, call a use case, map the `Result` to an HTTP response                                                         | `feeds-controller.ts`, `feed-error-status.ts`                   |
-| `src/adapters/presenters/`   | Entity → JSON DTO                                                                                                                             | `feed-subscription-presenter.ts`                                |
-| `src/adapters/mcp/`          | MCP tools over the same use cases                                                                                                             | `create-mcp-server.ts`                                          |
-| `src/infrastructure/<tech>/` | Driven adapters, each typed with its port: `pg<X>Repository(query): XRepository`                                                              | `pg-feed-subscription-repository.ts`, `http-feed-reader.ts`     |
-| `src/composition/`           | Builds the adapters, injects them into the use cases and the use cases into the controllers                                                   | `container.ts`                                                  |
-| `src/pages/api/`             | Thin Next route: method, same origin, rate limit, then `container.<x>Controller.<action>(req, res)`                                           | `feeds.ts`, `feeds/[id]/items.ts`                               |
-| `src/client/api/`            | Browser HTTP client over `httpRequest` (`http-client.ts`, which returns a `Result`); answers `{ <data>, error, code? }` to the page           | `feeds-api.ts`                                                  |
+| Folder                       | Role                                                                                                                                             | Feeds slice example                                             |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------- |
+| `src/core/domain/<slice>/`   | Entities and their invariants, as pure functions (`createX` returns a `Result`); expected errors as `{ kind, … }` values with their factories    | `FeedSubscription.ts`, `feed-errors.ts`, `parse-feed.ts`        |
+| `src/core/ports/`            | Interfaces the core needs from the outside world, named after the need, not the technology                                                       | `feed-subscription-repository.ts`, `feed-reader.ts`, `clock.ts` |
+| `src/core/usecases/<slice>/` | One file per user intention: `(deps) => async (input) => output or Result`, dependencies given as ports                                          | `subscribe-to-feed.ts`, `read-feed.ts`                          |
+| `src/core/shared/`           | `Result<T, E>`, `ok`, `err`                                                                                                                      | `result.ts`                                                     |
+| `src/adapters/api/`          | Controllers: parse the request, call a use case, map the `Result` to an HTTP response                                                            | `feeds-controller.ts`, `feed-error-status.ts`                   |
+| `src/adapters/presenters/`   | Entity → JSON DTO                                                                                                                                | `feed-subscription-presenter.ts`                                |
+| `src/adapters/mcp/`          | MCP tools over the same use cases                                                                                                                | `create-mcp-server.ts`                                          |
+| `src/infrastructure/<tech>/` | Driven adapters, each typed with its port: `pg<X>Repository(query): XRepository`                                                                 | `pg-feed-subscription-repository.ts`, `http-feed-reader.ts`     |
+| `src/composition/`           | Builds the adapters, injects them into the use cases and the use cases into the controllers                                                      | `container.ts`                                                  |
+| `src/pages/api/`             | Thin Next route: method, same origin for state-changing methods (POST/PUT/DELETE), rate limit, then `container.<x>Controller.<action>(req, res)` | `feeds.ts`, `feeds/[id]/items.ts`                               |
+| `src/client/api/`            | Browser HTTP client over `httpRequest` (`http-client.ts`, which returns a `Result`); answers `{ <data>, error, code? }` to the page              | `feeds-api.ts`                                                  |
 
 **Errors are values (ADR 003).**
 
