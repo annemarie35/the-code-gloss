@@ -2,7 +2,7 @@
 
 ## Contexte
 
-Points relevés par la revue de code (`/code-review`) du plan [mcp-server](../mcp-server.md), après l'étape 1. Ils ne sont pas intégrés à ce plan pour le garder centré sur la v1 du serveur. Ils sont classés par priorité. Le code neuf suit `documentation/architecture-cible.md`, et chaque point se fait en TDD (test rouge, puis code, puis vert).
+Points relevés par la revue de code (`/code-review`) du plan [mcp-server-local](mcp-server-local.md), après l'étape 1. Ils ne sont pas intégrés à ce plan pour le garder centré sur la v1 du serveur. Ils sont classés par priorité. Le code neuf suit `documentation/architecture-cible.md`, et chaque point se fait en TDD (test rouge, puis code, puis vert).
 
 La revue signalait aussi que le SDK v1 (`@modelcontextprotocol/sdk`) ajoutait Express, Hono, etc. aux dépendances de prod. C'est réglé par le passage au SDK v2 (`@modelcontextprotocol/server`), qui n'embarque pas d'adaptateur HTTP.
 

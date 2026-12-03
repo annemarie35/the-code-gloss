@@ -2,7 +2,7 @@
 
 ## Contexte
 
-Points relevés pendant la mise en base des abonnements aux flux (`plans/feed-subscriptions.md`, branche `feat/feed-subscriptions`), sans être corrigés. Ils sont classés par priorité. Le code neuf suit `documentation/architecture-cible.md` et chaque correctif se fait en TDD (test rouge, puis code, puis vert).
+Points relevés pendant la mise en base des abonnements aux flux (`plans/done/feed-subscriptions.md`, branche `feat/feed-subscriptions`), sans être corrigés. Ils sont classés par priorité. Le code neuf suit `documentation/architecture-cible.md` et chaque correctif se fait en TDD (test rouge, puis code, puis vert).
 
 ## Corrigés dans la PR #120 (revue de code)
 

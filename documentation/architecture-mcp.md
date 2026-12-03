@@ -8,7 +8,7 @@ Le serveur MCP permet à un agent (Claude Code, l'Inspector MCP ou tout autre cl
 - **Stdio** : il dialogue par stdin et stdout. stdout est réservé au protocole, donc tous les logs vont sur stderr.
 - **Lecture seule** : les trois outils sont annotés `readOnlyHint` et n'appellent que des use cases de lecture. Ils n'écrivent rien, mais ne sont pas sans effet : `read_feed` fait une requête HTTP vers le site du flux à chaque appel, et ce site voit ton adresse IP et le moment de la lecture.
 
-C'est le deuxième point d'entrée construit selon l'architecture cible, après les routes des abonnements aux flux. Les outils des flux **réutilisent les mêmes use cases et les mêmes adaptateurs secondaires** que ces routes : seul l'adaptateur d'entrée change. `search_gloses` s'appuie sur un use case et un repository propres (`searchGloses`, `pgGloseRepository`), qu'aucune route n'appelle directement. La route `POST /api/ask` (boîte de question de la page d'accueil) passe par le serveur MCP lui-même : `src/composition/ask-container.ts` le relie à un client MCP dans le même processus (`InMemoryTransport`), et Claude n'y reçoit que `search_gloses` ([plan](../plans/question-gloses.md)).
+C'est le deuxième point d'entrée construit selon l'architecture cible, après les routes des abonnements aux flux. Les outils des flux **réutilisent les mêmes use cases et les mêmes adaptateurs secondaires** que ces routes : seul l'adaptateur d'entrée change. `search_gloses` s'appuie sur un use case et un repository propres (`searchGloses`, `pgGloseRepository`), qu'aucune route n'appelle directement. La route `POST /api/ask` (boîte de question de la page d'accueil) passe par le serveur MCP lui-même : `src/composition/ask-container.ts` le relie à un client MCP dans le même processus (`InMemoryTransport`), et Claude n'y reçoit que `search_gloses` ([plan](../plans/done/question-gloses.md)).
 
 ## Vue d'ensemble
 
@@ -207,4 +207,4 @@ La CI ne lance pas encore `npm run test:db` : les repositories et le process ré
 - `parseFeed` ne distingue pas la couche XML du HTML : le presenter compense (item 9 de [`plans/feed-subscriptions-correctifs.md`](../plans/feed-subscriptions-correctifs.md)).
 - Les schémas zod de sortie dupliquent les types du domaine.
 - Les gloses ne sont pas triées par date de création.
-- Pas d'accès à distance : un transport HTTP avec OAuth attend la phase 2 du [plan](../plans/mcp-server.md).
+- Pas d'accès à distance : un transport HTTP avec OAuth attend la phase 2 du [plan](../plans/done/mcp-server-local.md).

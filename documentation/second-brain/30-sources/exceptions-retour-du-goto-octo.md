@@ -41,7 +41,7 @@ Publié le 12 juin 2024 sur le blog OCTO. C'est la suite de [[considered-harmful
 
 ## Application concrète
 
-- [ ] (proposé) Classer les erreurs de la tranche feeds en nominal, alternatif et exceptionnel, dans un ADR 003 (voir `plans/gestion-erreurs.md`).
+- [ ] (proposé) Classer les erreurs de la tranche feeds en nominal, alternatif et exceptionnel, dans un ADR 003 (voir `plans/done/gestion-erreurs.md`).
 - [ ] (proposé) Faire renvoyer un `Result` à `http-feed-reader.ts` et au client HTTP, qui sont des frontières externes, au lieu de lever.
 - [ ] (proposé) Ajouter une règle ESLint qui rend la décision vérifiable, par exemple pas de `throw` dans `src/core/usecases`.
 

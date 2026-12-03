@@ -38,7 +38,7 @@ Publié le 6 mai 2024 sur le blog OCTO. C'est le premier volet d'une série dont
 
 ## Application concrète
 
-- [ ] (proposé) Écrire l'ADR 003 sur la gestion d'erreurs de code-gloss (voir `plans/gestion-erreurs.md`), avec le contexte qui justifie le choix et la condition pour le revoir.
+- [ ] (proposé) Écrire l'ADR 003 sur la gestion d'erreurs de code-gloss (voir `plans/done/gestion-erreurs.md`), avec le contexte qui justifie le choix et la condition pour le revoir.
 - [ ] (proposé) Relire les ADR 001 et 002 et ajouter, s'il manque, un paragraphe « quand revoir cette décision ».
 
 ## Liens
