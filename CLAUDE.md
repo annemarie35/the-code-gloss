@@ -81,7 +81,7 @@ The approval covers the name `code-gloss`, not the code: `claude` runs the curre
 
 ### Question box (`POST /api/ask`)
 
-The home page asks the gloses a question: Claude (`claude-opus-5-5`) answers through the `search_gloses` tool of the same MCP server, reached in process with `InMemoryTransport` (plan: `plans/question-gloses.md`).
+The home page asks the gloses a question: Claude (`claude-opus-5-5`) answers through the `search_gloses` tool of the same MCP server, reached in process with `InMemoryTransport` (plan: `plans/done/question-gloses.md`).
 
 - Wired in `src/composition/ask-container.ts`, loaded by `/api/ask` only: `src/composition/container.ts` must keep the MCP and Claude SDKs out of the other routes
 - Only `search_gloses` is given to Claude: `read_feed` returns untrusted web pages, and the visitors are anonymous
