@@ -179,7 +179,7 @@ mcp/stdio.ts ──────▶ adapters/mcp/    ─▶ domain/feed (entities
 
 **Composition.**
 
-- `src/composition/container.ts` is the only file that instantiates adapters. Routes, MCP and pages never build an adapter themselves.
+- Adapters are instantiated only in `src/composition/` (`container.ts`, plus a dedicated container per heavy SDK). Routes and pages never build an adapter themselves; the only exception is the `src/mcp/stdio.ts` entry point, which builds the MCP server from `createMcpDeps`.
 - A route that needs a heavy SDK gets its own container loaded only by that route (`ask-container.ts`), so that `container.ts` keeps the MCP and Claude SDKs out of the other routes.
 
 **Tests per layer.** Mirror paths under `__tests__/`, as below.
