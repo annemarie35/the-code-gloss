@@ -40,53 +40,36 @@ flowchart LR
         client["client/api/gloses-api.ts<br/>httpRequest, Result"]
     end
 
-    subgraph next["Next.js"]
-        route["pages/api/gloses.ts<br/>méthode, même origine, rate limit"]
-    end
-
     subgraph driving["Adaptateurs entrants"]
-        controller["adapters/api/gloses-controller.ts<br/>parse le corps"]
-        status["adapters/api/glose-error-status.ts"]
-        presenter["adapters/presenters/glose-presenter.ts"]
+        route["pages/api/gloses.ts<br/>méthode, même origine, rate limit"]
+        controller["adapters/api/gloses-controller.ts<br/>glose-error-status.ts<br/>presenters/glose-presenter.ts"]
     end
 
-    subgraph core["Cœur"]
-        usecase["usecases/gloses/add-glose.ts<br/>addGlose"]
-        entity["domain/glose/NewGlose.ts<br/>createGlose"]
-        errors["domain/glose/glose-errors.ts<br/>invalid-glose"]
-        repoPort[["ports/glose-repository.ts<br/>GloseRepository.save"]]
-        clockPort[["ports/clock.ts<br/>Clock"]]
-    end
+    core{{"<b>Cœur</b><br/>usecases/gloses/add-glose.ts<br/>domain/glose/NewGlose.ts<br/>domain/glose/glose-errors.ts<br/>ports/glose-repository.ts<br/>ports/clock.ts"}}
 
     subgraph driven["Adaptateurs sortants"]
         pgRepo["infrastructure/postgres/pg-glose-repository.ts"]
         clock["infrastructure/system-clock.ts"]
     end
 
-    composition["composition/container.ts"]
     db[("PostgreSQL")]
+    composition["composition/container.ts"]
 
     form --> formAction --> client
     client -- "POST /api/gloses" --> route
     route --> controller
-    controller --> usecase
-    controller --> status
-    controller --> presenter
-    usecase --> entity --> errors
-    usecase --> repoPort
-    usecase --> clockPort
-    pgRepo -. implémente .-> repoPort
-    clock -. implémente .-> clockPort
+    controller -- "addGlose" --> core
+    core -- "GloseRepository.save" --> pgRepo
+    core -- "Clock.now" --> clock
     pgRepo --> db
-    composition -. injecte .-> controller
-    composition -. injecte .-> pgRepo
-    composition -. injecte .-> clock
+    composition -. "injecte addGlose" .-> controller
+    composition -. "injecte pgGloseRepository, systemClock" .-> core
 
     classDef done fill:#d4edda,stroke:#28a745,color:#155724
-    class entity,errors,repoPort,pgRepo,clockPort,clock done
+    class core,pgRepo,clock done
 ```
 
-En vert, ce qui existe déjà (étapes 1 et 2, plus `Clock` et `systemClock`). Les flèches pleines sont les appels. Les flèches pointillées montrent quel adaptateur implémente un port, et ce que le container injecte. Toutes les dépendances pointent vers le cœur.
+En vert, ce qui existe déjà : tout le cœur (étapes 1 à 3) et les adaptateurs sortants. À gauche, le côté qui appelle le cœur (navigateur, route Next, contrôleur). À droite, les adaptateurs sortants : chacun implémente un port du cœur, nommé sur la flèche. Les flèches pleines suivent un appel. Les flèches pointillées montrent ce que le container construit et injecte. Les dépendances du code pointent toutes vers le cœur.
 
 ## Décisions
 
@@ -117,7 +100,7 @@ En vert, ce qui existe déjà (étapes 1 et 2, plus `Clock` et `systemClock`). L
     - `INSERT_GLOSE` (`infra/database/sql_queries.ts`) : ajouter `RETURNING id, title, description, tags, created_at, themes`.
     - `pgGloseRepository.save` : insère, puis convertit la ligne renvoyée avec le `toGlose` du même fichier.
     - Test contre une vraie base (`npm run test:db`), dans `pg-glose-repository.test.ts` : la glose relue par `findAll` est celle renvoyée par `save`.
-- [ ] 3. **Use case `addGlose`** (`src/core/usecases/gloses/add-glose.ts`)
+- [x] 3. **Use case `addGlose`** (`src/core/usecases/gloses/add-glose.ts`)
     - `({ gloseRepository, clock }) => async (input) => Result<GloseComplete, InvalidGlose>`.
     - Il appelle `createGlose(input, clock.now())`, renvoie l'erreur telle quelle, sinon `gloseRepository.save`.
     - Tests avec `inMemoryGloseRepository` et `fixedClock` : glose enregistrée avec la date de l'horloge, glose invalide non enregistrée.
