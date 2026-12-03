@@ -44,6 +44,60 @@ describe('ESLint config', () => {
         })
     })
 
+    describe('the core imports nothing from the outside world (dependency rule)', () => {
+        const restrictedImportMessages = async (code: string, filePath: string) => {
+            const [result] = await eslint.lintText(code, { filePath })
+            return result.messages.filter((message) => message.ruleId === 'no-restricted-imports').map((m) => m.message)
+        }
+
+        it.each([
+            'next',
+            'next/server',
+            'react',
+            'pg',
+            '@anthropic-ai/sdk',
+            '@modelcontextprotocol/server',
+            '@/infra/repositories/person_repository.ts',
+            '@/src/lib/filter-by-themes',
+            '@/src/adapters/api/feeds-controller',
+            '@/src/infrastructure/postgres/pg-glose-repository',
+            '@/src/composition/container',
+            '@/src/client/api/feeds-api',
+            '@/src/components/gloss-question'
+        ])('should refuse an import of %s from the core and point to the dependency rule', async (source) => {
+            const code = `import { something } from '${source}'\nexport const value = something\n`
+
+            const messages = await restrictedImportMessages(code, 'src/core/usecases/feeds/read-feed.ts')
+
+            expect(messages).toHaveLength(1)
+            expect(messages[0]).toContain('Dependency rule')
+        })
+
+        it('should accept imports from the core itself', async () => {
+            const code = `import { ok } from '@/src/core/shared/result'
+import { feedNotFound } from './feed-errors'
+export const values = [ok, feedNotFound]
+`
+            expect(await restrictedImportMessages(code, 'src/core/domain/feed/FeedSubscription.ts')).toEqual([])
+        })
+
+        it.each([
+            ['src/core/usecases/gloses/search-gloses.ts', '@/src/lib/filter-by-themes'],
+            ['src/core/domain/usecases/add-person.ts', '@/infra/repositories/person_repository.ts'],
+            ['src/core/domain/usecases/delete-person.ts', '@/infra/repositories/person_repository.ts']
+        ])('should leave %s alone, a known exception named in CLAUDE.md', async (filePath, source) => {
+            const code = `import { something } from '${source}'\nexport const value = something\n`
+
+            expect(await restrictedImportMessages(code, filePath)).toEqual([])
+        })
+
+        it('should not apply outside the core', async () => {
+            const code = `import { query } from '@/infra/database/connectionPool'\nexport const value = query\n`
+
+            expect(await restrictedImportMessages(code, 'src/composition/container.ts')).toEqual([])
+        })
+    })
+
     describe('ignored files', () => {
         it('should not lint the generated coverage report', async () => {
             expect(await eslint.isPathIgnored('coverage/block-navigation.js')).toBe(true)

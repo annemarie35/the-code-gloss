@@ -24,7 +24,6 @@ const eslintConfig = [
         }
     },
     {
-        // Sensor for ADR 003: extend the files to each slice as it migrates to Result
         files: [
             'src/core/usecases/feeds/**',
             'src/core/domain/feed/**',
@@ -38,6 +37,56 @@ const eslintConfig = [
                     selector: 'ThrowStatement',
                     message:
                         'No throw here: return the error as a Result (ADR 003, documentation/adr/003-error-handling-result-vs-exceptions.md).'
+                }
+            ]
+        }
+    },
+    {
+        files: ['src/core/**'],
+        ignores: [
+            'src/core/usecases/gloses/search-gloses.ts',
+            'src/core/domain/usecases/add-person.ts',
+            'src/core/domain/usecases/delete-person.ts'
+        ],
+        rules: {
+            'no-restricted-imports': [
+                'error',
+                {
+                    paths: ['next', 'react', 'react-dom', 'pg'].map((name) => ({
+                        name,
+                        message:
+                            'Dependency rule (CLAUDE.md): the core imports no framework nor driver, only its ports.'
+                    })),
+                    patterns: [
+                        {
+                            group: [
+                                'next/*',
+                                'react/*',
+                                'react-dom/*',
+                                'pg/*',
+                                '@anthropic-ai/*',
+                                '@modelcontextprotocol/*'
+                            ],
+                            message:
+                                'Dependency rule (CLAUDE.md): the core imports no framework, driver nor SDK, only its ports.'
+                        },
+                        {
+                            group: [
+                                '@/infra/**',
+                                '@/src/lib/**',
+                                '@/src/adapters/**',
+                                '@/src/infrastructure/**',
+                                '@/src/composition/**',
+                                '@/src/pages/**',
+                                '@/src/client/**',
+                                '@/src/components/**',
+                                '@/src/actions/**',
+                                '@/src/mcp/**'
+                            ],
+                            message:
+                                'Dependency rule (CLAUDE.md): the core never imports an outer layer; declare a port in src/core/ports/ and let the container inject its adapter.'
+                        }
+                    ]
                 }
             ]
         }

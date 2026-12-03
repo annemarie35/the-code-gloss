@@ -148,7 +148,7 @@ mcp/stdio.ts ──────▶ adapters/mcp/ ─┘   (domain/feed)      └
 
 **Dependency rule.** Dependencies point inwards only.
 
-- `src/core/` imports nothing from `next`, `react`, `pg`, `infra/`, `src/lib/`, `src/adapters/`, `src/infrastructure/` or `src/composition/`. It speaks to the outside world only through its ports. Calls no I/O (fetch, process.env). Known exceptions, don't copy them, in `src/core/usecases/gloses/search-gloses.ts`, `src/core/domain/usecases/add-person.ts`, `delete-person.ts`
+- `src/core/` imports nothing from `next`, `react`, `pg`, `infra/`, `src/lib/`, `src/adapters/`, `src/infrastructure/` or `src/composition/`. It speaks to the outside world only through its ports. Calls no I/O (fetch, process.env). Known exceptions, don't copy them, in `src/core/usecases/gloses/search-gloses.ts`, `src/core/domain/usecases/add-person.ts`, `delete-person.ts`. ESLint enforces the rule (`no-restricted-imports` on `src/core/**` in `eslint.config.mjs`, these three files in its `ignores`, cases in `__tests__/eslint.config.test.ts`): once an exception is fixed, remove it from `ignores`.
 - Adapters import the core, never the other way round. A driving adapter never imports a driven one: the container connects them.
 - `src/client/api/` and `src/components/` run in the browser: they call the API over HTTP and import only domain types or DTOs from the core. Never a use case, a port implementation or a container.
 
