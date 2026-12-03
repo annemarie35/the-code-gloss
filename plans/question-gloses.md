@@ -23,6 +23,64 @@ index.tsx ─▶ GlossQuestion (composant) ─▶ src/client/api/ask-api.ts (htt
                └─ client MCP en mémoire ─▶ createMcpServer(deps) ─▶ search_gloses ─▶ searchGloses ─▶ Postgres
 ```
 
+Le même flux, rangé par couche de l'architecture cible (`documentation/architecture-cible.md`). Les flèches pleines sont des appels, les pointillées vont d'une implémentation au port qu'elle implémente : le cœur ne connaît ni Claude ni MCP.
+
+```mermaid
+flowchart TB
+    subgraph Client["Navigateur"]
+        direction LR
+        Page["pages/index.tsx"] --> Comp["components/gloss-question.tsx"] --> AskApi["client/api/ask-api.ts"]
+    end
+
+    subgraph Next["Framework : route Next"]
+        Route["pages/api/ask.ts<br/>POST · même origine · rate limit ip:ask"]
+    end
+
+    subgraph Compo["Composition"]
+        Container["composition/ask-container.ts<br/>createAskDeps · askContainer"]
+    end
+
+    subgraph Adapters["Adaptateurs"]
+        direction LR
+        Ctrl["adapters/api/ask-controller.ts<br/>+ question-error-status.ts"]
+        McpServer["adapters/mcp/create-mcp-server.ts<br/>outil search_gloses"]
+    end
+
+    subgraph Core["Cœur (aucun import de next, pg, SDK)"]
+        direction LR
+        AskUC["usecases/gloses/ask-gloses.ts"]
+        Port["ports/glossary-assistant.ts"]
+        SearchUC["use case searchGloses"]
+        RepoPort["ports/glose-repository.ts"]
+        Errors["domain/question<br/>question-errors.ts · question.ts"]
+        AskUC --> Port
+        AskUC --> Errors
+        SearchUC --> RepoPort
+    end
+
+    subgraph Infra["Infrastructure"]
+        direction LR
+        Claude["infrastructure/claude/<br/>claude-glossary-assistant.ts"]
+        McpClient["Client MCP<br/>InMemoryTransport"]
+        PgRepo["infrastructure/postgres/<br/>pg-glose-repository.ts"]
+    end
+
+    Anthropic[("API Claude<br/>claude-opus-5-5")]
+    DB[("PostgreSQL")]
+
+    AskApi -- "POST /api/ask" --> Route
+    Route --> Container
+    Container -. "câble" .-> Ctrl
+    Ctrl --> AskUC
+    Claude -. "implémente" .-> Port
+    Claude -- "tool runner" --> Anthropic
+    Claude -- "callTool" --> McpClient
+    McpClient -- "en mémoire" --> McpServer
+    McpServer --> SearchUC
+    PgRepo -. "implémente" .-> RepoPort
+    PgRepo --> DB
+```
+
 - **Un vrai appel MCP, mais dans le même processus.** Le serveur MCP actuel tourne en stdio, pour Claude Code. L'adaptateur relie un `Client` MCP (`@modelcontextprotocol/client`) à `createMcpServer` par `InMemoryTransport.createLinkedPair()`, comme les tests du serveur MCP. Il liste les outils, puis passe `search_gloses` à Claude, avec une fonction `run` qui appelle `client.callTool`. Il n'y a ni processus ni port en plus, et l'outil reste celui de Claude Code.
     - **Alternative écartée pour la v1** : le connecteur MCP de l'API Claude (`mcp_servers`). Il demande un serveur MCP joignable en HTTP par Anthropic, donc public, alors que le serveur actuel est en stdio et en lecture seule sur la base perso.
     - **Alternative plus simple** : appeler directement le use case `searchGloses` comme outil Claude, sans MCP. Ce serait moins de code, mais cela ne répond plus à l'issue (« via le MCP »).
