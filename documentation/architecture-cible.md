@@ -337,7 +337,7 @@ sequenceDiagram
 
 ## Tests par couche
 
-Les tests restent sous `__tests__/` en miroir des sources, comme l'exige `CLAUDE.md`.
+Les tests restent sous `__tests__/` en miroir des sources, comme l'exige `ARCHITECTURE.md`.
 
 | Couche       | Comment tester                                                                                     | Outil                           |
 | ------------ | -------------------------------------------------------------------------------------------------- | ------------------------------- |
@@ -396,4 +396,4 @@ Chaque étape est livrable seule, avec ses tests, sans casser l'existant.
 2. **Use cases gloses** : réécrire `add-glose` et `list-gloses` sur les ports, testés avec le faux repository en mémoire.
 3. **Adaptateurs** : `pgGloseRepository` implémente `GloseRepository` ; déplacer la connexion et les requêtes SQL.
 4. **Contrôleur et composition** : `glosesController` + `container.ts` ; `pages/api/gloses.ts` devient une délégation. Refaire de même pour `people` puis `feeds`.
-5. **Nettoyage** : supprimer `src/lib/service/` et `infra/repositories/`, renommer `src/actions/` en `src/client/api/`, puis mettre à jour `CLAUDE.md` (« Layered architecture », « Naming rules » et tableau des tests citent `src/actions/`) et le schéma de [architecture.md](architecture.md).
+5. **Nettoyage** : supprimer `src/lib/service/` et `infra/repositories/`, renommer `src/actions/` en `src/client/api/`, puis mettre à jour `ARCHITECTURE.md` (« Layered architecture », « Naming rules » et tableau des tests citent `src/actions/`) et le schéma de [architecture.md](architecture.md).
