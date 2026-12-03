@@ -2,7 +2,6 @@ import { PersistedFeedSubscription } from '@/src/core/domain/feed/FeedSubscripti
 import { feedAlreadySubscribed } from '@/src/core/domain/feed/feed-errors'
 import { err, ok } from '@/src/core/shared/result'
 import { FeedSubscriptionRepository } from '@/src/core/ports/feed-subscription-repository'
-import { Clock } from '@/src/core/ports/clock'
 
 export const inMemoryFeedSubscriptionRepository = (
     initial: PersistedFeedSubscription[] = []
@@ -35,5 +34,3 @@ export const inMemoryFeedSubscriptionRepository = (
         }
     }
 }
-
-export const fixedClock = (date: Date): Clock => ({ now: () => date })
