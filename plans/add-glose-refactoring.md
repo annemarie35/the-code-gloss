@@ -133,7 +133,7 @@ En vert, ce qui existe déjà : tout le flux, du formulaire (étape 9) aux adapt
     - `src/lib/service/add-glose.ts` et `__tests__/src/lib/service/add-glose.test.ts`.
     - `insertGlose` dans `infra/database/repositories.ts` et ses tests dans `__tests__/infra/database/repositories.test.ts` (`selectAllGloses` reste pour la lecture).
     - `areValidThemes` dans `src/core/domain/models/Glose.ts` et ses tests : plus aucun appelant.
-- [ ] 11. **Documentation**
+- [x] 11. **Documentation**
     - `ARCHITECTURE.md` : citer l'ajout de glose parmi les tranches migrées (paragraphe d'introduction de « Hexagonal architecture »).
     - `documentation/architecture-cible.md` : tableau « Correspondance existant → cible » et étapes de « Migration incrémentale ».
     - Une entrée dans `documentation/journal.md`.
