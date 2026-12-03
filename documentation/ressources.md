@@ -93,7 +93,7 @@
 - [ ] Growing Object-Oriented Software, Guided by Tests, Steve Freeman et Nat Pryce (2009) — TDD outside-in, en partant d'un walking skeleton
 - [ ] Refactoring: Improving the Design of Existing Code, Martin Fowler (1999) — catalogue des refactorings et de leur mise en œuvre pas à pas
 - [ ] The Mikado Method, Ola Ellnestam et Daniel Brolund (2014) — méthode pour mener un gros changement dans du code legacy, guidée par un graphe de prérequis
-- [ ] Open Space Technology: A User's Guide, Harrison Owen (1997) — le guide du format Open Space par son créateur : préparation, principes et loi des deux pieds
+- [ ] Open Space Technology: A User's Guide, Harrison Owen (1992), Abbott Publishing — le guide du format Open Space par son créateur : préparation, principes et loi des deux pieds
 
 ## PAPERS
 
