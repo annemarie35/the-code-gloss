@@ -14,7 +14,7 @@ mcp/stdio.ts ──────▶ adapters/mcp/ ─┘   (domain/feed)      └
 
 **Dependency rule.** Dependencies point inwards only.
 
-- `src/core/` imports nothing from `next`, `react`, `pg`, `infra/`, `src/lib/`, `src/adapters/`, `src/infrastructure/` or `src/composition/`. It speaks to the outside world only through its ports. Calls no I/O (fetch, process.env). Known exceptions, don't copy them, in `src/core/usecases/gloses/search-gloses.ts`, `src/core/domain/usecases/add-person.ts`, `delete-person.ts`. ESLint enforces the rule (`no-restricted-imports` on `src/core/**` in `eslint.config.mjs`, cases in `__tests__/eslint.config.test.ts`). Each exception is listed in `toleratedCoreImports` with the one import it may keep, and every other restriction still applies to it: once that import is gone, remove the file from the list.
+- `src/core/` imports nothing from `next`, `react`, `pg`, `infra/`, `src/lib/`, `src/adapters/`, `src/infrastructure/` or `src/composition/`. It speaks to the outside world only through its ports. Calls no I/O (fetch, process.env). Known exceptions, don't copy them, in `src/core/usecases/gloses/search-gloses.ts`, `src/core/domain/usecases/add-person.ts`, `delete-person.ts`. ESLint enforces the rule (`no-restricted-imports` on `src/core/**` in `eslint.config.mjs`, cases in `__tests__/eslint.config.test.ts`), for `@/` aliases, package names, relative paths that climb out of the core (`../../../lib/…`) and dynamic `import()`, the last through `no-restricted-syntax`. Each exception is listed in `toleratedCoreImports` with the one import it may keep, and every other restriction still applies to it: once that import is gone, remove the file from the list.
 - Adapters import the core, never the other way round. A driving adapter never imports a driven one: the container connects them.
 - `src/client/api/` and `src/components/` run in the browser: they call the API over HTTP and import only domain types or DTOs from the core. Never a use case, a port implementation or a container.
 
@@ -115,5 +115,3 @@ Note: API routes map to `__tests__/src/api/` (not `__tests__/src/pages/api/`).
 - Import from `src/pages/api/` in pages or components
 - In new code: import an adapter, `next`, `pg` or `src/lib/` from `src/core/`, instantiate an adapter outside `src/composition/`, or `throw` an expected error instead of returning a `Result`
 - Create a source file without its test file, unless it declares only types (see above)
-
-

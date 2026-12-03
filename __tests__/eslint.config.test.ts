@@ -85,10 +85,66 @@ export const values = [ok, feedNotFound]
             ['src/core/usecases/gloses/search-gloses.ts', '@/src/lib/filter-by-themes'],
             ['src/core/domain/usecases/add-person.ts', '@/infra/repositories/person_repository.ts'],
             ['src/core/domain/usecases/delete-person.ts', '@/infra/repositories/person_repository.ts']
-        ])('should leave %s alone, a known exception named in CLAUDE.md', async (filePath, source) => {
+        ])(
+            'should accept in %s its tolerated import only, a known exception named in ARCHITECTURE.md',
+            async (filePath, source) => {
+                const code = `import { something } from '${source}'\nexport const value = something\n`
+
+                expect(await restrictedImportMessages(code, filePath)).toEqual([])
+            }
+        )
+
+        it.each([
+            ['src/core/usecases/gloses/search-gloses.ts', 'pg'],
+            ['src/core/usecases/gloses/search-gloses.ts', '@/infra/database/connectionPool'],
+            ['src/core/usecases/gloses/search-gloses.ts', '@/src/lib/rate-limiter'],
+            ['src/core/domain/usecases/add-person.ts', '@/infra/database/connectionPool'],
+            ['src/core/domain/usecases/add-person.ts', '@/src/lib/filter-by-themes'],
+            ['src/core/domain/usecases/delete-person.ts', 'next/server']
+        ])('should still refuse in %s any other outer import, such as %s', async (filePath, source) => {
             const code = `import { something } from '${source}'\nexport const value = something\n`
 
-            expect(await restrictedImportMessages(code, filePath)).toEqual([])
+            const messages = await restrictedImportMessages(code, filePath)
+
+            expect(messages).toHaveLength(1)
+            expect(messages[0]).toContain('Dependency rule')
+        })
+
+        describe('imports that do not go through the @/ alias', () => {
+            // Any rule may report them: no-restricted-imports does not see dynamic imports
+            const dependencyRuleMessages = async (code: string, filePath: string) => {
+                const [result] = await eslint.lintText(code, { filePath })
+                return result.messages.map((m) => m.message).filter((message) => message.includes('Dependency rule'))
+            }
+
+            it.each([
+                '../../../lib/filter-by-themes',
+                '../../../infrastructure/postgres/pg-glose-repository',
+                '../../../../infra/database/connectionPool'
+            ])('should refuse a relative import of %s that leaves the core', async (source) => {
+                const code = `import { something } from '${source}'\nexport const value = something\n`
+
+                const messages = await dependencyRuleMessages(code, 'src/core/usecases/gloses/new-use-case.ts')
+
+                expect(messages).toHaveLength(1)
+            })
+
+            it('should accept a relative import that stays in the core', async () => {
+                const code = `import { ok } from '../../shared/result'\nexport const value = ok\n`
+
+                expect(await dependencyRuleMessages(code, 'src/core/domain/feed/FeedSubscription.ts')).toEqual([])
+            })
+
+            it.each(['@/src/lib/filter-by-themes', '@/infra/database/connectionPool', 'pg'])(
+                'should refuse a dynamic import of %s from the core',
+                async (source) => {
+                    const code = `export const load = () => import('${source}')\n`
+
+                    const messages = await dependencyRuleMessages(code, 'src/core/usecases/gloses/new-use-case.ts')
+
+                    expect(messages).toHaveLength(1)
+                }
+            )
         })
 
         it('should not apply outside the core', async () => {
