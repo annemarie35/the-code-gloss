@@ -16,11 +16,17 @@ Personal code glossary app built with Next.js, React, TypeScript, and PostgreSQL
 
 ```
 src/
+  core/           # hexagon: domain, ports, use cases, Result (see "Hexagonal architecture")
+  core/domain/    # Domain models
+  adapters/       # driving adapters (api controllers, mcp server) and presenters
+  infrastructure/ # driven adapters (postgres, rss, claude, http, system clock)
+  composition/    # wiring: the only place that instantiates adapters
+  client/api/     # browser-side HTTP client of the API
+  mcp/            # MCP server entry point (stdio)
   pages/          # Next.js Pages Router (index, about, api/*)
   components/     # React components (card-grid, footer, header, navbar, theme-filter, gloss-terms-*)
-  core/domain/    # Domain models
-  actions/        # Server-side actions (gloses-actions.ts)
-  lib/            # Library utilities
+  actions/        # legacy HTTP calls of the pages (gloses, people), not migrated yet
+  lib/            # legacy services and utilities (rate limiter)
   helpers/        # Helper functions
   styles/         # Global styles
 
@@ -120,7 +126,7 @@ No migration tool: the whole schema lives in `infra/database/scripts/migrations.
 
 ## Key Conventions
 
-- **Domain logic** lives in `src/core/domain/`
+- **Domain logic** lives in `src/core/domain` (hexagonal architecture below)
 - **Tests** mirror source paths under `__tests__/`
 - **API routes** are in `src/pages/api/` with CSRF protection
 - **CSP headers** are configured in `next.config.ts` — do not remove them
@@ -130,9 +136,69 @@ No migration tool: the whole schema lives in `infra/database/scripts/migrations.
 
 Before creating any new file, read an existing similar file to understand the pattern.
 
-### Target architecture — for new code
+### Hexagonal architecture (ports and adapters) — for new code
 
-New features follow `documentation/architecture-cible.md` (Clean Architecture: entities → ports → use cases → adapters → `src/composition/container.ts` → thin Next route; HTTP client in `src/client/api/`). Feed subscriptions are the first slice built this way: use them as the reference. The layered flow below describes the code not migrated yet (gloses, people); don't migrate it as a side effect of unrelated work.
+New features follow `documentation/architecture-cible.md`. Feed subscriptions are the first slice built this way, then the MCP server and the question box (`/api/ask`): use the feeds slice as the reference. The layered flow further down describes the code not migrated yet (gloses, people); don't migrate it as a side effect of unrelated work.
+
+```
+pages/api/feeds.ts ─▶ adapters/api/ ─┐                      ┌─▶ ports/feed-subscription-repository ◀─ infrastructure/postgres/…
+                                    ├─▶ usecases/feeds/* ──┼─▶ ports/feed-reader                  ◀─ infrastructure/rss/…
+mcp/stdio.ts ──────▶ adapters/mcp/ ─┘   (domain/feed)      └─▶ ports/clock                        ◀─ infrastructure/system-clock
+```
+
+**Dependency rule.** Dependencies point inwards only.
+
+- `src/core/` imports nothing from `next`, `react`, `pg`, `infra/`, `src/lib/`, `src/adapters/`, `src/infrastructure/` or `src/composition/`. It speaks to the outside world only through its ports. Calls no I/O (fetch, process.env). Known exceptions, don't copy them, in `src/core/usecases/gloses/search-gloses.ts`, `src/core/domain/usecases/add-person.ts`, `delete-person.ts`
+- Adapters import the core, never the other way round. A driving adapter never imports a driven one: the container connects them.
+- `src/client/api/` and `src/components/` run in the browser: they call the API over HTTP and import only domain types or DTOs from the core. Never a use case, a port implementation or a container.
+
+**What goes where.**
+
+| Folder                       | Role                                                                                                                                             | Feeds slice example                                             |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------- |
+| `src/core/domain/<slice>/`   | Entities and their invariants, as pure functions (`createX` returns a `Result`); expected errors as `{ kind, … }` values with their factories    | `FeedSubscription.ts`, `feed-errors.ts`, `parse-feed.ts`        |
+| `src/core/ports/`            | Interfaces the core needs from the outside world, named after the need, not the technology                                                       | `feed-subscription-repository.ts`, `feed-reader.ts`, `clock.ts` |
+| `src/core/usecases/<slice>/` | One file per user intention: `(deps) => async (input) => output or Result`, dependencies given as ports                                          | `subscribe-to-feed.ts`, `read-feed.ts`                          |
+| `src/core/shared/`           | `Result<T, E>`, `ok`, `err`                                                                                                                      | `result.ts`                                                     |
+| `src/adapters/api/`          | Controllers: parse the request, call a use case, map the `Result` to an HTTP response                                                            | `feeds-controller.ts`, `feed-error-status.ts`                   |
+| `src/adapters/presenters/`   | Entity → JSON DTO                                                                                                                                | `feed-subscription-presenter.ts`                                |
+| `src/adapters/mcp/`          | MCP tools over the same use cases                                                                                                                | `create-mcp-server.ts`                                          |
+| `src/infrastructure/<tech>/` | Driven adapters, each typed with its port: `pg<X>Repository(query): XRepository`                                                                 | `pg-feed-subscription-repository.ts`, `http-feed-reader.ts`     |
+| `src/composition/`           | Builds the adapters, injects them into the use cases and the use cases into the controllers                                                      | `container.ts`                                                  |
+| `src/pages/api/`             | Thin Next route: method, same origin for state-changing methods (POST/PUT/DELETE), rate limit, then `container.<x>Controller.<action>(req, res)` | `feeds.ts`, `feeds/[id]/items.ts`                               |
+| `src/client/api/`            | Browser HTTP client over `httpRequest` (`http-client.ts`, which returns a `Result`); answers `{ <data>, error, code? }` to the page              | `feeds-api.ts`                                                  |
+
+**Errors are values (ADR 003).**
+
+- A use case, a port or an entity returns `Result<T, E>` for expected errors (invalid input, duplicate, not found, unavailable service). Exceptions are kept for the unexpected (database down, bug).
+- `throw` is forbidden by ESLint (`no-restricted-syntax`) in the migrated core folders; extend the rule in `eslint.config.mjs` to each new slice, with a case in `__tests__/eslint.config.test.ts`.
+- Each slice has one `<slice>-error-status.ts` table, `satisfies Record<Error['kind'], number>`: the only place where an error kind becomes an HTTP status, so a new kind without a status fails type-check.
+- The controller answers `{ error, code }` with that status, and turns an exception into a logged generic 500.
+
+**Composition.**
+
+- Adapters are instantiated only in `src/composition/` (`container.ts`, plus a dedicated container per heavy SDK). Routes and pages never build an adapter themselves; the only exception is the `src/mcp/stdio.ts` entry point, which builds the MCP server from `createMcpDeps`.
+- A route that needs a heavy SDK gets its own container loaded only by that route (`ask-container.ts`), so that `container.ts` keeps the MCP and Claude SDKs out of the other routes.
+
+**Tests per layer.** Mirror paths under `__tests__/`, as below.
+
+- Entities and use cases: plain Vitest, no `vi.mock` of modules. Use cases get in-memory fakes of their ports from `__tests__/fakes/` (`inMemoryFeedSubscriptionRepository`, `fakeFeedReader`, `fixedClock`), each typed with its port; check a command through the fake's state, not through call assertions.
+- Controllers: use cases replaced by stubs; check the HTTP status and the `code`.
+- Postgres adapters: against a real database with testcontainers (`npm run test:db`, `vitest.config.db.mts`).
+
+**Adding a slice.** Write it inside out, in TDD:
+
+1. Entity and errors.
+2. Port.
+3. Use case with a fake.
+4. Driven adapter.
+5. Controller and error-status table.
+6. Container.
+7. Thin route.
+8. Client in `src/client/api/`.
+9. Component.
+
+Keep the plan in `plans/` as a checkbox list.
 
 ### Layered architecture — existing code:
 
@@ -181,6 +247,7 @@ Note: API routes map to `__tests__/src/api/` (not `__tests__/src/pages/api/`).
 - Put parsing or business logic inside an API route
 - Call `fetch()` directly from a page — use an action
 - Import from `src/pages/api/` in pages or components
+- In new code: import an adapter, `next`, `pg` or `src/lib/` from `src/core/`, instantiate an adapter outside `src/composition/`, or `throw` an expected error instead of returning a `Result`
 - Create a source file without its test file, unless it declares only types (see above)
 
 ## Branch Strategy
