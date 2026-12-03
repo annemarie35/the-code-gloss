@@ -13,7 +13,7 @@ Objectif : un premier test qui passe par toute la pile réelle de la page `/feed
 5. PostgreSQL ;
 6. le lecteur RSS HTTP, jusqu'à un flux servi en HTTP.
 
-Il sert aussi de modèle pour les tests e2e suivants.
+Il sert aussi de modèle pour les tests e2e suivants. Son infrastructure (config Playwright, base `code_gloss_e2e`, `webServer` sur le port 3100) est partagée avec [e2e-add-glose.md](e2e-add-glose.md) : le premier des deux plans réalisé la pose, l'autre la réutilise.
 
 ## Ce que le test couvre
 
@@ -31,7 +31,7 @@ Un deuxième cas, court : un flux inaccessible affiche « Impossible de charger 
 
 - **Pas de second `next dev`** : Next 16 a un verrou qui empêche deux `next dev` sur le même projet (`node_modules/next/dist/docs/01-app/02-guides/upgrading/version-16.md`, « Concurrent dev and build »). Le test ne peut donc pas lancer son propre serveur de dev pendant que tu développes. `next build` sort en revanche dans un autre dossier que `next dev` et peut tourner en même temps.
 - **Ne jamais réutiliser le serveur de dev** : avec `reuseExistingServer` sur le port 3000, le test ajouterait et supprimerait des abonnements dans la base de dev.
-- **La page des flux n'impose pas de port** : `src/client/api/feeds-api.ts` appelle `/api/feeds` en relatif, et le contrôle d'origine compare `Origin` et `Host`. Un serveur sur un autre port fonctionne. Les actions des gloses et des personnes, elles, codent `http://localhost:3000` en dur : hors périmètre ici, mais un obstacle pour les futurs tests e2e de ces pages.
+- **La page des flux n'impose pas de port** : `src/client/api/feeds-api.ts` appelle `/api/feeds` en relatif, et le contrôle d'origine compare `Origin` et `Host`. Un serveur sur un autre port fonctionne. La lecture des gloses (`getAllGlosesTerms`) et les actions des personnes, elles, codent `http://localhost:3000` en dur, et la CSP `connect-src 'self'` bloque cet appel depuis un autre port. Hors périmètre ici, mais un obstacle pour les tests e2e de ces pages (voir [e2e-add-glose.md](e2e-add-glose.md)). L'ajout d'une glose passe déjà par une URL relative.
 - **Ordre de démarrage de Playwright** : les `webServer` démarrent **avant** `globalSetup` (`createGlobalSetupTasks` dans `node_modules/playwright/lib/runner/index.js`). Une base Testcontainers créée dans `globalSetup` ne peut donc pas être passée au serveur Next.
 - **La garde anti-SSRF refuse un flux local** : `httpFeedReader` refuse `localhost` et les adresses privées. Un faux flux servi par le test sur `127.0.0.1` sera refusé. Le navigateur ne voit pas cette requête (elle part du serveur), donc `page.route` ne peut pas la simuler.
 - **Rate limit** : `GET /api/feeds` et `/items` sont limités à 30 requêtes par minute et par IP. Un test qui recharge souvent la page peut l'atteindre : à surveiller si les tests se multiplient.
@@ -46,7 +46,8 @@ Un deuxième cas, court : un flux inaccessible affiche « Impossible de charger 
 - **Sélecteurs** : par rôle et par texte (`getByRole('button', { name: 'Ajouter' })`, `getByRole('button', { name: 'Supprimer …' })`, `getByRole('textbox')`), comme le reste du projet. Pas de `data-testid` à ajouter.
 - **Exemples générés** : `example.spec.ts` et `demo-todo-app.spec.ts` sont supprimés. Ils testent des sites tiers et ralentissent `test:integration`.
 - **Hors périmètre** :
-    - les pages gloses et personnes ;
+    - la page des personnes ;
+    - la page des gloses, qui a son propre plan ([e2e-add-glose.md](e2e-add-glose.md)) ;
     - la CI (voir l'étape 9, à décider) ;
     - le rate limit ;
     - l'accessibilité et les captures visuelles.
@@ -69,7 +70,7 @@ Un deuxième cas, court : un flux inaccessible affiche « Impossible de charger 
     - Test : le lancer deux fois de suite, sans erreur.
 - [ ] 4. **Faux serveur de flux** :
     - `integration-tests/support/feed-server.ts` (`node:http`, port 4100) sert `integration-tests/fixtures/craft-feed.xml` (un RSS 2.0 avec deux articles aux titres connus) et renvoie 500 sur `/broken.xml` ;
-    - `Content-Type: application/rss+xml`, que le lecteur exige.
+    - `Content-Type: application/rss+xml` : le lecteur refuse un type qui ne contient ni `xml`, ni `rss`, ni `atom`.
 - [ ] 5. **Garde anti-SSRF, selon la décision**. Pour l'option A :
     - test d'abord, dans `__tests__/src/composition/container.test.ts` ou dans un test du lecteur : sans la variable, `127.0.0.1` est refusé ; avec, seul `127.0.0.1` est accepté, et pas `10.0.0.1` ;
     - puis la lecture de la variable dans `container.ts` ;
@@ -78,7 +79,7 @@ Un deuxième cas, court : un flux inaccessible affiche « Impossible de charger 
     - le faux serveur de flux ;
     - `prepare-database` puis `next build && next start -p 3100`, avec `env: { POSTGRESQL_DATABASE: 'code_gloss_e2e', FEED_READER_ALLOWED_ADDRESSES: '127.0.0.1' }`, `reuseExistingServer: false`, et un `timeout` qui couvre le build (environ 180 s).
 - [ ] 7. **Le test** `integration-tests/feeds.spec.ts` :
-    - un `beforeEach` qui vide `feed_subscriptions` de `code_gloss_e2e` avec `pg` ;
+    - un `beforeEach` qui vide `feed_subscriptions` de `code_gloss_e2e` avec `pg`, par la fonction de `integration-tests/support/database.ts` si [e2e-add-glose.md](e2e-add-glose.md) l'a déjà créée ;
     - `test.describe.configure({ mode: 'serial' })`, puisque la base est partagée ;
     - le parcours principal (ajout, articles, rechargement, doublon, suppression), puis le flux inaccessible.
     - Vérifier qu'il échoue pour la bonne raison avant de le croire : par exemple, retirer l'appel à `loadFeed` après l'ajout, puis voir le test casser sur les articles.
