@@ -104,7 +104,7 @@ En vert, ce qui existe déjà : tout le cœur (étapes 1 à 3) et les adaptateur
     - `({ gloseRepository, clock }) => async (input) => Result<GloseComplete, InvalidGlose>`.
     - Il appelle `createGlose(input, clock.now())`, renvoie l'erreur telle quelle, sinon `gloseRepository.save`.
     - Tests avec `inMemoryGloseRepository` et `fixedClock` : glose enregistrée avec la date de l'horloge, glose invalide non enregistrée.
-- [ ] 4. **Règle no-throw (ADR 003)** : étendre le bloc `no-restricted-syntax` de `eslint.config.mjs` à `src/core/domain/glose/**` et `src/core/usecases/gloses/add-glose.ts`, avec les cas correspondants dans `__tests__/eslint.config.test.ts`.
+- [x] 4. **Règle no-throw (ADR 003)** : étendre le bloc `no-restricted-syntax` de `eslint.config.mjs` à `src/core/domain/glose/**` et `src/core/usecases/gloses/add-glose.ts`, avec les cas correspondants dans `__tests__/eslint.config.test.ts`.
 - [ ] 5. **Presenter, erreurs HTTP et contrôleur**
     - `src/adapters/presenters/glose-presenter.ts` : `toGloseDto(glose)`.
     - `src/adapters/api/glose-error-status.ts` : `{ 'invalid-glose': 400 } as const satisfies Record<GloseError['kind'], number>`.
