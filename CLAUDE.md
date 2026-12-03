@@ -160,7 +160,7 @@ Page (src/pages/)
 
 ### Tests — mandatory
 
-Every new file must have a corresponding test file created at the same time. No exceptions.
+Every new file must have a corresponding test file created at the same time. The one exception is a file that declares only types, such as a port (`src/core/ports/*`) or a domain type with no logic: `npm run type-check` covers it, and so do the tests of its implementations and of the use cases that consume it. Annotate each implementation with the port's type (`const systemClock: Clock`, `(): GloseRepository =>`) so that `tsc` checks it conforms. A test that only repeats a signature with `expectTypeOf` checks nothing: Vitest does not run it without its `typecheck` mode, and it cannot fail unless the declaration changes too.
 
 Test files mirror the source path under `__tests__/`:
 
@@ -181,7 +181,7 @@ Note: API routes map to `__tests__/src/api/` (not `__tests__/src/pages/api/`).
 - Put parsing or business logic inside an API route
 - Call `fetch()` directly from a page — use an action
 - Import from `src/pages/api/` in pages or components
-- Create a source file without its test file
+- Create a source file without its test file, unless it declares only types (see above)
 
 ## Branch Strategy
 
