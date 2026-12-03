@@ -66,10 +66,10 @@ flowchart LR
     composition -. "injecte pgGloseRepository, systemClock" .-> core
 
     classDef done fill:#d4edda,stroke:#28a745,color:#155724
-    class core,pgRepo,clock done
+    class controller,core,pgRepo,clock done
 ```
 
-En vert, ce qui existe déjà : tout le cœur (étapes 1 à 3) et les adaptateurs sortants. À gauche, le côté qui appelle le cœur (navigateur, route Next, contrôleur). À droite, les adaptateurs sortants : chacun implémente un port du cœur, nommé sur la flèche. Les flèches pleines suivent un appel. Les flèches pointillées montrent ce que le container construit et injecte. Les dépendances du code pointent toutes vers le cœur.
+En vert, ce qui existe déjà : le contrôleur (étape 5), tout le cœur (étapes 1 à 4) et les adaptateurs sortants. À gauche, le côté qui appelle le cœur (navigateur, route Next, contrôleur). À droite, les adaptateurs sortants : chacun implémente un port du cœur, nommé sur la flèche. Les flèches pleines suivent un appel. Les flèches pointillées montrent ce que le container construit et injecte. Les dépendances du code pointent toutes vers le cœur.
 
 ## Décisions
 
@@ -105,14 +105,14 @@ En vert, ce qui existe déjà : tout le cœur (étapes 1 à 3) et les adaptateur
     - Il appelle `createGlose(input, clock.now())`, renvoie l'erreur telle quelle, sinon `gloseRepository.save`.
     - Tests avec `inMemoryGloseRepository` et `fixedClock` : glose enregistrée avec la date de l'horloge, glose invalide non enregistrée.
 - [x] 4. **Règle no-throw (ADR 003)** : étendre le bloc `no-restricted-syntax` de `eslint.config.mjs` à `src/core/domain/glose/**` et `src/core/usecases/gloses/add-glose.ts`, avec les cas correspondants dans `__tests__/eslint.config.test.ts`.
-- [ ] 5. **Presenter, erreurs HTTP et contrôleur**
-    - `src/adapters/presenters/glose-presenter.ts` : `toGloseDto(glose)`.
+- [x] 5. **Presenter, erreurs HTTP et contrôleur**
+    - `src/adapters/presenters/glose-presenter.ts` : `toGloseDto(glose)`, avec `createdAt` en camelCase comme le DTO des feeds (`GET /api/gloses`, pas migré, garde `created_at`).
     - `src/adapters/api/glose-error-status.ts` : `{ 'invalid-glose': 400 } as const satisfies Record<GloseError['kind'], number>`.
     - `src/adapters/api/gloses-controller.ts`, action `add` :
-        - lit le corps, en texte ou en objet, comme `parseAskInput` : un corps illisible donne 400 `invalid-request` ;
+        - lit le corps, en texte ou en objet, comme `parseAskInput` : un corps illisible, ou qui n'est pas un objet JSON, donne 400 `invalid-request` ;
         - une erreur métier donne son statut et `{ error, code }` ;
-        - une exception devient une 500 journalisée. `orInternalError` est une fonction locale, déjà copiée dans `feeds-controller.ts` et `ask-controller.ts` : l'extraire dans `src/adapters/api/` (avec son test) plutôt que d'en faire une troisième copie ;
-        - succès : 201 avec la glose en DTO.
+        - une exception devient une 500 journalisée, par `orInternalError(res, logPrefix, run)`, extraite dans `src/adapters/api/or-internal-error.ts` avec son test. `feeds-controller.ts` et `ask-controller.ts` l'utilisent aussi, à la place de leur copie locale ;
+        - succès : 201 avec `{ message, glose }`, la glose en DTO.
     - Tests avec un use case remplacé par un stub : 201, 400 `invalid-request`, 400 `invalid-glose`, 500.
 - [ ] 6. **Container** : `glosesController` dans `src/composition/container.ts`, branché sur `addGlose({ gloseRepository, clock: systemClock })`. Un seul `pgGloseRepository(query)` au niveau du module, partagé avec `createMcpDeps` (qui en crée un aujourd'hui à chaque appel).
 - [ ] 7. **Route** `src/pages/api/gloses.ts`
