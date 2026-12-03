@@ -55,12 +55,14 @@ GlossTermsForm ─▶ action du formulaire (à côté du composant) ─▶ src/c
 - [x] 0. **Préparation**
     - #183 fusionné, `refactor/add-glose-hexagonal` part de `main`.
     - Ce plan est commité dans la branche.
-- [ ] 1. **Domaine : erreurs et entité** (`src/core/domain/glose/`)
+- [x] 1. **Domaine : erreurs et entité** (`src/core/domain/glose/`)
     - `glose-errors.ts` : `InvalidGlose` (`{ kind: 'invalid-glose', message }`), sa fabrique `invalidGlose(message)` et le type union `GloseError`.
-    - `NewGlose.ts` : type `NewGlose` (`title`, `description`, `tags`, `themes: Theme[]`, `createdAt: Date`) et `createGlose(input, now): Result<NewGlose, InvalidGlose>`. Le nom évite la confusion avec `GloseComplete`, qui reste dans `models/Glose.ts`.
+    - `NewGlose.ts` : type `NewGlose` (`title`, `description`, `tags`, `themes: Theme[]`, `createdAt: Date`) et `createGlose(input: GloseInput, now): Result<NewGlose, InvalidGlose>`. Le nom évite la confusion avec `GloseComplete`, qui reste dans `models/Glose.ts`.
+        - `GloseInput` a des champs `unknown` : le corps de la requête n'est pas fiable, l'entité vérifie tout et le contrôleur n'a qu'à vérifier qu'il a un objet.
         - Espaces enlevés autour du titre, de la description et des tags.
-        - Champ vide ou trop long (100, 500, 200 : les tailles des colonnes) → `err(invalid-glose)` avec un message en français.
-        - Thème inconnu → `err(invalid-glose)`, avec `isTheme`. `themes` absent → `[]`.
+        - Champ absent, autre chose qu'un texte, vide ou trop long (100, 500, 200 : les tailles des colonnes) → `err(invalid-glose)` avec un message en français.
+        - Longueur comptée en caractères comme PostgreSQL (un emoji compte une fois), après le `trim`.
+        - Thème inconnu ou `themes` qui n'est pas une liste → `err(invalid-glose)`, avec `isTheme`. `themes` absent → `[]`.
     - Tests purs, sans mock : chaque règle, et une glose valide.
 - [ ] 2. **Port, fake et adaptateur Postgres** (décision 6, un seul commit)
     - Port : ajouter `save(glose: NewGlose): Promise<GloseComplete>` à `GloseRepository`, à côté de `findAll`. Pas de fichier de test : `tsc` vérifie les implémentations annotées (ARCHITECTURE.md, « Tests — mandatory »).
