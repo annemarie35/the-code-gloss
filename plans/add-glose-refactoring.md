@@ -32,14 +32,61 @@ Ce qui existe déjà et qu'on étend plutôt que de le créer :
 
 ## Cible
 
+```mermaid
+flowchart LR
+    subgraph browser["Navigateur"]
+        form["GlossTermsForm"]
+        formAction["action du formulaire<br/>à côté du composant"]
+        client["client/api/gloses-api.ts<br/>httpRequest, Result"]
+    end
+
+    subgraph next["Next.js"]
+        route["pages/api/gloses.ts<br/>méthode, même origine, rate limit"]
+    end
+
+    subgraph driving["Adaptateurs entrants"]
+        controller["adapters/api/gloses-controller.ts<br/>parse le corps"]
+        status["adapters/api/glose-error-status.ts"]
+        presenter["adapters/presenters/glose-presenter.ts"]
+    end
+
+    subgraph core["Cœur"]
+        usecase["usecases/gloses/add-glose.ts<br/>addGlose"]
+        entity["domain/glose/NewGlose.ts<br/>createGlose"]
+        errors["domain/glose/glose-errors.ts<br/>invalid-glose"]
+        repoPort[["ports/glose-repository.ts<br/>GloseRepository.save"]]
+        clockPort[["ports/clock.ts<br/>Clock"]]
+    end
+
+    subgraph driven["Adaptateurs sortants"]
+        pgRepo["infrastructure/postgres/pg-glose-repository.ts"]
+        clock["infrastructure/system-clock.ts"]
+    end
+
+    composition["composition/container.ts"]
+    db[("PostgreSQL")]
+
+    form --> formAction --> client
+    client -- "POST /api/gloses" --> route
+    route --> controller
+    controller --> usecase
+    controller --> status
+    controller --> presenter
+    usecase --> entity --> errors
+    usecase --> repoPort
+    usecase --> clockPort
+    pgRepo -. implémente .-> repoPort
+    clock -. implémente .-> clockPort
+    pgRepo --> db
+    composition -. injecte .-> controller
+    composition -. injecte .-> pgRepo
+    composition -. injecte .-> clock
+
+    classDef done fill:#d4edda,stroke:#28a745,color:#155724
+    class entity,errors,repoPort,pgRepo,clockPort,clock done
 ```
-GlossTermsForm ─▶ action du formulaire (à côté du composant) ─▶ src/client/api/gloses-api.ts (httpRequest, Result)
-   ─▶ POST /api/gloses (route mince : méthode, même origine, rate limit)
-      ─▶ adapters/api/gloses-controller.ts (parse, glose-error-status, presenter)
-         ─▶ use case addGlose ─▶ entité createGlose (validation, Result)
-            ─▶ port GloseRepository.save ◀─ infrastructure/postgres/pg-glose-repository.ts
-            ─▶ port Clock ◀─ infrastructure/system-clock.ts
-```
+
+En vert, ce qui existe déjà (étapes 1 et 2, plus `Clock` et `systemClock`). Les flèches pleines sont les appels. Les flèches pointillées montrent quel adaptateur implémente un port, et ce que le container injecte. Toutes les dépendances pointent vers le cœur.
 
 ## Décisions
 
@@ -64,7 +111,7 @@ GlossTermsForm ─▶ action du formulaire (à côté du composant) ─▶ src/c
         - Longueur comptée en caractères comme PostgreSQL (un emoji compte une fois), après le `trim`.
         - Thème inconnu ou `themes` qui n'est pas une liste → `err(invalid-glose)`, avec `isTheme`. `themes` absent → `[]`.
     - Tests purs, sans mock : chaque règle, et une glose valide.
-- [ ] 2. **Port, fake et adaptateur Postgres** (décision 6, un seul commit)
+- [x] 2. **Port, fake et adaptateur Postgres** (décision 6, un seul commit)
     - Port : ajouter `save(glose: NewGlose): Promise<GloseComplete>` à `GloseRepository`, à côté de `findAll`. Pas de fichier de test : `tsc` vérifie les implémentations annotées (ARCHITECTURE.md, « Tests — mandatory »).
     - Fake : `inMemoryGloseRepository` implémente `save` (id croissant) et expose `gloses`, pour vérifier une command par l'état du fake. `findAll` lit le même état, et les tests de `searchGloses` ne changent pas.
     - `INSERT_GLOSE` (`infra/database/sql_queries.ts`) : ajouter `RETURNING id, title, description, tags, created_at, themes`.

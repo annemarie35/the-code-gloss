@@ -4,7 +4,8 @@ export const SELECT_ALL_GLOSES_BY_ID = (schema: string) =>
 
 const INSERT_GLOSE = (schema: string) => `INSERT INTO ${schema}.gloses
                                                                     (description, title, tags, created_at, themes)
-                                                                    VALUES ($1, $2, $3, $4, $5)`
+                                                                    VALUES ($1, $2, $3, $4, $5)
+                                                                    RETURNING id, title, description, tags, created_at, themes`
 export default INSERT_GLOSE
 
 export const INSERT_PERSON = (schema: string) => `INSERT INTO ${schema}.people

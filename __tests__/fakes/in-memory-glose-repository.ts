@@ -1,11 +1,23 @@
 import { GloseComplete } from '@/src/core/domain/models/Glose'
 import { GloseRepository } from '@/src/core/ports/glose-repository'
 
-export const inMemoryGloseRepository = (gloses: GloseComplete[] = []): GloseRepository => ({
-    async findAll() {
-        return [...gloses]
+export const inMemoryGloseRepository = (
+    initial: GloseComplete[] = []
+): GloseRepository & { gloses: GloseComplete[] } => {
+    const gloses = [...initial]
+    let nextId = gloses.reduce((max, glose) => Math.max(max, glose.id), 0) + 1
+    return {
+        gloses,
+        async findAll() {
+            return [...gloses]
+        },
+        async save({ createdAt, ...glose }) {
+            const saved = { ...glose, id: nextId++, created_at: createdAt.toISOString() }
+            gloses.push(saved)
+            return saved
+        }
     }
-})
+}
 
 export const aGlose = (overrides: Partial<GloseComplete> = {}): GloseComplete => ({
     id: 1,
