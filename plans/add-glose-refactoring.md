@@ -66,10 +66,10 @@ flowchart LR
     composition -. "injecte pgGloseRepository, systemClock" .-> core
 
     classDef done fill:#d4edda,stroke:#28a745,color:#155724
-    class route,controller,core,pgRepo,clock,composition done
+    class client,route,controller,core,pgRepo,clock,composition done
 ```
 
-En vert, ce qui existe déjà : la route (étape 7), le container (étape 6), le contrôleur (étape 5), tout le cœur (étapes 1 à 4) et les adaptateurs sortants. À gauche, le côté qui appelle le cœur (navigateur, route Next, contrôleur). À droite, les adaptateurs sortants : chacun implémente un port du cœur, nommé sur la flèche. Les flèches pleines suivent un appel. Les flèches pointillées montrent ce que le container construit et injecte. Les dépendances du code pointent toutes vers le cœur.
+En vert, ce qui existe déjà : le client HTTP (étape 8), la route (étape 7), le container (étape 6), le contrôleur (étape 5), tout le cœur (étapes 1 à 4) et les adaptateurs sortants. À gauche, le côté qui appelle le cœur (navigateur, route Next, contrôleur). À droite, les adaptateurs sortants : chacun implémente un port du cœur, nommé sur la flèche. Les flèches pleines suivent un appel. Les flèches pointillées montrent ce que le container construit et injecte. Les dépendances du code pointent toutes vers le cœur.
 
 ## Décisions
 
@@ -120,10 +120,10 @@ En vert, ce qui existe déjà : la route (étape 7), le container (étape 6), le
     - `GET` : inchangé.
     - Plus de `JSON.parse`, d'`areValidThemes` ni d'import de `src/lib/service/add-glose`.
     - Mettre à jour `__tests__/src/api/gloses.test.ts` : la route délègue au contrôleur, 403, 429, 405. Le cas « thème inconnu → 400 » passe dans les tests de l'entité.
-- [ ] 8. **Client HTTP** : `addGlose(input)` dans `src/client/api/gloses-api.ts`, par `httpRequest`.
+- [x] 8. **Client HTTP** : `addGlose(input)` dans `src/client/api/gloses-api.ts`, par `httpRequest`.
     - Renvoie `{ glose, error }`. Le message de l'API est affiché quand il a un `code`, un texte générique sinon (`messageOf`, comme `feeds-api.ts`).
     - URL relative `/api/gloses` : fin du `http://localhost:3000` en dur.
-    - Tests : succès, erreur avec `code`, erreur sans `code`, réseau coupé.
+    - Tests : succès, erreur avec `code` (`invalid-glose`, `too-many-gloses`), erreur sans `code` (500, 403, corps illisible), réseau coupé.
 - [ ] 9. **Formulaire**
     - L'action passée à `useActionState` vit à côté de `GlossTermsForm` (`architecture-cible.md`, « Pourquoi pas `actions/` ? ») : elle lit le `FormData` et appelle `client/api/gloses-api.ts`.
     - `addGlossTerm` est retiré de `src/actions/gloses-actions.ts`, qui garde `getAllGlosesTerms`, avec ses tests dans `__tests__/src/actions/gloses-actions.test.ts`.
