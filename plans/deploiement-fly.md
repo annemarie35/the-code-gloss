@@ -38,8 +38,9 @@ code-gloss ne tourne qu'en local : Postgres dans Docker (bitnami), `next dev`, v
     - Tests : la configuration du pool dans les deux cas.
     - Fait avec `poolConfig(env)`. Le SSL vient de l'URL elle-même (`sslmode`, lu par `pg`), sans code en plus : à l'étape 8, vérifier que l'URL posée par `fly mpg attach` le précise si la base l'exige.
     - `src/mcp/stdio.ts` exige toujours les `POSTGRESQL_*` : le serveur MCP stdio reste local, il n'est pas déployé.
-- [ ] 4. **Script de migration** `infra/database/scripts/migrate.ts` : applique `migrations.sql` avec `pg`, sur `DATABASE_URL` ou les `POSTGRESQL_*`, sort en erreur si la migration échoue.
+- [x] 4. **Script de migration** `infra/database/scripts/migrate.ts` : applique `migrations.sql` avec `pg`, sur `DATABASE_URL` ou les `POSTGRESQL_*`, sort en erreur si la migration échoue.
     - Test (`npm run test:db`) : le lancer deux fois de suite sur une base testcontainers, sans erreur.
+    - Fait. Il réutilise `pgConnectionPool` (import relatif en `.ts`, sans alias `@/`) et tourne avec `node` seul, sans `tsx` : le test le lance ainsi, et vérifie aussi qu'une base injoignable le fait sortir en erreur.
 - [ ] 5. **Build standalone** : `output: 'standalone'` dans `next.config.ts`, en gardant la CSP et HSTS. Vérifier que `npm run start` et les e2e marchent toujours (sinon, adapter `start` à `node .next/standalone/server.js`).
 - [ ] 6. **Image de l'app** `Dockerfile.app` (multi-étapes, `node:24-slim`) :
     - étape de build : `npm ci`, `next build` ;
