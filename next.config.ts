@@ -33,6 +33,7 @@ export const parseAllowedDevOrigins = (value: string | undefined): string[] =>
 const allowedDevOrigins = parseAllowedDevOrigins(process.env.ALLOWED_DEV_ORIGINS)
 
 const nextConfig: NextConfig = {
+    output: 'standalone',
     poweredByHeader: false,
     agentRules: false,
     allowedDevOrigins,

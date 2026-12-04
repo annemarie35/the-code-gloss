@@ -3,6 +3,7 @@ import { rateLimit, getIp } from '@/src/lib/rate-limiter'
 
 afterEach(() => {
     vi.useRealTimers()
+    vi.unstubAllEnvs()
 })
 
 describe('rateLimit', () => {
@@ -40,18 +41,50 @@ describe('rateLimit', () => {
 })
 
 describe('getIp', () => {
-    it('extracts the first IP from x-forwarded-for header', () => {
-        const req = { headers: { 'x-forwarded-for': '1.2.3.4, 5.6.7.8' }, socket: { remoteAddress: '9.9.9.9' } }
-        expect(getIp(req)).toBe('1.2.3.4')
+    const forged = { 'x-forwarded-for': '1.2.3.4', 'fly-client-ip': '5.6.7.8' }
+
+    it('should use the socket address and ignore forwarded headers when no client ip header is configured', () => {
+        const req = { headers: forged, socket: { remoteAddress: '9.9.9.9' } }
+
+        expect(getIp(req, undefined)).toBe('9.9.9.9')
     })
 
-    it('falls back to socket.remoteAddress when x-forwarded-for is absent', () => {
-        const req = { headers: {}, socket: { remoteAddress: '9.9.9.9' } }
-        expect(getIp(req)).toBe('9.9.9.9')
+    it('should give the same address for two forged x-forwarded-for from one socket', () => {
+        const socket = { remoteAddress: '9.9.9.9' }
+
+        expect(getIp({ headers: { 'x-forwarded-for': '1.1.1.1' }, socket }, undefined)).toBe(
+            getIp({ headers: { 'x-forwarded-for': '2.2.2.2' }, socket }, undefined)
+        )
     })
 
-    it('returns "unknown" when no IP can be determined', () => {
+    it('should read the configured client ip header, whatever its case', () => {
+        const req = { headers: forged, socket: { remoteAddress: '9.9.9.9' } }
+
+        expect(getIp(req, 'Fly-Client-IP')).toBe('5.6.7.8')
+    })
+
+    it('should never read x-forwarded-for when another header is configured', () => {
+        const req = { headers: { 'x-forwarded-for': '1.2.3.4' }, socket: { remoteAddress: '9.9.9.9' } }
+
+        expect(getIp(req, 'fly-client-ip')).toBe('9.9.9.9')
+    })
+
+    it('should fall back to the socket address when the configured header is empty', () => {
+        const req = { headers: { 'fly-client-ip': '  ' }, socket: { remoteAddress: '9.9.9.9' } }
+
+        expect(getIp(req, 'fly-client-ip')).toBe('9.9.9.9')
+    })
+
+    it('should read CLIENT_IP_HEADER from the environment by default', () => {
+        vi.stubEnv('CLIENT_IP_HEADER', 'fly-client-ip')
+        const req = { headers: forged, socket: { remoteAddress: '9.9.9.9' } }
+
+        expect(getIp(req)).toBe('5.6.7.8')
+    })
+
+    it('should return "unknown" when no address can be determined', () => {
         const req = { headers: {}, socket: {} }
-        expect(getIp(req)).toBe('unknown')
+
+        expect(getIp(req, undefined)).toBe('unknown')
     })
 })

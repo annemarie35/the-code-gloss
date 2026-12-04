@@ -24,8 +24,7 @@ infra/backups/gloses.csv
 # debug
 npm-debug.log*
 # env files (can opt-in for committing if needed)
-.env
-.env.local
+.env*
 
 # typescript
 *.tsbuildinfo
@@ -65,3 +64,25 @@ report.html
 # stryker temp files and reports
 .stryker-tmp
 /reports/mutation/
+
+.git/
+.github/
+.husky/
+__tests__/
+integration-tests/
+setup-tests.ts
+playwright.config.ts
+vitest.config*.mts
+stryker*.json
+vice.config.mjs
+documentation/
+plans/
+reports/
+*.md
+Dockerfile
+Dockerfile.app
+docker-compose.yml
+database-configurations/
+fly.toml
+justfile
+skills-lock.json

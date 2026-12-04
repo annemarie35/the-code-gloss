@@ -121,7 +121,7 @@ describe('People Form', () => {
             expect(getByText('Ada ajouté(e) avec succès')).toBeInTheDocument()
 
             expect(fetch).toHaveBeenCalledWith(
-                'http://localhost:3000/api/people',
+                '/api/people',
                 expect.objectContaining({
                     method: 'POST',
                     mode: 'cors'

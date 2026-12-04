@@ -26,11 +26,14 @@ export function rateLimit(ip: string, limit: number, windowMs: number): boolean 
     return true
 }
 
-export function getIp(req: {
-    headers: Record<string, string | string[] | undefined>
-    socket: { remoteAddress?: string }
-}): string {
-    const forwarded = req.headers['x-forwarded-for']
-    if (typeof forwarded === 'string') return forwarded.split(',')[0].trim()
+export function getIp(
+    req: {
+        headers: Record<string, string | string[] | undefined>
+        socket: { remoteAddress?: string }
+    },
+    clientIpHeader: string | undefined = process.env.CLIENT_IP_HEADER
+): string {
+    const value = clientIpHeader ? req.headers[clientIpHeader.toLowerCase()] : undefined
+    if (typeof value === 'string' && value.trim()) return value.trim()
     return req.socket.remoteAddress ?? 'unknown'
 }
