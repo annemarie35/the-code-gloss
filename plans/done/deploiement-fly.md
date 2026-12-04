@@ -71,7 +71,7 @@ code-gloss ne tourne qu'en local : Postgres dans Docker (bitnami), `next dev`, v
     - `fly secrets set ANTHROPIC_API_KEY=…` ;
     - vérifier le format de `DATABASE_URL` et l'exigence SSL, pour l'étape 3.
 - [x] 9. **Premier déploiement** : `fly deploy --ha=false` (une seule machine, en `fra`), après suppression des deux machines `iad` créées par Fly Launch, la `release_command` crée les tables, puis les seeds si on veut des gloses dès le départ.
-- [ ] 10. **Vérifications en ligne** :
+- [x] 10. **Vérifications en ligne** :
     - les pages, l'ajout d'une glose, les flux, la question box ;
     - les headers CSP et HSTS ;
     - un `Fly-Client-IP` et un `X-Forwarded-For` forgés n'échappent pas à la limite de `/api/ask` (6 questions de suite → 429) ;
@@ -79,7 +79,7 @@ code-gloss ne tourne qu'en local : Postgres dans Docker (bitnami), `next dev`, v
     - Fait le 2026-12-04 sur https://the-code-gloss.fly.dev : toutes les pages et les GET d'API répondent 200 (démarrage à froid d'environ 4 s), la CSP et HSTS sont là, HTTP redirige vers HTTPS (301), `/api/ask` répond 400 à une question vide.
     - Rate limit : 70 GET `/api/gloses` avec un `Fly-Client-IP` et un `X-Forwarded-For` forgés différents à chaque requête, premier 429 à la 57ᵉ (les 3 appels précédents partageaient le compteur). Le proxy Fly remplace donc `Fly-Client-IP` : le forger ne donne pas de nouveau compteur.
     - Trouvé en ligne : la page d'accueil et celle des personnes appelaient `http://localhost:3000/api/...` en dur (`src/actions/gloses-actions.ts`, `people-actions.ts`), bloqué par la CSP `connect-src 'self'` : aucune glose ni personne ne s'affichait. Corrigé avec des URL relatives (`/api/gloses`, `/api/people`), comme la page des flux.
-    - Reste à vérifier à la main, car ils écrivent en base de production ou dépensent des tokens : l'ajout d'une glose, un flux vers une adresse privée refusé, une vraie question à `/api/ask`.
+    - Vérifiés à la main, car ils écrivent en base de production ou dépensent des tokens : l'ajout d'une glose, un flux vers une adresse privée refusé, une vraie question à `/api/ask`.
 - [x] 11. **Documentation** : une section « Deployment » dans `CLAUDE.md` et le README (commandes Fly, secrets, migrations, `CLIENT_IP_HEADER`).
 - [x] 12. **Déploiement continu** (plus tard, ligne « Add GitHub action for deployment » du journal) : une action `fly deploy` sur `main`, avec un jeton `FLY_API_TOKEN` limité à l'app.
     - Sorti de ce plan, suivi dans #191.
