@@ -19,8 +19,9 @@ code-gloss ne tourne qu'en local : Postgres dans Docker (bitnami), `next dev`, v
 
 ## Contraintes trouvées dans le code
 
-- **Le `Dockerfile` à la racine est celui de Postgres** (ADR 001, utilisé par `docker-compose.yml`). L'image de l'app a besoin de son propre fichier, déclaré dans `fly.toml` (`[build] dockerfile`).
-- **`.dockerignore` ne contient pas `.envrc`** : sans correction, un `fly deploy` lancé depuis le dépôt envoie `.envrc` (identifiants, `ANTHROPIC_API_KEY`) dans le contexte de build. Le fichier ignore déjà `.env` et `.env.local`.
+- **Fly Launch a déjà posé des fichiers** (PR #189) : `fly.toml` (app `the-code-gloss`, région `iad`, port interne 8080, machine de 256 Mo, `[build]` vide), `dbsetup.js` (lance `next build --experimental-build-mode generate` au démarrage, puis la commande passée en argument) et `.dockerignore` (copie du `.gitignore`, `.envrc` et `.claude/` compris). Le Dockerfile de l'app n'a pas été commité.
+- **Le `Dockerfile` à la racine est celui de Postgres** (ADR 001, utilisé par `docker-compose.yml`). Avec `[build]` vide, `fly deploy` construirait cette image Postgres. L'image de l'app a besoin de son propre fichier, déclaré dans `fly.toml` (`[build] dockerfile`).
+- **`dbsetup.js` construit l'app au démarrage de chaque machine** : un `next build` dans 256 Mo risque de manquer de mémoire, et chaque démarrage à froid le paie. Le build se fait dans l'image, les migrations dans la `release_command` : `dbsetup.js` n'a plus de rôle.
 - **La connexion lit cinq variables** (`infra/database/connectionPool.ts` : `POSTGRESQL_HOST`, `PORT`, `DATABASE`, `USERNAME`, `PASSWORD`), alors que Fly donne une seule URL, `DATABASE_URL`. La doc MPG ne dit pas si SSL est exigé : à vérifier sur le cluster créé.
 - **Les migrations passent par `docker exec postgresql psql`** (`npm run database:migrations`). L'image de l'app n'a ni `psql` ni le conteneur. Il faut un script Node qui applique `migrations.sql` (déjà rejouable), lancé par la `release_command` de Fly : elle tourne dans une machine temporaire avec la nouvelle image et les secrets, et un échec arrête le déploiement.
 - **`getIp` prend le premier `X-Forwarded-For`** (`src/lib/rate-limiter.ts`), que le client choisit. Derrière Fly, le proxy pose `Fly-Client-IP`. La doc ne dit pas explicitement que le client ne peut pas le forger : à vérifier une fois déployé (étape 10).
@@ -41,16 +42,18 @@ code-gloss ne tourne qu'en local : Postgres dans Docker (bitnami), `next dev`, v
 - [ ] 6. **Image de l'app** `Dockerfile.app` (multi-étapes, `node:24-slim`) :
     - étape de build : `npm ci`, `next build` ;
     - étape finale : `.next/standalone`, `.next/static`, `public`, `migrations.sql` et `migrate.ts`, utilisateur non root, `HOSTNAME=0.0.0.0`, `PORT=3000` ;
-    - `.envrc` (et `.env.sample`, `private-doc`, `.claude`) ajoutés à `.dockerignore` ;
+    - `.dockerignore` : y ajouter `.env.sample` et les dossiers de tests et de rapports qui n'entrent pas dans l'image (`.envrc`, `.claude/` et `/private-doc` y sont déjà) ;
     - vérification locale : `docker build -f Dockerfile.app .` puis l'image lancée contre la base de dev.
-- [ ] 7. **`fly.toml`** :
-    - `primary_region = "fra"`, `[build] dockerfile = "Dockerfile.app"` ;
+- [ ] 7. **`fly.toml`**, à partir du fichier de Fly Launch :
+    - `primary_region = "fra"` (au lieu de `iad`), `[build] dockerfile = "Dockerfile.app"` ;
+    - supprimer `dbsetup.js` ;
     - `[deploy] release_command = "node infra/database/scripts/migrate.ts"` ;
-    - `[http_service]` : `internal_port = 3000`, `force_https = true`, arrêt et démarrage automatiques, `min_machines_running = 0` ;
+    - `[http_service]` : `internal_port = 3000` (au lieu de 8080), le reste déjà en place (`force_https`, arrêt et démarrage automatiques, `min_machines_running = 0`) ;
+    - mémoire : garder 256 Mo si l'app tient dedans une fois le build sorti de la machine, sinon 512 Mo ;
     - une `[[http_service.checks]]` sur `/` ;
     - `[env]` : `NODE_ENV`, `CLIENT_IP_HEADER = "fly-client-ip"`. Jamais `FEED_READER_ALLOWED_ADDRESSES`.
 - [ ] 8. **Infrastructure Fly** (commandes lancées par toi, elles créent des ressources facturées) :
-    - `fly launch --no-deploy` (sans écraser `fly.toml` ni le Dockerfile) ;
+    - l'app `the-code-gloss` existe déjà (Fly Launch) : vérifier avec `fly status` qu'aucune machine ni base n'a été créée en `iad` ;
     - `fly mpg create --region fra --plan <offre>`, puis `fly mpg attach <cluster> -a <app>` ;
     - `fly secrets set ANTHROPIC_API_KEY=…` ;
     - vérifier le format de `DATABASE_URL` et l'exigence SSL, pour l'étape 3.
