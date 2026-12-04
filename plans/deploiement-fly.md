@@ -45,11 +45,15 @@ code-gloss ne tourne qu'en local : Postgres dans Docker (bitnami), `next dev`, v
     - Fait. `node .next/standalone/server.js` sert les pages, les API, `.next/static` (une fois copié) et garde la CSP et HSTS. Le dossier embarque `pg` et les SDK Anthropic et MCP.
     - `next start` marche encore, avec un avertissement (« does not work with output: standalone ») : `npm run start` et les e2e restent tels quels.
     - Le build copie le `.env` local dans `.next/standalone` : l'image ne doit jamais copier un `.next` construit en local, seulement celui de son étape de build (`.env` est déjà dans `.dockerignore`).
-- [ ] 6. **Image de l'app** `Dockerfile.app` (multi-étapes, `node:24-slim`) :
+- [x] 6. **Image de l'app** `Dockerfile.app` (multi-étapes, `node:24-slim`) :
     - étape de build : `npm ci`, `next build` ;
     - étape finale : `.next/standalone`, `.next/static`, `public`, `migrations.sql` et `migrate.ts`, utilisateur non root, `HOSTNAME=0.0.0.0`, `PORT=3000` ;
     - `.dockerignore` : y ajouter `.env.sample` et les dossiers de tests et de rapports qui n'entrent pas dans l'image (`.envrc`, `.claude/` et `/private-doc` y sont déjà) ;
     - vérification locale : `docker build -f Dockerfile.app .` puis l'image lancée contre la base de dev.
+    - Fait. `node:24.21.0-slim` (la version de `.nvmrc`), utilisateur `node`, `CMD ["node", "server.js"]`. Le projet n'a pas de dossier `public`. L'image finale copie aussi `infra/database/connectionPool.ts`, importé par `migrate.ts`.
+    - Vérifié avec Docker contre la base de dev (réseau `code-gloss_default`, `DATABASE_URL` seule) : `node infra/database/scripts/migrate.ts` applique les migrations, et `server.js` sert les pages, les API, les fichiers statiques, la CSP et HSTS. Aucun `.env*` ni `.envrc` dans l'image.
+    - `.dockerignore` laissé tel quel : il exclut déjà les secrets (`.env`, `.env.local`, `.envrc`), le reste ne fait que grossir le contexte de build.
+    - Image de 442 Mo : à réduire plus tard si le déploiement est lent (`sharp` et `@img` viennent de Next).
 - [ ] 7. **`fly.toml`**, à partir du fichier de Fly Launch :
     - `primary_region = "fra"` (au lieu de `iad`), `[build] dockerfile = "Dockerfile.app"` ;
     - supprimer `dbsetup.js` ;
