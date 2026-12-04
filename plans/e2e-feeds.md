@@ -68,7 +68,7 @@ Un deuxième cas, court : un flux inaccessible affiche « Impossible de charger 
     - dans `playwright.config.ts`, mettre `baseURL: 'http://localhost:3100'`, ne garder que le projet `chromium`, et utiliser le reporter `list` en local et `html` à la demande.
 - [x] 3. **Base e2e** : `integration-tests/support/prepare-database.ts` crée `code_gloss_e2e` si elle n'existe pas et applique `infra/database/scripts/migrations.sql`. Il lit les autres `POSTGRESQL_*` de l'environnement (direnv).
     - Test : le lancer deux fois de suite, sans erreur.
-- [ ] 4. **Faux serveur de flux** :
+- [x] 4. **Faux serveur de flux** :
     - `integration-tests/support/feed-server.ts` (`node:http`, port 4100) sert `integration-tests/fixtures/craft-feed.xml` (un RSS 2.0 avec deux articles aux titres connus) et renvoie 500 sur `/broken.xml` ;
     - `Content-Type: application/rss+xml` : le lecteur refuse un type qui ne contient ni `xml`, ni `rss`, ni `atom`.
 - [ ] 5. **Garde anti-SSRF, selon la décision**. Pour l'option A :

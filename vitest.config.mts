@@ -8,7 +8,8 @@ export default defineConfig({
     },
     test: {
         exclude: [
-            '**/integration-tests/**',
+            'integration-tests/**',
+            '__tests__/integration-tests/support/prepare-database.test.ts',
             '**/node_modules/**',
             '**/dist/**',
             '**/.{idea,git,cache,output,temp}/**',
