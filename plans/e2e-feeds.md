@@ -66,7 +66,7 @@ Un deuxième cas, court : un flux inaccessible affiche « Impossible de charger 
 - [x] 2. **Nettoyer Playwright** :
     - supprimer `example.spec.ts` et `demo-todo-app.spec.ts` ;
     - dans `playwright.config.ts`, mettre `baseURL: 'http://localhost:3100'`, ne garder que le projet `chromium`, et utiliser le reporter `list` en local et `html` à la demande.
-- [ ] 3. **Base e2e** : `integration-tests/support/prepare-database.ts` crée `code_gloss_e2e` si elle n'existe pas et applique `infra/database/scripts/migrations.sql`. Il lit les autres `POSTGRESQL_*` de l'environnement (direnv).
+- [x] 3. **Base e2e** : `integration-tests/support/prepare-database.ts` crée `code_gloss_e2e` si elle n'existe pas et applique `infra/database/scripts/migrations.sql`. Il lit les autres `POSTGRESQL_*` de l'environnement (direnv).
     - Test : le lancer deux fois de suite, sans erreur.
 - [ ] 4. **Faux serveur de flux** :
     - `integration-tests/support/feed-server.ts` (`node:http`, port 4100) sert `integration-tests/fixtures/craft-feed.xml` (un RSS 2.0 avec deux articles aux titres connus) et renvoie 500 sur `/broken.xml` ;
