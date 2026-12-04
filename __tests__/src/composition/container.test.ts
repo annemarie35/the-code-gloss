@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { container, createMcpDeps } from '@/src/composition/container'
 
 vi.mock('pg')
@@ -29,5 +29,64 @@ describe('createMcpDeps', () => {
             listFeedSubscriptions: expect.any(Function),
             readFeed: expect.any(Function)
         })
+    })
+})
+
+type ReaderOptions = { isAllowedAddress?: (ip: string) => boolean }
+type WiredReadFeed = { feedReader: { options: ReaderOptions } }
+
+const loadWiring = async () => {
+    vi.doMock('@/src/infrastructure/rss/http-feed-reader', () => ({
+        httpFeedReader: (options: ReaderOptions = {}) => ({ read: vi.fn(), options })
+    }))
+    vi.doMock('@/src/core/usecases/feeds/read-feed', () => ({ readFeed: (deps: unknown) => deps }))
+    vi.doMock('@/src/adapters/api/feeds-controller', () => ({ feedsController: (useCases: unknown) => useCases }))
+    const wiring = await import('@/src/composition/container')
+    return {
+        routes: (wiring.container.feedsController as unknown as { readFeed: WiredReadFeed }).readFeed.feedReader,
+        mcp: (wiring.createMcpDeps().readFeed as unknown as WiredReadFeed).feedReader
+    }
+}
+
+describe('feed readers', () => {
+    beforeEach(() => {
+        vi.resetModules()
+        vi.spyOn(console, 'warn').mockImplementation(() => {})
+    })
+
+    afterEach(() => {
+        vi.unstubAllEnvs()
+        vi.doUnmock('@/src/infrastructure/rss/http-feed-reader')
+        vi.doUnmock('@/src/core/usecases/feeds/read-feed')
+        vi.doUnmock('@/src/adapters/api/feeds-controller')
+        vi.restoreAllMocks()
+    })
+
+    it('should let only the feeds routes reach the listed addresses, the mcp server keeping the public address rule', async () => {
+        vi.stubEnv('FEED_READER_ALLOWED_ADDRESSES', '127.0.0.1')
+
+        const { routes, mcp } = await loadWiring()
+
+        expect(routes.options.isAllowedAddress?.('127.0.0.1')).toBe(true)
+        expect(mcp.options).toEqual({})
+    })
+
+    it('should warn at startup when addresses are listed', async () => {
+        vi.stubEnv('FEED_READER_ALLOWED_ADDRESSES', '127.0.0.1')
+
+        await loadWiring()
+
+        expect(console.warn).toHaveBeenCalledWith(
+            expect.stringContaining('SSRF allowlist active for the feeds routes: 127.0.0.1')
+        )
+    })
+
+    it('should not warn when no address is listed', async () => {
+        vi.stubEnv('FEED_READER_ALLOWED_ADDRESSES', '')
+
+        const { routes } = await loadWiring()
+
+        expect(console.warn).not.toHaveBeenCalled()
+        expect(routes.options.isAllowedAddress?.('127.0.0.1')).toBe(false)
     })
 })

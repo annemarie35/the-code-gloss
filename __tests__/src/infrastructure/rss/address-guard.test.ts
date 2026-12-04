@@ -5,7 +5,8 @@ import {
     allowingAddresses,
     BlockedAddressError,
     guardedLookup,
-    isPublicAddress
+    isPublicAddress,
+    parseAllowedAddresses
 } from '@/src/infrastructure/rss/address-guard'
 
 describe('isPublicAddress', () => {
@@ -138,9 +139,24 @@ describe('guardedLookup', () => {
     })
 })
 
+describe('parseAllowedAddresses', () => {
+    it('should give no address when the list is missing or empty', () => {
+        expect(parseAllowedAddresses(undefined)).toEqual([])
+        expect(parseAllowedAddresses('')).toEqual([])
+    })
+
+    it('should read a comma separated list, spaces ignored', () => {
+        expect(parseAllowedAddresses(' 127.0.0.1 , ::1 ')).toEqual(['127.0.0.1', '::1'])
+    })
+
+    it('should ignore an entry that is not an exact address, such as a range or a host name', () => {
+        expect(parseAllowedAddresses('10.0.0.0/8,localhost,,127.0.0.1')).toEqual(['127.0.0.1'])
+    })
+})
+
 describe('allowingAddresses', () => {
     it('should keep the public address rule when no address is listed', () => {
-        const isAllowed = allowingAddresses(undefined)
+        const isAllowed = allowingAddresses([])
 
         expect(isAllowed('127.0.0.1')).toBe(false)
         expect(isAllowed('10.0.0.1')).toBe(false)
@@ -148,27 +164,11 @@ describe('allowingAddresses', () => {
     })
 
     it('should allow only the exact listed addresses on top of the public ones', () => {
-        const isAllowed = allowingAddresses('127.0.0.1')
+        const isAllowed = allowingAddresses(['127.0.0.1'])
 
         expect(isAllowed('127.0.0.1')).toBe(true)
         expect(isAllowed('127.0.0.2')).toBe(false)
         expect(isAllowed('10.0.0.1')).toBe(false)
         expect(isAllowed('93.184.216.34')).toBe(true)
-    })
-
-    it('should read a comma separated list, spaces ignored', () => {
-        const isAllowed = allowingAddresses(' 127.0.0.1 , ::1 ')
-
-        expect(isAllowed('127.0.0.1')).toBe(true)
-        expect(isAllowed('::1')).toBe(true)
-    })
-
-    it('should ignore an entry that is not an exact address, such as a range or a host name', () => {
-        const isAllowed = allowingAddresses('10.0.0.0/8,localhost,')
-
-        expect(isAllowed('10.0.0.1')).toBe(false)
-        expect(isAllowed('10.0.0.0/8')).toBe(false)
-        expect(isAllowed('localhost')).toBe(false)
-        expect(isAllowed('')).toBe(false)
     })
 })
