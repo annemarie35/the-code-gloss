@@ -4,7 +4,7 @@ import { GloseComplete } from '@/src/core/domain/models/Glose'
 export async function getAllGlosesTerms(): Promise<Gloses> {
     try {
         const { gloses } = await httpClient({
-            url: 'http://localhost:3000/api/gloses',
+            url: '/api/gloses',
             requestConfig: {
                 method: 'GET',
                 headers: new Headers(),

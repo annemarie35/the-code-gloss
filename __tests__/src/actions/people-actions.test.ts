@@ -66,7 +66,7 @@ describe('People actions', () => {
                 message: 'Ada ajouté(e) avec succès'
             })
             expect(fetch).toHaveBeenCalledWith(
-                'http://localhost:3000/api/people',
+                '/api/people',
                 expect.objectContaining({
                     method: 'POST',
                     mode: 'cors',
@@ -103,7 +103,7 @@ describe('People actions', () => {
             await addPerson(initialState, formDataOnlyRequired)
 
             expect(fetch).toHaveBeenCalledWith(
-                'http://localhost:3000/api/people',
+                '/api/people',
                 expect.objectContaining({
                     body: '{"first_name":"Ada","last_name":"Lovelace","nickname":null,"blog_url":null,"linkedin_url":null,"biography":null,"year_of_birth":null,"tags":"pioneer"}'
                 })
@@ -147,7 +147,7 @@ describe('People actions', () => {
                 message: 'Personne supprimée avec succès'
             })
             expect(fetch).toHaveBeenCalledWith(
-                'http://localhost:3000/api/people?id=1',
+                '/api/people?id=1',
                 expect.objectContaining({
                     method: 'DELETE',
                     mode: 'cors'
@@ -183,7 +183,7 @@ describe('People actions', () => {
                 people
             })
             expect(fetch).toHaveBeenCalledWith(
-                'http://localhost:3000/api/people',
+                '/api/people',
                 expect.objectContaining({
                     method: 'GET',
                     headers: new Headers(),

@@ -5,7 +5,7 @@ import { Person } from '@/src/core/domain/Types/Person'
 export async function getAllPeople(): Promise<People> {
     try {
         const { people } = await httpClient({
-            url: 'http://localhost:3000/api/people',
+            url: '/api/people',
             requestConfig: {
                 method: 'GET',
                 headers: new Headers(),
@@ -36,7 +36,7 @@ export async function deletePerson(id: number): Promise<DeletePersonResult> {
 
     try {
         await httpClient({
-            url: `http://localhost:3000/api/people?id=${id}`,
+            url: `/api/people?id=${id}`,
             requestConfig: {
                 method: 'DELETE',
                 headers: customHeaders,
@@ -56,7 +56,7 @@ export async function addPerson(previousState: InitialState, formData: FormData)
 
     try {
         await httpClient({
-            url: 'http://localhost:3000/api/people',
+            url: '/api/people',
             requestConfig: {
                 method: 'POST',
                 headers: customHeaders,

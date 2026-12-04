@@ -14,7 +14,7 @@ describe('Gloses actions', () => {
                 gloses
             })
             expect(fetch).toHaveBeenCalledWith(
-                'http://localhost:3000/api/gloses',
+                '/api/gloses',
                 expect.objectContaining({
                     method: 'GET',
                     headers: new Headers(),
