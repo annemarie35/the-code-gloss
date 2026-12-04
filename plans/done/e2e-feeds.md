@@ -39,7 +39,7 @@ Un deuxième cas, court : un flux inaccessible affiche « Flux injoignable : <ur
 ## Décisions
 
 - **Serveur** : `next build` puis `next start -p 3100`, lancé par le `webServer` de Playwright. Il tourne à côté de ton serveur de dev sans le toucher et teste le build réel. `reuseExistingServer: false`.
-- **Base** : une base dédiée `code_gloss_e2e` dans le conteneur Postgres existant (`npm run start:database`). Un script `integration-tests/support/prepare-database.ts`, lancé dans la commande du `webServer` avant `next start`, la crée si besoin puis applique `migrations.sql`. Le serveur reçoit `POSTGRESQL_DATABASE=code_gloss_e2e` par l'`env` du `webServer`. Chaque test vide `feed_subscriptions` dans un `beforeEach`, avec `pg`.
+- **Base** : une base dédiée `code_gloss_e2e` dans le conteneur Postgres existant (`npm run start:database`). Un script `integration-tests/support/prepare-database.ts`, lancé dans la commande du `webServer` avant `next start`, la crée si besoin puis applique `migrations.sql`. Le serveur reçoit `POSTGRESQL_DATABASE=code_gloss_e2e` sur la seule commande `next start` : `prepare-database` doit garder la base habituelle, puisque `code_gloss_e2e` n'existe pas encore au premier lancement. Chaque test vide `feed_subscriptions` dans un `beforeEach`, avec `pg`.
 - **Faux flux** : un deuxième `webServer`, un petit serveur `node:http` (`integration-tests/support/feed-server.ts`) sur le port 4100, qui sert des fichiers RSS de `integration-tests/fixtures/`. Les données sont donc stables et ne dépendent pas d'internet.
 - **Garde anti-SSRF** : option A retenue (voir plus bas).
 - **Un seul navigateur** : Chromium pour l'instant. Firefox et WebKit triplent le temps pour une page sans code propre à un navigateur.
@@ -92,5 +92,5 @@ Un deuxième cas, court : un flux inaccessible affiche « Flux injoignable : <ur
 ## Risques
 
 - **Durée** : `next build` ajoute environ une minute à chaque lancement. Acceptable pour un test e2e. On pourra sauter le build quand il est à jour si ça gêne. Mesuré : un lancement complet, build compris, prend moins de 10 secondes en local.
-- **Base de dev** : `code_gloss_e2e` est dans le même conteneur que la base de dev. Le `beforeEach` ne doit vider que `code_gloss_e2e` : le nom de la base est vérifié dans le code de nettoyage, qui refuse de tourner sur une autre.
+- **Base de dev** : `code_gloss_e2e` est dans le même conteneur que la base de dev. Le `beforeEach` ne doit vider que `code_gloss_e2e` : `clearFeedSubscriptions` se connecte toujours à `code_gloss_e2e`, quelle que soit la base de la connexion reçue.
 - **Ports** : 3100 et 4100 doivent être libres. Playwright échoue clairement si ce n'est pas le cas.

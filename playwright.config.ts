@@ -28,14 +28,14 @@ export default defineConfig({
             reuseExistingServer: false
         },
         {
-            command: `node --import tsx integration-tests/support/prepare-database.ts && npx next build && npx next start -p ${APP_PORT}`,
+            command: [
+                'node --import tsx integration-tests/support/prepare-database.ts',
+                'npx next build',
+                `POSTGRESQL_DATABASE=${E2E_DATABASE} FEED_READER_ALLOWED_ADDRESSES=127.0.0.1 npx next start -p ${APP_PORT}`
+            ].join(' && '),
             url: `http://localhost:${APP_PORT}`,
             reuseExistingServer: false,
-            timeout: 180_000,
-            env: {
-                POSTGRESQL_DATABASE: E2E_DATABASE,
-                FEED_READER_ALLOWED_ADDRESSES: '127.0.0.1'
-            }
+            timeout: 180_000
         }
     ]
 })

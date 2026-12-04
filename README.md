@@ -76,7 +76,7 @@ Then run `direnv allow` and restart `npm run dev`. Every question spends API tok
 
 The feeds page reads RSS and Atom feeds from the server. To protect the internal network, the server refuses a feed whose host is or resolves to a loopback, private or link-local address.
 
-`FEED_READER_ALLOWED_ADDRESSES` (exact IP addresses, comma separated, such as `127.0.0.1`) lifts this rule for the listed addresses only. It exists for the end to end tests, which serve a feed on `127.0.0.1`: never set it in `.envrc` nor in production.
+`FEED_READER_ALLOWED_ADDRESSES` (exact IP addresses, comma separated, such as `127.0.0.1`), written as the reader sees them (`::1`, not `0:0:0:0:0:0:0:1`), lifts this rule for the listed addresses only. It exists for the end to end tests, which serve a feed on `127.0.0.1`: never set it in `.envrc` nor in production.
 
 ## Local MCP server
 
@@ -176,4 +176,4 @@ They run next to `npm run dev` without touching it or its data:
 - the app uses its own `code_gloss_e2e` database, created and migrated in the same container on each run, and emptied before each test
 - a local server on port 4100 serves the RSS fixtures of `integration-tests/fixtures/`, so the tests never depend on the internet
 
-Ports 3100 and 4100 must be free. Add `--reporter=html` for an HTML report.
+The build replaces the one of `npm run build` in `.next` (`npm run dev` uses `.next/dev`): run `npm run build` again before an `npm run start`. Ports 3100 and 4100 must be free. Add `--reporter=html` for an HTML report.
