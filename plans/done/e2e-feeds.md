@@ -48,7 +48,7 @@ Un deuxième cas, court : un flux inaccessible affiche « Flux injoignable : <ur
 - **Hors périmètre** :
     - la page des personnes ;
     - la page des gloses, qui a son propre plan ([e2e-add-glose.md](e2e-add-glose.md)) ;
-    - la CI (étape 9 : écartée pour cette issue, à reprendre dans un ticket séparé) ;
+    - la CI (étape 9 : écartée pour cette issue, suivie dans #187) ;
     - le rate limit ;
     - l'accessibilité et les captures visuelles.
 
@@ -87,10 +87,10 @@ Un deuxième cas, court : un flux inaccessible affiche « Flux injoignable : <ur
     - `test:integration` lance `playwright test` ;
     - pas d’alias `test:e2e` : un seul nom évite deux scripts qui font la même chose ;
     - documenter dans le README et `CLAUDE.md` les prérequis (conteneur Postgres démarré, direnv) et le fait que le test tourne à côté du serveur de dev, sur sa propre base.
-- [ ] 9. **CI** (écartée de cette issue) : un job dans `validate-pull-requests.yml` avec un service `postgres`, `npx playwright install --with-deps chromium`, puis `npm run test:integration`. Il faudrait alors y passer aussi `npm run test:db`, qui ne tourne pas en CI aujourd'hui.
+- [ ] 9. **CI** (écartée de cette issue, suivie dans #187) : un job dans `validate-pull-requests.yml` avec un service `postgres`, `npx playwright install --with-deps chromium`, puis `npm run test:integration`. Il faudrait alors y passer aussi `npm run test:db`, qui ne tourne pas en CI aujourd'hui.
 
 ## Risques
 
-- **Durée** : `next build` ajoute environ une minute à chaque lancement. Acceptable pour un test e2e. On pourra sauter le build quand il est à jour si ça gêne.
+- **Durée** : `next build` ajoute environ une minute à chaque lancement. Acceptable pour un test e2e. On pourra sauter le build quand il est à jour si ça gêne. Mesuré : un lancement complet, build compris, prend moins de 10 secondes en local.
 - **Base de dev** : `code_gloss_e2e` est dans le même conteneur que la base de dev. Le `beforeEach` ne doit vider que `code_gloss_e2e` : le nom de la base est vérifié dans le code de nettoyage, qui refuse de tourner sur une autre.
 - **Ports** : 3100 et 4100 doivent être libres. Playwright échoue clairement si ce n'est pas le cas.
