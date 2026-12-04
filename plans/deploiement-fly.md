@@ -65,17 +65,20 @@ code-gloss ne tourne qu'en local : Postgres dans Docker (bitnami), `next dev`, v
     - Fait. `NODE_ENV`, `HOSTNAME` et `PORT` viennent déjà de l'image : `[env]` ne pose que `CLIENT_IP_HEADER`. La vérification de santé vise `/`, une page statique : elle ne touche ni la base ni le compteur du rate limiter.
     - Mémoire gardée à 256 Mo : à surveiller au premier déploiement (`fly logs`, redémarrages pour manque de mémoire), sinon passer à 512 Mo.
     - Non validé par `fly config validate` (flyctl absent de l'environnement de l'agent) : à lancer avant l'étape 9.
-- [ ] 8. **Infrastructure Fly** (commandes lancées par toi, elles créent des ressources facturées) :
+- [x] 8. **Infrastructure Fly** (commandes lancées par toi, elles créent des ressources facturées) :
     - l'app `the-code-gloss` existe déjà (Fly Launch) : vérifier avec `fly status` qu'aucune machine ni base n'a été créée en `iad` ;
     - `fly mpg create --region fra --plan <offre>`, puis `fly mpg attach <cluster> -a <app>` ;
     - `fly secrets set ANTHROPIC_API_KEY=…` ;
     - vérifier le format de `DATABASE_URL` et l'exigence SSL, pour l'étape 3.
-- [ ] 9. **Premier déploiement** : `fly deploy`, la `release_command` crée les tables, puis les seeds si on veut des gloses dès le départ.
+- [x] 9. **Premier déploiement** : `fly deploy --ha=false` (une seule machine, en `fra`), après suppression des deux machines `iad` créées par Fly Launch, la `release_command` crée les tables, puis les seeds si on veut des gloses dès le départ.
 - [ ] 10. **Vérifications en ligne** :
     - les pages, l'ajout d'une glose, les flux, la question box ;
     - les headers CSP et HSTS ;
     - un `Fly-Client-IP` et un `X-Forwarded-For` forgés n'échappent pas à la limite de `/api/ask` (6 questions de suite → 429) ;
     - un flux vers une adresse privée est refusé.
+    - Fait le 2026-12-04 sur https://the-code-gloss.fly.dev : toutes les pages et les GET d'API répondent 200 (démarrage à froid d'environ 4 s), la CSP et HSTS sont là, HTTP redirige vers HTTPS (301), `/api/ask` répond 400 à une question vide.
+    - Rate limit : 70 GET `/api/gloses` avec un `Fly-Client-IP` et un `X-Forwarded-For` forgés différents à chaque requête, premier 429 à la 57ᵉ (les 3 appels précédents partageaient le compteur). Le proxy Fly remplace donc `Fly-Client-IP` : le forger ne donne pas de nouveau compteur.
+    - Reste à vérifier à la main, car ils écrivent en base de production ou dépensent des tokens : l'ajout d'une glose, un flux vers une adresse privée refusé, une vraie question à `/api/ask`.
 - [ ] 11. **Documentation** : une section « Deployment » dans `CLAUDE.md` et le README (commandes Fly, secrets, migrations, `CLIENT_IP_HEADER`).
 - [ ] 12. **Déploiement continu** (plus tard, ligne « Add GitHub action for deployment » du journal) : une action `fly deploy` sur `main`, avec un jeton `FLY_API_TOKEN` limité à l'app.
 
