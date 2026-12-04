@@ -150,6 +150,7 @@ The app runs on Fly.io at https://the-code-gloss.fly.dev (plan: `plans/done/depl
 - The rate limiter keeps its counters in memory: keep one machine (`fly deploy --ha=false` on a new app) as long as it does
 - Deploy: `fly deploy` from the repository. Check with `fly status`, `fly logs`
 - Never set `FEED_READER_ALLOWED_ADDRESSES` on Fly
+- `READ_ONLY=true` (`[env]` of `fly.toml`) makes every write and `/api/ask` answer 403 `read-only` until the passkey authentication lands (`plans/authentification-passkey.md`). Never set it in `.envrc`: the local app and the e2e write
 
 ## Key Conventions
 

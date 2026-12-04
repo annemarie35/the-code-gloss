@@ -3,6 +3,7 @@ import { getGlosesInMemory } from '@/src/lib/service/get-gloses'
 import { GloseComplete } from '@/src/core/domain/models/Glose'
 import { rateLimit, getIp } from '@/src/lib/rate-limiter'
 import { isSameOrigin } from '@/src/infrastructure/http/origin-check'
+import { isReadOnly, READ_ONLY_RESPONSE } from '@/src/infrastructure/http/read-only'
 import { container } from '@/src/composition/container'
 
 const GET_LIMIT = 60
@@ -13,6 +14,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse<
     const ip = getIp(req)
 
     if (req.method === 'POST') {
+        if (isReadOnly()) {
+            return res.status(403).json(READ_ONLY_RESPONSE)
+        }
         if (!isSameOrigin(req.headers)) {
             return res.status(403).json({ error: 'Forbidden' })
         }

@@ -5,6 +5,7 @@ import { getPeopleInMemory } from '@/src/lib/service/get-people'
 import { rateLimit, getIp } from '@/src/lib/rate-limiter'
 import { Person } from '@/src/core/domain/Types/Person'
 import { isSameOrigin } from '@/src/infrastructure/http/origin-check'
+import { isReadOnly, READ_ONLY_RESPONSE } from '@/src/infrastructure/http/read-only'
 
 const GET_LIMIT = 60
 const WINDOW_MS = 60_000
@@ -13,6 +14,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse<
     const ip = getIp(req)
 
     if (req.method === 'POST') {
+        if (isReadOnly()) {
+            return res.status(403).json(READ_ONLY_RESPONSE)
+        }
         if (!isSameOrigin(req.headers)) {
             return res.status(403).json({ error: 'Forbidden' })
         }
@@ -22,6 +26,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse<
     }
 
     if (req.method === 'DELETE') {
+        if (isReadOnly()) {
+            return res.status(403).json(READ_ONLY_RESPONSE)
+        }
         if (!isSameOrigin(req.headers)) {
             return res.status(403).json({ error: 'Forbidden' })
         }

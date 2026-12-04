@@ -14,6 +14,7 @@ primary_region = 'fra'
 
 [env]
   CLIENT_IP_HEADER = 'fly-client-ip'
+  READ_ONLY = 'true'
 
 [http_service]
   internal_port = 3000
