@@ -138,7 +138,7 @@ No migration tool: the whole schema lives in `infra/database/scripts/migrations.
 
 ## Deployment (Fly.io)
 
-The app runs on Fly.io at https://the-code-gloss.fly.dev (plan: `plans/deploiement-fly.md`).
+The app runs on Fly.io at https://the-code-gloss.fly.dev (plan: `plans/done/deploiement-fly.md`).
 
 - `fly.toml`: app `the-code-gloss`, region `fra`, one machine of 256 MB stopped when idle and started on the next request (about 4 s), health check on `/`
 - Image: `Dockerfile.app`, never the root `Dockerfile`, which builds the local Postgres (ADR 001). `npm ci` and `next build` in a first stage, then only `.next/standalone` (`output: 'standalone'` in `next.config.ts`), `.next/static` and the migration script, run as `node`

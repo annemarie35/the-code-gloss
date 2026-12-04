@@ -10,7 +10,7 @@ code-gloss ne tourne qu'en local : Postgres dans Docker (bitnami), `next dev`, v
 - **Région** : `fra` (Francfort) pour l'app et la base. MPG n'existe pas à Paris (`cdg`). Les régions MPG les plus proches sont `fra`, `ams` et `lhr`.
 - **Offre MPG** : Developer.
 - **Machines** : une seule machine, arrêtée quand personne ne s'en sert (`auto_stop_machines = "stop"`, `auto_start_machines = true`, `min_machines_running = 0`). Le premier visiteur attend un démarrage à froid de quelques secondes. Avec une seule machine, le rate limiter en mémoire garde un seul jeu de compteurs.
-- **Rate limit** : le point 16 de [feed-subscriptions-correctifs](feed-subscriptions-correctifs.md) est corrigé **avant** le premier déploiement. Sans cela, `/api/ask` est contournable et chaque question dépense des tokens.
+- **Rate limit** : le point 16 de [feed-subscriptions-correctifs](../feed-subscriptions-correctifs.md) est corrigé **avant** le premier déploiement. Sans cela, `/api/ask` est contournable et chaque question dépense des tokens.
 
 ### Offre MPG retenue
 
@@ -81,7 +81,8 @@ code-gloss ne tourne qu'en local : Postgres dans Docker (bitnami), `next dev`, v
     - Trouvé en ligne : la page d'accueil et celle des personnes appelaient `http://localhost:3000/api/...` en dur (`src/actions/gloses-actions.ts`, `people-actions.ts`), bloqué par la CSP `connect-src 'self'` : aucune glose ni personne ne s'affichait. Corrigé avec des URL relatives (`/api/gloses`, `/api/people`), comme la page des flux.
     - Reste à vérifier à la main, car ils écrivent en base de production ou dépensent des tokens : l'ajout d'une glose, un flux vers une adresse privée refusé, une vraie question à `/api/ask`.
 - [x] 11. **Documentation** : une section « Deployment » dans `CLAUDE.md` et le README (commandes Fly, secrets, migrations, `CLIENT_IP_HEADER`).
-- [ ] 12. **Déploiement continu** (plus tard, ligne « Add GitHub action for deployment » du journal) : une action `fly deploy` sur `main`, avec un jeton `FLY_API_TOKEN` limité à l'app.
+- [x] 12. **Déploiement continu** (plus tard, ligne « Add GitHub action for deployment » du journal) : une action `fly deploy` sur `main`, avec un jeton `FLY_API_TOKEN` limité à l'app.
+    - Sorti de ce plan, suivi dans #191.
 
 ## Ordre conseillé
 
