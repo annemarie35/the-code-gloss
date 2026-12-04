@@ -78,6 +78,22 @@ The feeds page reads RSS and Atom feeds from the server. To protect the internal
 
 `FEED_READER_ALLOWED_ADDRESSES` (exact IP addresses, comma separated, such as `127.0.0.1`), written as the reader sees them (`::1`, not `0:0:0:0:0:0:0:1`), lifts this rule for the listed addresses only. It exists for the end to end tests, which serve a feed on `127.0.0.1`: never set it in `.envrc` nor in production.
 
+## Deployment
+
+The app runs on [Fly.io](https://fly.io) at https://the-code-gloss.fly.dev, with a Fly Managed Postgres database, both in Frankfurt (`fra`).
+
+Install [flyctl](https://fly.io/docs/flyctl/install/) (`brew install flyctl`), then `fly auth login`.
+
+- `fly deploy`: builds `Dockerfile.app`, runs the migrations, then starts the new version
+- `fly status -a the-code-gloss`: the machines and their state
+- `fly logs -a the-code-gloss`: the server logs
+- `fly secrets set ANTHROPIC_API_KEY=… -a the-code-gloss`: a secret, never in `fly.toml`
+
+- The image is built from `Dockerfile.app`; the root `Dockerfile` is the local Postgres
+- `fly mpg attach` gave the app its `DATABASE_URL` secret, used instead of the `POSTGRESQL_*` variables
+- Before each deploy, Fly runs `node infra/database/scripts/migrate.ts`: a failed migration stops the deploy
+- The machine stops when idle: the first visitor waits a few seconds
+
 ## Local MCP server
 
 The code gloss also runs as a local [MCP](https://modelcontextprotocol.io) server, so an AI agent such as Claude Code can search your gloses and read your feeds during a session.

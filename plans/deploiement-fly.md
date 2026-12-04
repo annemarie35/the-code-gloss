@@ -79,7 +79,7 @@ code-gloss ne tourne qu'en local : Postgres dans Docker (bitnami), `next dev`, v
     - Fait le 2026-12-04 sur https://the-code-gloss.fly.dev : toutes les pages et les GET d'API répondent 200 (démarrage à froid d'environ 4 s), la CSP et HSTS sont là, HTTP redirige vers HTTPS (301), `/api/ask` répond 400 à une question vide.
     - Rate limit : 70 GET `/api/gloses` avec un `Fly-Client-IP` et un `X-Forwarded-For` forgés différents à chaque requête, premier 429 à la 57ᵉ (les 3 appels précédents partageaient le compteur). Le proxy Fly remplace donc `Fly-Client-IP` : le forger ne donne pas de nouveau compteur.
     - Reste à vérifier à la main, car ils écrivent en base de production ou dépensent des tokens : l'ajout d'une glose, un flux vers une adresse privée refusé, une vraie question à `/api/ask`.
-- [ ] 11. **Documentation** : une section « Deployment » dans `CLAUDE.md` et le README (commandes Fly, secrets, migrations, `CLIENT_IP_HEADER`).
+- [x] 11. **Documentation** : une section « Deployment » dans `CLAUDE.md` et le README (commandes Fly, secrets, migrations, `CLIENT_IP_HEADER`).
 - [ ] 12. **Déploiement continu** (plus tard, ligne « Add GitHub action for deployment » du journal) : une action `fly deploy` sur `main`, avec un jeton `FLY_API_TOKEN` limité à l'app.
 
 ## Ordre conseillé

@@ -134,6 +134,22 @@ No migration tool: the whole schema lives in `infra/database/scripts/migrations.
 - Change the schema by editing `migrations.sql`, keeping each statement safe to run twice
 - Apply it to an existing database with `npm run database:migrations`. A brand-new container runs it on its first start (see ADR 001); `docker compose up -d --build` alone does not re-run it on a database that already has data
 - Seeds live in `infra/database/seeds/` (`seeds.json` for `seed:database:ts`, `gloses_seeds.sql` for `seed:database:pg`)
+- `infra/database/scripts/migrate.ts` applies `migrations.sql` with `pg`, without `psql`: `node infra/database/scripts/migrate.ts`. It is the Fly release command, so it imports nothing through the `@/` alias and nothing from the dev dependencies (Node strips the types itself)
+
+## Deployment (Fly.io)
+
+The app runs on Fly.io at https://the-code-gloss.fly.dev (plan: `plans/deploiement-fly.md`).
+
+- `fly.toml`: app `the-code-gloss`, region `fra`, one machine of 256 MB stopped when idle and started on the next request (about 4 s), health check on `/`
+- Image: `Dockerfile.app`, never the root `Dockerfile`, which builds the local Postgres (ADR 001). `npm ci` and `next build` in a first stage, then only `.next/standalone` (`output: 'standalone'` in `next.config.ts`), `.next/static` and the migration script, run as `node`
+- `.dockerignore` keeps every `.env*`, `.envrc` and `.git` out of the build context: the standalone build copies a local `.env` into `.next/standalone`, so never copy a `.next` built on the host into the image
+- Database: Fly Managed Postgres, Developer plan, in `fra`. `fly mpg attach` sets the `DATABASE_URL` secret, which `infra/database/connectionPool.ts` uses instead of the `POSTGRESQL_*` variables when it is set, its `sslmode` included
+- Migrations: `[deploy] release_command` runs `migrate.ts` in a temporary machine before each deploy; a failure stops the deploy and keeps the running version
+- Secrets (`fly secrets set … -a the-code-gloss`): `DATABASE_URL` (set by `fly mpg attach`), `ANTHROPIC_API_KEY`. Never in the `[env]` of `fly.toml`, which is committed
+- `CLIENT_IP_HEADER=fly-client-ip` (`[env]`): `getIp` reads the client address from that header, set by the Fly proxy, and from the socket otherwise. `X-Forwarded-For` is never read: a client chooses it. Leave `CLIENT_IP_HEADER` unset anywhere a client can send the header itself
+- The rate limiter keeps its counters in memory: keep one machine (`fly deploy --ha=false` on a new app) as long as it does
+- Deploy: `fly deploy` from the repository. Check with `fly status`, `fly logs`
+- Never set `FEED_READER_ALLOWED_ADDRESSES` on Fly
 
 ## Key Conventions
 
