@@ -63,7 +63,7 @@ Un deuxième cas, court : un flux inaccessible affiche « Impossible de charger 
 ## Étapes
 
 - [x] 1. **Décider de l'option pour la garde anti-SSRF** (A, B ou C), et de la CI (étape 9) : option A, et pas de CI dans cette issue.
-- [ ] 2. **Nettoyer Playwright** :
+- [x] 2. **Nettoyer Playwright** :
     - supprimer `example.spec.ts` et `demo-todo-app.spec.ts` ;
     - dans `playwright.config.ts`, mettre `baseURL: 'http://localhost:3100'`, ne garder que le projet `chromium`, et utiliser le reporter `list` en local et `html` à la demande.
 - [ ] 3. **Base e2e** : `integration-tests/support/prepare-database.ts` crée `code_gloss_e2e` si elle n'existe pas et applique `infra/database/scripts/migrations.sql`. Il lit les autres `POSTGRESQL_*` de l'environnement (direnv).
