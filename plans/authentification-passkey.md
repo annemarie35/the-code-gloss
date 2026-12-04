@@ -1,5 +1,7 @@
 # Plan — Authentifier les écritures par passkey
 
+Suivi dans #193.
+
 ## Contexte
 
 En production (https://the-code-gloss.fly.dev), aucune écriture n'est protégée : n'importe qui peut ajouter une glose, ajouter ou supprimer une personne, s'abonner à un flux ou le supprimer. La seule garde est `isSameOrigin`, qu'un client hors navigateur passe en envoyant `Origin` et `Host` identiques. `/api/ask` est ouvert à tous et chaque question dépense des tokens Anthropic.
