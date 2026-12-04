@@ -41,20 +41,20 @@ Un deuxième cas, court : un flux inaccessible affiche « Impossible de charger 
 - **Serveur** : `next build` puis `next start -p 3100`, lancé par le `webServer` de Playwright. Il tourne à côté de ton serveur de dev sans le toucher et teste le build réel. `reuseExistingServer: false`.
 - **Base** : une base dédiée `code_gloss_e2e` dans le conteneur Postgres existant (`npm run start:database`). Un script `integration-tests/support/prepare-database.ts`, lancé dans la commande du `webServer` avant `next start`, la crée si besoin puis applique `migrations.sql`. Le serveur reçoit `POSTGRESQL_DATABASE=code_gloss_e2e` par l'`env` du `webServer`. Chaque test vide `feed_subscriptions` dans un `beforeEach`, avec `pg`.
 - **Faux flux** : un deuxième `webServer`, un petit serveur `node:http` (`integration-tests/support/feed-server.ts`) sur le port 4100, qui sert des fichiers RSS de `integration-tests/fixtures/`. Les données sont donc stables et ne dépendent pas d'internet.
-- **Garde anti-SSRF** : **décision à valider**, voir plus bas. Recommandation : option A.
+- **Garde anti-SSRF** : option A retenue (voir plus bas).
 - **Un seul navigateur** : Chromium pour l'instant. Firefox et WebKit triplent le temps pour une page sans code propre à un navigateur.
 - **Sélecteurs** : par rôle et par texte (`getByRole('button', { name: 'Ajouter' })`, `getByRole('button', { name: 'Supprimer …' })`, `getByRole('textbox')`), comme le reste du projet. Pas de `data-testid` à ajouter.
 - **Exemples générés** : `example.spec.ts` et `demo-todo-app.spec.ts` sont supprimés. Ils testent des sites tiers et ralentissent `test:integration`.
 - **Hors périmètre** :
     - la page des personnes ;
     - la page des gloses, qui a son propre plan ([e2e-add-glose.md](e2e-add-glose.md)) ;
-    - la CI (voir l'étape 9, à décider) ;
+    - la CI (étape 9 : écartée pour cette issue, à reprendre dans un ticket séparé) ;
     - le rate limit ;
     - l'accessibilité et les captures visuelles.
 
-### Décision à valider : laisser le serveur lire le faux flux local
+### Décision : laisser le serveur lire le faux flux local
 
-- **Option A (recommandée)** : une variable `FEED_READER_ALLOWED_ADDRESSES` (liste d'IP exactes, par exemple `127.0.0.1`), lue dans `src/composition/container.ts`. Elle élargit `isAllowedAddress` (déjà injectable dans `httpFeedReader`) : `ip => isPublicAddress(ip) || allowed.includes(ip)`. Le test couvre ainsi toute la chaîne, garde comprise pour les autres adresses.
+- **Option A (retenue)** : une variable `FEED_READER_ALLOWED_ADDRESSES` (liste d'IP exactes, par exemple `127.0.0.1`), lue dans `src/composition/container.ts`. Elle élargit `isAllowedAddress` (déjà injectable dans `httpFeedReader`) : `ip => isPublicAddress(ip) || allowed.includes(ip)`. Le test couvre ainsi toute la chaîne, garde comprise pour les autres adresses.
     - Coût : une porte de sortie de la garde anti-SSRF dans le code de production. Les variables d'environnement sont de confiance, mais la variable ne doit jamais être posée dans `.envrc`.
     - À faire en plus : un test qui vérifie que, sans la variable, `127.0.0.1` reste refusé, et la documentation de la variable dans le README.
 - **Option B** : un vrai flux public (par exemple `https://martinfowler.com/feed.atom`). Aucun changement de code, mais le test dépend d'internet et du contenu du site : il devient instable et ne peut pas vérifier de titre précis.
@@ -62,7 +62,7 @@ Un deuxième cas, court : un flux inaccessible affiche « Impossible de charger 
 
 ## Étapes
 
-- [ ] 1. **Décider de l'option pour la garde anti-SSRF** (A, B ou C), et de la CI (étape 9).
+- [x] 1. **Décider de l'option pour la garde anti-SSRF** (A, B ou C), et de la CI (étape 9) : option A, et pas de CI dans cette issue.
 - [ ] 2. **Nettoyer Playwright** :
     - supprimer `example.spec.ts` et `demo-todo-app.spec.ts` ;
     - dans `playwright.config.ts`, mettre `baseURL: 'http://localhost:3100'`, ne garder que le projet `chromium`, et utiliser le reporter `list` en local et `html` à la demande.
@@ -87,7 +87,7 @@ Un deuxième cas, court : un flux inaccessible affiche « Impossible de charger 
     - `test:integration` lance `playwright test` ;
     - ajouter un `test:e2e` si le nom est plus clair ;
     - documenter dans le README et `CLAUDE.md` les prérequis (conteneur Postgres démarré, direnv) et le fait que le test tourne à côté du serveur de dev, sur sa propre base.
-- [ ] 9. **CI** (à décider) : un job dans `validate-pull-requests.yml` avec un service `postgres`, `npx playwright install --with-deps chromium`, puis `npm run test:integration`. Il faudrait alors y passer aussi `npm run test:db`, qui ne tourne pas en CI aujourd'hui.
+- [ ] 9. **CI** (écartée de cette issue) : un job dans `validate-pull-requests.yml` avec un service `postgres`, `npx playwright install --with-deps chromium`, puis `npm run test:integration`. Il faudrait alors y passer aussi `npm run test:db`, qui ne tourne pas en CI aujourd'hui.
 
 ## Risques
 
