@@ -160,9 +160,10 @@ After a change to the server code, reconnect it in Claude Code with `/mcp`: the 
 ## Run the tests
 
 ```bash
-npm run test              # unit and component tests (Vitest)
-npm run test:db           # Postgres adapters and e2e database support, against testcontainers (Docker)
-npm run test:integration  # end to end tests (Playwright, Chromium)
+npm run test                   # unit and component tests (Vitest)
+npm run test:db                # Postgres adapters and e2e database support, against testcontainers (Docker)
+npm run test:integration       # end to end tests (Playwright, Chromium)
+npm run test:integration:ui    # the same in the Playwright UI, to watch and debug them
 ```
 
 The end to end tests drive the real app in Chromium, from the page down to PostgreSQL and the RSS reader. Before the first run:

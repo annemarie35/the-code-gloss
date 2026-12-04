@@ -21,6 +21,7 @@
         "test": "vitest",
         "test:db": "vitest --config vitest.config.db.mts",
         "test:integration": "playwright test",
+        "test:integration:ui": "playwright test --ui",
         "test:coverage": "vitest --coverage",
         "test:watch": "npm run test -- --watch",
         "test:mutation": "stryker run",

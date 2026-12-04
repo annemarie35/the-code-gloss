@@ -98,10 +98,11 @@ The home page asks the gloses a question: Claude (`claude-opus-5-5`) answers thr
 ## Testing
 
 ```bash
-npm run test              # unit + component tests (Vitest, excludes the Playwright specs)
-npm run test:db           # Postgres adapters and e2e database support (testcontainers, Docker)
-npm run test:integration  # e2e tests (Playwright, Chromium)
-npm run test:coverage     # Vitest with coverage report
+npm run test                   # unit + component tests (Vitest, excludes the Playwright specs)
+npm run test:db                # Postgres adapters and e2e database support (testcontainers, Docker)
+npm run test:integration       # e2e tests (Playwright, Chromium)
+npm run test:integration:ui    # e2e tests in the Playwright UI
+npm run test:coverage          # Vitest with coverage report
 ```
 
 Tests use `jsdom` environment. Setup file: `setup-tests.ts`.
