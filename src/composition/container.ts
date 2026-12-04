@@ -6,6 +6,7 @@ import { listFeedSubscriptions } from '@/src/core/usecases/feeds/list-feed-subsc
 import { unsubscribeFromFeed } from '@/src/core/usecases/feeds/unsubscribe-from-feed'
 import { readFeed } from '@/src/core/usecases/feeds/read-feed'
 import { httpFeedReader } from '@/src/infrastructure/rss/http-feed-reader'
+import { allowingAddresses } from '@/src/infrastructure/rss/address-guard'
 import { feedsController } from '@/src/adapters/api/feeds-controller'
 import { pgGloseRepository } from '@/src/infrastructure/postgres/pg-glose-repository'
 import { searchGloses } from '@/src/core/usecases/gloses/search-gloses'
@@ -15,7 +16,9 @@ import { glosesController } from '@/src/adapters/api/gloses-controller'
 import type { McpDeps } from '@/src/adapters/mcp/create-mcp-server'
 
 const feedSubscriptionRepository = pgFeedSubscriptionRepository(query)
-const feedReader = httpFeedReader()
+const feedReader = httpFeedReader({
+    isAllowedAddress: allowingAddresses(process.env.FEED_READER_ALLOWED_ADDRESSES)
+})
 const gloseRepository = pgGloseRepository(query)
 
 export const container = {

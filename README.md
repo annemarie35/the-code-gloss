@@ -72,6 +72,12 @@ export ANTHROPIC_API_KEY=your-key
 
 Then run `direnv allow` and restart `npm run dev`. Every question spends API tokens: a question is limited to 500 characters, and each visitor to 5 questions a minute.
 
+## Read your feeds
+
+The feeds page reads RSS and Atom feeds from the server. To protect the internal network, the server refuses a feed whose host is or resolves to a loopback, private or link-local address.
+
+`FEED_READER_ALLOWED_ADDRESSES` (exact IP addresses, comma separated, such as `127.0.0.1`) lifts this rule for the listed addresses only. It exists for the end to end tests, which serve a feed on `127.0.0.1`: never set it in `.envrc` nor in production.
+
 ## Local MCP server
 
 The code gloss also runs as a local [MCP](https://modelcontextprotocol.io) server, so an AI agent such as Claude Code can search your gloses and read your feeds during a session.

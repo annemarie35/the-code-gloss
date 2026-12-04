@@ -71,7 +71,7 @@ Un deuxième cas, court : un flux inaccessible affiche « Impossible de charger 
 - [x] 4. **Faux serveur de flux** :
     - `integration-tests/support/feed-server.ts` (`node:http`, port 4100) sert `integration-tests/fixtures/craft-feed.xml` (un RSS 2.0 avec deux articles aux titres connus) et renvoie 500 sur `/broken.xml` ;
     - `Content-Type: application/rss+xml` : le lecteur refuse un type qui ne contient ni `xml`, ni `rss`, ni `atom`.
-- [ ] 5. **Garde anti-SSRF, selon la décision**. Pour l'option A :
+- [x] 5. **Garde anti-SSRF, selon la décision**. Pour l'option A :
     - test d'abord, dans `__tests__/src/composition/container.test.ts` ou dans un test du lecteur : sans la variable, `127.0.0.1` est refusé ; avec, seul `127.0.0.1` est accepté, et pas `10.0.0.1` ;
     - puis la lecture de la variable dans `container.ts` ;
     - puis la ligne dans le README.
