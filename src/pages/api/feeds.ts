@@ -1,6 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
 import { rateLimit, getIp } from '@/src/lib/rate-limiter'
 import { isSameOrigin } from '@/src/infrastructure/http/origin-check'
+import { isReadOnly, READ_ONLY_RESPONSE } from '@/src/infrastructure/http/read-only'
 import { container } from '@/src/composition/container'
 
 const GET_LIMIT = 30
@@ -17,6 +18,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
 
     if (req.method === 'POST' || req.method === 'DELETE') {
+        if (isReadOnly()) {
+            return res.status(403).json(READ_ONLY_RESPONSE)
+        }
         if (!isSameOrigin(req.headers)) {
             return res.status(403).json({ error: 'Forbidden' })
         }

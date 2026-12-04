@@ -1,5 +1,5 @@
 import handler from '@/src/pages/api/people'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as addPersonMod from '@/src/core/domain/usecases/add-person.ts'
 import * as deletePersonMod from '@/src/core/domain/usecases/delete-person.ts'
 import * as getPeopleMod from '@/src/lib/service/get-people'
@@ -130,5 +130,41 @@ describe('People API', () => {
         expect(setHeader).toHaveBeenCalledWith('Allow', 'GET, POST, DELETE')
         expect(res.status).toHaveBeenCalledWith(405)
         expect(json).toHaveBeenCalledWith({ error: 'Method Not Allowed' })
+    })
+})
+
+describe('read-only mode', () => {
+    beforeEach(() => {
+        vi.clearAllMocks()
+        vi.stubEnv('READ_ONLY', 'true')
+    })
+
+    afterEach(() => {
+        vi.unstubAllEnvs()
+        vi.restoreAllMocks()
+    })
+
+    it('should refuse a POST with 403 without adding the person', async () => {
+        const addPersonSpy = vi.spyOn(addPersonMod, 'addPerson').mockResolvedValue('succes')
+        const { res, json } = createMockApiResponse()
+
+        // @ts-expect-error -- partial request mock
+        await handler({ method: 'POST', headers: validOriginHeaders, query: {}, body: '{}' }, res)
+
+        expect(res.status).toHaveBeenCalledWith(403)
+        expect(json).toHaveBeenCalledWith({ error: 'Le site est en lecture seule pour le moment', code: 'read-only' })
+        expect(addPersonSpy).not.toHaveBeenCalled()
+    })
+
+    it('should refuse a DELETE with 403 without deleting the person', async () => {
+        const deletePersonSpy = vi.spyOn(deletePersonMod, 'deletePerson').mockResolvedValue('succes')
+        const { res, json } = createMockApiResponse()
+
+        // @ts-expect-error -- partial request mock
+        await handler({ method: 'DELETE', headers: validOriginHeaders, query: { id: '1' } }, res)
+
+        expect(res.status).toHaveBeenCalledWith(403)
+        expect(json).toHaveBeenCalledWith({ error: 'Le site est en lecture seule pour le moment', code: 'read-only' })
+        expect(deletePersonSpy).not.toHaveBeenCalled()
     })
 })

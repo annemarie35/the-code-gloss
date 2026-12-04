@@ -1,5 +1,5 @@
 import handler from '@/src/pages/api/ask'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as rateLimiterMod from '@/src/lib/rate-limiter'
 import { askContainer } from '@/src/composition/ask-container'
 import { createMockApiResponse } from '@/__tests__/test-helpers.ts'
@@ -86,4 +86,26 @@ describe('Ask API', () => {
             expect(json).toHaveBeenCalledWith({ error: 'Method Not Allowed' })
         }
     )
+})
+
+describe('read-only mode', () => {
+    beforeEach(() => {
+        vi.clearAllMocks()
+        vi.stubEnv('READ_ONLY', 'true')
+    })
+
+    afterEach(() => {
+        vi.unstubAllEnvs()
+    })
+
+    it('should refuse a POST with 403 before reaching the controller', async () => {
+        const { res, json } = createMockApiResponse()
+
+        // @ts-expect-error -- partial request mock
+        await handler({ method: 'POST', headers: validOriginHeaders, query: {}, body: '{}' }, res)
+
+        expect(res.status).toHaveBeenCalledWith(403)
+        expect(json).toHaveBeenCalledWith({ error: 'Le site est en lecture seule pour le moment', code: 'read-only' })
+        expect(askContainer.askController.ask).not.toHaveBeenCalled()
+    })
 })
