@@ -156,3 +156,24 @@ After a change to the server code, reconnect it in Claude Code with `/mcp`: the 
 - `What do my gloses say about refactoring legacy code? Quote the ones you use.`
 - `Read my feeds and tell me which new articles relate to a glose I already have.`
 - `List all my feed subscriptions, page by page if there are many.`
+
+## Run the tests
+
+```bash
+npm run test              # unit and component tests (Vitest)
+npm run test:db           # Postgres adapters and e2e database support, against testcontainers (Docker)
+npm run test:integration  # end to end tests (Playwright, Chromium)
+```
+
+The end to end tests drive the real app in Chromium, from the page down to PostgreSQL and the RSS reader. Before the first run:
+
+- start the database container with `npm run start:database`, and load the `POSTGRESQL_*` variables with `direnv allow`
+- install the browser with `npx playwright install chromium`
+
+They run next to `npm run dev` without touching it or its data:
+
+- Playwright builds the app and serves it with `next start` on port 3100, with `FEED_READER_ALLOWED_ADDRESSES=127.0.0.1`
+- the app uses its own `code_gloss_e2e` database, created and migrated in the same container on each run, and emptied before each test
+- a local server on port 4100 serves the RSS fixtures of `integration-tests/fixtures/`, so the tests never depend on the internet
+
+Ports 3100 and 4100 must be free. Add `--reporter=html` for an HTML report.

@@ -20,7 +20,7 @@
         "lint:fix": "eslint --fix --cache .",
         "test": "vitest",
         "test:db": "vitest --config vitest.config.db.mts",
-        "test:integration": "npx playwright test",
+        "test:integration": "playwright test",
         "test:coverage": "vitest --coverage",
         "test:watch": "npm run test -- --watch",
         "test:mutation": "stryker run",

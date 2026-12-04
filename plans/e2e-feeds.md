@@ -83,9 +83,9 @@ Un deuxième cas, court : un flux inaccessible affiche « Flux injoignable : <ur
     - `test.describe.configure({ mode: 'serial' })`, puisque la base est partagée ;
     - le parcours principal (ajout, articles, rechargement, doublon, suppression), puis le flux inaccessible.
     - Vérifier qu'il échoue pour la bonne raison avant de le croire : par exemple, retirer l'appel à `loadFeed` après l'ajout, puis voir le test casser sur les articles.
-- [ ] 8. **Script et documentation** :
+- [x] 8. **Script et documentation** :
     - `test:integration` lance `playwright test` ;
-    - ajouter un `test:e2e` si le nom est plus clair ;
+    - pas d’alias `test:e2e` : un seul nom évite deux scripts qui font la même chose ;
     - documenter dans le README et `CLAUDE.md` les prérequis (conteneur Postgres démarré, direnv) et le fait que le test tourne à côté du serveur de dev, sur sa propre base.
 - [ ] 9. **CI** (écartée de cette issue) : un job dans `validate-pull-requests.yml` avec un service `postgres`, `npx playwright install --with-deps chromium`, puis `npm run test:integration`. Il faudrait alors y passer aussi `npm run test:db`, qui ne tourne pas en CI aujourd'hui.
 

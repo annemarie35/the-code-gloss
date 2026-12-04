@@ -98,12 +98,21 @@ The home page asks the gloses a question: Claude (`claude-opus-5-5`) answers thr
 ## Testing
 
 ```bash
-npm run test              # unit + component tests (Vitest, excludes integration)
-npm run test:integration  # e2e tests (Playwright)
+npm run test              # unit + component tests (Vitest, excludes the Playwright specs)
+npm run test:db           # Postgres adapters and e2e database support (testcontainers, Docker)
+npm run test:integration  # e2e tests (Playwright, Chromium)
 npm run test:coverage     # Vitest with coverage report
 ```
 
 Tests use `jsdom` environment. Setup file: `setup-tests.ts`.
+
+### End to end tests (`integration-tests/`)
+
+- Prerequisites: the Postgres container started (`npm run start:database`), `POSTGRESQL_*` loaded by direnv, Chromium installed (`npx playwright install chromium`)
+- Playwright's `webServer` builds the app and runs `next start` on port 3100, next to `npm run dev`, never reusing a running server: Next 16 forbids a second `next dev` on the project, and the dev server's data must stay untouched
+- The app reads its own `code_gloss_e2e` database (`integration-tests/support/prepare-database.ts`, run before each launch); `clearFeedSubscriptions` empties it before each test and always connects to that database
+- A local `node:http` server on port 4100 (`integration-tests/support/feed-server.ts`) serves the RSS fixtures of `integration-tests/fixtures/`; `FEED_READER_ALLOWED_ADDRESSES=127.0.0.1`, set by the `webServer` only, lets the SSRF guard accept it. Never set it in `.envrc`
+- The support modules have their tests under `__tests__/integration-tests/` (feed server in `npm run test`, database in `npm run test:db`)
 
 ## Linting & Formatting
 
