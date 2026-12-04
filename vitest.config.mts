@@ -13,7 +13,7 @@ export default defineConfig({
             '**/node_modules/**',
             '**/dist/**',
             '**/.{idea,git,cache,output,temp}/**',
-            '__tests__/infra/**/!(create_gloses_and_seeds).test.ts',
+            '__tests__/infra/**/!(create_gloses_and_seeds|connectionPool).test.ts',
             '__tests__/src/infrastructure/postgres/**',
             '__tests__/src/mcp/**/*.process.test.ts',
             '.agents/**',

@@ -34,8 +34,10 @@ code-gloss ne tourne qu'en local : Postgres dans Docker (bitnami), `next dev`, v
     - une variable `CLIENT_IP_HEADER` (`fly-client-ip` sur Fly) : `getIp` lit ce header seulement si elle est posée, sinon `req.socket.remoteAddress` ;
     - `X-Forwarded-For` n'est plus lu ;
     - tests : sans la variable, un `X-Forwarded-For` ou un `Fly-Client-IP` forgé est ignoré ; avec, l'adresse vient du header choisi ; deux valeurs forgées depuis la même socket partagent le même compteur.
-- [ ] 3. **Connexion par URL** : `connectionPool.ts` utilise `DATABASE_URL` si elle est posée, sinon les `POSTGRESQL_*`. SSL selon ce que l'étape 8 trouve.
+- [x] 3. **Connexion par URL** : `connectionPool.ts` utilise `DATABASE_URL` si elle est posée, sinon les `POSTGRESQL_*`. SSL selon ce que l'étape 8 trouve.
     - Tests : la configuration du pool dans les deux cas.
+    - Fait avec `poolConfig(env)`. Le SSL vient de l'URL elle-même (`sslmode`, lu par `pg`), sans code en plus : à l'étape 8, vérifier que l'URL posée par `fly mpg attach` le précise si la base l'exige.
+    - `src/mcp/stdio.ts` exige toujours les `POSTGRESQL_*` : le serveur MCP stdio reste local, il n'est pas déployé.
 - [ ] 4. **Script de migration** `infra/database/scripts/migrate.ts` : applique `migrations.sql` avec `pg`, sur `DATABASE_URL` ou les `POSTGRESQL_*`, sort en erreur si la migration échoue.
     - Test (`npm run test:db`) : le lancer deux fois de suite sur une base testcontainers, sans erreur.
 - [ ] 5. **Build standalone** : `output: 'standalone'` dans `next.config.ts`, en gardant la CSP et HSTS. Vérifier que `npm run start` et les e2e marchent toujours (sinon, adapter `start` à `node .next/standalone/server.js`).
