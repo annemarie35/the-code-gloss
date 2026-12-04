@@ -31,7 +31,7 @@ describe('poolConfig', () => {
     })
 
     it('should connect with DATABASE_URL alone when it is set, its sslmode included', () => {
-        const url = 'postgres://fly-user:secret@direct.abc.flympg.net:5432/fly-db?sslmode=require'
+        const url = 'postgres://fly-user@direct.abc.flympg.net:5432/fly-db?sslmode=require'
 
         const config = poolConfig({ DATABASE_URL: url, POSTGRESQL_HOST: 'localhost', POSTGRESQL_PORT: '5432' })
 

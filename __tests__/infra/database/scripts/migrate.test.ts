@@ -49,7 +49,7 @@ describe('node infra/database/scripts/migrate.ts', () => {
     }, 60_000)
 
     it('should exit with an error when the database cannot be reached', async () => {
-        const { code, output } = await runMigrate('postgres://nobody:nothing@127.0.0.1:1/none')
+        const { code, output } = await runMigrate('postgres://127.0.0.1:1/none')
 
         expect(code).toBe(1)
         expect(output).toContain('migrations failed')
