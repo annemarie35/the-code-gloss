@@ -25,7 +25,7 @@ Un parcours utilisateur complet, sur une base vide :
 4. Ajouter la même URL : le message « Flux déjà ajouté : … » s'affiche, sans doublon.
 5. Supprimer l'abonnement (bouton « Supprimer <url> ») : la puce et les articles disparaissent, et ils ne reviennent pas après un rechargement.
 
-Un deuxième cas, court : un flux inaccessible affiche « Impossible de charger : <url> ».
+Un deuxième cas, court : un flux inaccessible affiche « Flux injoignable : <url> » (le message de la page pour le code `unavailable`).
 
 ## Contraintes trouvées dans le code
 
@@ -78,8 +78,8 @@ Un deuxième cas, court : un flux inaccessible affiche « Impossible de charger 
 - [x] 6. **`webServer`** dans `playwright.config.ts`, deux entrées :
     - le faux serveur de flux ;
     - `prepare-database` puis `next build && next start -p 3100`, avec `env: { POSTGRESQL_DATABASE: 'code_gloss_e2e', FEED_READER_ALLOWED_ADDRESSES: '127.0.0.1' }`, `reuseExistingServer: false`, et un `timeout` qui couvre le build (environ 180 s).
-- [ ] 7. **Le test** `integration-tests/feeds.spec.ts` :
-    - un `beforeEach` qui vide `feed_subscriptions` de `code_gloss_e2e` avec `pg`, par la fonction de `integration-tests/support/database.ts` si [e2e-add-glose.md](e2e-add-glose.md) l'a déjà créée ;
+- [x] 7. **Le test** `integration-tests/feeds.spec.ts` :
+    - un `beforeEach` qui vide `feed_subscriptions` de `code_gloss_e2e` avec `pg` (`clearFeedSubscriptions`, qui se connecte toujours à `code_gloss_e2e`, quelle que soit la base de la connexion reçue) ;
     - `test.describe.configure({ mode: 'serial' })`, puisque la base est partagée ;
     - le parcours principal (ajout, articles, rechargement, doublon, suppression), puis le flux inaccessible.
     - Vérifier qu'il échoue pour la bonne raison avant de le croire : par exemple, retirer l'appel à `loadFeed` après l'ajout, puis voir le test casser sur les articles.

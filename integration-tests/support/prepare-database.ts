@@ -31,7 +31,12 @@ export const prepareE2eDatabase = async (connection: Connection) => {
     )
 }
 
-const connectionFromEnvironment = (): Connection => ({
+export const clearFeedSubscriptions = (connection: Connection) =>
+    withClient({ ...connection, database: E2E_DATABASE }, (client) =>
+        client.query('TRUNCATE feed_subscriptions RESTART IDENTITY')
+    )
+
+export const connectionFromEnvironment = (): Connection => ({
     host: process.env.POSTGRESQL_HOST,
     port: Number(process.env.POSTGRESQL_PORT),
     database: process.env.POSTGRESQL_DATABASE,

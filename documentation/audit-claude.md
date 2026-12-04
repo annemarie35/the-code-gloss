@@ -129,7 +129,7 @@ Chaque fichier source a son test miroir (convention imposée par `CLAUDE.md`). L
 ### 6.4 Outillage et documentation
 
 ~~1. `CLAUDE.md` mentionne `npm run create:database` (n'existe plus, remplacé par `database:migrations` / l'ADR 001)~~ ~~et des commandes **knex** alors que knex n'est pas une dépendance.~~
-~~2. L'ADR 001 référence `infra/database/seeds/migrations.sql` alors que le fichier est dans `infra/database/scripts/`.~~ 3. `integration-tests/` ne contient que les exemples Playwright par défaut (`demo-todo-app.spec.ts`, `example.spec.ts`) : pas de vrai test e2e de l'app (planifié dans la PR #136).
+~~2. L'ADR 001 référence `infra/database/seeds/migrations.sql` alors que le fichier est dans `infra/database/scripts/`.~~ ~~3. `integration-tests/` ne contient que les exemples Playwright par défaut (`demo-todo-app.spec.ts`, `example.spec.ts`) : pas de vrai test e2e de l'app (planifié dans la PR #136).~~ Remplacés par `integration-tests/feeds.spec.ts` (issue #186).
 ~~4. Le test de `add-glose.ts` s'appelle `create-glose.test.ts` (écart avec la convention miroir).~~
 ~~5. Dépendances de dev probablement inutiles : `mysql`, `mysql2`, `oracledb`, `sqlite3`, `better-sqlite3`, `pg-query-stream` (vestiges d'un usage knex ?). `@types/pg` est en `dependencies` au lieu de `devDependencies`.~~
 ~~6. `report.html` est versionné à la racine.~~ 5. Le message d'erreur de `httpClient` (« Erreur dans récupérations des gloses ») est spécifique aux gloses alors que le client est générique ; le TODO #10 sur la gestion des codes d'erreur reste ouvert.
