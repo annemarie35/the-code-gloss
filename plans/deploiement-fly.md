@@ -1,0 +1,68 @@
+# Plan — Déploiement sur Fly.io
+
+## Contexte
+
+code-gloss ne tourne qu'en local : Postgres dans Docker (bitnami), `next dev`, variables chargées par direnv. Ce plan le met en ligne sur Fly.io, avec une base Fly Managed Postgres.
+
+## Décisions
+
+- **Base** : Fly Managed Postgres (MPG), attachée à l'app par `fly mpg attach`, qui pose le secret `DATABASE_URL`.
+- **Région** : `fra` (Francfort) pour l'app et la base. MPG n'existe pas à Paris (`cdg`). Les régions MPG les plus proches sont `fra`, `ams` et `lhr`.
+- **Offre MPG** : Developer.
+- **Machines** : une seule machine, arrêtée quand personne ne s'en sert (`auto_stop_machines = "stop"`, `auto_start_machines = true`, `min_machines_running = 0`). Le premier visiteur attend un démarrage à froid de quelques secondes. Avec une seule machine, le rate limiter en mémoire garde un seul jeu de compteurs.
+- **Rate limit** : le point 16 de [feed-subscriptions-correctifs](feed-subscriptions-correctifs.md) est corrigé **avant** le premier déploiement. Sans cela, `/api/ask` est contournable et chaque question dépense des tokens.
+
+### Offre MPG retenue
+
+- **Developer (retenue)** : 4 $ par mois, gratuite avec le crédit mensuel du plan Free (un cluster par organisation). 256 Mo, 5 Go maximum, pas de PgBouncer. Elle se met en pause après 15 minutes sans client, comme l'app : le premier visiteur attend aussi son réveil.
+- **Basic** : 38 $ par mois, 1 Go de mémoire, PgBouncer, pas de pause.
+
+## Contraintes trouvées dans le code
+
+- **Le `Dockerfile` à la racine est celui de Postgres** (ADR 001, utilisé par `docker-compose.yml`). L'image de l'app a besoin de son propre fichier, déclaré dans `fly.toml` (`[build] dockerfile`).
+- **`.dockerignore` ne contient pas `.envrc`** : sans correction, un `fly deploy` lancé depuis le dépôt envoie `.envrc` (identifiants, `ANTHROPIC_API_KEY`) dans le contexte de build. Le fichier ignore déjà `.env` et `.env.local`.
+- **La connexion lit cinq variables** (`infra/database/connectionPool.ts` : `POSTGRESQL_HOST`, `PORT`, `DATABASE`, `USERNAME`, `PASSWORD`), alors que Fly donne une seule URL, `DATABASE_URL`. La doc MPG ne dit pas si SSL est exigé : à vérifier sur le cluster créé.
+- **Les migrations passent par `docker exec postgresql psql`** (`npm run database:migrations`). L'image de l'app n'a ni `psql` ni le conteneur. Il faut un script Node qui applique `migrations.sql` (déjà rejouable), lancé par la `release_command` de Fly : elle tourne dans une machine temporaire avec la nouvelle image et les secrets, et un échec arrête le déploiement.
+- **`getIp` prend le premier `X-Forwarded-For`** (`src/lib/rate-limiter.ts`), que le client choisit. Derrière Fly, le proxy pose `Fly-Client-IP`. La doc ne dit pas explicitement que le client ne peut pas le forger : à vérifier une fois déployé (étape 10).
+- **Node 24** (`.nvmrc`) retire les types TypeScript nativement : un script `.ts` sans alias `@/` peut tourner dans l'image sans `tsx`, qui est une dépendance de dev.
+
+## Étapes (TDD : test rouge → code → vert)
+
+- [x] 1. **Décider de l'offre MPG** (Developer ou Basic).
+- [x] 2. **Adresse du client derrière un proxy** (point 16 de feed-subscriptions-correctifs) :
+    - une variable `CLIENT_IP_HEADER` (`fly-client-ip` sur Fly) : `getIp` lit ce header seulement si elle est posée, sinon `req.socket.remoteAddress` ;
+    - `X-Forwarded-For` n'est plus lu ;
+    - tests : sans la variable, un `X-Forwarded-For` ou un `Fly-Client-IP` forgé est ignoré ; avec, l'adresse vient du header choisi ; deux valeurs forgées depuis la même socket partagent le même compteur.
+- [ ] 3. **Connexion par URL** : `connectionPool.ts` utilise `DATABASE_URL` si elle est posée, sinon les `POSTGRESQL_*`. SSL selon ce que l'étape 8 trouve.
+    - Tests : la configuration du pool dans les deux cas.
+- [ ] 4. **Script de migration** `infra/database/scripts/migrate.ts` : applique `migrations.sql` avec `pg`, sur `DATABASE_URL` ou les `POSTGRESQL_*`, sort en erreur si la migration échoue.
+    - Test (`npm run test:db`) : le lancer deux fois de suite sur une base testcontainers, sans erreur.
+- [ ] 5. **Build standalone** : `output: 'standalone'` dans `next.config.ts`, en gardant la CSP et HSTS. Vérifier que `npm run start` et les e2e marchent toujours (sinon, adapter `start` à `node .next/standalone/server.js`).
+- [ ] 6. **Image de l'app** `Dockerfile.app` (multi-étapes, `node:24-slim`) :
+    - étape de build : `npm ci`, `next build` ;
+    - étape finale : `.next/standalone`, `.next/static`, `public`, `migrations.sql` et `migrate.ts`, utilisateur non root, `HOSTNAME=0.0.0.0`, `PORT=3000` ;
+    - `.envrc` (et `.env.sample`, `private-doc`, `.claude`) ajoutés à `.dockerignore` ;
+    - vérification locale : `docker build -f Dockerfile.app .` puis l'image lancée contre la base de dev.
+- [ ] 7. **`fly.toml`** :
+    - `primary_region = "fra"`, `[build] dockerfile = "Dockerfile.app"` ;
+    - `[deploy] release_command = "node infra/database/scripts/migrate.ts"` ;
+    - `[http_service]` : `internal_port = 3000`, `force_https = true`, arrêt et démarrage automatiques, `min_machines_running = 0` ;
+    - une `[[http_service.checks]]` sur `/` ;
+    - `[env]` : `NODE_ENV`, `CLIENT_IP_HEADER = "fly-client-ip"`. Jamais `FEED_READER_ALLOWED_ADDRESSES`.
+- [ ] 8. **Infrastructure Fly** (commandes lancées par toi, elles créent des ressources facturées) :
+    - `fly launch --no-deploy` (sans écraser `fly.toml` ni le Dockerfile) ;
+    - `fly mpg create --region fra --plan <offre>`, puis `fly mpg attach <cluster> -a <app>` ;
+    - `fly secrets set ANTHROPIC_API_KEY=…` ;
+    - vérifier le format de `DATABASE_URL` et l'exigence SSL, pour l'étape 3.
+- [ ] 9. **Premier déploiement** : `fly deploy`, la `release_command` crée les tables, puis les seeds si on veut des gloses dès le départ.
+- [ ] 10. **Vérifications en ligne** :
+    - les pages, l'ajout d'une glose, les flux, la question box ;
+    - les headers CSP et HSTS ;
+    - un `Fly-Client-IP` et un `X-Forwarded-For` forgés n'échappent pas à la limite de `/api/ask` (6 questions de suite → 429) ;
+    - un flux vers une adresse privée est refusé.
+- [ ] 11. **Documentation** : une section « Deployment » dans `CLAUDE.md` et le README (commandes Fly, secrets, migrations, `CLIENT_IP_HEADER`).
+- [ ] 12. **Déploiement continu** (plus tard, ligne « Add GitHub action for deployment » du journal) : une action `fly deploy` sur `main`, avec un jeton `FLY_API_TOKEN` limité à l'app.
+
+## Ordre conseillé
+
+1 → 2 → 3 → 4 → 5 → 6 → 7 dans le code, puis 8 → 3 (SSL) → 9 → 10 → 11. L'étape 12 vient après.
