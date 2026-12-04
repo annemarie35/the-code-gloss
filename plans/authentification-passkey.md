@@ -36,6 +36,9 @@ Une passkey s'enregistre depuis le navigateur. Sans précaution, la première pe
 
 ## Étapes (TDD : test rouge → code → vert)
 
+- [x] 0. **Garde provisoire** : `READ_ONLY=true` (`[env]` de `fly.toml` seulement) fait répondre 403 `{ code: 'read-only' }` aux POST et DELETE de `gloses`, `people`, `feeds` et au POST de `ask`, avant tout autre traitement (`src/infrastructure/http/read-only.ts`). Les GET restent ouverts, le local et les e2e écrivent comme avant.
+    - Vérifié avec `next dev` et `READ_ONLY=true` : les six écritures répondent 403, aucune ligne écrite en base, les GET répondent 200.
+    - À retirer de `fly.toml` (avec `read-only.ts` et ses appels) une fois `requireOwner` en place (étape 7) et la première passkey enregistrée (étape 12).
 - [ ] 1. **Table** `passkey_credentials` dans `migrations.sql`, rejouable : `id` (identifiant de la credential, texte base64url, unique), `public_key` (bytea), `counter` (bigint), `transports` (text[]), `created_at`.
     - Test (`npm run test:db`) : migrations jouées deux fois.
 - [ ] 2. **Domaine** `src/core/domain/auth/` : les erreurs en valeurs (`unauthenticated`, `invalid-setup-token`, `registration-failed`, `authentication-failed`, `unknown-credential`) et leurs fabriques.
