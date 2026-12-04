@@ -75,7 +75,7 @@ Un deuxième cas, court : un flux inaccessible affiche « Impossible de charger 
     - test d'abord, dans `__tests__/src/composition/container.test.ts` ou dans un test du lecteur : sans la variable, `127.0.0.1` est refusé ; avec, seul `127.0.0.1` est accepté, et pas `10.0.0.1` ;
     - puis la lecture de la variable dans `container.ts` ;
     - puis la ligne dans le README.
-- [ ] 6. **`webServer`** dans `playwright.config.ts`, deux entrées :
+- [x] 6. **`webServer`** dans `playwright.config.ts`, deux entrées :
     - le faux serveur de flux ;
     - `prepare-database` puis `next build && next start -p 3100`, avec `env: { POSTGRESQL_DATABASE: 'code_gloss_e2e', FEED_READER_ALLOWED_ADDRESSES: '127.0.0.1' }`, `reuseExistingServer: false`, et un `timeout` qui couvre le build (environ 180 s).
 - [ ] 7. **Le test** `integration-tests/feeds.spec.ts` :

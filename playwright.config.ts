@@ -1,4 +1,8 @@
 import { defineConfig, devices } from '@playwright/test'
+import { FEED_SERVER_PORT } from './integration-tests/support/feed-server'
+import { E2E_DATABASE } from './integration-tests/support/prepare-database'
+
+const APP_PORT = 3100
 
 export default defineConfig({
     testDir: './integration-tests',
@@ -8,13 +12,30 @@ export default defineConfig({
     workers: process.env.CI ? 1 : undefined,
     reporter: 'list',
     use: {
-        baseURL: 'http://localhost:3100',
+        baseURL: `http://localhost:${APP_PORT}`,
         trace: 'on-first-retry'
     },
     projects: [
         {
             name: 'chromium',
             use: { ...devices['Desktop Chrome'] }
+        }
+    ],
+    webServer: [
+        {
+            command: 'node --import tsx integration-tests/support/feed-server.ts',
+            url: `http://127.0.0.1:${FEED_SERVER_PORT}/craft-feed.xml`,
+            reuseExistingServer: false
+        },
+        {
+            command: `node --import tsx integration-tests/support/prepare-database.ts && npx next build && npx next start -p ${APP_PORT}`,
+            url: `http://localhost:${APP_PORT}`,
+            reuseExistingServer: false,
+            timeout: 180_000,
+            env: {
+                POSTGRESQL_DATABASE: E2E_DATABASE,
+                FEED_READER_ALLOWED_ADDRESSES: '127.0.0.1'
+            }
         }
     ]
 })
