@@ -57,6 +57,17 @@ export const isPublicAddress = (rawIp: string): boolean => {
     return false
 }
 
+export const parseAllowedAddresses = (list: string | undefined): string[] =>
+    (list ?? '')
+        .split(',')
+        .map((entry) => entry.trim())
+        .filter((entry) => isIP(entry) !== 0)
+
+export const allowingAddresses =
+    (allowed: string[]): ((ip: string) => boolean) =>
+    (ip) =>
+        isPublicAddress(ip) || allowed.includes(ip)
+
 export class BlockedAddressError extends Error {
     constructor(hostname: string, address?: string) {
         super(

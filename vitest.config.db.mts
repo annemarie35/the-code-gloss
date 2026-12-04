@@ -8,7 +8,8 @@ export default defineConfig({
         include: [
             '__tests__/infra/**/*.test.ts',
             '__tests__/src/infrastructure/postgres/**/*.test.ts',
-            '__tests__/src/mcp/**/*.process.test.ts'
+            '__tests__/src/mcp/**/*.process.test.ts',
+            '__tests__/integration-tests/support/prepare-database.test.ts'
         ],
         environment: 'node'
     }

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+    <channel>
+        <title>Craft feed</title>
+        <link>http://127.0.0.1:4100/</link>
+        <description>A stable feed for the end to end tests of code-gloss</description>
+        <item>
+            <title>Mechanical sympathy</title>
+            <link>http://127.0.0.1:4100/articles/mechanical-sympathy</link>
+            <description>Write code that works with the hardware, not against it.</description>
+            <pubDate>Mon, 23 Nov 2026 10:00:00 GMT</pubDate>
+        </item>
+        <item>
+            <title>Boy scout rule</title>
+            <link>http://127.0.0.1:4100/articles/boy-scout-rule</link>
+            <description>Leave the code cleaner than you found it.</description>
+            <pubDate>Tue, 24 Nov 2026 10:00:00 GMT</pubDate>
+        </item>
+    </channel>
+</rss>

@@ -25,7 +25,7 @@ Un parcours utilisateur complet, sur une base vide :
 4. Ajouter la même URL : le message « Flux déjà ajouté : … » s'affiche, sans doublon.
 5. Supprimer l'abonnement (bouton « Supprimer <url> ») : la puce et les articles disparaissent, et ils ne reviennent pas après un rechargement.
 
-Un deuxième cas, court : un flux inaccessible affiche « Impossible de charger : <url> ».
+Un deuxième cas, court : un flux inaccessible affiche « Flux injoignable : <url> » (le message de la page pour le code `unavailable`).
 
 ## Contraintes trouvées dans le code
 
@@ -39,22 +39,22 @@ Un deuxième cas, court : un flux inaccessible affiche « Impossible de charger 
 ## Décisions
 
 - **Serveur** : `next build` puis `next start -p 3100`, lancé par le `webServer` de Playwright. Il tourne à côté de ton serveur de dev sans le toucher et teste le build réel. `reuseExistingServer: false`.
-- **Base** : une base dédiée `code_gloss_e2e` dans le conteneur Postgres existant (`npm run start:database`). Un script `integration-tests/support/prepare-database.ts`, lancé dans la commande du `webServer` avant `next start`, la crée si besoin puis applique `migrations.sql`. Le serveur reçoit `POSTGRESQL_DATABASE=code_gloss_e2e` par l'`env` du `webServer`. Chaque test vide `feed_subscriptions` dans un `beforeEach`, avec `pg`.
+- **Base** : une base dédiée `code_gloss_e2e` dans le conteneur Postgres existant (`npm run start:database`). Un script `integration-tests/support/prepare-database.ts`, lancé dans la commande du `webServer` avant `next start`, la crée si besoin puis applique `migrations.sql`. Le serveur reçoit `POSTGRESQL_DATABASE=code_gloss_e2e` sur la seule commande `next start` : `prepare-database` doit garder la base habituelle, puisque `code_gloss_e2e` n'existe pas encore au premier lancement. Chaque test vide `feed_subscriptions` dans un `beforeEach`, avec `pg`.
 - **Faux flux** : un deuxième `webServer`, un petit serveur `node:http` (`integration-tests/support/feed-server.ts`) sur le port 4100, qui sert des fichiers RSS de `integration-tests/fixtures/`. Les données sont donc stables et ne dépendent pas d'internet.
-- **Garde anti-SSRF** : **décision à valider**, voir plus bas. Recommandation : option A.
+- **Garde anti-SSRF** : option A retenue (voir plus bas).
 - **Un seul navigateur** : Chromium pour l'instant. Firefox et WebKit triplent le temps pour une page sans code propre à un navigateur.
 - **Sélecteurs** : par rôle et par texte (`getByRole('button', { name: 'Ajouter' })`, `getByRole('button', { name: 'Supprimer …' })`, `getByRole('textbox')`), comme le reste du projet. Pas de `data-testid` à ajouter.
 - **Exemples générés** : `example.spec.ts` et `demo-todo-app.spec.ts` sont supprimés. Ils testent des sites tiers et ralentissent `test:integration`.
 - **Hors périmètre** :
     - la page des personnes ;
     - la page des gloses, qui a son propre plan ([e2e-add-glose.md](e2e-add-glose.md)) ;
-    - la CI (voir l'étape 9, à décider) ;
+    - la CI (étape 9 : écartée pour cette issue, suivie dans #187) ;
     - le rate limit ;
     - l'accessibilité et les captures visuelles.
 
-### Décision à valider : laisser le serveur lire le faux flux local
+### Décision : laisser le serveur lire le faux flux local
 
-- **Option A (recommandée)** : une variable `FEED_READER_ALLOWED_ADDRESSES` (liste d'IP exactes, par exemple `127.0.0.1`), lue dans `src/composition/container.ts`. Elle élargit `isAllowedAddress` (déjà injectable dans `httpFeedReader`) : `ip => isPublicAddress(ip) || allowed.includes(ip)`. Le test couvre ainsi toute la chaîne, garde comprise pour les autres adresses.
+- **Option A (retenue)** : une variable `FEED_READER_ALLOWED_ADDRESSES` (liste d'IP exactes, par exemple `127.0.0.1`), lue dans `src/composition/container.ts`. Elle élargit `isAllowedAddress` (déjà injectable dans `httpFeedReader`) : `ip => isPublicAddress(ip) || allowed.includes(ip)`. Le test couvre ainsi toute la chaîne, garde comprise pour les autres adresses.
     - Coût : une porte de sortie de la garde anti-SSRF dans le code de production. Les variables d'environnement sont de confiance, mais la variable ne doit jamais être posée dans `.envrc`.
     - À faire en plus : un test qui vérifie que, sans la variable, `127.0.0.1` reste refusé, et la documentation de la variable dans le README.
 - **Option B** : un vrai flux public (par exemple `https://martinfowler.com/feed.atom`). Aucun changement de code, mais le test dépend d'internet et du contenu du site : il devient instable et ne peut pas vérifier de titre précis.
@@ -62,35 +62,35 @@ Un deuxième cas, court : un flux inaccessible affiche « Impossible de charger 
 
 ## Étapes
 
-- [ ] 1. **Décider de l'option pour la garde anti-SSRF** (A, B ou C), et de la CI (étape 9).
-- [ ] 2. **Nettoyer Playwright** :
+- [x] 1. **Décider de l'option pour la garde anti-SSRF** (A, B ou C), et de la CI (étape 9) : option A, et pas de CI dans cette issue.
+- [x] 2. **Nettoyer Playwright** :
     - supprimer `example.spec.ts` et `demo-todo-app.spec.ts` ;
     - dans `playwright.config.ts`, mettre `baseURL: 'http://localhost:3100'`, ne garder que le projet `chromium`, et utiliser le reporter `list` en local et `html` à la demande.
-- [ ] 3. **Base e2e** : `integration-tests/support/prepare-database.ts` crée `code_gloss_e2e` si elle n'existe pas et applique `infra/database/scripts/migrations.sql`. Il lit les autres `POSTGRESQL_*` de l'environnement (direnv).
+- [x] 3. **Base e2e** : `integration-tests/support/prepare-database.ts` crée `code_gloss_e2e` si elle n'existe pas et applique `infra/database/scripts/migrations.sql`. Il lit les autres `POSTGRESQL_*` de l'environnement (direnv).
     - Test : le lancer deux fois de suite, sans erreur.
-- [ ] 4. **Faux serveur de flux** :
+- [x] 4. **Faux serveur de flux** :
     - `integration-tests/support/feed-server.ts` (`node:http`, port 4100) sert `integration-tests/fixtures/craft-feed.xml` (un RSS 2.0 avec deux articles aux titres connus) et renvoie 500 sur `/broken.xml` ;
     - `Content-Type: application/rss+xml` : le lecteur refuse un type qui ne contient ni `xml`, ni `rss`, ni `atom`.
-- [ ] 5. **Garde anti-SSRF, selon la décision**. Pour l'option A :
+- [x] 5. **Garde anti-SSRF, selon la décision**. Pour l'option A :
     - test d'abord, dans `__tests__/src/composition/container.test.ts` ou dans un test du lecteur : sans la variable, `127.0.0.1` est refusé ; avec, seul `127.0.0.1` est accepté, et pas `10.0.0.1` ;
     - puis la lecture de la variable dans `container.ts` ;
     - puis la ligne dans le README.
-- [ ] 6. **`webServer`** dans `playwright.config.ts`, deux entrées :
+- [x] 6. **`webServer`** dans `playwright.config.ts`, deux entrées :
     - le faux serveur de flux ;
     - `prepare-database` puis `next build && next start -p 3100`, avec `env: { POSTGRESQL_DATABASE: 'code_gloss_e2e', FEED_READER_ALLOWED_ADDRESSES: '127.0.0.1' }`, `reuseExistingServer: false`, et un `timeout` qui couvre le build (environ 180 s).
-- [ ] 7. **Le test** `integration-tests/feeds.spec.ts` :
-    - un `beforeEach` qui vide `feed_subscriptions` de `code_gloss_e2e` avec `pg`, par la fonction de `integration-tests/support/database.ts` si [e2e-add-glose.md](e2e-add-glose.md) l'a déjà créée ;
+- [x] 7. **Le test** `integration-tests/feeds.spec.ts` :
+    - un `beforeEach` qui vide `feed_subscriptions` de `code_gloss_e2e` avec `pg` (`clearFeedSubscriptions`, qui se connecte toujours à `code_gloss_e2e`, quelle que soit la base de la connexion reçue) ;
     - `test.describe.configure({ mode: 'serial' })`, puisque la base est partagée ;
     - le parcours principal (ajout, articles, rechargement, doublon, suppression), puis le flux inaccessible.
     - Vérifier qu'il échoue pour la bonne raison avant de le croire : par exemple, retirer l'appel à `loadFeed` après l'ajout, puis voir le test casser sur les articles.
-- [ ] 8. **Script et documentation** :
+- [x] 8. **Script et documentation** :
     - `test:integration` lance `playwright test` ;
-    - ajouter un `test:e2e` si le nom est plus clair ;
+    - pas d’alias `test:e2e` : un seul nom évite deux scripts qui font la même chose ;
     - documenter dans le README et `CLAUDE.md` les prérequis (conteneur Postgres démarré, direnv) et le fait que le test tourne à côté du serveur de dev, sur sa propre base.
-- [ ] 9. **CI** (à décider) : un job dans `validate-pull-requests.yml` avec un service `postgres`, `npx playwright install --with-deps chromium`, puis `npm run test:integration`. Il faudrait alors y passer aussi `npm run test:db`, qui ne tourne pas en CI aujourd'hui.
+- [ ] 9. **CI** (écartée de cette issue, suivie dans #187) : un job dans `validate-pull-requests.yml` avec un service `postgres`, `npx playwright install --with-deps chromium`, puis `npm run test:integration`. Il faudrait alors y passer aussi `npm run test:db`, qui ne tourne pas en CI aujourd'hui.
 
 ## Risques
 
-- **Durée** : `next build` ajoute environ une minute à chaque lancement. Acceptable pour un test e2e. On pourra sauter le build quand il est à jour si ça gêne.
-- **Base de dev** : `code_gloss_e2e` est dans le même conteneur que la base de dev. Le `beforeEach` ne doit vider que `code_gloss_e2e` : le nom de la base est vérifié dans le code de nettoyage, qui refuse de tourner sur une autre.
+- **Durée** : `next build` ajoute environ une minute à chaque lancement. Acceptable pour un test e2e. On pourra sauter le build quand il est à jour si ça gêne. Mesuré : un lancement complet, build compris, prend moins de 10 secondes en local.
+- **Base de dev** : `code_gloss_e2e` est dans le même conteneur que la base de dev. Le `beforeEach` ne doit vider que `code_gloss_e2e` : `clearFeedSubscriptions` se connecte toujours à `code_gloss_e2e`, quelle que soit la base de la connexion reçue.
 - **Ports** : 3100 et 4100 doivent être libres. Playwright échoue clairement si ce n'est pas le cas.

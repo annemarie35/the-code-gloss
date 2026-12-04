@@ -6,6 +6,7 @@ import { listFeedSubscriptions } from '@/src/core/usecases/feeds/list-feed-subsc
 import { unsubscribeFromFeed } from '@/src/core/usecases/feeds/unsubscribe-from-feed'
 import { readFeed } from '@/src/core/usecases/feeds/read-feed'
 import { httpFeedReader } from '@/src/infrastructure/rss/http-feed-reader'
+import { allowingAddresses, parseAllowedAddresses } from '@/src/infrastructure/rss/address-guard'
 import { feedsController } from '@/src/adapters/api/feeds-controller'
 import { pgGloseRepository } from '@/src/infrastructure/postgres/pg-glose-repository'
 import { searchGloses } from '@/src/core/usecases/gloses/search-gloses'
@@ -15,7 +16,15 @@ import { glosesController } from '@/src/adapters/api/gloses-controller'
 import type { McpDeps } from '@/src/adapters/mcp/create-mcp-server'
 
 const feedSubscriptionRepository = pgFeedSubscriptionRepository(query)
-const feedReader = httpFeedReader()
+const allowedFeedAddresses = parseAllowedAddresses(process.env.FEED_READER_ALLOWED_ADDRESSES)
+if (allowedFeedAddresses.length > 0) {
+    console.warn(
+        `[code-gloss] SSRF allowlist active for the feeds routes: ${allowedFeedAddresses.join(', ')}. ` +
+            'The MCP server keeps the public address rule'
+    )
+}
+const routesFeedReader = httpFeedReader({ isAllowedAddress: allowingAddresses(allowedFeedAddresses) })
+const mcpFeedReader = httpFeedReader()
 const gloseRepository = pgGloseRepository(query)
 
 export const container = {
@@ -23,7 +32,7 @@ export const container = {
         subscribeToFeed: subscribeToFeed({ feedSubscriptionRepository, clock: systemClock }),
         listFeedSubscriptions: listFeedSubscriptions({ feedSubscriptionRepository }),
         unsubscribeFromFeed: unsubscribeFromFeed({ feedSubscriptionRepository }),
-        readFeed: readFeed({ feedSubscriptionRepository, feedReader })
+        readFeed: readFeed({ feedSubscriptionRepository, feedReader: routesFeedReader })
     }),
     glosesController: glosesController({
         addGlose: addGlose({ gloseRepository, clock: systemClock })
@@ -33,5 +42,5 @@ export const container = {
 export const createMcpDeps = (): McpDeps => ({
     searchGloses: searchGloses({ gloseRepository }),
     listFeedSubscriptions: listFeedSubscriptions({ feedSubscriptionRepository }),
-    readFeed: readFeed({ feedSubscriptionRepository, feedReader })
+    readFeed: readFeed({ feedSubscriptionRepository, feedReader: mcpFeedReader })
 })

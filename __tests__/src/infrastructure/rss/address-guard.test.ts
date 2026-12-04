@@ -1,7 +1,13 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import type { LookupAddress, LookupOptions } from 'dns'
-import { BlockedAddressError, guardedLookup, isPublicAddress } from '@/src/infrastructure/rss/address-guard'
+import {
+    allowingAddresses,
+    BlockedAddressError,
+    guardedLookup,
+    isPublicAddress,
+    parseAllowedAddresses
+} from '@/src/infrastructure/rss/address-guard'
 
 describe('isPublicAddress', () => {
     it.each([
@@ -130,5 +136,39 @@ describe('guardedLookup', () => {
         )
 
         expect(await resolve(lookup, 'localhost')).toEqual({ address: '127.0.0.1', family: 4 })
+    })
+})
+
+describe('parseAllowedAddresses', () => {
+    it('should give no address when the list is missing or empty', () => {
+        expect(parseAllowedAddresses(undefined)).toEqual([])
+        expect(parseAllowedAddresses('')).toEqual([])
+    })
+
+    it('should read a comma separated list, spaces ignored', () => {
+        expect(parseAllowedAddresses(' 127.0.0.1 , ::1 ')).toEqual(['127.0.0.1', '::1'])
+    })
+
+    it('should ignore an entry that is not an exact address, such as a range or a host name', () => {
+        expect(parseAllowedAddresses('10.0.0.0/8,localhost,,127.0.0.1')).toEqual(['127.0.0.1'])
+    })
+})
+
+describe('allowingAddresses', () => {
+    it('should keep the public address rule when no address is listed', () => {
+        const isAllowed = allowingAddresses([])
+
+        expect(isAllowed('127.0.0.1')).toBe(false)
+        expect(isAllowed('10.0.0.1')).toBe(false)
+        expect(isAllowed('93.184.216.34')).toBe(true)
+    })
+
+    it('should allow only the exact listed addresses on top of the public ones', () => {
+        const isAllowed = allowingAddresses(['127.0.0.1'])
+
+        expect(isAllowed('127.0.0.1')).toBe(true)
+        expect(isAllowed('127.0.0.2')).toBe(false)
+        expect(isAllowed('10.0.0.1')).toBe(false)
+        expect(isAllowed('93.184.216.34')).toBe(true)
     })
 })
