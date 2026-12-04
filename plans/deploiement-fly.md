@@ -52,9 +52,9 @@ code-gloss ne tourne qu'en local : Postgres dans Docker (bitnami), `next dev`, v
     - vérification locale : `docker build -f Dockerfile.app .` puis l'image lancée contre la base de dev.
     - Fait. `node:24.21.0-slim` (la version de `.nvmrc`), utilisateur `node`, `CMD ["node", "server.js"]`. Le projet n'a pas de dossier `public`. L'image finale copie aussi `infra/database/connectionPool.ts`, importé par `migrate.ts`.
     - Vérifié avec Docker contre la base de dev (réseau `code-gloss_default`, `DATABASE_URL` seule) : `node infra/database/scripts/migrate.ts` applique les migrations, et `server.js` sert les pages, les API, les fichiers statiques, la CSP et HSTS. Aucun `.env*` ni `.envrc` dans l'image.
-    - `.dockerignore` laissé tel quel : il exclut déjà les secrets (`.env`, `.env.local`, `.envrc`), le reste ne fait que grossir le contexte de build.
+    - `.dockerignore` complété : `.env*` (au lieu de `.env` et `.env.local` seuls), `.git/`, les tests, les configs d'outils, la documentation, les plans, les Dockerfiles et `fly.toml`. Le contexte de build tombe à environ 1 Mo.
     - Image de 442 Mo : à réduire plus tard si le déploiement est lent (`sharp` et `@img` viennent de Next).
-- [ ] 7. **`fly.toml`**, à partir du fichier de Fly Launch :
+- [x] 7. **`fly.toml`**, à partir du fichier de Fly Launch :
     - `primary_region = "fra"` (au lieu de `iad`), `[build] dockerfile = "Dockerfile.app"` ;
     - supprimer `dbsetup.js` ;
     - `[deploy] release_command = "node infra/database/scripts/migrate.ts"` ;
@@ -62,6 +62,9 @@ code-gloss ne tourne qu'en local : Postgres dans Docker (bitnami), `next dev`, v
     - mémoire : garder 256 Mo si l'app tient dedans une fois le build sorti de la machine, sinon 512 Mo ;
     - une `[[http_service.checks]]` sur `/` ;
     - `[env]` : `NODE_ENV`, `CLIENT_IP_HEADER = "fly-client-ip"`. Jamais `FEED_READER_ALLOWED_ADDRESSES`.
+    - Fait. `NODE_ENV`, `HOSTNAME` et `PORT` viennent déjà de l'image : `[env]` ne pose que `CLIENT_IP_HEADER`. La vérification de santé vise `/`, une page statique : elle ne touche ni la base ni le compteur du rate limiter.
+    - Mémoire gardée à 256 Mo : à surveiller au premier déploiement (`fly logs`, redémarrages pour manque de mémoire), sinon passer à 512 Mo.
+    - Non validé par `fly config validate` (flyctl absent de l'environnement de l'agent) : à lancer avant l'étape 9.
 - [ ] 8. **Infrastructure Fly** (commandes lancées par toi, elles créent des ressources facturées) :
     - l'app `the-code-gloss` existe déjà (Fly Launch) : vérifier avec `fly status` qu'aucune machine ni base n'a été créée en `iad` ;
     - `fly mpg create --region fra --plan <offre>`, puis `fly mpg attach <cluster> -a <app>` ;
