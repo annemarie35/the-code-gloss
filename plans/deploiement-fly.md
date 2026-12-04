@@ -41,7 +41,10 @@ code-gloss ne tourne qu'en local : Postgres dans Docker (bitnami), `next dev`, v
 - [x] 4. **Script de migration** `infra/database/scripts/migrate.ts` : applique `migrations.sql` avec `pg`, sur `DATABASE_URL` ou les `POSTGRESQL_*`, sort en erreur si la migration échoue.
     - Test (`npm run test:db`) : le lancer deux fois de suite sur une base testcontainers, sans erreur.
     - Fait. Il réutilise `pgConnectionPool` (import relatif en `.ts`, sans alias `@/`) et tourne avec `node` seul, sans `tsx` : le test le lance ainsi, et vérifie aussi qu'une base injoignable le fait sortir en erreur.
-- [ ] 5. **Build standalone** : `output: 'standalone'` dans `next.config.ts`, en gardant la CSP et HSTS. Vérifier que `npm run start` et les e2e marchent toujours (sinon, adapter `start` à `node .next/standalone/server.js`).
+- [x] 5. **Build standalone** : `output: 'standalone'` dans `next.config.ts`, en gardant la CSP et HSTS. Vérifier que `npm run start` et les e2e marchent toujours (sinon, adapter `start` à `node .next/standalone/server.js`).
+    - Fait. `node .next/standalone/server.js` sert les pages, les API, `.next/static` (une fois copié) et garde la CSP et HSTS. Le dossier embarque `pg` et les SDK Anthropic et MCP.
+    - `next start` marche encore, avec un avertissement (« does not work with output: standalone ») : `npm run start` et les e2e restent tels quels.
+    - Le build copie le `.env` local dans `.next/standalone` : l'image ne doit jamais copier un `.next` construit en local, seulement celui de son étape de build (`.env` est déjà dans `.dockerignore`).
 - [ ] 6. **Image de l'app** `Dockerfile.app` (multi-étapes, `node:24-slim`) :
     - étape de build : `npm ci`, `next build` ;
     - étape finale : `.next/standalone`, `.next/static`, `public`, `migrations.sql` et `migrate.ts`, utilisateur non root, `HOSTNAME=0.0.0.0`, `PORT=3000` ;
