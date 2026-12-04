@@ -11,6 +11,7 @@ import { Feed } from '@/src/core/domain/models/Feed'
 import { Result } from '@/src/core/shared/result'
 import { toFeedSubscriptionDto } from '@/src/adapters/presenters/feed-subscription-presenter'
 import { feedErrorStatus } from '@/src/adapters/api/feed-error-status'
+import { orInternalError } from '@/src/adapters/api/or-internal-error'
 
 type Deps = {
     subscribeToFeed: (url: string) => Promise<Result<PersistedFeedSubscription, FeedInvalidUrl | FeedAlreadySubscribed>>
@@ -23,7 +24,7 @@ const LOG_PREFIX = '[code-gloss feeds-controller]'
 
 export const feedsController = ({ subscribeToFeed, listFeedSubscriptions, unsubscribeFromFeed, readFeed }: Deps) => ({
     list: (_req: NextApiRequest, res: NextApiResponse) =>
-        orInternalError(res, async () => {
+        orInternalError(res, LOG_PREFIX, async () => {
             const subscriptions = await listFeedSubscriptions()
             return res
                 .status(200)
@@ -33,7 +34,7 @@ export const feedsController = ({ subscribeToFeed, listFeedSubscriptions, unsubs
     subscribe: (req: NextApiRequest, res: NextApiResponse) => {
         const url = parseSubscribeInput(req.body)
         if (url === null) return invalidRequest(res, 'Le champ url est obligatoire')
-        return orInternalError(res, async () => {
+        return orInternalError(res, LOG_PREFIX, async () => {
             const result = await subscribeToFeed(url)
             if (!result.ok) return feedError(res, result.error)
             return res
@@ -45,7 +46,7 @@ export const feedsController = ({ subscribeToFeed, listFeedSubscriptions, unsubs
     unsubscribe: (req: NextApiRequest, res: NextApiResponse) => {
         const id = parseId(req.query.id)
         if (id === null) return invalidRequest(res, 'Identifiant de flux invalide')
-        return orInternalError(res, async () => {
+        return orInternalError(res, LOG_PREFIX, async () => {
             await unsubscribeFromFeed(id)
             return res.status(200).json({ message: 'Flux supprimé avec succès' })
         })
@@ -54,7 +55,7 @@ export const feedsController = ({ subscribeToFeed, listFeedSubscriptions, unsubs
     items: (req: NextApiRequest, res: NextApiResponse) => {
         const id = parseId(req.query.id)
         if (id === null) return invalidRequest(res, 'Identifiant de flux invalide')
-        return orInternalError(res, async () => {
+        return orInternalError(res, LOG_PREFIX, async () => {
             const result = await readFeed(id)
             if (!result.ok) return feedError(res, result.error)
             return res.status(200).json(result.value)
@@ -67,15 +68,6 @@ const invalidRequest = (res: NextApiResponse, error: string) => res.status(400).
 const feedError = (res: NextApiResponse, error: FeedError) => {
     if (error.kind === 'unavailable') console.warn(`${LOG_PREFIX} ${error.message} (${error.reason})`)
     return res.status(feedErrorStatus[error.kind]).json({ error: error.message, code: error.kind })
-}
-
-const orInternalError = async (res: NextApiResponse, run: () => Promise<void>) => {
-    try {
-        return await run()
-    } catch (error) {
-        console.error(LOG_PREFIX, error)
-        return res.status(500).json({ error: 'Erreur interne' })
-    }
 }
 
 const parseSubscribeInput = (body: unknown): string | null => {

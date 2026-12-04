@@ -2,12 +2,22 @@ import type { QueryResultRow } from 'pg'
 import { GloseComplete, isTheme } from '@/src/core/domain/models/Glose'
 import { GloseRepository } from '@/src/core/ports/glose-repository'
 import type { PgPoolQuery } from '@/infra/database/connectionPool'
-import { SELECT_ALL_GLOSES_BY_ID } from '@/infra/database/sql_queries'
+import INSERT_GLOSE, { SELECT_ALL_GLOSES_BY_ID } from '@/infra/database/sql_queries'
 
 export const pgGloseRepository = (query: PgPoolQuery, schema = 'public'): GloseRepository => ({
     async findAll() {
         const { rows } = await query(SELECT_ALL_GLOSES_BY_ID(schema), [])
         return rows.map(toGlose)
+    },
+    async save(glose) {
+        const { rows } = await query(INSERT_GLOSE(schema), [
+            glose.description,
+            glose.title,
+            glose.tags,
+            glose.createdAt.toISOString(),
+            glose.themes
+        ])
+        return toGlose(rows[0])
     }
 })
 

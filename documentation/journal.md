@@ -27,6 +27,25 @@
 - clean/reset mocks in tests with before each
 - do not import types from db ?
 
+## 03/12/2026
+
+- Règle de dépendance du cœur (PR #183) : ESLint refuse que `src/core` importe une couche extérieure, un framework ou un SDK
+    - Suite d'une code review : un `import()` dont la source est un template literal ou une variable n'était pas vérifié, et un chemin relatif qui commence par `./` passait à travers la regex
+    - Les conventions d'architecture passent de `CLAUDE.md` à `ARCHITECTURE.md`
+- Ajout d'une glose en architecture hexagonale (issue #173, branche `refactor/add-glose-hexagonal`, [plan](../plans/done/add-glose-refactoring.md)) : quatrième morceau en [architecture cible](architecture-cible.md)
+    - Entité `createGlose` (`domain/glose/NewGlose.ts`), erreur `invalid-glose`, `save` sur le port `GloseRepository`, use case `addGlose`, controller, client `gloses-api.ts`, action du formulaire à côté du composant
+    - Ce qui change pour l'utilisateur : un champ vide ou trop long (100, 500, 200, les tailles des colonnes) donne une 400 avec un message affiché par le formulaire, au lieu d'une 500 ou d'une ligne vide
+    - Les longueurs sont comptées comme PostgreSQL, en caractères : un emoji compte une fois
+    - Limite de débit sur le `POST`, 10 par minute sur un compteur à part (`${ip}:glose-write`), avec le code `too-many-gloses` : une réponse partielle à #168
+    - `orInternalError` sort des controllers dans son propre fichier, au lieu d'une troisième copie
+    - `AddGlose`, `insertGlose`, `addGlossTerm` et `areValidThemes` sont supprimés. La lecture des gloses reste dans le flux en couches
+    - Ajouter `save` au port casse le type-check du fake et de l'adaptateur Postgres tant qu'ils ne l'implémentent pas, et le pre-commit lance `tsc` : les trois changent dans le même commit, l'adaptateur avant le use case
+    - :clown_face: `themes: [undefined]` était accepté : `find` renvoie `undefined` aussi quand l'élément trouvé est `undefined`. `findIndex` ne confond pas les deux
+    - :clown_face: Un caractère NUL passait la validation et faisait échouer l'`INSERT` : PostgreSQL ne sait pas le stocker
+    - :clown_face: En phase rouge, un `mockReturnValueOnce(false)` sur `rateLimit` faisait échouer le test du `GET` : l'ancienne route n'appelait pas `rateLimit` sur le `POST`, la valeur restait en attente pour le test suivant
+    - Mermaid ne dessine un hexagone que pour un nœud, pas pour un groupe : dans le schéma du plan, le cœur est un seul nœud qui liste ses fichiers
+    - Reste : `documentation/architecture.md` montre encore l'ancien flux (et `feeds-actions.ts`, `get-feeds.ts`, supprimés avec la migration des flux)
+
 ## 02/12/2026
 
 - Boîte de question sur la page des gloses (issue #160, PR #163, [plan](../plans/done/question-gloses.md)) : un visiteur pose une question, Claude répond à partir des gloses seulement, en citant celles qu'il utilise

@@ -6,6 +6,7 @@ import { resolve } from 'path'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { pgGloseRepository } from '@/src/infrastructure/postgres/pg-glose-repository'
 import { GloseRepository } from '@/src/core/ports/glose-repository'
+import { NewGlose } from '@/src/core/domain/glose/NewGlose'
 
 const { Pool } = pkg
 
@@ -110,5 +111,40 @@ describe('pgGloseRepository', () => {
 
     it('should return an empty list when there is no glose', async () => {
         expect(await repository.findAll()).toEqual([])
+    })
+
+    describe('save', () => {
+        const newGlose: NewGlose = {
+            title: 'TDD',
+            description: 'Write a failing test first.',
+            tags: 'tests',
+            themes: ['CRAFT', 'TEST'],
+            createdAt: new Date('2026-12-03T10:00:00.000Z')
+        }
+
+        it('should save a glose and return it with its id', async () => {
+            expect(await repository.save(newGlose)).toEqual({
+                id: 1,
+                title: 'TDD',
+                description: 'Write a failing test first.',
+                tags: 'tests',
+                created_at: '2026-12-03T10:00:00.000Z',
+                themes: ['CRAFT', 'TEST']
+            })
+        })
+
+        it('should return the glose that findAll reads back', async () => {
+            const saved = await repository.save(newGlose)
+
+            expect(await repository.findAll()).toEqual([saved])
+        })
+
+        it('should give each saved glose its own id', async () => {
+            const first = await repository.save(newGlose)
+            const second = await repository.save({ ...newGlose, title: 'BDD', themes: [] })
+
+            expect([first.id, second.id]).toEqual([1, 2])
+            expect(second.themes).toEqual([])
+        })
     })
 })

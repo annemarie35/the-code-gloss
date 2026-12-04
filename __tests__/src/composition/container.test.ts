@@ -16,6 +16,10 @@ describe('container', () => {
             items: expect.any(Function)
         })
     })
+
+    it('should expose a gloses controller wired with its use case', () => {
+        expect(container.glosesController).toEqual({ add: expect.any(Function) })
+    })
 })
 
 describe('createMcpDeps', () => {

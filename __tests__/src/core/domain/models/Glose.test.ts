@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-import { THEMES, areValidThemes, isTheme, themeLabel } from '@/src/core/domain/models/Glose'
+import { THEMES, isTheme, themeLabel } from '@/src/core/domain/models/Glose'
 
 describe('themeLabel', () => {
     it('should display a single-word theme as is', () => {
@@ -27,25 +27,6 @@ describe('isTheme', () => {
 
     it.each([['test'], ['FOO'], [42], [null]])('should reject %s', (value) => {
         expect(isTheme(value)).toBe(false)
-    })
-})
-
-describe('areValidThemes', () => {
-    it('should accept missing themes', () => {
-        expect(areValidThemes(undefined)).toBe(true)
-    })
-
-    it('should accept an empty list or a list of known themes', () => {
-        expect(areValidThemes([])).toBe(true)
-        expect(areValidThemes(['TEST', 'CRAFT'])).toBe(true)
-    })
-
-    it('should reject a list containing an unknown theme', () => {
-        expect(areValidThemes(['CRAFT', 'FOO'])).toBe(false)
-    })
-
-    it('should reject a value that is not a list', () => {
-        expect(areValidThemes('CRAFT')).toBe(false)
     })
 })
 

@@ -21,7 +21,10 @@ describe('ESLint config', () => {
             'src/core/usecases/feeds/read-feed.ts',
             'src/core/domain/feed/FeedSubscription.ts',
             'src/core/usecases/gloses/ask-gloses.ts',
-            'src/core/domain/question/question-errors.ts'
+            'src/core/domain/question/question-errors.ts',
+            'src/core/domain/glose/NewGlose.ts',
+            'src/core/domain/glose/glose-errors.ts',
+            'src/core/usecases/gloses/add-glose.ts'
         ])('should refuse a throw in %s and point to ADR 003', async (filePath) => {
             const messages = await restrictedSyntaxMessages(throwingCode, filePath)
 
