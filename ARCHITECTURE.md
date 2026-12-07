@@ -4,7 +4,7 @@ Before creating any new file, read an existing similar file to understand the pa
 
 ### Hexagonal architecture (ports and adapters) — for new code
 
-New features follow `documentation/architecture-cible.md`. Feed subscriptions are the first slice built this way, then the MCP server, the question box (`/api/ask`), adding a glose (`POST /api/gloses`, `plans/done/add-glose-refactoring.md`) and reading the gloses (`GET /api/gloses`, `GET /api/rss`): use the feeds slice as the reference. The layered flow further down describes the code not migrated yet (people); don't migrate it as a side effect of unrelated work.
+New features follow `documentation/architecture-cible.md`. Feed subscriptions are the first slice built this way, then the MCP server, the question box (`/api/ask`), adding a glose (`POST /api/gloses`, `plans/done/add-glose-refactoring.md`) and reading the gloses (`GET /api/gloses`, `GET /api/rss`, `plans/done/get-gloses-refactoring.md`): use the feeds slice as the reference. The layered flow further down describes the code not migrated yet (people); don't migrate it as a side effect of unrelated work.
 
 ```
 pages/api/feeds.ts ─▶ adapters/api/ ─┐                      ┌─▶ ports/feed-subscription-repository ◀─ infrastructure/postgres/…

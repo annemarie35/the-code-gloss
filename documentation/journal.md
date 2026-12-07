@@ -30,7 +30,7 @@
 ## 07/12/2026
 
 - Collection Postman des routes de l'API ([fichier](api/code-gloss.postman_collection.json)) : les écritures y envoient l'en-tête `Origin` attendu, et chaque requête décrit ses statuts, ses codes d'erreur et ses limites
-- Lecture des gloses en architecture hexagonale (issue #194, branche `refactor/get-gloses-hexagonal`, [plan](../plans/get-gloses-refactoring.md)) : `GET /api/gloses`, `GET /api/rss`, l'accueil et la page `/rss`. Il ne reste que les personnes dans le flux en couches
+- Lecture des gloses en architecture hexagonale (issue #194, branche `refactor/get-gloses-hexagonal`, [plan](../plans/done/get-gloses-refactoring.md)) : `GET /api/gloses`, `GET /api/rss`, l'accueil et la page `/rss`. Il ne reste que les personnes dans le flux en couches
     - Les tests Playwright d'abord, sur l'ancien code : six parcours de lecture, qui n'ont pas changé d'une ligne pendant le refactoring. Avant de leur faire confiance, sept pannes volontaires, chacune attrapée par le bon test
     - Use case `listGloses`, actions `list` et `rss` du controller, presenter du flux RSS. Le flux servi est identique à l'octet près à celui d'avant
     - Une seule lecture de la table, triée par id, pour le site et le MCP : l'ancienne n'avait pas d'`ORDER BY`
