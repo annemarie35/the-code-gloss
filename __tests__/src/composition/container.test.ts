@@ -17,8 +17,12 @@ describe('container', () => {
         })
     })
 
-    it('should expose a gloses controller wired with its use case', () => {
-        expect(container.glosesController).toEqual({ add: expect.any(Function) })
+    it('should expose a gloses controller wired with its use cases', () => {
+        expect(container.glosesController).toEqual({
+            list: expect.any(Function),
+            rss: expect.any(Function),
+            add: expect.any(Function)
+        })
     })
 })
 

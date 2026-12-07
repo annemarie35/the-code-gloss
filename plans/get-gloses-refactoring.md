@@ -79,7 +79,7 @@ pages/index.tsx, pages/rss.tsx ─▶ client/api/gloses-api.ts (listGloses, http
 
 ### Entrée HTTP et navigateur
 
-- [ ] 6. **Contrôleur, presenter RSS et container**, sans changer les routes
+- [x] 6. **Contrôleur, presenter RSS et container**, sans changer les routes
     - `glosesController.list` : 200 `{ message, gloses }` en DTO, exception → 500 journalisée par `orInternalError`.
     - `src/adapters/presenters/gloses-rss-presenter.ts` : gloses → XML, le même qu'aujourd'hui, sans `<pubDate>` si la date est absente (décision 6).
     - `glosesController.rss` : en-tête `Content-Type` et XML, même 500.

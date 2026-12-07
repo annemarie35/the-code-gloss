@@ -4,16 +4,31 @@ import { GloseError } from '@/src/core/domain/glose/glose-errors'
 import { GloseComplete } from '@/src/core/domain/models/Glose'
 import { Result } from '@/src/core/shared/result'
 import { toGloseDto } from '@/src/adapters/presenters/glose-presenter'
+import { toGlosesRss } from '@/src/adapters/presenters/gloses-rss-presenter'
 import { gloseErrorStatus } from '@/src/adapters/api/glose-error-status'
 import { orInternalError } from '@/src/adapters/api/or-internal-error'
 
 type Deps = {
     addGlose: (input: GloseInput) => Promise<Result<GloseComplete, GloseError>>
+    listGloses: () => Promise<GloseComplete[]>
 }
 
 const LOG_PREFIX = '[code-gloss gloses-controller]'
 
-export const glosesController = ({ addGlose }: Deps) => ({
+export const glosesController = ({ addGlose, listGloses }: Deps) => ({
+    list: (_req: NextApiRequest, res: NextApiResponse) =>
+        orInternalError(res, LOG_PREFIX, async () => {
+            const gloses = await listGloses()
+            return res.status(200).json({ message: 'Voici vos gloses', gloses: gloses.map(toGloseDto) })
+        }),
+
+    rss: (_req: NextApiRequest, res: NextApiResponse) =>
+        orInternalError(res, LOG_PREFIX, async () => {
+            const feed = toGlosesRss(await listGloses())
+            res.setHeader('Content-Type', 'application/rss+xml; charset=utf-8')
+            return res.status(200).send(feed)
+        }),
+
     add: (req: NextApiRequest, res: NextApiResponse) => {
         const input = parseGloseInput(req.body)
         if (input === null) {

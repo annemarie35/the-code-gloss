@@ -3,9 +3,10 @@ import { GloseComplete } from '@/src/core/domain/models/Glose'
 
 export function createMockApiResponse() {
     const json = vi.fn()
+    const send = vi.fn()
     const setHeader = vi.fn()
-    const res = { status: vi.fn().mockReturnValue({ json }), setHeader }
-    return { res, json, setHeader }
+    const res = { status: vi.fn().mockReturnValue({ json, send }), setHeader }
+    return { res, json, send, setHeader }
 }
 
 export function createMockFetchResponse(options: Partial<Template> = {}) {

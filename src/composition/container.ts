@@ -11,6 +11,7 @@ import { feedsController } from '@/src/adapters/api/feeds-controller'
 import { pgGloseRepository } from '@/src/infrastructure/postgres/pg-glose-repository'
 import { searchGloses } from '@/src/core/usecases/gloses/search-gloses'
 import { addGlose } from '@/src/core/usecases/gloses/add-glose'
+import { listGloses } from '@/src/core/usecases/gloses/list-gloses'
 import { glosesController } from '@/src/adapters/api/gloses-controller'
 // Type only: the Next routes import this module and must not load the MCP SDK
 import type { McpDeps } from '@/src/adapters/mcp/create-mcp-server'
@@ -35,7 +36,8 @@ export const container = {
         readFeed: readFeed({ feedSubscriptionRepository, feedReader: routesFeedReader })
     }),
     glosesController: glosesController({
-        addGlose: addGlose({ gloseRepository, clock: systemClock })
+        addGlose: addGlose({ gloseRepository, clock: systemClock }),
+        listGloses: listGloses({ gloseRepository })
     })
 }
 

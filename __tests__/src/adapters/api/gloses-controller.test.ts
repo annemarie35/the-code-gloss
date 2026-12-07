@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { glosesController } from '@/src/adapters/api/gloses-controller'
+import { toGlosesRss } from '@/src/adapters/presenters/gloses-rss-presenter'
 import { invalidGlose } from '@/src/core/domain/glose/glose-errors'
 import { err, ok } from '@/src/core/shared/result'
 import { aGlose } from '@/__tests__/fakes/in-memory-glose-repository'
@@ -8,9 +9,12 @@ import { createMockApiResponse } from '@/__tests__/test-helpers.ts'
 const GLOSE = aGlose({ id: 5, title: 'TDD', themes: ['CRAFT'] })
 const INPUT = { title: 'TDD', description: 'Write a failing test first.', tags: 'tests', themes: ['CRAFT'] }
 
-const buildController = (addGlose = vi.fn().mockResolvedValue(ok(GLOSE))) => ({
+const buildController = ({
+    addGlose = vi.fn().mockResolvedValue(ok(GLOSE)),
+    listGloses = vi.fn().mockResolvedValue([GLOSE])
+} = {}) => ({
     addGlose,
-    controller: glosesController({ addGlose })
+    controller: glosesController({ addGlose, listGloses })
 })
 
 describe('glosesController', () => {
@@ -21,6 +25,62 @@ describe('glosesController', () => {
     afterEach(() => {
         vi.restoreAllMocks()
     })
+
+    describe('list', () => {
+        it('should return 200 with the gloses as DTOs', async () => {
+            const { controller } = buildController()
+            const { res, json } = createMockApiResponse()
+
+            // @ts-expect-error -- partial request and response mocks
+            await controller.list({}, res)
+
+            expect(res.status).toHaveBeenCalledWith(200)
+            expect(json).toHaveBeenCalledWith({
+                message: 'Voici vos gloses',
+                gloses: [
+                    {
+                        id: 5,
+                        title: 'TDD',
+                        description: GLOSE.description,
+                        tags: GLOSE.tags,
+                        themes: ['CRAFT'],
+                        createdAt: GLOSE.created_at
+                    }
+                ]
+            })
+        })
+    })
+
+    describe('rss', () => {
+        it('should return 200 with the gloses as an RSS feed', async () => {
+            const { controller } = buildController()
+            const { res, send, setHeader } = createMockApiResponse()
+
+            // @ts-expect-error -- partial request and response mocks
+            await controller.rss({}, res)
+
+            expect(setHeader).toHaveBeenCalledWith('Content-Type', 'application/rss+xml; charset=utf-8')
+            expect(res.status).toHaveBeenCalledWith(200)
+            expect(send).toHaveBeenCalledWith(toGlosesRss([GLOSE]))
+        })
+    })
+
+    it.each(['list', 'rss'] as const)(
+        'should return 500 and log the error when %s cannot read the gloses, without its message',
+        async (action) => {
+            const failure = new Error('connection refused')
+            const { controller } = buildController({ listGloses: vi.fn().mockRejectedValue(failure) })
+            const { res, json, setHeader } = createMockApiResponse()
+
+            // @ts-expect-error -- partial request and response mocks
+            await controller[action]({}, res)
+
+            expect(res.status).toHaveBeenCalledWith(500)
+            expect(json).toHaveBeenCalledWith({ error: 'Erreur interne' })
+            expect(setHeader).not.toHaveBeenCalled()
+            expect(console.error).toHaveBeenCalledWith('[code-gloss gloses-controller]', failure)
+        }
+    )
 
     describe('add', () => {
         it.each([
@@ -70,9 +130,9 @@ describe('glosesController', () => {
         })
 
         it('should return 400 with the message and the code of an invalid glose', async () => {
-            const { controller } = buildController(
-                vi.fn().mockResolvedValue(err(invalidGlose('Le titre est obligatoire')))
-            )
+            const { controller } = buildController({
+                addGlose: vi.fn().mockResolvedValue(err(invalidGlose('Le titre est obligatoire')))
+            })
             const { res, json } = createMockApiResponse()
 
             // @ts-expect-error -- partial request and response mocks
@@ -84,7 +144,7 @@ describe('glosesController', () => {
 
         it('should return 500 and log the error on an unexpected error, without its message', async () => {
             const failure = new Error('connection refused')
-            const { controller } = buildController(vi.fn().mockRejectedValue(failure))
+            const { controller } = buildController({ addGlose: vi.fn().mockRejectedValue(failure) })
             const { res, json } = createMockApiResponse()
 
             // @ts-expect-error -- partial request and response mocks
