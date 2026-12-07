@@ -107,6 +107,8 @@ npm run test:coverage          # Vitest with coverage report
 
 Tests use `jsdom` environment. Setup file: `setup-tests.ts`.
 
+`npm run test` never reaches a real database: `vitest.config.mts` sets `DATABASE_URL` to an address where nothing listens, so a forgotten mock fails the test instead of writing to the dev database. Keep it there.
+
 ### End to end tests (`integration-tests/`)
 
 - Prerequisites: the Postgres container started (`npm run start:database`), `POSTGRESQL_*` loaded by direnv, Chromium installed (`npx playwright install chromium`)

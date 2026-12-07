@@ -1,6 +1,8 @@
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 
+const UNREACHABLE_DATABASE_URL = 'postgresql://unit-tests@127.0.0.1:1/no-database-in-unit-tests'
+
 export default defineConfig({
     plugins: [react()],
     resolve: {
@@ -21,6 +23,7 @@ export default defineConfig({
             '.stryker-tmp/**'
         ],
         environment: 'jsdom',
+        env: { DATABASE_URL: UNREACHABLE_DATABASE_URL },
         setupFiles: ['setup-tests.ts']
     }
 })
