@@ -100,7 +100,7 @@ pages/people.tsx ─▶ client/api/people-api.ts (listPeople, httpRequest)
 - [x] 8. **Suppression de l'ancien flux de lecture**, avec les tests correspondants
     - `src/lib/service/get-people.ts`, `selectAllPeople` dans `person_repository.ts`, `getAllPeople` et `People` dans `people-actions.ts`.
     - Chercher les appelants restants avant chaque suppression.
-- [ ] 9. **Documentation**
+- [x] 9. **Documentation**
     - `ARCHITECTURE.md` : tranches migrées, flux en couches réduit à l'ajout et à la suppression des personnes, exemples qui citent `get-people.ts`.
     - `CLAUDE.md` (`src/actions/`, fonctions du support e2e), `documentation/architecture.md`, `documentation/architecture-cible.md`.
     - Collection Postman : réponse de `GET /api/people` et sa 429.
