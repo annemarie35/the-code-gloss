@@ -4,7 +4,7 @@
 
 ## Contexte
 
-Les gloses et les flux sont migrés. Les personnes sont la dernière ressource dans le flux en couches. Ce plan migre leur lecture, comme [celle des gloses](done/get-gloses-refactoring.md) :
+Les gloses et les flux sont migrés. Les personnes sont la dernière ressource dans le flux en couches. Ce plan migre leur lecture, comme [celle des gloses](get-gloses-refactoring.md) :
 
 ```
 pages/people.tsx ─▶ src/actions/people-actions.ts (getAllPeople, httpClient)
@@ -105,7 +105,7 @@ pages/people.tsx ─▶ client/api/people-api.ts (listPeople, httpRequest)
     - `CLAUDE.md` (`src/actions/`, fonctions du support e2e), `documentation/architecture.md`, `documentation/architecture-cible.md`.
     - Collection Postman : réponse de `GET /api/people` et sa 429.
     - Une entrée dans `documentation/journal.md`.
-- [ ] 10. **Vérifications finales**
+- [x] 10. **Vérifications finales**
     - `npm run test`, `npm run test:db`, `npm run test:integration`, `npm run type-check`, `npm run lint`.
     - `/verify` sur la base de dev : liste complète, ajout puis suppression d'une personne `verify-…`, réseau coupé.
     - Déplacer ce plan dans `plans/done/`.
