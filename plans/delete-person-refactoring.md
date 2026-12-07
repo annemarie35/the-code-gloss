@@ -73,7 +73,7 @@ Le filet de sécurité existe déjà : `integration-tests/read-people.spec.ts` s
 
 - [x] 4. **Route `DELETE /api/people`** : lecture seule, origine, limite de débit, puis `container.peopleController.delete(req, res)`.
     - Tests : délégation, 403 avant de compter, 429 sans suppression.
-- [ ] 5. **Client et page**
+- [x] 5. **Client et page**
     - `deletePerson(id)` dans `people-api.ts`, qui renvoie `{ error }`. Tests : succès, erreur avec et sans `code`, réseau coupé.
     - Page : la carte reste en cas d'échec, avec le message (décision 4), qui disparaît à la tentative suivante.
     - Page : une lecture en retard ne remet pas une personne supprimée, et n'écrase pas une lecture plus récente (décision 5).
