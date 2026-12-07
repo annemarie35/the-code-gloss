@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { isWebUrl } from '@/src/core/domain/person/is-web-url'
 
 describe('isWebUrl', () => {
@@ -20,5 +20,23 @@ describe('isWebUrl', () => {
         ''
     ])('should refuse %j', (url) => {
         expect(isWebUrl(url)).toBe(false)
+    })
+
+    describe('in a browser without URL.canParse, such as Safari 16', () => {
+        afterEach(() => {
+            vi.unstubAllGlobals()
+        })
+
+        it('should still tell a web address from another text', () => {
+            vi.stubGlobal(
+                'URL',
+                class extends URL {
+                    static canParse = undefined as unknown as typeof URL.canParse
+                }
+            )
+
+            expect(isWebUrl('https://ada.example.com')).toBe(true)
+            expect(isWebUrl('ada.example.com')).toBe(false)
+        })
     })
 })
