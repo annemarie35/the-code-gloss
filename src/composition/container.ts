@@ -13,6 +13,9 @@ import { searchGloses } from '@/src/core/usecases/gloses/search-gloses'
 import { addGlose } from '@/src/core/usecases/gloses/add-glose'
 import { listGloses } from '@/src/core/usecases/gloses/list-gloses'
 import { glosesController } from '@/src/adapters/api/gloses-controller'
+import { pgPersonRepository } from '@/src/infrastructure/postgres/pg-person-repository'
+import { listPeople } from '@/src/core/usecases/people/list-people'
+import { peopleController } from '@/src/adapters/api/people-controller'
 // Type only: the Next routes import this module and must not load the MCP SDK
 import type { McpDeps } from '@/src/adapters/mcp/create-mcp-server'
 
@@ -27,6 +30,7 @@ if (allowedFeedAddresses.length > 0) {
 const routesFeedReader = httpFeedReader({ isAllowedAddress: allowingAddresses(allowedFeedAddresses) })
 const mcpFeedReader = httpFeedReader()
 const gloseRepository = pgGloseRepository(query)
+const personRepository = pgPersonRepository(query)
 
 export const container = {
     feedsController: feedsController({
@@ -38,7 +42,8 @@ export const container = {
     glosesController: glosesController({
         addGlose: addGlose({ gloseRepository, clock: systemClock }),
         listGloses: listGloses({ gloseRepository })
-    })
+    }),
+    peopleController: peopleController({ listPeople: listPeople({ personRepository }) })
 }
 
 export const createMcpDeps = (): McpDeps => ({

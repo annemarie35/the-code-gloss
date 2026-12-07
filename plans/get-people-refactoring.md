@@ -81,7 +81,7 @@ pages/people.tsx ─▶ client/api/people-api.ts (listPeople, httpRequest)
 - [x] 5. **`pgPersonRepository`** (`src/infrastructure/postgres/pg-person-repository.ts`)
     - `SELECT_ALL_PEOPLE` nomme ses colonnes et trie par id. L'ancien flux s'en sert aussi jusqu'à l'étape 8, et reçoit les mêmes champs.
     - Tests testcontainers (`npm run test:db`) : conversion de chaque champ, colonnes `NULL`, ordre après la mise à jour d'une ligne.
-- [ ] 6. **Presenter, contrôleur et container**, sans changer la route
+- [x] 6. **Presenter, contrôleur et container**, sans changer la route
     - `src/adapters/presenters/person-presenter.ts` : `PersonDto` et `toPersonDto`.
     - `src/adapters/api/people-controller.ts` : `list` répond 200 `{ message, people }`, et une exception donne une 500 journalisée par `orInternalError`.
     - `container.ts` : `peopleController`, avec `listPeople({ personRepository })`.
