@@ -68,12 +68,12 @@ test('should display nothing for the missing fields of a person', async ({ page 
     await expect(plato.getByText(/null|undefined/)).toHaveCount(0)
 })
 
-test('should display every person, in the order they were added', async ({ page }) => {
+test('should display every person, the last created first', async ({ page }) => {
     await givenPeople(GRACE, ADA, PLATO)
 
     await page.goto('/people')
 
-    await expect(cardNames(page)).toHaveText(['Grace Hopper', 'Ada Lovelace', 'Plato'])
+    await expect(cardNames(page)).toHaveText(['Ada Lovelace', 'Grace Hopper', 'Plato'])
 })
 
 test('should display neither card nor error when there is nobody', async ({ page }) => {
@@ -96,7 +96,7 @@ test('should tell that the people cannot be read', async ({ page }) => {
     await expect(cardNames(page)).toHaveCount(0)
 })
 
-test('should display an added person next to the others, without reloading the page', async ({ page }) => {
+test('should display an added person before the others, without reloading the page', async ({ page }) => {
     await givenPeople(ADA)
     await page.goto('/people')
     await expect(cardNames(page)).toHaveText(['Ada Lovelace'])
@@ -108,7 +108,7 @@ test('should display an added person next to the others, without reloading the p
     await page.getByRole('button', { name: 'Ajouter', exact: true }).click()
 
     await expect(page.getByText('Grace ajouté(e) avec succès')).toBeVisible()
-    await expect(cardNames(page)).toHaveText(['Ada Lovelace', 'Grace Hopper'])
+    await expect(cardNames(page)).toHaveText(['Grace Hopper', 'Ada Lovelace'])
     await expect(card(page, 'Grace Hopper').getByText('Built the first compiler.')).toBeVisible()
 })
 

@@ -38,7 +38,7 @@ pages/people.tsx ─▶ client/api/people-api.ts (listPeople, httpRequest)
 2. **L'ajout et la suppression sont dans le filet**, même s'ils ne sont pas migrés : la page recharge la liste après un ajout et supprime une carte par son `id`. Les deux dépendent de la forme des données lues.
 3. **Une nouvelle entité `src/core/domain/person/Person.ts`**, en camelCase, avec `createdAt: Date | null`. C'est le choix retenu pour les gloses dans #198, fait ici dès le départ. Les champs facultatifs restent `string | null`, et un prénom `NULL` devient `''`. L'ancien `Types/Person.ts` sert encore à l'ajout et aux seeds : il partira avec eux.
 4. **`GET /api/people` renvoie un DTO en camelCase** (`firstName`, `blogUrl`, `yearOfBirth`, `createdAt`…), comme les gloses et les flux. `createdAt` est un texte ISO, ou `null` comme les autres champs absents. La route et la page basculent dans le même commit. Le corps du `POST` garde ses noms actuels.
-5. **Les personnes sont triées par id**, comme les gloses.
+5. **Les personnes sont triées par id**, comme les gloses. Changé après la fin du plan : les dernières créées d'abord (`created_at DESC NULLS LAST, id DESC`), ce qui a modifié l'ordre attendu par deux tests Playwright.
 6. **La page affiche l'erreur reçue**, comme l'accueil. La 429 de la lecture donne « Trop de lectures des personnes, réessaie dans une minute », avec le code `too-many-reads`.
 7. **Deux défauts d'affichage corrigés au passage**, comme pour les gloses : pas de date si elle est absente, pas de pastille vide pour un tag vide.
 8. **Limite de débit inchangée** : 60 par minute sur le compteur partagé `ip` (#159).

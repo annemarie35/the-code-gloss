@@ -13,7 +13,7 @@ export const INSERT_PERSON = (schema: string) => `INSERT INTO ${schema}.people
 
 export const SELECT_ALL_PEOPLE = (schema: string) => `SELECT
     id, first_name, last_name, nickname, blog_url, linkedin_url, biography, year_of_birth, tags, created_at
-    FROM ${schema}.people ORDER BY id`
+    FROM ${schema}.people ORDER BY created_at DESC NULLS LAST, id DESC`
 
 export const DELETE_PERSON = (schema: string) => `DELETE FROM ${schema}.people WHERE id = $1`
 

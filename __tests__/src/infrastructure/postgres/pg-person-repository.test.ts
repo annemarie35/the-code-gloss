@@ -85,13 +85,26 @@ describe('pgPersonRepository', () => {
         ])
     })
 
-    it('should read the people in id order, even after one of them was updated', async () => {
-        await pool.query("INSERT INTO people (first_name) VALUES ('Ada'), ('Grace'), ('Plato')")
-        await pool.query("UPDATE people SET tags = 'Pioneer' WHERE first_name = 'Ada'")
+    const firstNames = async () => (await repository.findAll()).map(({ firstName }) => firstName)
 
-        const people = await repository.findAll()
+    it('should read the last created people first, and those without a date at the end', async () => {
+        await pool.query(`INSERT INTO people (first_name, created_at) VALUES
+            ('Undated', NULL),
+            ('Grace', '2026-10-05T12:00:00.000Z'),
+            ('Ada', '2026-11-24T12:00:00.000Z'),
+            ('Plato', '2026-09-15T12:00:00.000Z')`)
 
-        expect(people.map(({ firstName }) => firstName)).toEqual(['Ada', 'Grace', 'Plato'])
+        expect(await firstNames()).toEqual(['Ada', 'Grace', 'Plato', 'Undated'])
+    })
+
+    it('should read the last inserted first among people created at the same time, even after an update', async () => {
+        await pool.query(`INSERT INTO people (first_name, created_at) VALUES
+            ('Ada', '2026-11-24T12:00:00.000Z'),
+            ('Grace', '2026-11-24T12:00:00.000Z'),
+            ('Plato', '2026-11-24T12:00:00.000Z')`)
+        await pool.query("UPDATE people SET tags = 'Pioneer' WHERE first_name = 'Grace'")
+
+        expect(await firstNames()).toEqual(['Plato', 'Grace', 'Ada'])
     })
 
     it('should return an empty list when the table is empty', async () => {
