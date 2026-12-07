@@ -78,7 +78,7 @@ pages/people.tsx ─▶ client/api/people-api.ts (listPeople, httpRequest)
 
 ### Adaptateurs
 
-- [ ] 5. **`pgPersonRepository`** (`src/infrastructure/postgres/pg-person-repository.ts`)
+- [x] 5. **`pgPersonRepository`** (`src/infrastructure/postgres/pg-person-repository.ts`)
     - `SELECT_ALL_PEOPLE` nomme ses colonnes et trie par id. L'ancien flux s'en sert aussi jusqu'à l'étape 8, et reçoit les mêmes champs.
     - Tests testcontainers (`npm run test:db`) : conversion de chaque champ, colonnes `NULL`, ordre après la mise à jour d'une ligne.
 - [ ] 6. **Presenter, contrôleur et container**, sans changer la route
