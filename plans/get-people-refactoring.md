@@ -70,7 +70,7 @@ pages/people.tsx ─▶ client/api/people-api.ts (listPeople, httpRequest)
 
 ### Cœur
 
-- [ ] 4. **Entité, port et use case**
+- [x] 4. **Entité, port et use case**
     - `src/core/domain/person/Person.ts` (type seul) et `src/core/ports/person-repository.ts` avec `findAll(): Promise<Person[]>`. Pas de fichier de test : ils ne déclarent que des types.
     - `src/core/usecases/people/list-people.ts` : `({ personRepository }) => async () => personRepository.findAll()`, sans `Result`, car aucune erreur n'est attendue.
     - Fake `inMemoryPersonRepository` et `aPerson` dans `__tests__/fakes/`. Tests : toutes les personnes, liste vide.
