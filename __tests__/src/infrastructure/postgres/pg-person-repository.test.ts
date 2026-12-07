@@ -7,6 +7,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { pgPersonRepository } from '@/src/infrastructure/postgres/pg-person-repository'
 import { INSERT_PERSON } from '@/infra/database/sql_queries'
 import { PersonRepository } from '@/src/core/ports/person-repository'
+import { createPerson, NewPerson } from '@/src/core/domain/person/NewPerson'
 
 const { Pool } = pkg
 
@@ -125,5 +126,58 @@ describe('pgPersonRepository', () => {
         await repository.delete(2)
 
         expect(await firstNames()).toEqual(['Ada'])
+    })
+
+    describe('save', () => {
+        const grace: NewPerson = {
+            firstName: 'Grace',
+            lastName: 'Hopper',
+            nickname: 'amazing_grace',
+            blogUrl: 'https://grace.example.com/',
+            linkedinUrl: 'https://linkedin.example.com/in/grace',
+            biography: 'Built the first compiler.',
+            yearOfBirth: 1906,
+            tags: 'Compiler, COBOL',
+            createdAt: new Date('2026-12-08T10:00:00.000Z')
+        }
+
+        it('should return the saved person with its id, and read it again', async () => {
+            const saved = await repository.save(grace)
+
+            expect(saved).toStrictEqual({ id: 1, ...grace })
+            expect(await repository.findAll()).toStrictEqual([saved])
+        })
+
+        it('should keep the optional fields null', async () => {
+            const minimal = {
+                ...grace,
+                nickname: null,
+                blogUrl: null,
+                linkedinUrl: null,
+                biography: null,
+                yearOfBirth: null
+            }
+
+            expect(await repository.save(minimal)).toStrictEqual({ id: 1, ...minimal })
+        })
+
+        it('should store the longest person that the domain accepts', async () => {
+            const longest = createPerson(
+                {
+                    firstName: '😀'.repeat(100),
+                    lastName: '😀'.repeat(100),
+                    nickname: '😀'.repeat(100),
+                    blogUrl: 'https://a.example/'.padEnd(500, 'a'),
+                    linkedinUrl: 'https://a.example/'.padEnd(500, 'a'),
+                    biography: '😀'.repeat(2000),
+                    yearOfBirth: -32768,
+                    tags: '😀'.repeat(200)
+                },
+                grace.createdAt
+            )
+            if (!longest.ok) expect.fail(longest.error.message)
+
+            expect(await repository.save(longest.value)).toStrictEqual({ id: 1, ...longest.value })
+        })
     })
 })

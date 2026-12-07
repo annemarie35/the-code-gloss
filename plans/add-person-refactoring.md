@@ -98,7 +98,7 @@ Les règles de l'[ADR 003](../documentation/adr/003-error-handling-result-vs-exc
     - Tests : chaque règle de la décision 3, aux limites exactes. Les longueurs comptent les caractères comme PostgreSQL (100 emojis acceptés).
     - Toutes les personnes de `seeds.json` respectent ces règles : un test le vérifie.
     - Le comptage des caractères et la détection de NUL sont dans `NewGlose.ts` : les sortir dans `src/core/shared/`, sans changer les tests des gloses.
-- [ ] 3. **Port, use case et Postgres**
+- [x] 3. **Port, use case et Postgres**
     - `save(person: NewPerson): Promise<Person>` dans `PersonRepository`, et dans le fake.
     - `src/core/usecases/people/add-person.ts` : `({ personRepository, clock }) => async (input) => Result<Person, InvalidPerson>`. Une personne invalide n'est pas enregistrée.
     - `INSERT_PERSON` renvoie la ligne (`RETURNING …`). Les seeds s'en servent aussi et ignorent le résultat.
