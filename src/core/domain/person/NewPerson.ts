@@ -1,3 +1,4 @@
+import { isWebUrl } from './is-web-url'
 import { Person } from './Person'
 import { invalidPerson, InvalidPerson } from './person-errors'
 import { err, ok, Result } from '@/src/core/shared/result'
@@ -41,7 +42,6 @@ const TAGS: RequiredField = {
 }
 
 const MAX_URL_LENGTH = 500
-const ALLOWED_PROTOCOLS = ['http:', 'https:']
 const SMALLEST_YEAR = -32768
 
 const checkOptionalText = (
@@ -60,8 +60,6 @@ const checkRequiredText = (value: string | null | undefined, field: RequiredFiel
     if (!text.ok) return text
     return text.value === null ? err(invalidPerson(field.required)) : ok(text.value)
 }
-
-const isWebUrl = (text: string): boolean => URL.canParse(text) && ALLOWED_PROTOCOLS.includes(new URL(text).protocol)
 
 const checkUrl = (value: string | null | undefined, label: string): Result<string | null, InvalidPerson> => {
     const url = checkOptionalText(value, textField(label, MAX_URL_LENGTH))

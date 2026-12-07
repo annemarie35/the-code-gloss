@@ -85,6 +85,14 @@ describe('PeopleGrid Component', () => {
         expect(screen.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', 'https://linkedin.com/in/ada')
     })
 
+    it('should make no link of a stored address that is not on the web', () => {
+        const person = { ...mockPeople[0], blogUrl: 'javascript:alert(1)', linkedinUrl: 'data:text/html,a' }
+        render(<PeopleGrid people={[person]} />)
+
+        expect(screen.getByText('Ada Lovelace')).toBeInTheDocument()
+        expect(screen.queryByRole('link')).not.toBeInTheDocument()
+    })
+
     it('should not show delete buttons when onDelete is not provided', () => {
         render(<PeopleGrid people={mockPeople} />)
 
