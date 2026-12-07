@@ -1,15 +1,15 @@
 import PageLayout from '@/src/pages/pageLayout'
 import { useEffect, useState } from 'react'
-import { getAllGlosesTerms } from '@/src/actions/gloses-actions'
-import { GloseComplete } from '@/src/core/domain/models/Glose'
+import { listGloses } from '@/src/client/api/gloses-api'
+import type { GloseDto } from '@/src/adapters/presenters/glose-presenter'
 
 export default function RssPage() {
-    const [gloses, setGloses] = useState<GloseComplete[]>([])
+    const [gloses, setGloses] = useState<GloseDto[]>([])
     const [loading, setLoading] = useState(true)
 
     useEffect(() => {
         const fetchGloses = async () => {
-            const { gloses } = await getAllGlosesTerms()
+            const { gloses } = await listGloses()
             setGloses(gloses)
             setLoading(false)
         }
@@ -40,9 +40,11 @@ export default function RssPage() {
                                 <li key={glose.id} className="border-b border-gray-200 pb-4">
                                     <h2 className="font-semibold text-[#C4338E]">{glose.title}</h2>
                                     <p className="text-gray-700 text-sm mt-1">{glose.description}</p>
-                                    <span className="text-xs text-gray-400">
-                                        {new Date(glose.created_at).toLocaleDateString('fr-FR')}
-                                    </span>
+                                    {glose.createdAt && (
+                                        <span className="text-xs text-gray-400">
+                                            {new Date(glose.createdAt).toLocaleDateString('fr-FR')}
+                                        </span>
+                                    )}
                                 </li>
                             ))}
                         </ul>

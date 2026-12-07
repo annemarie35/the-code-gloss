@@ -1,10 +1,9 @@
 import handler from '@/src/pages/api/gloses'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { container } from '@/src/composition/container'
-import * as getGlosesModTOI from '../../../src/lib/service/get-gloses'
 import { rateLimit } from '@/src/lib/rate-limiter'
 import { isSameOrigin } from '@/src/infrastructure/http/origin-check'
-import { createMockApiResponse, gloses } from '@/__tests__/test-helpers.ts'
+import { createMockApiResponse } from '@/__tests__/test-helpers.ts'
 
 vi.mock('@/src/lib/rate-limiter', () => ({
     rateLimit: vi.fn().mockReturnValue(true),
@@ -13,11 +12,9 @@ vi.mock('@/src/lib/rate-limiter', () => ({
 vi.mock('@/src/infrastructure/http/origin-check', () => ({
     isSameOrigin: vi.fn().mockReturnValue(true)
 }))
-vi.mock('@/src/lib/service/get-gloses')
 vi.mock('@/src/composition/container', () => ({
-    container: { glosesController: { add: vi.fn() } }
+    container: { glosesController: { add: vi.fn(), list: vi.fn() } }
 }))
-vi.mock('@/src/lib/database/insert-gloses-db-query')
 
 const body = '{"title":"TDD","description":"Created by Kent Beck","tags":"XP"}'
 const validOriginHeaders = { origin: 'http://localhost:3000', host: 'localhost:3000' }
@@ -86,16 +83,25 @@ describe('Gloses API', () => {
     })
 
     describe('GET /api/gloses', () => {
-        it('should get gloses when request method is GET', async () => {
-            const getGlosesInMemorySpy = vi.spyOn(getGlosesModTOI, 'getGlosesInMemory').mockResolvedValue(gloses)
-            const { res, json } = createMockApiResponse()
+        it('should still delegate a GET in read-only mode', async () => {
+            vi.stubEnv('READ_ONLY', 'true')
+            const { res } = createMockApiResponse()
 
             // @ts-expect-error -- partial request mock
             await handler({ method: 'GET', headers: validOriginHeaders }, res)
 
-            expect(getGlosesInMemorySpy).toHaveBeenCalledOnce()
-            expect(res.status).toHaveBeenLastCalledWith(200)
-            expect(json).toHaveBeenCalledWith({ message: 'Voici vos gloses', gloses })
+            expect(container.glosesController.list).toHaveBeenCalledOnce()
+            vi.unstubAllEnvs()
+        })
+
+        it('should delegate a GET to the controller', async () => {
+            const { res } = createMockApiResponse()
+            const req = { method: 'GET', headers: validOriginHeaders }
+
+            // @ts-expect-error -- partial request mock
+            await handler(req, res)
+
+            expect(container.glosesController.list).toHaveBeenCalledWith(req, res)
         })
 
         it('should rate limit GET requests by ip to 60 per minute', async () => {
@@ -107,6 +113,7 @@ describe('Gloses API', () => {
 
             expect(rateLimit).toHaveBeenCalledWith('127.0.0.1', 60, 60_000)
             expect(res.status).toHaveBeenCalledWith(429)
+            expect(container.glosesController.list).not.toHaveBeenCalled()
         })
     })
     it('should return 405 with the allowed methods for any other method', async () => {

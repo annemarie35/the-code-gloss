@@ -1,5 +1,6 @@
 import { vi } from 'vitest'
 import { GloseComplete } from '@/src/core/domain/models/Glose'
+import { GloseDto, toGloseDto } from '@/src/adapters/presenters/glose-presenter'
 
 export function createMockApiResponse() {
     const json = vi.fn()
@@ -36,3 +37,5 @@ export const gloses: GloseComplete[] = [
         themes: ['CRAFT']
     }
 ]
+
+export const glosesDto: GloseDto[] = gloses.map(toGloseDto)

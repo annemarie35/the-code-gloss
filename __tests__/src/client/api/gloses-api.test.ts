@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { addGlose } from '@/src/client/api/gloses-api'
+import { addGlose, listGloses } from '@/src/client/api/gloses-api'
 
 const input = { title: 'TDD', description: 'Write a failing test first.', tags: 'tests', themes: ['CRAFT'] }
 const glose = {
@@ -20,6 +20,35 @@ const mockApiError = (status: number, body: unknown) => {
 }
 
 describe('Gloses API client', () => {
+    describe('listGloses', () => {
+        const LIST_ERROR = 'Une erreur est survenue en récupérant la liste des gloses'
+
+        it('should get the gloses from the relative url', async () => {
+            mockFetchOk({ message: 'Voici vos gloses', gloses: [glose] })
+
+            expect(await listGloses()).toEqual({ gloses: [glose], error: null })
+            expect(fetch).toHaveBeenCalledWith('/api/gloses', expect.objectContaining({ method: 'GET' }))
+        })
+
+        it('should return the message of the api for an error with a code', async () => {
+            mockApiError(429, { error: 'Trop de lectures', code: 'too-many-reads' })
+
+            expect(await listGloses()).toEqual({ gloses: [], error: 'Trop de lectures' })
+        })
+
+        it('should return a generic message for an error without a code', async () => {
+            mockApiError(500, { error: 'Erreur interne' })
+
+            expect(await listGloses()).toEqual({ gloses: [], error: LIST_ERROR })
+        })
+
+        it('should return a generic message on network error', async () => {
+            global.fetch = vi.fn().mockRejectedValue(new Error('network error'))
+
+            expect(await listGloses()).toEqual({ gloses: [], error: LIST_ERROR })
+        })
+    })
+
     describe('addGlose', () => {
         it('should post the glose to the relative url and return the saved glose', async () => {
             mockFetchOk({ message: 'Glose ajoutée avec succès', glose })

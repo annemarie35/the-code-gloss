@@ -4,20 +4,16 @@ import userEvent from '@testing-library/user-event'
 
 import React from 'react'
 
-import { createMockFetchResponse, gloses } from '@/__tests__/test-helpers'
+import { createMockFetchResponse, glosesDto } from '@/__tests__/test-helpers'
 import Page from '@/src/pages/index'
-import { GloseComplete } from '@/src/core/domain/models/Glose'
+import type { GloseDto } from '@/src/adapters/presenters/glose-presenter'
 
-// The http client logs its failures with pino: keep them out of the test output, and check them
-const { loggerErrorMock } = vi.hoisted(() => ({ loggerErrorMock: vi.fn() }))
-vi.mock('pino', () => ({ pino: () => ({ error: loggerErrorMock }) }))
-
-const glosesWithThemes: GloseComplete[] = [
-    { ...gloses[0], id: 1, title: 'Hexagonale architecture', themes: ['CRAFT'] },
-    { ...gloses[0], id: 2, title: 'Bounded context', themes: ['DDD'] }
+const glosesWithThemes: GloseDto[] = [
+    { ...glosesDto[0], id: 1, title: 'Hexagonale architecture', themes: ['CRAFT'] },
+    { ...glosesDto[0], id: 2, title: 'Bounded context', themes: ['DDD'] }
 ]
 
-function mockFetchGloses(data: GloseComplete[]) {
+function mockFetchGloses(data: GloseDto[]) {
     const fetchResponse = createMockFetchResponse({ data, ok: true, status: 200 })
     global.fetch = vi.fn().mockResolvedValue(createMockFetchResponse(fetchResponse))
 }
@@ -25,7 +21,7 @@ function mockFetchGloses(data: GloseComplete[]) {
 describe('Page', () => {
     describe('Render properly', () => {
         beforeEach(() => {
-            mockFetchGloses(gloses)
+            mockFetchGloses(glosesDto)
             render(<Page />)
         })
 
@@ -49,6 +45,7 @@ describe('Page', () => {
 
         it('should contain a glose', async () => {
             expect(await screen.findByText(/Hexagonale architecture/i)).toBeInTheDocument()
+            expect(screen.getByText('02 janvier 2025', { exact: false })).toBeInTheDocument()
         })
 
         it('should display a loading message until gloses are loaded', async () => {
@@ -65,17 +62,14 @@ describe('Page', () => {
     })
 
     describe('Render with errors retrieving gloses', () => {
-        const failure = new Error('network down')
-
         beforeEach(() => {
-            global.fetch = vi.fn().mockRejectedValue(failure)
+            global.fetch = vi.fn().mockRejectedValue(new Error('network down'))
             render(<Page />)
         })
 
-        it('should display an error message and log the error', async () => {
+        it('should display an error message', async () => {
             expect(await screen.findByText('Une erreur est survenue.')).toBeInTheDocument()
             expect(screen.queryByText(/Chargement des données en cours/i)).not.toBeInTheDocument()
-            expect(loggerErrorMock).toHaveBeenCalledWith(failure)
         })
     })
 

@@ -85,7 +85,7 @@ pages/index.tsx, pages/rss.tsx ─▶ client/api/gloses-api.ts (listGloses, http
     - `glosesController.rss` : en-tête `Content-Type` et XML, même 500.
     - `container.ts` injecte `listGloses({ gloseRepository })`.
     - Tests : contrôleur avec un stub du use case, presenter en fonction pure.
-- [ ] 7. **Bascule de `GET /api/gloses` et du navigateur**, en un seul commit (décision 4)
+- [x] 7. **Bascule de `GET /api/gloses` et du navigateur**, en un seul commit (décision 4)
     - Route : limite de débit, puis `container.glosesController.list(req, res)`. `ResponseData` disparaît.
     - Client : `listGloses()` dans `gloses-api.ts`, qui renvoie `{ gloses, error }`. Tests : succès, erreur avec et sans `code`, réseau coupé.
     - `pages/index.tsx`, `pages/rss.tsx`, `GlossTermsList` et `GlossGrid` passent à `GloseDto` et `createdAt`, sans date affichée si elle est absente.
