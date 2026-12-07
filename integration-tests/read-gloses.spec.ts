@@ -24,7 +24,7 @@ const BLUE_GREEN: E2eGlose = {
 }
 
 const PAGE_TITLES = /^(✨ Make your code knowledge shine ✨|Flux RSS)$/
-const ERROR_MESSAGE = 'Une erreur est survenue.'
+const ERROR_MESSAGE = 'Une erreur est survenue en récupérant la liste des gloses'
 const LOADING_MESSAGE = 'Chargement des données en cours'
 
 test.beforeEach(async () => {

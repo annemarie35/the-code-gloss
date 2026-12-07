@@ -1,4 +1,4 @@
-import { expect, it, describe, vi, beforeEach } from 'vitest'
+import { expect, it, describe, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
@@ -57,19 +57,39 @@ describe('Page', () => {
         it('should not display an error message when gloses are loaded', async () => {
             await screen.findByText(/Hexagonale architecture/i)
 
-            expect(screen.queryByText('Une erreur est survenue.')).not.toBeInTheDocument()
+            expect(screen.queryByText(/Une erreur est survenue/)).not.toBeInTheDocument()
         })
     })
 
     describe('Render with errors retrieving gloses', () => {
         beforeEach(() => {
-            global.fetch = vi.fn().mockRejectedValue(new Error('network down'))
-            render(<Page />)
+            vi.spyOn(console, 'error').mockImplementation(() => {})
+        })
+
+        afterEach(() => {
+            vi.restoreAllMocks()
         })
 
         it('should display an error message', async () => {
-            expect(await screen.findByText('Une erreur est survenue.')).toBeInTheDocument()
+            global.fetch = vi.fn().mockRejectedValue(new Error('network down'))
+            render(<Page />)
+
+            expect(
+                await screen.findByText('Une erreur est survenue en récupérant la liste des gloses')
+            ).toBeInTheDocument()
             expect(screen.queryByText(/Chargement des données en cours/i)).not.toBeInTheDocument()
+        })
+
+        it('should tell the visitor to retry later past the limit of reads', async () => {
+            const error = 'Trop de lectures des gloses, réessaie dans une minute'
+            global.fetch = vi.fn().mockResolvedValue({
+                ok: false,
+                status: 429,
+                json: () => Promise.resolve({ error, code: 'too-many-reads' })
+            })
+            render(<Page />)
+
+            expect(await screen.findByText(error)).toBeInTheDocument()
         })
     })
 

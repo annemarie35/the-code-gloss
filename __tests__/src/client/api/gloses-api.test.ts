@@ -31,9 +31,10 @@ describe('Gloses API client', () => {
         })
 
         it('should return the message of the api for an error with a code', async () => {
-            mockApiError(429, { error: 'Trop de lectures', code: 'too-many-reads' })
+            const error = 'Trop de lectures des gloses, réessaie dans une minute'
+            mockApiError(429, { error, code: 'too-many-reads' })
 
-            expect(await listGloses()).toEqual({ gloses: [], error: 'Trop de lectures' })
+            expect(await listGloses()).toEqual({ gloses: [], error })
         })
 
         it('should return a generic message for an error without a code', async () => {

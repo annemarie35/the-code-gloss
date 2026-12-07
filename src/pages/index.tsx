@@ -21,7 +21,7 @@ export default function Page() {
             const { gloses, error } = await listGloses()
             setLoading(false)
             if (error) {
-                setError('Une erreur est survenue.')
+                setError(error)
             }
             setData(gloses)
         }

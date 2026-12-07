@@ -106,13 +106,17 @@ describe('Gloses API', () => {
 
         it('should rate limit GET requests by ip to 60 per minute', async () => {
             vi.mocked(rateLimit).mockReturnValueOnce(false)
-            const { res } = createMockApiResponse()
+            const { res, json } = createMockApiResponse()
 
             // @ts-expect-error -- partial request mock
             await handler({ method: 'GET', headers: validOriginHeaders, body }, res)
 
             expect(rateLimit).toHaveBeenCalledWith('127.0.0.1', 60, 60_000)
             expect(res.status).toHaveBeenCalledWith(429)
+            expect(json).toHaveBeenCalledWith({
+                error: 'Trop de lectures des gloses, réessaie dans une minute',
+                code: 'too-many-reads'
+            })
             expect(container.glosesController.list).not.toHaveBeenCalled()
         })
     })

@@ -28,7 +28,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     if (req.method === 'GET') {
         if (!rateLimit(ip, GET_LIMIT, WINDOW_MS)) {
-            return res.status(429).json({ error: 'Too Many Requests' })
+            return res
+                .status(429)
+                .json({ error: 'Trop de lectures des gloses, réessaie dans une minute', code: 'too-many-reads' })
         }
         return container.glosesController.list(req, res)
     }
