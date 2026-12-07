@@ -58,7 +58,7 @@ Le filet de sécurité existe déjà : `integration-tests/read-people.spec.ts` s
 
 ### Cœur et adaptateurs
 
-- [ ] 1. **Port, use case et fake**
+- [x] 1. **Port, use case et fake**
     - `delete(id: number): Promise<void>` dans `PersonRepository`.
     - `src/core/usecases/people/delete-person.ts`, testé par l'état de `inMemoryPersonRepository` : la bonne personne disparaît, les autres restent, un id inconnu ne change rien.
     - `pgPersonRepository.delete`, dans le même commit puisque le port l'exige. Mêmes cas contre un vrai Postgres (`npm run test:db`).
