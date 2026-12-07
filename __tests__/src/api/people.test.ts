@@ -1,7 +1,6 @@
 import handler from '@/src/pages/api/people'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as addPersonMod from '@/src/core/domain/usecases/add-person.ts'
-import * as deletePersonMod from '@/src/core/domain/usecases/delete-person.ts'
 import { container } from '@/src/composition/container'
 import { createMockApiResponse } from '@/__tests__/test-helpers.ts'
 import { isSameOrigin } from '@/src/infrastructure/http/origin-check'
@@ -15,7 +14,7 @@ vi.mock('@/src/infrastructure/http/origin-check', () => ({
     isSameOrigin: vi.fn().mockReturnValue(true)
 }))
 vi.mock('@/src/composition/container', () => ({
-    container: { peopleController: { list: vi.fn() } }
+    container: { peopleController: { list: vi.fn(), delete: vi.fn() } }
 }))
 
 const validOriginHeaders = { origin: 'http://localhost:3000', host: 'localhost:3000' }
@@ -83,46 +82,60 @@ describe('People API', () => {
     })
 
     describe('Delete a person by id', () => {
-        it('should delete a person when request method is DELETE with valid origin and id', async () => {
-            const deletePersonSpy = vi.spyOn(deletePersonMod, 'deletePerson').mockResolvedValue('succes')
-            const { res, json } = createMockApiResponse()
-            const request = { method: 'DELETE', headers: validOriginHeaders, query: { id: '1' } }
+        const request = { method: 'DELETE', headers: validOriginHeaders, query: { id: '1' } }
+
+        it('should delegate a same-origin DELETE to the controller', async () => {
+            const { res } = createMockApiResponse()
 
             // @ts-expect-error -- partial request mock
             await handler(request, res)
 
-            expect(deletePersonSpy).toHaveBeenCalledWith(1)
-            expect(res.status).toHaveBeenCalledWith(200)
-            expect(json).toHaveBeenCalledWith({ message: 'Personne supprimée avec succès' })
+            expect(container.peopleController.delete).toHaveBeenCalledWith(request, res)
         })
 
-        it('should return 400 when DELETE request has no valid id', async () => {
-            const { res, json } = createMockApiResponse()
-            const request = { method: 'DELETE', headers: validOriginHeaders, query: { id: 'abc' } }
+        it('should count the deletions on their own limit, 30 per minute, apart from the reads', async () => {
+            const { res } = createMockApiResponse()
 
             // @ts-expect-error -- partial request mock
             await handler(request, res)
 
-            expect(res.status).toHaveBeenCalledWith(400)
-            expect(json).toHaveBeenCalledWith({ error: 'Invalid id' })
+            expect(rateLimit).toHaveBeenCalledExactlyOnceWith('127.0.0.1:person-delete', 30, 60_000)
+        })
+
+        it('should return 429 past the limit, without deleting', async () => {
+            vi.mocked(rateLimit).mockReturnValueOnce(false)
+            const { res, json } = createMockApiResponse()
+
+            // @ts-expect-error -- partial request mock
+            await handler(request, res)
+
+            expect(container.peopleController.delete).not.toHaveBeenCalled()
+            expect(res.status).toHaveBeenCalledWith(429)
+            expect(json).toHaveBeenCalledWith({
+                error: 'Trop de suppressions, réessaie dans une minute',
+                code: 'too-many-deletions'
+            })
         })
     })
 
-    it.each(['POST', 'DELETE'])('should refuse %s requests from another origin', async (method) => {
-        vi.mocked(isSameOrigin).mockReturnValueOnce(false)
-        const addPersonSpy = vi.spyOn(addPersonMod, 'addPerson').mockResolvedValue('succes')
-        const deletePersonSpy = vi.spyOn(deletePersonMod, 'deletePerson').mockResolvedValue('succes')
-        const { res, json } = createMockApiResponse()
+    it.each(['POST', 'DELETE'])(
+        'should refuse %s requests from another origin, before counting them',
+        async (method) => {
+            vi.mocked(isSameOrigin).mockReturnValueOnce(false)
+            const addPersonSpy = vi.spyOn(addPersonMod, 'addPerson').mockResolvedValue('succes')
+            const { res, json } = createMockApiResponse()
 
-        // @ts-expect-error -- partial request mock
-        await handler({ method, headers: validOriginHeaders, body, query: { id: '1' } }, res)
+            // @ts-expect-error -- partial request mock
+            await handler({ method, headers: validOriginHeaders, body, query: { id: '1' } }, res)
 
-        expect(isSameOrigin).toHaveBeenCalledWith(validOriginHeaders)
-        expect(addPersonSpy).not.toHaveBeenCalled()
-        expect(deletePersonSpy).not.toHaveBeenCalled()
-        expect(res.status).toHaveBeenCalledWith(403)
-        expect(json).toHaveBeenCalledWith({ error: 'Forbidden' })
-    })
+            expect(isSameOrigin).toHaveBeenCalledWith(validOriginHeaders)
+            expect(addPersonSpy).not.toHaveBeenCalled()
+            expect(container.peopleController.delete).not.toHaveBeenCalled()
+            expect(rateLimit).not.toHaveBeenCalled()
+            expect(res.status).toHaveBeenCalledWith(403)
+            expect(json).toHaveBeenCalledWith({ error: 'Forbidden' })
+        }
+    )
 
     it('should return 405 with the allowed methods for unsupported methods', async () => {
         const { res, json, setHeader } = createMockApiResponse()
@@ -160,7 +173,6 @@ describe('read-only mode', () => {
     })
 
     it('should refuse a DELETE with 403 without deleting the person', async () => {
-        const deletePersonSpy = vi.spyOn(deletePersonMod, 'deletePerson').mockResolvedValue('succes')
         const { res, json } = createMockApiResponse()
 
         // @ts-expect-error -- partial request mock
@@ -168,6 +180,7 @@ describe('read-only mode', () => {
 
         expect(res.status).toHaveBeenCalledWith(403)
         expect(json).toHaveBeenCalledWith({ error: 'Le site est en lecture seule pour le moment', code: 'read-only' })
-        expect(deletePersonSpy).not.toHaveBeenCalled()
+        expect(container.peopleController.delete).not.toHaveBeenCalled()
+        expect(rateLimit).not.toHaveBeenCalled()
     })
 })

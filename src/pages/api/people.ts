@@ -1,12 +1,12 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
 import { addPerson } from '@/src/core/domain/usecases/add-person.ts'
-import { deletePerson } from '@/src/core/domain/usecases/delete-person.ts'
 import { rateLimit, getIp } from '@/src/lib/rate-limiter'
 import { isSameOrigin } from '@/src/infrastructure/http/origin-check'
 import { isReadOnly, READ_ONLY_RESPONSE } from '@/src/infrastructure/http/read-only'
 import { container } from '@/src/composition/container'
 
 const GET_LIMIT = 60
+const DELETE_LIMIT = 30
 const WINDOW_MS = 60_000
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
@@ -31,13 +31,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         if (!isSameOrigin(req.headers)) {
             return res.status(403).json({ error: 'Forbidden' })
         }
-
-        const id = parseInt(req.query.id as string, 10)
-        if (isNaN(id)) {
-            return res.status(400).json({ error: 'Invalid id' })
+        if (!rateLimit(`${ip}:person-delete`, DELETE_LIMIT, WINDOW_MS)) {
+            return res
+                .status(429)
+                .json({ error: 'Trop de suppressions, réessaie dans une minute', code: 'too-many-deletions' })
         }
-        await deletePerson(id)
-        return res.status(200).json({ message: 'Personne supprimée avec succès' })
+        return container.peopleController.delete(req, res)
     }
 
     if (req.method === 'GET') {
