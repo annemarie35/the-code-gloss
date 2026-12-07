@@ -24,6 +24,10 @@ describe('container', () => {
             add: expect.any(Function)
         })
     })
+
+    it('should expose a people controller wired with its use case', () => {
+        expect(container.peopleController).toEqual({ list: expect.any(Function) })
+    })
 })
 
 describe('createMcpDeps', () => {

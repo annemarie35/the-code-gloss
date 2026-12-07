@@ -39,6 +39,13 @@
     - :clown_face: Une glose dont les tags sont `NULL` faisait planter l'accueil : les lignes étaient castées, pas converties. Et une date absente convertie en `''` l'aurait fait planter à son tour, car `formatDate('')` lève une `RangeError` : les pages n'affichent pas de date dans ce cas
     - :clown_face: Premier lancement des tests Playwright : le titre de la page est aussi un `h2`, compté comme une carte
     - Reste : le `<link>` du flux RSS pointe vers `localhost:3000` même en production, et un `]]>` dans une glose casse le XML
+- Lecture des personnes en architecture hexagonale (issue #201, branche `refactor/get-people-hexagonal`, [plan](../plans/done/get-people-refactoring.md)) : `GET /api/people` et la page `/people`. Il ne reste que l'ajout et la suppression d'une personne dans le flux en couches
+    - Même méthode que pour les gloses : sept tests Playwright sur l'ancien code, vérifiés avec dix pannes volontaires, puis inchangés pendant tout le refactoring. Seul l'ordre attendu a changé ensuite, avec le tri par date. Ils couvrent aussi l'ajout et la suppression, qui dépendent de la forme de la liste
+    - L'entité `Person` porte une vraie date (`createdAt: Date | null`) et aucun nom de colonne SQL, ce qui reste à faire pour les gloses (#198)
+    - `GET /api/people` renvoie des champs en camelCase : la route et la page ont basculé dans le même commit
+    - Une erreur de lecture affiche son vrai message, et disparaît quand la liste se recharge bien
+    - :clown_face: Sans `ORDER BY`, Postgres renvoyait une personne modifiée en fin de liste : les 340 personnes de la base de dev n'étaient pas dans l'ordre. Les dernières créées sont maintenant en premier
+    - Reste : `POST` et `DELETE` n'ont pas de limite de débit, et la page retire la carte même quand la suppression échoue
 
 ## 04/12/2026
 

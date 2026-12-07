@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { httpRequest } from '@/src/client/api/http-client'
+import { httpRequest, messageOf } from '@/src/client/api/http-client'
 import { err, ok } from '@/src/core/shared/result'
 
 const mockResponse = (status: number, json: () => Promise<unknown>) => {
@@ -116,5 +116,20 @@ describe('httpRequest', () => {
 
             expect(console.error).not.toHaveBeenCalled()
         })
+    })
+})
+
+describe('messageOf', () => {
+    it('should give the message of the api for an error with a code', () => {
+        const error = { kind: 'http', status: 429, code: 'too-many-reads', message: 'Trop de lectures' } as const
+
+        expect(messageOf(error, 'Une erreur est survenue')).toBe('Trop de lectures')
+    })
+
+    it.each([
+        ['an error without a code', { kind: 'http', status: 500, message: 'Erreur interne' } as const],
+        ['a network error', { kind: 'network' } as const]
+    ])('should give the fallback for %s', (_label, error) => {
+        expect(messageOf(error, 'Une erreur est survenue')).toBe('Une erreur est survenue')
     })
 })

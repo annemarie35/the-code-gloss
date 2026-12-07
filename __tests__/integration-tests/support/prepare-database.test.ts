@@ -7,7 +7,9 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import {
     clearFeedSubscriptions,
     clearGloses,
+    clearPeople,
     insertGloses,
+    insertPeople,
     E2E_DATABASE,
     prepareE2eDatabase
 } from '@/integration-tests/support/prepare-database'
@@ -130,6 +132,77 @@ describe('e2e database', () => {
                 tags: tdd.tags,
                 themes: tdd.themes,
                 created_at: new Date(tdd.createdAt)
+            }
+        ])
+    })
+
+    const firstNamesOf = (database: string) =>
+        inDatabase(database, async (client) => {
+            const { rows } = await client.query('SELECT first_name FROM people ORDER BY id')
+            return rows.map((row) => row.first_name)
+        })
+
+    const ada = {
+        firstName: 'Ada',
+        lastName: 'Lovelace',
+        nickname: 'ada_codes',
+        blogUrl: 'https://ada.example.com',
+        linkedinUrl: 'https://linkedin.example.com/in/ada',
+        biography: 'Wrote the first published program.',
+        yearOfBirth: 1815,
+        tags: 'Pioneer, Math',
+        createdAt: '2026-11-24T12:00:00.000Z'
+    }
+
+    it('should insert people in the e2e database only, then clear them there only', async () => {
+        await prepareE2eDatabase(connection())
+        await inDatabase(connection().database, async (client) => {
+            await client.query(readFileSync(resolve('infra/database/scripts/migrations.sql'), 'utf-8'))
+            await client.query("INSERT INTO people (first_name) VALUES ('Dev person')")
+        })
+
+        await insertPeople(connection(), [ada, { ...ada, firstName: 'Grace' }])
+
+        expect(await firstNamesOf(E2E_DATABASE)).toEqual(['Ada', 'Grace'])
+        expect(await firstNamesOf(connection().database)).toEqual(['Dev person'])
+
+        await clearPeople(connection())
+
+        expect(await firstNamesOf(E2E_DATABASE)).toEqual([])
+        expect(await firstNamesOf(connection().database)).toEqual(['Dev person'])
+    })
+
+    it('should insert every field of a person, and NULL for the missing ones', async () => {
+        await prepareE2eDatabase(connection())
+        await clearPeople(connection())
+
+        await insertPeople(connection(), [ada, { firstName: 'Grace', tags: 'Compiler', createdAt: ada.createdAt }])
+
+        const rows = await inDatabase(E2E_DATABASE, async (client) => (await client.query('SELECT * FROM people')).rows)
+        expect(rows).toEqual([
+            {
+                id: 1,
+                first_name: ada.firstName,
+                last_name: ada.lastName,
+                nickname: ada.nickname,
+                blog_url: ada.blogUrl,
+                linkedin_url: ada.linkedinUrl,
+                biography: ada.biography,
+                year_of_birth: ada.yearOfBirth,
+                tags: ada.tags,
+                created_at: new Date(ada.createdAt)
+            },
+            {
+                id: 2,
+                first_name: 'Grace',
+                last_name: null,
+                nickname: null,
+                blog_url: null,
+                linkedin_url: null,
+                biography: null,
+                year_of_birth: null,
+                tags: 'Compiler',
+                created_at: new Date(ada.createdAt)
             }
         ])
     })

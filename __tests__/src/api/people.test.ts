@@ -2,7 +2,7 @@ import handler from '@/src/pages/api/people'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as addPersonMod from '@/src/core/domain/usecases/add-person.ts'
 import * as deletePersonMod from '@/src/core/domain/usecases/delete-person.ts'
-import * as getPeopleMod from '@/src/lib/service/get-people'
+import { container } from '@/src/composition/container'
 import { createMockApiResponse } from '@/__tests__/test-helpers.ts'
 import { isSameOrigin } from '@/src/infrastructure/http/origin-check'
 import { rateLimit } from '@/src/lib/rate-limiter'
@@ -13,6 +13,9 @@ vi.mock('@/src/lib/rate-limiter', () => ({
 }))
 vi.mock('@/src/infrastructure/http/origin-check', () => ({
     isSameOrigin: vi.fn().mockReturnValue(true)
+}))
+vi.mock('@/src/composition/container', () => ({
+    container: { peopleController: { list: vi.fn() } }
 }))
 
 const validOriginHeaders = { origin: 'http://localhost:3000', host: 'localhost:3000' }
@@ -52,18 +55,14 @@ describe('People API', () => {
     })
 
     describe('Retrieve all persons', () => {
-        it('should get people when request method is GET', async () => {
-            const people = [{ id: 1, first_name: 'Ada', last_name: 'Lovelace' }]
-            // @ts-expect-error -- partial person mock
-            const getPeopleInMemorySpy = vi.spyOn(getPeopleMod, 'getPeopleInMemory').mockResolvedValue(people)
-            const { res, json } = createMockApiResponse()
+        it('should delegate a GET to the controller', async () => {
+            const { res } = createMockApiResponse()
+            const req = { method: 'GET' }
 
             // @ts-expect-error -- partial request mock
-            await handler({ method: 'GET' }, res)
+            await handler(req, res)
 
-            expect(getPeopleInMemorySpy).toHaveBeenCalledOnce()
-            expect(res.status).toHaveBeenCalledWith(200)
-            expect(json).toHaveBeenCalledWith({ message: 'Voici vos personnes', people })
+            expect(container.peopleController.list).toHaveBeenCalledWith(req, res)
         })
 
         it('should rate limit GET requests by ip to 60 per minute', async () => {
@@ -75,7 +74,11 @@ describe('People API', () => {
 
             expect(rateLimit).toHaveBeenCalledWith('127.0.0.1', 60, 60_000)
             expect(res.status).toHaveBeenCalledWith(429)
-            expect(json).toHaveBeenCalledWith({ error: 'Too Many Requests' })
+            expect(json).toHaveBeenCalledWith({
+                error: 'Trop de lectures des personnes, réessaie dans une minute',
+                code: 'too-many-reads'
+            })
+            expect(container.peopleController.list).not.toHaveBeenCalled()
         })
     })
 

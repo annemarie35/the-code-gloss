@@ -39,6 +39,9 @@ export const httpRequest = async <T>(
     return err(error)
 }
 
+export const messageOf = (error: HttpError, fallback: string): string =>
+    error.kind === 'http' && error.code ? error.message : fallback
+
 const readApiError = (payload: unknown, status: number): { code?: string; message: string } => {
     if (typeof payload !== 'object' || payload === null) return { message: `Erreur HTTP ${status}` }
     const { error, code } = payload as { error?: unknown; code?: unknown }

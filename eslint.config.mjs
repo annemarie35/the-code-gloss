@@ -132,7 +132,9 @@ const eslintConfig = [
             'src/core/domain/feed/**',
             'src/core/usecases/gloses/**',
             'src/core/domain/question/**',
-            'src/core/domain/glose/**'
+            'src/core/domain/glose/**',
+            'src/core/usecases/people/**',
+            'src/core/domain/person/**'
         ],
         rules: { 'no-restricted-syntax': ['error', throwRestriction, ...dynamicImportRestrictions()] }
     },

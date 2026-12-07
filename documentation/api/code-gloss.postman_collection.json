@@ -81,7 +81,7 @@
                             "host": ["{{baseUrl}}"],
                             "path": ["api", "people"]
                         },
-                        "description": "200 { message, people }. 60 requêtes par minute."
+                        "description": "200 { message, people }, champs en camelCase (firstName, createdAt…), 429 too-many-reads (60 par minute)."
                     }
                 },
                 {

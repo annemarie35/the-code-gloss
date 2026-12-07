@@ -20,7 +20,7 @@ export default function PeopleForm({ onSuccess }: { onSuccess?: () => void }) {
         if (state.message) {
             onSuccess?.()
         }
-    }, [state.message])
+    }, [state])
     const [firstName, setFirstName] = useState('')
     const [lastName, setLastName] = useState('')
     const [tags, setTags] = useState('')

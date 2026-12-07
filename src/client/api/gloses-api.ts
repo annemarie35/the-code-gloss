@@ -1,10 +1,7 @@
-import { httpRequest, HttpError } from '@/src/client/api/http-client'
+import { httpRequest, messageOf } from '@/src/client/api/http-client'
 import type { GloseDto } from '@/src/adapters/presenters/glose-presenter'
 
 const GLOSES_API_URL = '/api/gloses'
-
-const messageOf = (error: HttpError, fallback: string) =>
-    error.kind === 'http' && error.code ? error.message : fallback
 
 export async function listGloses(): Promise<GlosesResponse> {
     const result = await httpRequest<{ gloses: GloseDto[] }>(GLOSES_API_URL, { method: 'GET' })
