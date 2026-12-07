@@ -1,0 +1,285 @@
+{
+    "info": {
+        "name": "code-gloss",
+        "description": "Routes de src/pages/api. Les GET sont publics et limités en débit par IP. Écriture : en-tête Origin égal à baseUrl exigé (403 Forbidden sinon). Répond 403 { code: \"read-only\" } quand READ_ONLY=true (Fly).",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+        {
+            "key": "baseUrl",
+            "value": "http://localhost:3000"
+        },
+        {
+            "key": "feedId",
+            "value": "1"
+        },
+        {
+            "key": "personId",
+            "value": "1"
+        }
+    ],
+    "item": [
+        {
+            "name": "gloses",
+            "item": [
+                {
+                    "name": "Lister les gloses",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/gloses",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "gloses"]
+                        },
+                        "description": "200 { message, gloses }. 60 requêtes par minute."
+                    }
+                },
+                {
+                    "name": "Ajouter une glose",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Origin",
+                                "value": "{{baseUrl}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/gloses",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "gloses"]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"title\": \"Hexagonal architecture\",\n  \"description\": \"Le cœur ne dépend que de ses ports ; les adaptateurs se branchent autour.\",\n  \"tags\": \"ports, adapters\",\n  \"themes\": [\n    \"ARCHITECTURE\"\n  ]\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "201 { message, glose }, 400 invalid-request ou invalid-glose, 429 too-many-gloses (10 par minute). Titre ≤ 100, description ≤ 500, tags ≤ 200 caractères. Thèmes : OPS, CRAFT, DATABASE, DDD, AGILE, DESIGN, TEST, WEB, ARCHITECTURE, SOFTWARE_ENGINEERING. Écriture : en-tête Origin égal à baseUrl exigé (403 Forbidden sinon). Répond 403 { code: \"read-only\" } quand READ_ONLY=true (Fly)."
+                    }
+                }
+            ]
+        },
+        {
+            "name": "people",
+            "item": [
+                {
+                    "name": "Lister les personnes",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/people",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "people"]
+                        },
+                        "description": "200 { message, people }. 60 requêtes par minute."
+                    }
+                },
+                {
+                    "name": "Ajouter une personne",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Origin",
+                                "value": "{{baseUrl}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/people",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "people"]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"first_name\": \"Alistair\",\n  \"last_name\": \"Cockburn\",\n  \"nickname\": null,\n  \"blog_url\": null,\n  \"linkedin_url\": null,\n  \"biography\": null,\n  \"year_of_birth\": null,\n  \"tags\": \"hexagonal architecture\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "201 { message }. Écriture : en-tête Origin égal à baseUrl exigé (403 Forbidden sinon). Répond 403 { code: \"read-only\" } quand READ_ONLY=true (Fly)."
+                    }
+                },
+                {
+                    "name": "Supprimer une personne",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Origin",
+                                "value": "{{baseUrl}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/people?id={{personId}}",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "people"],
+                            "query": [
+                                {
+                                    "key": "id",
+                                    "value": "{{personId}}"
+                                }
+                            ]
+                        },
+                        "description": "200 { message }, 400 Invalid id. Écriture : en-tête Origin égal à baseUrl exigé (403 Forbidden sinon). Répond 403 { code: \"read-only\" } quand READ_ONLY=true (Fly)."
+                    }
+                }
+            ]
+        },
+        {
+            "name": "feeds",
+            "item": [
+                {
+                    "name": "Lister les abonnements",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/feeds",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "feeds"]
+                        },
+                        "description": "200 { message, subscriptions }. 30 requêtes par minute."
+                    }
+                },
+                {
+                    "name": "S'abonner à un flux",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Origin",
+                                "value": "{{baseUrl}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/feeds",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "feeds"]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"url\": \"https://martinfowler.com/feed.atom\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "201 { message, subscription }, 400 invalid-request ou invalid-url, 409 already-subscribed. Écriture : en-tête Origin égal à baseUrl exigé (403 Forbidden sinon). Répond 403 { code: \"read-only\" } quand READ_ONLY=true (Fly)."
+                    }
+                },
+                {
+                    "name": "Se désabonner",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Origin",
+                                "value": "{{baseUrl}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/feeds?id={{feedId}}",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "feeds"],
+                            "query": [
+                                {
+                                    "key": "id",
+                                    "value": "{{feedId}}"
+                                }
+                            ]
+                        },
+                        "description": "200 { message }, idempotent ; 400 invalid-request si id invalide. Écriture : en-tête Origin égal à baseUrl exigé (403 Forbidden sinon). Répond 403 { code: \"read-only\" } quand READ_ONLY=true (Fly)."
+                    }
+                },
+                {
+                    "name": "Lire les articles d'un flux",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/feeds/{{feedId}}/items",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "feeds", "{{feedId}}", "items"]
+                        },
+                        "description": "200 Feed, 400 invalid-request, 404 not-found, 502 unavailable. 30 requêtes par minute."
+                    }
+                }
+            ]
+        },
+        {
+            "name": "ask",
+            "item": [
+                {
+                    "name": "Poser une question",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Origin",
+                                "value": "{{baseUrl}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/ask",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "ask"]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"question\": \"Qu'est-ce que l'architecture hexagonale ?\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "200 { answer }, 400 invalid-request ou invalid-question (500 caractères max), 429 too-many-questions (5 par minute), 502 assistant-unavailable. Dépense des tokens Anthropic. Écriture : en-tête Origin égal à baseUrl exigé (403 Forbidden sinon). Répond 403 { code: \"read-only\" } quand READ_ONLY=true (Fly)."
+                    }
+                }
+            ]
+        },
+        {
+            "name": "rss",
+            "item": [
+                {
+                    "name": "Flux RSS des gloses",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/rss",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "rss"]
+                        },
+                        "description": "200 application/rss+xml. 30 requêtes par minute."
+                    }
+                }
+            ]
+        }
+    ]
+}
