@@ -1,11 +1,8 @@
-import { httpRequest, HttpError } from '@/src/client/api/http-client'
+import { httpRequest, messageOf } from '@/src/client/api/http-client'
 import { Feed } from '@/src/core/domain/models/Feed'
 import type { FeedSubscriptionDto } from '@/src/adapters/presenters/feed-subscription-presenter'
 
 const FEEDS_API_URL = '/api/feeds'
-
-const messageOf = (error: HttpError, fallback: string) =>
-    error.kind === 'http' && error.code ? error.message : fallback
 
 export async function getFeedItems(id: number): Promise<FeedResponse> {
     const result = await httpRequest<Feed>(`${FEEDS_API_URL}/${id}/items`, { method: 'GET' })
