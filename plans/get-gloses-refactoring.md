@@ -90,7 +90,7 @@ pages/index.tsx, pages/rss.tsx ─▶ client/api/gloses-api.ts (listGloses, http
     - Client : `listGloses()` dans `gloses-api.ts`, qui renvoie `{ gloses, error }`. Tests : succès, erreur avec et sans `code`, réseau coupé.
     - `pages/index.tsx`, `pages/rss.tsx`, `GlossTermsList` et `GlossGrid` passent à `GloseDto` et `createdAt`, sans date affichée si elle est absente.
     - `npm run test:integration` vert, specs inchangées.
-- [ ] 8. **Bascule de `GET /api/rss`** : limite de débit, puis `container.glosesController.rss(req, res)`.
+- [x] 8. **Bascule de `GET /api/rss`** : limite de débit, puis `container.glosesController.rss(req, res)`.
     - Les cas sur le XML quittent `__tests__/src/api/rss.test.ts` pour les tests du presenter. La route garde la délégation et la 429.
     - `npm run test:integration` vert, specs inchangées.
 
