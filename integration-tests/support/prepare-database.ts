@@ -9,6 +9,8 @@ export const E2E_DATABASE = 'code_gloss_e2e'
 
 type Connection = { host?: string; port?: number; database?: string; user?: string; password?: string }
 
+export type E2eGlose = { title: string; description: string; tags: string; themes: string[]; createdAt: string }
+
 const MIGRATIONS = resolve(import.meta.dirname, '../../infra/database/scripts/migrations.sql')
 
 const withClient = async (connection: Connection, run: (client: pkg.Client) => Promise<unknown>) => {
@@ -35,6 +37,19 @@ export const clearFeedSubscriptions = (connection: Connection) =>
     withClient({ ...connection, database: E2E_DATABASE }, (client) =>
         client.query('TRUNCATE feed_subscriptions RESTART IDENTITY')
     )
+
+export const clearGloses = (connection: Connection) =>
+    withClient({ ...connection, database: E2E_DATABASE }, (client) => client.query('TRUNCATE gloses RESTART IDENTITY'))
+
+export const insertGloses = (connection: Connection, gloses: E2eGlose[]) =>
+    withClient({ ...connection, database: E2E_DATABASE }, async (client) => {
+        for (const { title, description, tags, themes, createdAt } of gloses) {
+            await client.query(
+                'INSERT INTO gloses (title, description, tags, themes, created_at) VALUES ($1, $2, $3, $4, $5)',
+                [title, description, tags, themes, createdAt]
+            )
+        }
+    })
 
 export const connectionFromEnvironment = (): Connection => ({
     host: process.env.POSTGRESQL_HOST,

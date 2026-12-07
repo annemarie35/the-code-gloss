@@ -50,7 +50,7 @@ pages/index.tsx, pages/rss.tsx ─▶ client/api/gloses-api.ts (listGloses, http
 
 ### Filet de sécurité, avant de toucher au code de production
 
-- [ ] 1. **Support e2e** (`integration-tests/support/prepare-database.ts`)
+- [x] 1. **Support e2e** (`integration-tests/support/prepare-database.ts`)
     - `clearGloses(connection)` : `TRUNCATE gloses RESTART IDENTITY`, toujours sur `code_gloss_e2e`, comme `clearFeedSubscriptions`.
     - `insertGloses(connection, gloses)` : insère des gloses avec une date fixe, sur la même base.
     - Tests dans `__tests__/integration-tests/support/prepare-database.test.ts` (`npm run test:db`) : la base nommée par la connexion n'est jamais touchée.
