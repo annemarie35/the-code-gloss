@@ -27,18 +27,10 @@ const outerLayers = [
     'src/mcp'
 ]
 
-const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-
-// A regex rather than a gitignore group: a negated group cannot re-include a file whose parent folder is excluded
-const outerLayersPattern = (tolerated) => ({
-    regex: `^${tolerated ? `(?!${escapeRegExp(tolerated)}$)` : ''}@/(?:${outerLayers.join('|')})/`,
+const outerLayersPattern = {
+    regex: `^@/(?:${outerLayers.join('|')})/`,
     message:
         'Dependency rule (ARCHITECTURE.md): the core never imports an outer layer; declare a port in src/core/ports/ and let the container inject its adapter.'
-})
-
-// Remove a file from here once its import is gone
-const toleratedCoreImports = {
-    'src/core/domain/usecases/add-person.ts': '@/infra/repositories/person_repository.ts'
 }
 
 const outerLayerNames = outerLayers.map((layer) => layer.replace(/^src\//, ''))
@@ -52,26 +44,24 @@ const relativeOuterLayersPattern = {
         'Dependency rule (ARCHITECTURE.md): this relative import leaves the core for an outer layer; declare a port in src/core/ports/ instead.'
 }
 
-// The tolerated import goes through, and nothing else
-const coreDependencyRule = (tolerated) => [
+const coreDependencyRule = [
     'error',
-    { paths: frameworkPaths, patterns: [sdkPattern, outerLayersPattern(tolerated), relativeOuterLayersPattern] }
+    { paths: frameworkPaths, patterns: [sdkPattern, outerLayersPattern, relativeOuterLayersPattern] }
 ]
 
 // no-restricted-imports does not see import(): the same sources are refused there through no-restricted-syntax
-const forbiddenSourceRegex = (tolerated) =>
-    [
-        '^(?:next|react|react-dom|pg)(?:/|$)',
-        '^@(?:anthropic-ai|modelcontextprotocol)/',
-        outerLayersPattern(tolerated).regex,
-        relativeOuterLayersRegex
-    ].join('|')
+const forbiddenSourceRegex = [
+    '^(?:next|react|react-dom|pg)(?:/|$)',
+    '^@(?:anthropic-ai|modelcontextprotocol)/',
+    outerLayersPattern.regex,
+    relativeOuterLayersRegex
+].join('|')
 
 // esquery ends a regex at the first slash, so slashes are written \x2F
 // A template literal or a variable has no source.value to check: the core writes its import() with a plain string
-const dynamicImportRestrictions = (tolerated) => [
+const dynamicImportRestrictions = [
     {
-        selector: `ImportExpression[source.value=/${forbiddenSourceRegex(tolerated).replaceAll('/', '\\x2F')}/]`,
+        selector: `ImportExpression[source.value=/${forbiddenSourceRegex.replaceAll('/', '\\x2F')}/]`,
         message:
             'Dependency rule (ARCHITECTURE.md): the core imports no outer layer, framework nor SDK, not even with import().'
     },
@@ -111,20 +101,12 @@ const eslintConfig = [
     {
         files: ['src/core/**'],
         rules: {
-            'no-restricted-imports': coreDependencyRule(),
-            'no-restricted-syntax': ['error', ...dynamicImportRestrictions()]
+            'no-restricted-imports': coreDependencyRule,
+            'no-restricted-syntax': ['error', ...dynamicImportRestrictions]
         }
     },
-    // Known exceptions named in ARCHITECTURE.md, not to copy: each one keeps every other restriction
-    ...Object.entries(toleratedCoreImports).map(([file, tolerated]) => ({
-        files: [file],
-        rules: {
-            'no-restricted-imports': coreDependencyRule(tolerated),
-            'no-restricted-syntax': ['error', ...dynamicImportRestrictions(tolerated)]
-        }
-    })),
     // Sensor for ADR 003: extend the files to each slice as it migrates to Result.
-    // It comes after the core blocks and repeats their import() restriction: a later no-restricted-syntax replaces an earlier one
+    // It comes after the core block and repeats its import() restriction: a later no-restricted-syntax replaces an earlier one
     {
         files: [
             'src/core/usecases/feeds/**',
@@ -135,7 +117,7 @@ const eslintConfig = [
             'src/core/usecases/people/**',
             'src/core/domain/person/**'
         ],
-        rules: { 'no-restricted-syntax': ['error', throwRestriction, ...dynamicImportRestrictions()] }
+        rules: { 'no-restricted-syntax': ['error', throwRestriction, ...dynamicImportRestrictions] }
     },
     { ignores: ['**/node_modules/', '**/.next/', '.agents/', 'coverage/'] }
 ]

@@ -1,7 +1,6 @@
 import path from 'path'
 import fs from 'fs'
 import type { GloseComplete } from '../src/core/domain/models/Glose.ts'
-import type { Person } from '../src/core/domain/Types/Person.ts'
 
 export const importJsonFile = (filePath: string): Seeds => {
     const dataFilePath = path.resolve(process.cwd(), filePath)
@@ -33,6 +32,15 @@ const isSeeds = (data: unknown): data is Seeds =>
     Array.isArray((data as Seeds).feeds)
 
 export type GloseSeed = Omit<GloseComplete, 'id' | 'created_at'>
-export type PersonSeed = Omit<Person, 'id' | 'created_at'>
+export type PersonSeed = {
+    first_name: string
+    last_name: string | null
+    nickname: string | null
+    blog_url: string | null
+    linkedin_url: string | null
+    biography: string | null
+    year_of_birth: number | null
+    tags: string | null
+}
 export type FeedSeed = { url: string }
 export type Seeds = { gloses: GloseSeed[]; people: PersonSeed[]; feeds: FeedSeed[] }

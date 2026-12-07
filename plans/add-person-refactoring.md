@@ -123,7 +123,7 @@ Les règles de l'[ADR 003](../documentation/adr/003-error-handling-result-vs-exc
 
 ### Fin
 
-- [ ] 7. **Suppression du flux en couches**, avec les tests correspondants
+- [x] 7. **Suppression du flux en couches**, avec les tests correspondants
     - `src/actions/`, `src/lib/http.ts`, `src/core/domain/usecases/`, `src/core/domain/Types/Person.ts`, `infra/repositories/`.
     - `pino` et `pino-pretty`, que seul `src/lib/http.ts` utilise.
     - Le mécanisme `toleratedCoreImports` d'`eslint.config.mjs` et ses tests : le cœur n'a plus d'exception.
