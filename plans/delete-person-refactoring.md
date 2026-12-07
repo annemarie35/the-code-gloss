@@ -62,9 +62,10 @@ Le filet de sécurité existe déjà : `integration-tests/read-people.spec.ts` s
     - `delete(id: number): Promise<void>` dans `PersonRepository`.
     - `src/core/usecases/people/delete-person.ts`, testé par l'état de `inMemoryPersonRepository` : la bonne personne disparaît, les autres restent, un id inconnu ne change rien.
     - `pgPersonRepository.delete`, dans le même commit puisque le port l'exige. Mêmes cas contre un vrai Postgres (`npm run test:db`).
-- [ ] 2. **`parseId` partagé** (décision 2)
+- [x] 2. **`parseId` partagé** (décision 2)
     - Tests : `1` et `2147483647` acceptés ; `12abc`, `0`, `-1`, `1.5`, `1e3`, `" 1 "`, une chaîne vide, `2147483648`, un paramètre absent ou répété refusés.
     - `feeds-controller.ts` l'utilise. Ses tests existants ne changent pas, avec un cas en plus pour l'id trop grand.
+    - Confirmé avant la correction : `GET /api/feeds/99999999999/items` répondait 500.
 - [ ] 3. **`peopleController.delete` et container**, sans changer la route
     - 200, 400 sans appeler le use case, et 500 journalisée par `orInternalError`.
 
