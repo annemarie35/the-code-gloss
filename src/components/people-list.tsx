@@ -1,4 +1,4 @@
-import { Person } from '@/src/core/domain/Types/Person'
+import type { PersonDto } from '@/src/adapters/presenters/person-presenter'
 import PeopleGrid from '@/src/components/people-grid'
 
 export default function PeopleList({ loading = false, peopleList = [], error = '', onDelete }: PeopleListProps) {
@@ -14,7 +14,7 @@ export default function PeopleList({ loading = false, peopleList = [], error = '
 
 type PeopleListProps = {
     loading: boolean
-    peopleList: Person[]
+    peopleList: PersonDto[]
     error: string
     onDelete?: (id: number) => void
 }

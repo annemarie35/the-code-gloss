@@ -1,4 +1,4 @@
-import { Person } from '@/src/core/domain/Types/Person'
+import type { PersonDto } from '@/src/adapters/presenters/person-presenter'
 import { formatDate } from '@/src/helpers/date-formatter'
 
 type PersonCard = {
@@ -6,44 +6,47 @@ type PersonCard = {
     fullName: string
     nickname: string | null
     biography: string | null
-    year_of_birth: number | null
-    blog_url: string | null
-    linkedin_url: string | null
+    yearOfBirth: number | null
+    blogUrl: string | null
+    linkedinUrl: string | null
     tags: string[]
-    created_at: string
+    createdAt: string | null
 }
 
-const defaultPeopleData: Person[] = [
+const defaultPeopleData: PersonDto[] = [
     {
         id: 1,
-        first_name: 'Ada',
-        last_name: 'Lovelace',
+        firstName: 'Ada',
+        lastName: 'Lovelace',
         nickname: 'ada_codes',
-        blog_url: null,
-        linkedin_url: null,
+        blogUrl: null,
+        linkedinUrl: null,
         biography: 'First programmer',
-        year_of_birth: 1815,
+        yearOfBirth: 1815,
         tags: 'pioneer, math',
-        created_at: '2023-05-10T00:00:00.000Z'
+        createdAt: '2023-05-10T00:00:00.000Z'
     }
 ]
 
 type PeopleGridProps = {
-    people?: Person[]
+    people?: PersonDto[]
     onDelete?: (id: number) => void
 }
 
-export const transformPeople = (people: Person[]): PersonCard[] => {
+export const transformPeople = (people: PersonDto[]): PersonCard[] => {
     return people.map((person) => ({
         id: person.id,
-        fullName: `${person.first_name}${person.last_name ? ` ${person.last_name}` : ''}`,
+        fullName: `${person.firstName}${person.lastName ? ` ${person.lastName}` : ''}`,
         nickname: person.nickname,
         biography: person.biography,
-        year_of_birth: person.year_of_birth,
-        blog_url: person.blog_url,
-        linkedin_url: person.linkedin_url,
-        tags: person.tags ? person.tags.split(',').map((tag) => tag.trim()) : [],
-        created_at: person.created_at
+        yearOfBirth: person.yearOfBirth,
+        blogUrl: person.blogUrl,
+        linkedinUrl: person.linkedinUrl,
+        tags: (person.tags ?? '')
+            .split(',')
+            .map((tag) => tag.trim())
+            .filter(Boolean),
+        createdAt: person.createdAt
     }))
 }
 
@@ -64,15 +67,15 @@ export default function PeopleGrid({ people = defaultPeopleData, onDelete }: Peo
                             <h2 className="text-xl font-semibold mb-2 text-gray-800">{person.fullName}</h2>
                             {person.nickname && <p className="text-sm text-gray-500 mb-2">@{person.nickname}</p>}
                             {person.biography && <p className="text-gray-600 mb-4">{person.biography}</p>}
-                            {person.year_of_birth && (
-                                <p className="text-sm text-gray-500 mb-2">{person.year_of_birth}</p>
-                            )}
+                            {person.yearOfBirth && <p className="text-sm text-gray-500 mb-2">{person.yearOfBirth}</p>}
 
-                            <div className="text-sm text-gray-500 mb-4">
-                                <span className="inline-block">
-                                    <span className="font-medium">Ajouté le:</span> {formatDate(person.created_at)}
-                                </span>
-                            </div>
+                            {person.createdAt && (
+                                <div className="text-sm text-gray-500 mb-4">
+                                    <span className="inline-block">
+                                        <span className="font-medium">Ajouté le:</span> {formatDate(person.createdAt)}
+                                    </span>
+                                </div>
+                            )}
 
                             <div className="flex flex-wrap gap-2 mb-4">
                                 {person.tags.map((tag, index) => (
@@ -84,9 +87,9 @@ export default function PeopleGrid({ people = defaultPeopleData, onDelete }: Peo
 
                             <div className="flex gap-4 items-center justify-between">
                                 <div className="flex gap-4">
-                                    {person.blog_url && (
+                                    {person.blogUrl && (
                                         <a
-                                            href={person.blog_url}
+                                            href={person.blogUrl}
                                             className="text-blue-500 text-sm hover:underline"
                                             target="_blank"
                                             rel="noopener noreferrer"
@@ -94,9 +97,9 @@ export default function PeopleGrid({ people = defaultPeopleData, onDelete }: Peo
                                             Blog
                                         </a>
                                     )}
-                                    {person.linkedin_url && (
+                                    {person.linkedinUrl && (
                                         <a
-                                            href={person.linkedin_url}
+                                            href={person.linkedinUrl}
                                             className="text-blue-700 text-sm hover:underline"
                                             target="_blank"
                                             rel="noopener noreferrer"

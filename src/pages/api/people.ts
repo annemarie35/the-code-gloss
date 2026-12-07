@@ -1,16 +1,15 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
 import { addPerson } from '@/src/core/domain/usecases/add-person.ts'
 import { deletePerson } from '@/src/core/domain/usecases/delete-person.ts'
-import { getPeopleInMemory } from '@/src/lib/service/get-people'
 import { rateLimit, getIp } from '@/src/lib/rate-limiter'
-import { Person } from '@/src/core/domain/Types/Person'
 import { isSameOrigin } from '@/src/infrastructure/http/origin-check'
 import { isReadOnly, READ_ONLY_RESPONSE } from '@/src/infrastructure/http/read-only'
+import { container } from '@/src/composition/container'
 
 const GET_LIMIT = 60
 const WINDOW_MS = 60_000
 
-export default async function handler(req: NextApiRequest, res: NextApiResponse<ResponseData>) {
+export default async function handler(req: NextApiRequest, res: NextApiResponse) {
     const ip = getIp(req)
 
     if (req.method === 'POST') {
@@ -43,18 +42,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse<
 
     if (req.method === 'GET') {
         if (!rateLimit(ip, GET_LIMIT, WINDOW_MS)) {
-            return res.status(429).json({ error: 'Too Many Requests' })
+            return res
+                .status(429)
+                .json({ error: 'Trop de lectures des personnes, réessaie dans une minute', code: 'too-many-reads' })
         }
-        const people = await getPeopleInMemory()
-        return res.status(200).json({ message: 'Voici vos personnes', people })
+        return container.peopleController.list(req, res)
     }
 
     res.setHeader('Allow', 'GET, POST, DELETE')
     return res.status(405).json({ error: 'Method Not Allowed' })
-}
-
-type ResponseData = {
-    message?: string
-    people?: Person[]
-    error?: string
 }

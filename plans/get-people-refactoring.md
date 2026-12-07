@@ -88,7 +88,7 @@ pages/people.tsx ─▶ client/api/people-api.ts (listPeople, httpRequest)
 
 ### Bascule
 
-- [ ] 7. **`GET /api/people` et la page**, en un seul commit (décision 4)
+- [x] 7. **`GET /api/people` et la page**, en un seul commit (décision 4)
     - Route : limite de débit, puis `container.peopleController.list(req, res)`. Les branches `POST` et `DELETE` ne changent pas.
     - Client : `listPeople()` dans `src/client/api/people-api.ts`, qui renvoie `{ people, error }`. Tests : succès, erreur avec et sans `code`, réseau coupé.
     - `messageOf` est déjà copié dans `gloses-api.ts` et `feeds-api.ts` : le déplacer dans `http-client.ts` plutôt que d'en faire une troisième copie.

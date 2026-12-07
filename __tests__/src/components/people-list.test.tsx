@@ -1,20 +1,20 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import PeopleList from '@/src/components/people-list'
-import { Person } from '@/src/core/domain/Types/Person'
+import type { PersonDto } from '@/src/adapters/presenters/person-presenter'
 
-const people: Person[] = [
+const people: PersonDto[] = [
     {
         id: 1,
-        first_name: 'Ada',
-        last_name: 'Lovelace',
+        firstName: 'Ada',
+        lastName: 'Lovelace',
         nickname: 'ada_codes',
-        blog_url: 'https://ada.dev',
-        linkedin_url: 'https://linkedin.com/in/ada',
+        blogUrl: 'https://ada.dev',
+        linkedinUrl: 'https://linkedin.com/in/ada',
         biography: 'First programmer',
-        year_of_birth: 1815,
+        yearOfBirth: 1815,
         tags: 'pioneer, math',
-        created_at: '2000-02-01T12:00:00.000Z'
+        createdAt: '2000-02-01T12:00:00.000Z'
     }
 ]
 
