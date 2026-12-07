@@ -2,10 +2,13 @@ import { Person } from '@/src/core/domain/person/Person'
 import { PersonRepository } from '@/src/core/ports/person-repository'
 
 export const inMemoryPersonRepository = (initial: Person[] = []): PersonRepository => {
-    const people = initial.map((person) => ({ ...person }))
+    let people = initial.map((person) => ({ ...person }))
     return {
         async findAll() {
             return people.map((person) => ({ ...person }))
+        },
+        async delete(id) {
+            people = people.filter((person) => person.id !== id)
         }
     }
 }

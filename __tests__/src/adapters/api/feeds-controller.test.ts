@@ -171,7 +171,7 @@ describe('feedsController', () => {
             expect(json).toHaveBeenCalledWith({ message: 'Flux supprimé avec succès' })
         })
 
-        it.each([['abc'], ['12abc'], ['-1'], ['0'], ['1.5'], [''], [undefined], [['1', '2']]])(
+        it.each([['abc'], ['12abc'], ['-1'], ['0'], ['1.5'], [''], ['99999999999'], [undefined], [['1', '2']]])(
             'should return 400 when the id is %j',
             async (id) => {
                 const { controller, deps } = buildController()
@@ -213,7 +213,7 @@ describe('feedsController', () => {
             expect(json).toHaveBeenCalledWith(feed)
         })
 
-        it.each([[undefined], ['abc'], ['0'], ['-1'], ['1.5'], [['1', '2']]])(
+        it.each([[undefined], ['abc'], ['0'], ['-1'], ['1.5'], ['99999999999'], [['1', '2']]])(
             'should return 400 for the invalid id %j without reading anything',
             async (id) => {
                 const { controller, deps } = buildController()

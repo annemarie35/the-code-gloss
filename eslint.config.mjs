@@ -38,8 +38,7 @@ const outerLayersPattern = (tolerated) => ({
 
 // Remove a file from here once its import is gone
 const toleratedCoreImports = {
-    'src/core/domain/usecases/add-person.ts': '@/infra/repositories/person_repository.ts',
-    'src/core/domain/usecases/delete-person.ts': '@/infra/repositories/person_repository.ts'
+    'src/core/domain/usecases/add-person.ts': '@/infra/repositories/person_repository.ts'
 }
 
 const outerLayerNames = outerLayers.map((layer) => layer.replace(/^src\//, ''))

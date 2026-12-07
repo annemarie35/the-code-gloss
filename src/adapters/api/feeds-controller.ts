@@ -12,6 +12,7 @@ import { Result } from '@/src/core/shared/result'
 import { toFeedSubscriptionDto } from '@/src/adapters/presenters/feed-subscription-presenter'
 import { feedErrorStatus } from '@/src/adapters/api/feed-error-status'
 import { orInternalError } from '@/src/adapters/api/or-internal-error'
+import { parseId } from '@/src/adapters/api/parse-id'
 
 type Deps = {
     subscribeToFeed: (url: string) => Promise<Result<PersistedFeedSubscription, FeedInvalidUrl | FeedAlreadySubscribed>>
@@ -82,9 +83,4 @@ const parseSubscribeInput = (body: unknown): string | null => {
     if (typeof data !== 'object' || data === null) return null
     const { url } = data as { url?: unknown }
     return typeof url === 'string' ? url : null
-}
-
-const parseId = (raw: string | string[] | undefined): number | null => {
-    if (typeof raw !== 'string' || !/^[1-9]\d*$/.test(raw)) return null
-    return Number(raw)
 }

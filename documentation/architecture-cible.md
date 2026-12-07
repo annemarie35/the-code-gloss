@@ -6,9 +6,9 @@ Ce document propose une organisation cible du code. Le métier (gloses, personne
 
 Aujourd'hui :
 
-- les flux, les gloses et la lecture des personnes suivent cette cible, l'ajout et la suppression d'une personne pas encore (voir « Migration incrémentale ») ;
-- leurs usecases (`src/core/domain/usecases/add-person.ts`, `delete-person.ts`) injectent déjà leur repository, mais l'importent aussi comme valeur par défaut : le métier dépend de l'infrastructure ;
-- la route `people.ts` contient encore de la logique pour ces deux actions (parsing du body, construction de la réponse).
+- les flux, les gloses, la lecture et la suppression des personnes suivent cette cible, l'ajout d'une personne pas encore (voir « Migration incrémentale ») ;
+- son usecase (`src/core/domain/usecases/add-person.ts`) injecte déjà son repository, mais l'importe aussi comme valeur par défaut : le métier dépend de l'infrastructure ;
+- la route `people.ts` contient encore de la logique pour l'ajout (parsing du body, construction de la réponse).
 
 ## La règle de dépendance
 
@@ -366,27 +366,27 @@ export const inMemoryGloseRepository = (initial: Glose[] = []): GloseRepository 
 
 ## Correspondance existant → cible
 
-| Fichier actuel                                  | Destination cible                                                                    |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `src/core/domain/models/Glose.ts`               | `src/core/domain/glose/Glose.ts` + `Theme.ts`                                        |
-| `src/core/domain/Types/Person.ts`               | `src/core/domain/person/Person.ts` (fait pour la lecture)                            |
-| `src/core/domain/models/Feed.ts`                | `src/core/domain/feed/Feed.ts`                                                       |
-| `src/core/domain/usecases/add-person.ts`        | `src/core/usecases/people/add-person.ts` (port `PersonRepository`)                   |
-| `src/core/domain/usecases/delete-person.ts`     | `src/core/usecases/people/delete-person.ts`                                          |
-| ~~`src/lib/service/add-glose.ts`~~              | `src/core/usecases/gloses/add-glose.ts` (fait)                                       |
-| ~~`src/lib/service/get-gloses.ts`~~             | `src/core/usecases/gloses/list-gloses.ts` (fait)                                     |
-| ~~`src/lib/service/get-people.ts`~~             | `src/core/usecases/people/list-people.ts` (fait)                                     |
-| `src/lib/service/get-feeds.ts` (parsing XML)    | `src/core/domain/feed/parse-feed.ts`                                                 |
-| `src/lib/service/get-feeds.ts` (`fetch`)        | `src/infrastructure/rss/http-feed-reader.ts` (port `FeedReader`)                     |
-| ~~`src/lib/filter-by-themes.ts`~~               | `src/core/domain/glose/filter-by-themes.ts` (fait)                                   |
-| `src/actions/*-actions.ts`                      | `src/client/api/*-api.ts` (reste l'ajout et la suppression dans `people-actions.ts`) |
-| `src/lib/rate-limiter.ts`                       | `src/infrastructure/http/rate-limiter.ts`                                            |
-| `isValidOrigin` dans `src/pages/api/*.ts`       | `src/infrastructure/http/origin-check.ts` (fait)                                     |
-| ~~`infra/database/repositories.ts`~~            | `src/infrastructure/postgres/pg-glose-repository.ts` (fait)                          |
-| `infra/repositories/person_repository.ts`       | `src/infrastructure/postgres/pg-person-repository.ts` (fait pour la lecture)         |
-| `infra/database/connectionPool.ts`              | `src/infrastructure/postgres/connection-pool.ts`                                     |
-| `infra/database/sql_queries.ts`                 | `src/infrastructure/postgres/sql-queries.ts`                                         |
-| `infra/database/seeds/`, `scripts/`, `backups/` | restent dans `infra/` (outillage, hors application)                                  |
+| Fichier actuel                                  | Destination cible                                                     |
+| ----------------------------------------------- | --------------------------------------------------------------------- |
+| `src/core/domain/models/Glose.ts`               | `src/core/domain/glose/Glose.ts` + `Theme.ts`                         |
+| `src/core/domain/Types/Person.ts`               | `src/core/domain/person/Person.ts` (reste l'ajout et les seeds)       |
+| `src/core/domain/models/Feed.ts`                | `src/core/domain/feed/Feed.ts`                                        |
+| `src/core/domain/usecases/add-person.ts`        | `src/core/usecases/people/add-person.ts` (port `PersonRepository`)    |
+| ~~`src/core/domain/usecases/delete-person.ts`~~ | `src/core/usecases/people/delete-person.ts` (fait)                    |
+| ~~`src/lib/service/add-glose.ts`~~              | `src/core/usecases/gloses/add-glose.ts` (fait)                        |
+| ~~`src/lib/service/get-gloses.ts`~~             | `src/core/usecases/gloses/list-gloses.ts` (fait)                      |
+| ~~`src/lib/service/get-people.ts`~~             | `src/core/usecases/people/list-people.ts` (fait)                      |
+| `src/lib/service/get-feeds.ts` (parsing XML)    | `src/core/domain/feed/parse-feed.ts`                                  |
+| `src/lib/service/get-feeds.ts` (`fetch`)        | `src/infrastructure/rss/http-feed-reader.ts` (port `FeedReader`)      |
+| ~~`src/lib/filter-by-themes.ts`~~               | `src/core/domain/glose/filter-by-themes.ts` (fait)                    |
+| `src/actions/*-actions.ts`                      | `src/client/api/*-api.ts` (reste l'ajout dans `people-actions.ts`)    |
+| `src/lib/rate-limiter.ts`                       | `src/infrastructure/http/rate-limiter.ts`                             |
+| `isValidOrigin` dans `src/pages/api/*.ts`       | `src/infrastructure/http/origin-check.ts` (fait)                      |
+| ~~`infra/database/repositories.ts`~~            | `src/infrastructure/postgres/pg-glose-repository.ts` (fait)           |
+| `infra/repositories/person_repository.ts`       | `src/infrastructure/postgres/pg-person-repository.ts` (reste l'ajout) |
+| `infra/database/connectionPool.ts`              | `src/infrastructure/postgres/connection-pool.ts`                      |
+| `infra/database/sql_queries.ts`                 | `src/infrastructure/postgres/sql-queries.ts`                          |
+| `infra/database/seeds/`, `scripts/`, `backups/` | restent dans `infra/` (outillage, hors application)                   |
 
 ## Migration incrémentale
 
@@ -395,5 +395,5 @@ Chaque étape est livrable seule, avec ses tests, sans casser l'existant.
 1. **Ports et entités** : créer `src/core/ports/*` et `createGlose`, avec les tests de `createGlose` (un port ne déclare que des types : `npm run type-check` le vérifie). Rien d'autre ne change.
 2. **Use cases gloses** : réécrire `add-glose` et `list-gloses` sur les ports, testés avec le faux repository en mémoire (fait).
 3. **Adaptateurs** : `pgGloseRepository` implémente `GloseRepository` ; déplacer la connexion et les requêtes SQL.
-4. **Contrôleur et composition** : `glosesController` + `container.ts` ; `pages/api/gloses.ts` devient une délégation (fait, `rss.ts` compris). `feeds` et la lecture de `people` sont faits, restent l'ajout et la suppression d'une personne.
+4. **Contrôleur et composition** : `glosesController` + `container.ts` ; `pages/api/gloses.ts` devient une délégation (fait, `rss.ts` compris). `feeds`, la lecture et la suppression de `people` sont faits, reste l'ajout d'une personne.
 5. **Nettoyage** : supprimer `src/lib/service/` (fait) et `infra/repositories/`, renommer `src/actions/` en `src/client/api/`, puis mettre à jour `ARCHITECTURE.md` (« Layered architecture », « Naming rules » et tableau des tests citent `src/actions/`) et le schéma de [architecture.md](architecture.md).

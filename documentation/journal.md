@@ -46,6 +46,13 @@
     - Une erreur de lecture affiche son vrai message, et disparaît quand la liste se recharge bien
     - :clown_face: Sans `ORDER BY`, Postgres renvoyait une personne modifiée en fin de liste : les 340 personnes de la base de dev n'étaient pas dans l'ordre. Les dernières créées sont maintenant en premier
     - Reste : `POST` et `DELETE` n'ont pas de limite de débit, et la page retire la carte même quand la suppression échoue
+- Suppression d'une personne en architecture hexagonale (issue #205, branche `refactor/delete-person-hexagonal`, [plan](../plans/done/delete-person-refactoring.md)) : `DELETE /api/people` et le bouton « Supprimer ». Il ne reste que l'ajout d'une personne dans le flux en couches (#203)
+    - `?id=12abc` supprimait la personne 12, car `parseInt` ignore ce qui suit les chiffres. `parseId`, écrit avec zod et partagé avec les flux, le refuse : première brique de #204
+    - `GET /api/feeds/99999999999/items` répondait 500, l'id étant trop grand pour Postgres : 400 maintenant
+    - Une suppression refusée garde la carte et affiche l'erreur sous le bouton. Au-dessus de centaines de cartes, le message serait hors de l'écran
+    - La page retient les id supprimés : une lecture en retard ne peut plus remettre une personne à l'écran
+    - 30 suppressions par minute et par IP, sur leur propre compteur
+    - :clown_face: Un test de la route, lancé avant le changement de code mais déjà privé de son mock, a supprimé une personne de la base de dev. Ligne restaurée depuis les seeds, et `npm run test` pointe maintenant vers une adresse où rien n'écoute : un mock oublié fait échouer le test
 
 ## 04/12/2026
 

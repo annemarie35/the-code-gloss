@@ -14,4 +14,12 @@ export async function listPeople(): Promise<PeopleResponse> {
     return { people: result.value.people, error: null }
 }
 
+export async function deletePerson(id: number): Promise<DeletePersonResponse> {
+    const result = await httpRequest(`${PEOPLE_API_URL}?id=${id}`, { method: 'DELETE' })
+    if (!result.ok)
+        return { error: messageOf(result.error, "Une erreur est survenue dans la suppression d'une personne") }
+    return { error: null }
+}
+
 export type PeopleResponse = { people: PersonDto[]; error: string | null }
+export type DeletePersonResponse = { error: string | null }

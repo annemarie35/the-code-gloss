@@ -126,3 +126,21 @@ test('should remove a deleted person only, for good', async ({ page }) => {
 
     await expect(cardNames(page)).toHaveText(['Grace Hopper'])
 })
+
+test('should keep a person whose deletion is refused, and tell why', async ({ page }) => {
+    await givenPeople(ADA, GRACE)
+    await page.route(
+        ({ pathname, searchParams }) => pathname === '/api/people' && searchParams.has('id'),
+        (route) =>
+            route.fulfill({
+                status: 403,
+                json: { error: 'Le site est en lecture seule pour le moment', code: 'read-only' }
+            })
+    )
+    await page.goto('/people')
+
+    await page.getByRole('button', { name: 'Supprimer Ada Lovelace' }).click()
+
+    await expect(card(page, 'Ada Lovelace').getByText('Le site est en lecture seule pour le moment')).toBeVisible()
+    await expect(cardNames(page)).toHaveText(['Ada Lovelace', 'Grace Hopper'])
+})

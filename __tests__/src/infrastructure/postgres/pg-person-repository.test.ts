@@ -110,4 +110,20 @@ describe('pgPersonRepository', () => {
     it('should return an empty list when the table is empty', async () => {
         expect(await repository.findAll()).toEqual([])
     })
+
+    it('should delete the person with this id, and nobody else', async () => {
+        await pool.query("INSERT INTO people (first_name) VALUES ('Ada'), ('Grace')")
+
+        await repository.delete(1)
+
+        expect(await firstNames()).toEqual(['Grace'])
+    })
+
+    it('should change nothing when nobody has the id to delete', async () => {
+        await pool.query("INSERT INTO people (first_name) VALUES ('Ada')")
+
+        await repository.delete(2)
+
+        expect(await firstNames()).toEqual(['Ada'])
+    })
 })

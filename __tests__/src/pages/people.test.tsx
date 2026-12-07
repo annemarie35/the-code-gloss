@@ -1,18 +1,30 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import React from 'react'
 import PeoplePage from '@/src/pages/people'
 import { addPerson } from '@/src/actions/people-actions'
-import { listPeople } from '@/src/client/api/people-api'
+import { deletePerson, listPeople } from '@/src/client/api/people-api'
 import { toPersonDto } from '@/src/adapters/presenters/person-presenter'
 import { aPerson } from '@/__tests__/fakes/in-memory-person-repository'
 
-vi.mock('@/src/client/api/people-api', () => ({ listPeople: vi.fn() }))
-vi.mock('@/src/actions/people-actions', () => ({ addPerson: vi.fn(), deletePerson: vi.fn() }))
+vi.mock('@/src/client/api/people-api', () => ({ listPeople: vi.fn(), deletePerson: vi.fn() }))
+vi.mock('@/src/actions/people-actions', () => ({ addPerson: vi.fn() }))
 
 const ada = toPersonDto(aPerson())
+const grace = toPersonDto(aPerson({ id: 2, firstName: 'Grace', lastName: 'Hopper' }))
+const READ_ONLY = 'Le site est en lecture seule pour le moment'
 const TOO_MANY_READS = 'Trop de lectures des personnes, réessaie dans une minute'
+
+type PeopleRead = Awaited<ReturnType<typeof listPeople>>
+
+const pendingRead = () => {
+    let answer: (read: PeopleRead) => void = () => {}
+    vi.mocked(listPeople).mockReturnValueOnce(new Promise((resolve) => (answer = resolve)))
+    return (people: PeopleRead['people']) => act(async () => answer({ people, error: null }))
+}
+
+const clickDelete = (fullName: string) => userEvent.click(screen.getByRole('button', { name: `Supprimer ${fullName}` }))
 
 const addAda = async () => {
     vi.mocked(addPerson).mockResolvedValueOnce({ message: 'Ada ajouté(e) avec succès', error: null })
@@ -28,6 +40,7 @@ describe('People', () => {
         vi.resetAllMocks()
         vi.mocked(listPeople).mockResolvedValue({ people: [], error: null })
         vi.mocked(addPerson).mockResolvedValue({ message: null, error: null })
+        vi.mocked(deletePerson).mockResolvedValue({ error: null })
     })
 
     it('should render People page', () => {
@@ -99,5 +112,83 @@ describe('People', () => {
         await addAda()
 
         await waitFor(() => expect(listPeople).toHaveBeenCalledTimes(3))
+    })
+
+    describe('deletion', () => {
+        beforeEach(() => {
+            vi.mocked(listPeople).mockResolvedValueOnce({ people: [ada, grace], error: null })
+        })
+
+        it('should remove the card of a deleted person only', async () => {
+            render(<PeoplePage />)
+            await screen.findByText('Ada Lovelace')
+
+            await clickDelete('Ada Lovelace')
+
+            expect(deletePerson).toHaveBeenCalledExactlyOnceWith(ada.id)
+            expect(screen.queryByText('Ada Lovelace')).not.toBeInTheDocument()
+            expect(screen.getByText('Grace Hopper')).toBeInTheDocument()
+        })
+
+        it('should keep the card and tell why when the deletion fails, until the next attempt', async () => {
+            vi.mocked(deletePerson).mockResolvedValueOnce({ error: READ_ONLY })
+            render(<PeoplePage />)
+            await screen.findByText('Ada Lovelace')
+
+            await clickDelete('Ada Lovelace')
+
+            expect(screen.getByRole('alert')).toHaveTextContent(READ_ONLY)
+            expect(screen.getByText('Ada Lovelace')).toBeInTheDocument()
+
+            vi.mocked(deletePerson).mockReturnValueOnce(new Promise(() => {}))
+            await clickDelete('Ada Lovelace')
+
+            expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+        })
+
+        it('should send one deletion for a double click, and let the visitor try again after a failure', async () => {
+            let answer: (response: { error: string | null }) => void = () => {}
+            vi.mocked(deletePerson).mockReturnValueOnce(new Promise((resolve) => (answer = resolve)))
+            render(<PeoplePage />)
+            await screen.findByText('Ada Lovelace')
+
+            await userEvent.dblClick(screen.getByRole('button', { name: 'Supprimer Ada Lovelace' }))
+
+            expect(deletePerson).toHaveBeenCalledOnce()
+            expect(screen.getByRole('button', { name: 'Supprimer Ada Lovelace' })).toBeDisabled()
+            expect(screen.getByRole('button', { name: 'Supprimer Grace Hopper' })).toBeEnabled()
+
+            await act(async () => answer({ error: READ_ONLY }))
+
+            expect(screen.getByRole('button', { name: 'Supprimer Ada Lovelace' })).toBeEnabled()
+        })
+
+        it('should not bring a deleted person back with a late answer, nor lose an added one', async () => {
+            render(<PeoplePage />)
+            await screen.findByText('Ada Lovelace')
+            const answerLateRead = pendingRead()
+            await addAda()
+            await waitFor(() => expect(listPeople).toHaveBeenCalledTimes(2))
+
+            await clickDelete('Ada Lovelace')
+            const linus = toPersonDto(aPerson({ id: 3, firstName: 'Linus', lastName: 'Torvalds' }))
+            await answerLateRead([linus, ada, grace])
+
+            expect(screen.getByText('Linus Torvalds')).toBeInTheDocument()
+            expect(screen.getByText('Grace Hopper')).toBeInTheDocument()
+            expect(screen.queryByText('Ada Lovelace')).not.toBeInTheDocument()
+        })
+    })
+
+    it('should ignore the answer of a read when a later one was sent', async () => {
+        const answerFirstRead = pendingRead()
+        render(<PeoplePage />)
+        vi.mocked(listPeople).mockResolvedValueOnce({ people: [ada, grace], error: null })
+        await addAda()
+        await screen.findByText('Grace Hopper')
+
+        await answerFirstRead([ada])
+
+        expect(screen.getByText('Grace Hopper')).toBeInTheDocument()
     })
 })

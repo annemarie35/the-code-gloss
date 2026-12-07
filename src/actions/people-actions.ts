@@ -1,31 +1,6 @@
 import { InitialState } from '@/src/components/people-form'
 import { httpClient } from '@/src/lib/http'
 
-export type DeletePersonResult = {
-    message: null | string
-    error: null | string
-}
-
-export async function deletePerson(id: number): Promise<DeletePersonResult> {
-    const customHeaders = new Headers()
-    customHeaders.append('Accept', 'application/json')
-
-    try {
-        await httpClient({
-            url: `/api/people?id=${id}`,
-            requestConfig: {
-                method: 'DELETE',
-                headers: customHeaders,
-                mode: 'cors'
-            }
-        })
-        return { message: 'Personne supprimée avec succès', error: null }
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    } catch (err) {
-        return { message: null, error: "Une erreur est survenue dans la suppression d'une personne" }
-    }
-}
-
 export async function addPerson(previousState: InitialState, formData: FormData): Promise<InitialState> {
     const customHeaders = new Headers()
     customHeaders.append('Accept', 'application/json')

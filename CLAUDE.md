@@ -25,8 +25,8 @@ src/
   mcp/            # MCP server entry point (stdio)
   pages/          # Next.js Pages Router (index, about, api/*)
   components/     # React components (card-grid, footer, header, navbar, theme-filter, gloss-terms-*)
-  actions/        # legacy HTTP calls to add and delete a person, not migrated yet
-  lib/            # legacy utilities (rate limiter, HTTP client of the actions)
+  actions/        # legacy HTTP call to add a person, not migrated yet
+  lib/            # legacy utilities (rate limiter, HTTP client of the action)
   helpers/        # Helper functions
   styles/         # Global styles
 
@@ -106,6 +106,8 @@ npm run test:coverage          # Vitest with coverage report
 ```
 
 Tests use `jsdom` environment. Setup file: `setup-tests.ts`.
+
+`npm run test` never reaches a real database: `vitest.config.mts` sets `DATABASE_URL` to an address where nothing listens, so a forgotten mock fails the test instead of writing to the dev database. Keep it there.
 
 ### End to end tests (`integration-tests/`)
 

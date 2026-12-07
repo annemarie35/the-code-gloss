@@ -107,6 +107,15 @@ describe('PeopleGrid Component', () => {
         expect(onDelete).toHaveBeenCalledWith(1)
     })
 
+    it('should display the deletion error in the card of its person only', () => {
+        render(<PeopleGrid people={mockPeople} onDelete={vi.fn()} deletionErrors={{ 2: 'Suppression refusée' }} />)
+
+        const card = (name: string) => screen.getByRole('heading', { level: 2, name }).parentElement
+        expect(screen.getAllByRole('alert')).toHaveLength(1)
+        expect(card('Grace Hopper')).toHaveTextContent('Suppression refusée')
+        expect(card('Ada Lovelace')).not.toHaveTextContent('Suppression refusée')
+    })
+
     it('should apply responsive grid layout', () => {
         const { container } = render(<PeopleGrid people={mockPeople} />)
 
