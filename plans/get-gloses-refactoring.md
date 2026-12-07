@@ -54,7 +54,7 @@ pages/index.tsx, pages/rss.tsx ─▶ client/api/gloses-api.ts (listGloses, http
     - `clearGloses(connection)` : `TRUNCATE gloses RESTART IDENTITY`, toujours sur `code_gloss_e2e`, comme `clearFeedSubscriptions`.
     - `insertGloses(connection, gloses)` : insère des gloses avec une date fixe, sur la même base.
     - Tests dans `__tests__/integration-tests/support/prepare-database.test.ts` (`npm run test:db`) : la base nommée par la connexion n'est jamais touchée.
-- [ ] 2. **Tests Playwright de la lecture** (`integration-tests/read-gloses.spec.ts`), verts sur le code actuel
+- [x] 2. **Tests Playwright de la lecture** (`integration-tests/read-gloses.spec.ts`), verts sur le code actuel
     - Page d'accueil : deux gloses en base donnent deux cartes, avec titre, description, date, tags et thèmes.
     - Filtre : un thème ne garde que ses gloses, deux thèmes gardent l'union, tout désélectionner ramène toutes les cartes.
     - Base vide : aucune carte, aucun message d'erreur, et le chargement se termine.
@@ -63,7 +63,9 @@ pages/index.tsx, pages/rss.tsx ─▶ client/api/gloses-api.ts (listGloses, http
     - `GET /api/rss` (par `request`) : 200, `application/rss+xml`, un `<item>` par glose avec titre, description, catégorie et `pubDate`.
     - Dates insérées à midi UTC, pour que le jour affiché ne dépende pas du fuseau.
     - Vérifier que chaque cas peut échouer : casser à la main le filtre, la date ou un champ du RSS, voir le test rouge, puis annuler.
-- [ ] 3. **Point de départ** : `npm run test`, `npm run test:db` et `npm run test:integration` verts, commités avant l'étape 4.
+    - Fait : sept pannes volontaires (filtre, glose perdue, dates de la carte, de la page `/rss` et du flux, erreur masquée, erreur sur base vide), chacune fait échouer le bon test.
+    - Pas de mode `serial` dans cette spec : `workers: 1` suffit, et un échec ne masque pas les cas suivants.
+- [x] 3. **Point de départ** : `npm run test`, `npm run test:db` et `npm run test:integration` verts, commités avant l'étape 4.
 
 ### Cœur
 
