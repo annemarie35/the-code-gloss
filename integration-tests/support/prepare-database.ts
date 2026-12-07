@@ -11,6 +11,18 @@ type Connection = { host?: string; port?: number; database?: string; user?: stri
 
 export type E2eGlose = { title: string; description: string; tags: string; themes: string[]; createdAt: string }
 
+export type E2ePerson = {
+    firstName: string
+    lastName?: string
+    nickname?: string
+    blogUrl?: string
+    linkedinUrl?: string
+    biography?: string
+    yearOfBirth?: number
+    tags: string
+    createdAt: string
+}
+
 const MIGRATIONS = resolve(import.meta.dirname, '../../infra/database/scripts/migrations.sql')
 
 const withClient = async (connection: Connection, run: (client: pkg.Client) => Promise<unknown>) => {
@@ -47,6 +59,31 @@ export const insertGloses = (connection: Connection, gloses: E2eGlose[]) =>
             await client.query(
                 'INSERT INTO gloses (title, description, tags, themes, created_at) VALUES ($1, $2, $3, $4, $5)',
                 [title, description, tags, themes, createdAt]
+            )
+        }
+    })
+
+export const clearPeople = (connection: Connection) =>
+    withClient({ ...connection, database: E2E_DATABASE }, (client) => client.query('TRUNCATE people RESTART IDENTITY'))
+
+export const insertPeople = (connection: Connection, people: E2ePerson[]) =>
+    withClient({ ...connection, database: E2E_DATABASE }, async (client) => {
+        for (const person of people) {
+            await client.query(
+                `INSERT INTO people
+                    (first_name, last_name, nickname, blog_url, linkedin_url, biography, year_of_birth, tags, created_at)
+                    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+                [
+                    person.firstName,
+                    person.lastName,
+                    person.nickname,
+                    person.blogUrl,
+                    person.linkedinUrl,
+                    person.biography,
+                    person.yearOfBirth,
+                    person.tags,
+                    person.createdAt
+                ]
             )
         }
     })

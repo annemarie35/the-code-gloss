@@ -53,7 +53,7 @@ pages/people.tsx ─▶ client/api/people-api.ts (listPeople, httpRequest)
 
 ### Filet de sécurité, avant de toucher au code de production
 
-- [ ] 1. **Support e2e** (`integration-tests/support/prepare-database.ts`)
+- [x] 1. **Support e2e** (`integration-tests/support/prepare-database.ts`)
     - `E2ePerson`, `clearPeople(connection)` et `insertPeople(connection, people)`, toujours sur `code_gloss_e2e`, comme pour les gloses.
     - Tests dans `__tests__/integration-tests/support/prepare-database.test.ts` (`npm run test:db`) : tous les champs sont insérés, et la base nommée par la connexion n'est jamais touchée.
 - [ ] 2. **Tests Playwright** (`integration-tests/read-people.spec.ts`), verts sur le code actuel
