@@ -15,7 +15,7 @@ export default function PeoplePage() {
         const { people, error } = await listPeople()
         setLoading(false)
         setError(error ?? '')
-        setData(people)
+        if (!error) setData(people)
     }
 
     useEffect(() => {

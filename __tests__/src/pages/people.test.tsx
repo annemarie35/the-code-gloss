@@ -78,4 +78,26 @@ describe('People', () => {
         expect(await screen.findByText('Ada Lovelace')).toBeInTheDocument()
         expect(screen.queryByText(TOO_MANY_READS)).not.toBeInTheDocument()
     })
+
+    it('should keep the people on screen when they cannot be read again', async () => {
+        vi.mocked(listPeople).mockResolvedValueOnce({ people: [ada], error: null })
+        render(<PeoplePage />)
+        await screen.findByText('Ada Lovelace')
+        vi.mocked(listPeople).mockResolvedValueOnce({ people: [], error: TOO_MANY_READS })
+
+        await addAda()
+
+        expect(await screen.findByText(TOO_MANY_READS)).toBeInTheDocument()
+        expect(screen.getByText('Ada Lovelace')).toBeInTheDocument()
+    })
+
+    it('should refetch the people after each add, even of two people with the same first name', async () => {
+        render(<PeoplePage />)
+
+        await addAda()
+        await waitFor(() => expect(listPeople).toHaveBeenCalledTimes(2))
+        await addAda()
+
+        await waitFor(() => expect(listPeople).toHaveBeenCalledTimes(3))
+    })
 })
