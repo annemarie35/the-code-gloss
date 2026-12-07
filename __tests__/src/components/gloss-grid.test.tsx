@@ -132,6 +132,15 @@ describe('GlossGrid Component', () => {
             expect(colorOf('Elixir')).toEqual([{ name: 'Elixir', color: 'bg-gray-500' }])
         })
 
+        it.each([
+            ['no tags', '', []],
+            ['only spaces', '  ', []],
+            ['an empty tag between two commas', 'Test, , React', ['Test', 'React']],
+            ['a trailing comma', 'Test,', ['Test']]
+        ])('should leave the empty tags out for %s', (_label, tags, expected) => {
+            expect(colorOf(tags).map(({ name }) => name)).toEqual(expected)
+        })
+
         it('should map gloses for better tags display', () => {
             const rawData = [
                 {

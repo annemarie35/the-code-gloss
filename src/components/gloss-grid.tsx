@@ -46,7 +46,10 @@ export const transformData = (gloses: GloseDto[]) => {
     let nextTagId = 1
 
     return gloses.map((rawGlose) => {
-        const tagNames = rawGlose.tags.split(',').map((tag) => tag.trim())
+        const tagNames = rawGlose.tags
+            .split(',')
+            .map((tag) => tag.trim())
+            .filter(Boolean)
 
         const tags: GlossTerm[] = tagNames.map((tagName) => {
             const color = tagColorMap[tagName] || tagColorMap.default
