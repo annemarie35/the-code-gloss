@@ -56,7 +56,7 @@ pages/people.tsx ─▶ client/api/people-api.ts (listPeople, httpRequest)
 - [x] 1. **Support e2e** (`integration-tests/support/prepare-database.ts`)
     - `E2ePerson`, `clearPeople(connection)` et `insertPeople(connection, people)`, toujours sur `code_gloss_e2e`, comme pour les gloses.
     - Tests dans `__tests__/integration-tests/support/prepare-database.test.ts` (`npm run test:db`) : tous les champs sont insérés, et la base nommée par la connexion n'est jamais touchée.
-- [ ] 2. **Tests Playwright** (`integration-tests/read-people.spec.ts`), verts sur le code actuel
+- [x] 2. **Tests Playwright** (`integration-tests/read-people.spec.ts`), verts sur le code actuel
     - Une personne complète : nom, pseudo, biographie, année de naissance, date d'ajout, tags, liens Blog et LinkedIn avec leur `href`.
     - Une personne avec seulement un prénom, un tag et une date : ni pseudo, ni lien, ni « null » affiché.
     - Plusieurs personnes : toutes les cartes, dans l'ordre d'insertion.
@@ -65,7 +65,8 @@ pages/people.tsx ─▶ client/api/people-api.ts (listPeople, httpRequest)
     - Ajout par le formulaire : la nouvelle carte apparaît sans recharger la page, les autres restent.
     - Suppression : la carte disparaît, et elle est toujours absente après un rechargement.
     - Dates insérées à midi UTC. Vérifier que chaque cas peut échouer avec une panne volontaire, puis l'annuler.
-- [ ] 3. **Point de départ** : `npm run test`, `npm run test:db` et `npm run test:integration` verts, commités avant l'étape 4.
+    - Fait : dix pannes volontaires (pseudo, biographie, date, liens, ordre, erreur masquée, erreur sur table vide, rechargement après l'ajout, suppression non enregistrée ou trop large), chacune fait échouer le bon test.
+- [x] 3. **Point de départ** : `npm run test`, `npm run test:db` et `npm run test:integration` verts, commités avant l'étape 4.
 
 ### Cœur
 
