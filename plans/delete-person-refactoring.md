@@ -84,7 +84,7 @@ Le filet de sécurité existe déjà : `integration-tests/read-people.spec.ts` s
 - [x] 6. **Suppression de l'ancien flux**, avec les tests correspondants
     - `deletePerson` et `DeletePersonResult` dans `people-actions.ts`, `deletePerson` dans `person_repository.ts`, `src/core/domain/usecases/delete-person.ts`.
     - Son exception dans `toleratedCoreImports`, et les cas de `__tests__/eslint.config.test.ts` qui s'en servent.
-- [ ] 7. **Documentation**
+- [x] 7. **Documentation**
     - `ARCHITECTURE.md` et `CLAUDE.md` : seul l'ajout d'une personne reste dans le flux en couches.
     - `documentation/architecture.md`, `documentation/architecture-cible.md`, collection Postman (statuts et codes du `DELETE`), `documentation/journal.md`.
     - Cocher dans #204 ce que l'étape 2 a fait.

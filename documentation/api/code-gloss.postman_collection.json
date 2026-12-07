@@ -136,7 +136,7 @@
                                 }
                             ]
                         },
-                        "description": "200 { message }, 400 Invalid id. Écriture : en-tête Origin égal à baseUrl exigé (403 Forbidden sinon). Répond 403 { code: \"read-only\" } quand READ_ONLY=true (Fly)."
+                        "description": "200 { message }, même pour une personne inexistante, 400 invalid-request, 429 too-many-deletions (30 par minute). Écriture : en-tête Origin égal à baseUrl exigé (403 Forbidden sinon). Répond 403 { code: \"read-only\" } quand READ_ONLY=true (Fly)."
                     }
                 }
             ]

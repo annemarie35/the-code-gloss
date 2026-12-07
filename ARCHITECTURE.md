@@ -4,7 +4,7 @@ Before creating any new file, read an existing similar file to understand the pa
 
 ### Hexagonal architecture (ports and adapters) — for new code
 
-New features follow `documentation/architecture-cible.md`. Feed subscriptions are the first slice built this way, then the MCP server, the question box (`/api/ask`), adding a glose (`POST /api/gloses`, `plans/done/add-glose-refactoring.md`), reading the gloses (`GET /api/gloses`, `GET /api/rss`, `plans/done/get-gloses-refactoring.md`) and reading the people (`GET /api/people`, `plans/done/get-people-refactoring.md`): use the feeds slice as the reference. The layered flow further down describes the code not migrated yet (adding and deleting a person); don't migrate it as a side effect of unrelated work.
+New features follow `documentation/architecture-cible.md`. Feed subscriptions are the first slice built this way, then the MCP server, the question box (`/api/ask`), adding a glose (`POST /api/gloses`, `plans/done/add-glose-refactoring.md`), reading the gloses (`GET /api/gloses`, `GET /api/rss`, `plans/done/get-gloses-refactoring.md`), reading the people (`GET /api/people`, `plans/done/get-people-refactoring.md`) and deleting a person (`DELETE /api/people`, `plans/done/delete-person-refactoring.md`): use the feeds slice as the reference. The layered flow further down describes the code not migrated yet (adding a person); don't migrate it as a side effect of unrelated work.
 
 ```
 pages/api/feeds.ts ─▶ adapters/api/ ─┐                      ┌─▶ ports/feed-subscription-repository ◀─ infrastructure/postgres/…
@@ -14,7 +14,7 @@ mcp/stdio.ts ──────▶ adapters/mcp/ ─┘   (domain/feed)      └
 
 **Dependency rule.** Dependencies point inwards only.
 
-- `src/core/` imports nothing from `next`, `react`, `pg`, `infra/`, `src/lib/`, `src/adapters/`, `src/infrastructure/` or `src/composition/`. It speaks to the outside world only through its ports. Calls no I/O (fetch, process.env). Known exceptions, don't copy them, in `src/core/domain/usecases/add-person.ts`, `delete-person.ts`. ESLint enforces the rule (`no-restricted-imports` on `src/core/**` in `eslint.config.mjs`, cases in `__tests__/eslint.config.test.ts`), for `@/` aliases, package names, relative paths that climb out of the core (`../../../lib/…`) and dynamic `import()`, the last through `no-restricted-syntax`. Each exception is listed in `toleratedCoreImports` with the one import it may keep, and every other restriction still applies to it: once that import is gone, remove the file from the list.
+- `src/core/` imports nothing from `next`, `react`, `pg`, `infra/`, `src/lib/`, `src/adapters/`, `src/infrastructure/` or `src/composition/`. It speaks to the outside world only through its ports. Calls no I/O (fetch, process.env). Known exception, don't copy it: `src/core/domain/usecases/add-person.ts`. ESLint enforces the rule (`no-restricted-imports` on `src/core/**` in `eslint.config.mjs`, cases in `__tests__/eslint.config.test.ts`), for `@/` aliases, package names, relative paths that climb out of the core (`../../../lib/…`) and dynamic `import()`, the last through `no-restricted-syntax`. An exception is listed in `toleratedCoreImports` with the one import it may keep, and every other restriction still applies to it: once that import is gone, remove the file from the list.
 - Adapters import the core, never the other way round. A driving adapter never imports a driven one: the container connects them.
 - `src/client/api/`, `src/components/` and the pages (`src/pages/`, `api/` aside) run in the browser: they call the API over HTTP. From the core, they import only `src/core/domain/` (types, constants and pure functions, such as `THEMES`, `themeLabel` or `filterByThemes`) and `Result` from `src/core/shared/`; from the adapters, only the DTO types of the presenters, with `import type`. Never a use case, a port, its implementation or a container.
 
@@ -86,7 +86,7 @@ Page (src/pages/)
 
 - **API routes**: validate input, apply rate limiting, call the use case, return HTTP response — no business logic
 - **Actions**: call `httpClient` from `src/lib/http.ts`, handle errors, return typed result
-- **Pages**: read through a client of `src/client/api/` in `useEffect`, manage local state with `useState`; an action only adds or deletes a person
+- **Pages**: call the API through a client of `src/client/api/`, in `useEffect` for the reads, and manage local state with `useState`; the only action left adds a person
 
 ### Tests — mandatory
 
@@ -109,7 +109,7 @@ Note: API routes map to `__tests__/src/api/` (not `__tests__/src/pages/api/`).
 
 - Export types from API route files — put them in `src/core/domain/`
 - Put parsing or business logic inside an API route
-- Call `fetch()` directly from a page — use a client of `src/client/api/` (an action to add or delete a person, not migrated yet)
+- Call `fetch()` directly from a page — use a client of `src/client/api/` (an action to add a person, not migrated yet)
 - Import from `src/pages/api/` in pages or components
 - In new code: import an adapter, `next`, `pg` or `src/lib/` from `src/core/`, instantiate an adapter outside `src/composition/`, or `throw` an expected error instead of returning a `Result`
 - Create a source file without its test file, unless it declares only types (see above)
