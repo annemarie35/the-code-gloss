@@ -92,7 +92,7 @@ Les règles de l'[ADR 003](../documentation/adr/003-error-handling-result-vs-exc
 
 ### Cœur
 
-- [ ] 2. **`createPerson` et ses erreurs**
+- [x] 2. **`createPerson` et ses erreurs**
     - `src/core/domain/person/person-errors.ts` : `InvalidPerson` (`kind: 'invalid-person'`), `PersonError` et la fabrique `invalidPerson`.
     - `src/core/domain/person/NewPerson.ts` : types `PersonInput` et `NewPerson`, fonction `createPerson(input, now): Result<NewPerson, InvalidPerson>`.
     - Tests : chaque règle de la décision 3, aux limites exactes. Les longueurs comptent les caractères comme PostgreSQL (100 emojis acceptés).
