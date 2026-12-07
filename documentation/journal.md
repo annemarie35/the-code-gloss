@@ -27,6 +27,31 @@
 - clean/reset mocks in tests with before each
 - do not import types from db ?
 
+## 07/12/2026
+
+- Collection Postman des routes de l'API ([fichier](api/code-gloss.postman_collection.json)) : les écritures y envoient l'en-tête `Origin` attendu, et chaque requête décrit ses statuts, ses codes d'erreur et ses limites
+
+## 04/12/2026
+
+- Premiers vrais tests de bout en bout, sur la page des flux (PR #188, [plan](../plans/done/e2e-feeds.md)) : s'abonner, recharger, ajouter deux fois le même flux, se désabonner, et un flux injoignable
+    - Les exemples générés par Playwright testaient playwright.dev et une app de démo, jamais code-gloss : supprimés
+    - L'app testée est un build de production sur le port 3100, avec sa propre base `code_gloss_e2e` : les données de dev ne sont jamais touchées
+    - Un serveur local sert des flux RSS fixes, pour ne pas dépendre d'internet. La garde SSRF refuse `127.0.0.1` : `FEED_READER_ALLOWED_ADDRESSES` ouvre des adresses exactes, pour ces tests seulement
+    - :clown_face: Cette variable était lue aussi par le serveur MCP : exportée dans un shell, elle laissait `read_feed` atteindre n'importe quel port de la machine. Seules les routes des flux la lisent maintenant
+    - :clown_face: Sur une machine neuve, le script se connectait à `code_gloss_e2e` pour la créer
+    - Les specs tournent une par une : elles partagent une base, et chacune la vide avant ses tests
+    - Reste : le job de CI (#187), et les tests de bout en bout de l'ajout d'une glose ([plan](../plans/e2e-add-glose.md))
+- L'app est en ligne sur Fly.io (PR #190, [plan](../plans/done/deploiement-fly.md)) : https://the-code-gloss.fly.dev
+    - Une machine de 256 Mo à Francfort, arrêtée quand personne ne s'en sert (environ 4 s de démarrage à froid), et une base Fly Managed Postgres dans la même région
+    - `Dockerfile.app` pour l'app, puisque le `Dockerfile` à la racine construit le Postgres local. L'image ne contient que le build `standalone` de Next et le script de migration
+    - Les migrations passent par `migrate.ts`, lancé avec `node` seul avant chaque déploiement : l'image n'a pas `psql`. Un échec arrête le déploiement
+    - La limite de débit ne lit plus `X-Forwarded-For`, que le client choisit : il suffisait d'en changer à chaque requête pour y échapper, `/api/ask` compris. Vérifié en ligne avec 70 requêtes aux en-têtes forgés : la limite tient
+    - :clown_face: Aucune glose ni personne ne s'affichait en ligne : les pages appelaient `http://localhost:3000/api` en dur, bloqué par la CSP. Corrigé avec des URL relatives
+    - Reste : le déploiement continu (#191)
+- Écritures fermées en production (PR #192) : n'importe qui pouvait ajouter ou supprimer des données et dépenser des tokens par `/api/ask`, car un client hors navigateur passe le contrôle d'origine
+    - `READ_ONLY=true`, dans `fly.toml` seulement, fait répondre 403 `read-only` aux écritures et à `/api/ask`. Les lectures restent ouvertes, et le local écrit comme avant
+    - C'est une garde provisoire : la suite est une connexion par passkey, réservée à la propriétaire du site (#193, [plan](../plans/authentification-passkey.md))
+
 ## 03/12/2026
 
 - Règle de dépendance du cœur (PR #183) : ESLint refuse que `src/core` importe une couche extérieure, un framework ou un SDK
