@@ -16,7 +16,7 @@ mcp/stdio.ts ──────▶ adapters/mcp/ ─┘   (domain/feed)      └
 
 - `src/core/` imports nothing from `next`, `react`, `pg`, `infra/`, `src/lib/`, `src/adapters/`, `src/infrastructure/` or `src/composition/`. It speaks to the outside world only through its ports. Calls no I/O (fetch, process.env). Known exceptions, don't copy them, in `src/core/domain/usecases/add-person.ts`, `delete-person.ts`. ESLint enforces the rule (`no-restricted-imports` on `src/core/**` in `eslint.config.mjs`, cases in `__tests__/eslint.config.test.ts`), for `@/` aliases, package names, relative paths that climb out of the core (`../../../lib/…`) and dynamic `import()`, the last through `no-restricted-syntax`. Each exception is listed in `toleratedCoreImports` with the one import it may keep, and every other restriction still applies to it: once that import is gone, remove the file from the list.
 - Adapters import the core, never the other way round. A driving adapter never imports a driven one: the container connects them.
-- `src/client/api/` and `src/components/` run in the browser: they call the API over HTTP and import only domain types or DTOs from the core. Never a use case, a port implementation or a container.
+- `src/client/api/`, `src/components/` and the pages (`src/pages/`, `api/` aside) run in the browser: they call the API over HTTP. From the core, they import only `src/core/domain/` (types, constants and pure functions, such as `THEMES`, `themeLabel` or `filterByThemes`) and `Result` from `src/core/shared/`; from the adapters, only the DTO types of the presenters, with `import type`. Never a use case, a port, its implementation or a container.
 
 **What goes where.**
 

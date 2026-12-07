@@ -97,7 +97,7 @@ src/
   components/     # dont les actions de formulaire (useActionState)
 ```
 
-`client/` et `components/` restent côté client : ils parlent à l'API en HTTP et n'importent que des types du domaine (ou des DTO). Les fonctions passées à `useActionState` (les vraies actions React) vivent à côté de leur formulaire et appellent `client/api`.
+`client/` et `components/` restent côté client : ils parlent à l'API en HTTP et n'importent que le domaine (types, constantes, fonctions pures) et les types des DTO. Les fonctions passées à `useActionState` (les vraies actions React) vivent à côté de leur formulaire et appellent `client/api`.
 
 > **Pourquoi pas `actions/` ?**
 >
