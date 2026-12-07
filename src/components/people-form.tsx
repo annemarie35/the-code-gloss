@@ -8,14 +8,18 @@ export default function PeopleForm({ onSuccess }: { onSuccess?: () => void }) {
     const [state, formAction, isPending] = useActionState(addPersonAction, initialState)
     const { message, error, refused } = state
 
-    useEffect(() => {
-        if (state.message) {
-            onSuccess?.()
-        }
-    }, [state])
     const [firstName, setFirstName] = useState('')
     const [lastName, setLastName] = useState('')
     const [tags, setTags] = useState('')
+
+    useEffect(() => {
+        if (state.message) {
+            setFirstName('')
+            setLastName('')
+            setTags('')
+            onSuccess?.()
+        }
+    }, [state])
 
     const isFormValid = firstName.trim() !== '' && lastName.trim() !== '' && tags.trim() !== ''
 

@@ -74,7 +74,7 @@ Les règles de l'[ADR 003](../../documentation/adr/003-error-handling-result-vs-
     - URL en `http` ou `https` seulement : elles deviennent des liens cliquables, et `<input type="url">` accepte `javascript:` ;
     - année de naissance entière, pas dans le futur, et au moins `-32768`, la limite de la colonne.
 4. **Limite de débit : 10 ajouts par minute et par IP**, comme pour les gloses, sur le compteur `${ip}:person-add`, après la lecture seule et l'origine.
-5. **Un ajout refusé garde toute la saisie.** Après un succès, le formulaire se comporte comme aujourd'hui.
+5. **Un ajout refusé garde toute la saisie.** Après un succès, le formulaire se vide entièrement : le prénom, le nom et les tags restaient remplis, et un second clic ajoutait un doublon (changé après la revue de la PR).
 6. **Pas de validation en double dans le navigateur** : le formulaire garde ses champs `required`, et affiche le message de l'API pour le reste.
 7. **Les seeds gardent leur format** (`first_name`…) : `PersonSeed` devient un type écrit dans `infra/import_json_file.ts`, à la place de `Types/Person.ts`.
 
