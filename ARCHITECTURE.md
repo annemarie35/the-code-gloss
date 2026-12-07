@@ -86,7 +86,7 @@ Page (src/pages/)
 
 - **API routes**: validate input, apply rate limiting, call the use case, return HTTP response — no business logic
 - **Actions**: call `httpClient` from `src/lib/http.ts`, handle errors, return typed result
-- **Pages**: call actions in `useEffect`, manage local state with `useState`
+- **Pages**: read through a client of `src/client/api/` in `useEffect`, manage local state with `useState`; an action only adds or deletes a person
 
 ### Tests — mandatory
 
