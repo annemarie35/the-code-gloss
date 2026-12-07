@@ -36,6 +36,14 @@ const cardNames = (page: Page) => page.getByRole('heading', { level: 2 }).filter
 const card = (page: Page, fullName: string) =>
     page.getByRole('heading', { level: 2, name: fullName, exact: true }).locator('..')
 
+const fillForm = async (page: Page, fields: Record<string, string>) => {
+    for (const [name, value] of Object.entries(fields)) {
+        await page.getByRole('textbox', { name, exact: true }).fill(value)
+    }
+}
+
+const submitForm = (page: Page) => page.getByRole('button', { name: 'Ajouter', exact: true }).click()
+
 test('should display every field of a person', async ({ page }) => {
     await givenPeople(ADA)
 
@@ -110,6 +118,72 @@ test('should display an added person before the others, without reloading the pa
     await expect(page.getByText('Grace ajouté(e) avec succès')).toBeVisible()
     await expect(cardNames(page)).toHaveText(['Grace Hopper', 'Ada Lovelace'])
     await expect(card(page, 'Grace Hopper').getByText('Built the first compiler.')).toBeVisible()
+})
+
+test('should keep every field of an added person', async ({ page }) => {
+    await page.goto('/people')
+
+    await fillForm(page, {
+        'first name': 'Grace',
+        'last name': 'Hopper',
+        nickname: 'amazing_grace',
+        'blog url': 'https://grace.example.com/',
+        'linkedin url': 'https://linkedin.example.com/in/grace',
+        biography: 'Built the first compiler.',
+        tags: 'Compiler, COBOL'
+    })
+    await page.getByRole('spinbutton', { name: 'year of birth', exact: true }).fill('1906')
+    await submitForm(page)
+    await expect(page.getByText('Grace ajouté(e) avec succès')).toBeVisible()
+
+    await page.reload()
+
+    const grace = card(page, 'Grace Hopper')
+    await expect(grace.getByText('@amazing_grace', { exact: true })).toBeVisible()
+    await expect(grace.getByText('Built the first compiler.')).toBeVisible()
+    await expect(grace.getByText('1906', { exact: true })).toBeVisible()
+    await expect(grace.getByText('Ajouté le')).toBeVisible()
+    await expect(grace.getByText('Compiler', { exact: true })).toBeVisible()
+    await expect(grace.getByText('COBOL', { exact: true })).toBeVisible()
+    await expect(grace.getByRole('link', { name: 'Blog' })).toHaveAttribute('href', 'https://grace.example.com/')
+    await expect(grace.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute(
+        'href',
+        'https://linkedin.example.com/in/grace'
+    )
+})
+
+test('should add a person with the required fields only', async ({ page }) => {
+    await page.goto('/people')
+
+    await fillForm(page, { 'first name': 'Grace', 'last name': 'Hopper', tags: 'Compiler' })
+    await submitForm(page)
+    await expect(page.getByText('Grace ajouté(e) avec succès')).toBeVisible()
+
+    await page.reload()
+
+    const grace = card(page, 'Grace Hopper')
+    await expect(grace.getByText('Compiler', { exact: true })).toBeVisible()
+    await expect(grace.getByRole('link')).toHaveCount(0)
+    await expect(grace.getByText('@')).toHaveCount(0)
+    await expect(grace.getByText(/null|undefined|NaN/)).toHaveCount(0)
+})
+
+test('should tell that a person cannot be added, and keep the others on screen', async ({ page }) => {
+    await givenPeople(ADA)
+    await page.route('**/api/people', (route) =>
+        route.request().method() === 'POST'
+            ? route.fulfill({ status: 500, json: { error: 'Erreur interne' } })
+            : route.continue()
+    )
+    await page.goto('/people')
+    await expect(cardNames(page)).toHaveText(['Ada Lovelace'])
+
+    await fillForm(page, { 'first name': 'Grace', 'last name': 'Hopper', tags: 'Compiler' })
+    await submitForm(page)
+
+    await expect(page.getByText("Une erreur est survenue dans l'ajout d'une personne")).toBeVisible()
+    await expect(page.getByText(/avec succès/)).toHaveCount(0)
+    await expect(cardNames(page)).toHaveText(['Ada Lovelace'])
 })
 
 test('should remove a deleted person only, for good', async ({ page }) => {
