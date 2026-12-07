@@ -31,6 +31,7 @@ const defaultPeopleData: PersonDto[] = [
 type PeopleGridProps = {
     people?: PersonDto[]
     onDelete?: (id: number) => void
+    deletingIds?: number[]
     deletionErrors?: Record<number, string>
 }
 
@@ -51,7 +52,12 @@ export const transformPeople = (people: PersonDto[]): PersonCard[] => {
     }))
 }
 
-export default function PeopleGrid({ people = defaultPeopleData, onDelete, deletionErrors = {} }: PeopleGridProps) {
+export default function PeopleGrid({
+    people = defaultPeopleData,
+    onDelete,
+    deletingIds = [],
+    deletionErrors = {}
+}: PeopleGridProps) {
     const transformedPeople = transformPeople(people)
 
     return (
@@ -112,7 +118,8 @@ export default function PeopleGrid({ people = defaultPeopleData, onDelete, delet
                                 {onDelete && (
                                     <button
                                         onClick={() => onDelete(person.id)}
-                                        className="text-red-500 text-sm hover:text-red-700"
+                                        disabled={deletingIds.includes(person.id)}
+                                        className="text-red-500 text-sm hover:text-red-700 disabled:opacity-50 disabled:cursor-not-allowed"
                                         aria-label={`Supprimer ${person.fullName}`}
                                     >
                                         Supprimer

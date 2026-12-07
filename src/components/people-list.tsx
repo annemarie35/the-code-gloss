@@ -6,6 +6,7 @@ export default function PeopleList({
     peopleList = [],
     error = '',
     onDelete,
+    deletingIds,
     deletionErrors
 }: PeopleListProps) {
     const hasPeople = peopleList.length > 0
@@ -14,7 +15,14 @@ export default function PeopleList({
             {loading && <div>{'Chargement des données en cours'}</div>}
             <p>{error}</p>
             <div>
-                {hasPeople && <PeopleGrid people={peopleList} onDelete={onDelete} deletionErrors={deletionErrors} />}
+                {hasPeople && (
+                    <PeopleGrid
+                        people={peopleList}
+                        onDelete={onDelete}
+                        deletingIds={deletingIds}
+                        deletionErrors={deletionErrors}
+                    />
+                )}
             </div>
         </>
     )
@@ -25,5 +33,6 @@ type PeopleListProps = {
     peopleList: PersonDto[]
     error: string
     onDelete?: (id: number) => void
+    deletingIds?: number[]
     deletionErrors?: Record<number, string>
 }

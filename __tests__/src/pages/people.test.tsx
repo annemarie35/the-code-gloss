@@ -146,6 +146,23 @@ describe('People', () => {
             expect(screen.queryByRole('alert')).not.toBeInTheDocument()
         })
 
+        it('should send one deletion for a double click, and let the visitor try again after a failure', async () => {
+            let answer: (response: { error: string | null }) => void = () => {}
+            vi.mocked(deletePerson).mockReturnValueOnce(new Promise((resolve) => (answer = resolve)))
+            render(<PeoplePage />)
+            await screen.findByText('Ada Lovelace')
+
+            await userEvent.dblClick(screen.getByRole('button', { name: 'Supprimer Ada Lovelace' }))
+
+            expect(deletePerson).toHaveBeenCalledOnce()
+            expect(screen.getByRole('button', { name: 'Supprimer Ada Lovelace' })).toBeDisabled()
+            expect(screen.getByRole('button', { name: 'Supprimer Grace Hopper' })).toBeEnabled()
+
+            await act(async () => answer({ error: READ_ONLY }))
+
+            expect(screen.getByRole('button', { name: 'Supprimer Ada Lovelace' })).toBeEnabled()
+        })
+
         it('should not bring a deleted person back with a late answer, nor lose an added one', async () => {
             render(<PeoplePage />)
             await screen.findByText('Ada Lovelace')
