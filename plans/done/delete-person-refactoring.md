@@ -4,7 +4,7 @@
 
 ## Contexte
 
-La lecture des personnes est migrée ([plan](done/get-people-refactoring.md)), leur suppression passe encore par le flux en couches :
+La lecture des personnes est migrée ([plan](get-people-refactoring.md)), leur suppression passe encore par le flux en couches :
 
 ```
 pages/people.tsx ─▶ src/actions/people-actions.ts (deletePerson, httpClient)
@@ -88,7 +88,7 @@ Le filet de sécurité existe déjà : `integration-tests/read-people.spec.ts` s
     - `ARCHITECTURE.md` et `CLAUDE.md` : seul l'ajout d'une personne reste dans le flux en couches.
     - `documentation/architecture.md`, `documentation/architecture-cible.md`, collection Postman (statuts et codes du `DELETE`), `documentation/journal.md`.
     - Cocher dans #204 ce que l'étape 2 a fait.
-- [ ] 8. **Vérifications finales**
+- [x] 8. **Vérifications finales**
     - `npm run test`, `npm run test:db`, `npm run test:integration`, `npm run type-check`, `npm run lint`.
     - `/verify` sur la base de dev, avec des personnes `verify-…` seulement : suppression réussie, `?id=<id>abc` refusé sans rien supprimer, réseau coupé.
     - Déplacer ce plan dans `plans/done/`.
