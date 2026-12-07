@@ -88,10 +88,7 @@ export const values = [ok, feedNotFound]
             expect(await restrictedImportMessages(code, 'src/core/domain/feed/FeedSubscription.ts')).toEqual([])
         })
 
-        it.each([
-            ['src/core/domain/usecases/add-person.ts', '@/infra/repositories/person_repository.ts'],
-            ['src/core/domain/usecases/delete-person.ts', '@/infra/repositories/person_repository.ts']
-        ])(
+        it.each([['src/core/domain/usecases/add-person.ts', '@/infra/repositories/person_repository.ts']])(
             'should accept in %s its tolerated import only, a known exception named in ARCHITECTURE.md',
             async (filePath, source) => {
                 const code = `import { something } from '${source}'\nexport const value = something\n`
@@ -104,7 +101,7 @@ export const values = [ok, feedNotFound]
             ['src/core/domain/usecases/add-person.ts', 'pg'],
             ['src/core/domain/usecases/add-person.ts', '@/infra/database/connectionPool'],
             ['src/core/domain/usecases/add-person.ts', '@/src/lib/rate-limiter'],
-            ['src/core/domain/usecases/delete-person.ts', 'next/server']
+            ['src/core/domain/usecases/add-person.ts', 'next/server']
         ])('should still refuse in %s any other outer import, such as %s', async (filePath, source) => {
             const code = `import { something } from '${source}'\nexport const value = something\n`
 

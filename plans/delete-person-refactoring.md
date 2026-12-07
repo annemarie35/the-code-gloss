@@ -81,7 +81,7 @@ Le filet de sécurité existe déjà : `integration-tests/read-people.spec.ts` s
 
 ### Fin
 
-- [ ] 6. **Suppression de l'ancien flux**, avec les tests correspondants
+- [x] 6. **Suppression de l'ancien flux**, avec les tests correspondants
     - `deletePerson` et `DeletePersonResult` dans `people-actions.ts`, `deletePerson` dans `person_repository.ts`, `src/core/domain/usecases/delete-person.ts`.
     - Son exception dans `toleratedCoreImports`, et les cas de `__tests__/eslint.config.test.ts` qui s'en servent.
 - [ ] 7. **Documentation**
