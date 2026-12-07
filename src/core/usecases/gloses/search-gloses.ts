@@ -1,6 +1,6 @@
 import { GloseComplete, Theme } from '@/src/core/domain/models/Glose'
 import { GloseRepository } from '@/src/core/ports/glose-repository'
-import { filterByThemes } from '@/src/lib/filter-by-themes'
+import { filterByThemes } from '@/src/core/domain/glose/filter-by-themes'
 
 type Deps = { gloseRepository: GloseRepository }
 

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { filterByThemes } from '@/src/lib/filter-by-themes'
-import { GloseComplete } from '@/src/core/domain/models/Glose'
+import { filterByThemes } from '@/src/core/domain/glose/filter-by-themes'
+import { GloseComplete, Theme } from '@/src/core/domain/models/Glose'
 
 const gloses: GloseComplete[] = [
     {
@@ -69,5 +69,12 @@ describe('filterByThemes', () => {
     it('devrait gérer les gloses sans thèmes', () => {
         const result = filterByThemes(gloses, ['CRAFT'])
         expect(result.find((g) => g.id === 5)).toBeUndefined()
+    })
+
+    it('devrait filtrer tout objet qui porte des thèmes, sans perdre ses autres champs', () => {
+        const craft: { createdAt: string; themes: Theme[] } = { createdAt: '2024-01-01', themes: ['CRAFT'] }
+        const ops: { createdAt: string; themes: Theme[] } = { createdAt: '2024-01-02', themes: ['OPS'] }
+
+        expect(filterByThemes([craft, ops], ['OPS']).map(({ createdAt }) => createdAt)).toEqual(['2024-01-02'])
     })
 })

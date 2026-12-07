@@ -69,7 +69,7 @@ pages/index.tsx, pages/rss.tsx ─▶ client/api/gloses-api.ts (listGloses, http
 
 ### Cœur
 
-- [ ] 4. **`filterByThemes` dans le domaine** (décision 5)
+- [x] 4. **`filterByThemes` dans le domaine** (décision 5)
     - Déplacer le fichier et son test, mettre à jour `search-gloses.ts` et `pages/index.tsx`, supprimer `src/lib/filter-by-themes.ts`.
     - Retirer `search-gloses.ts` de `toleratedCoreImports` et adapter `__tests__/eslint.config.test.ts`, dont plusieurs cas s'appuient sur cette exception.
 - [ ] 5. **Use case `listGloses`** (`src/core/usecases/gloses/list-gloses.ts`)

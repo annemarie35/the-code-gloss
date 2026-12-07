@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 import { getAllGlosesTerms } from '@/src/actions/gloses-actions'
 import GlossTermsList from '@/src/components/gloss-terms-list'
 import ThemeFilter from '@/src/components/theme-filter'
-import { filterByThemes } from '@/src/lib/filter-by-themes'
+import { filterByThemes } from '@/src/core/domain/glose/filter-by-themes'
 import { GloseComplete, Theme } from '@/src/core/domain/models/Glose'
 
 export default function Page() {

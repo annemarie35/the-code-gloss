@@ -60,7 +60,7 @@ src/
   core/                          # aucun import de next, pg, react ou fetch
     shared/       result.ts      # Result<T, E> : les erreurs prévues sont des valeurs (ADR 003)
     domain/
-      glose/      Glose.ts, Theme.ts, glose-errors.ts
+      glose/      Glose.ts, Theme.ts, glose-errors.ts, filter-by-themes.ts
       person/     Person.ts
       feed/       Feed.ts, parse-feed.ts
     ports/                       # interfaces implémentées à l'extérieur
@@ -69,7 +69,7 @@ src/
       feed-reader.ts
       clock.ts
     usecases/
-      gloses/     add-glose.ts, list-gloses.ts, filter-gloses-by-themes.ts
+      gloses/     add-glose.ts, list-gloses.ts
       people/     add-person.ts, delete-person.ts, list-people.ts
       feeds/      read-feed.ts
 
@@ -379,7 +379,7 @@ export const inMemoryGloseRepository = (initial: Glose[] = []): GloseRepository 
 | `src/lib/service/get-people.ts`                 | `src/core/usecases/people/list-people.ts`                                                          |
 | `src/lib/service/get-feeds.ts` (parsing XML)    | `src/core/domain/feed/parse-feed.ts`                                                               |
 | `src/lib/service/get-feeds.ts` (`fetch`)        | `src/infrastructure/rss/http-feed-reader.ts` (port `FeedReader`)                                   |
-| `src/lib/filter-by-themes.ts`                   | `src/core/usecases/gloses/filter-gloses-by-themes.ts`                                              |
+| `src/lib/filter-by-themes.ts`                   | `src/core/domain/glose/filter-by-themes.ts` (fait)                                                 |
 | `src/actions/*-actions.ts`                      | `src/client/api/*-api.ts` (`addGlossTerm` fait : `gloses-api.ts`)                                  |
 | `src/lib/rate-limiter.ts`                       | `src/infrastructure/http/rate-limiter.ts`                                                          |
 | `isValidOrigin` dans `src/pages/api/*.ts`       | `src/infrastructure/http/origin-check.ts` (fait)                                                   |
