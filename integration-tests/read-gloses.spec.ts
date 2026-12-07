@@ -62,6 +62,24 @@ test('should display every glose on the home page', async ({ page }) => {
     await expect(mechanicalSympathy.getByText('SOFTWARE ENGINEERING', { exact: true })).toBeVisible()
 })
 
+test('should still display every glose after adding one and reloading the page', async ({ page }) => {
+    await givenGloses(TDD, MECHANICAL_SYMPATHY)
+    await page.goto('/')
+    await expect(cardTitles(page)).toHaveText([TDD.title, MECHANICAL_SYMPATHY.title])
+
+    await page.getByRole('textbox', { name: 'title' }).fill(BLUE_GREEN.title)
+    await page.getByRole('textbox', { name: 'description' }).fill(BLUE_GREEN.description)
+    await page.getByRole('textbox', { name: 'tags' }).fill(BLUE_GREEN.tags)
+    await page.getByRole('combobox', { name: 'theme' }).selectOption('OPS')
+    await page.getByRole('button', { name: 'Ajouter', exact: true }).click()
+    await expect(page.getByText(`Nouveau terme ${BLUE_GREEN.title} ajouté avec succès`)).toBeVisible()
+
+    await page.reload()
+
+    await expect(cardTitles(page)).toHaveText([TDD.title, MECHANICAL_SYMPATHY.title, BLUE_GREEN.title])
+    await expect(card(page, BLUE_GREEN).getByText(BLUE_GREEN.description)).toBeVisible()
+})
+
 test('should filter the gloses by theme', async ({ page }) => {
     await givenGloses(TDD, MECHANICAL_SYMPATHY, BLUE_GREEN)
     await page.goto('/')
