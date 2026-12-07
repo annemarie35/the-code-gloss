@@ -97,7 +97,7 @@ pages/people.tsx ─▶ client/api/people-api.ts (listPeople, httpRequest)
 
 ### Fin
 
-- [ ] 8. **Suppression de l'ancien flux de lecture**, avec les tests correspondants
+- [x] 8. **Suppression de l'ancien flux de lecture**, avec les tests correspondants
     - `src/lib/service/get-people.ts`, `selectAllPeople` dans `person_repository.ts`, `getAllPeople` et `People` dans `people-actions.ts`.
     - Chercher les appelants restants avant chaque suppression.
 - [ ] 9. **Documentation**

@@ -43,7 +43,7 @@ describe('ESLint config', () => {
         })
 
         it.each([
-            'src/lib/service/get-people.ts',
+            'src/lib/http.ts',
             'src/infrastructure/rss/http-feed-reader.ts',
             'src/core/domain/usecases/add-person.ts'
         ])('should leave the throws of %s alone, outside the migrated slice', async (filePath) => {
