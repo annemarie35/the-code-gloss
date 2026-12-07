@@ -96,9 +96,9 @@ pages/index.tsx, pages/rss.tsx ─▶ client/api/gloses-api.ts (listGloses, http
 
 ### Fin
 
-- [ ] 9. **Suppression de l'ancien flux**, avec les tests correspondants
+- [x] 9. **Suppression de l'ancien flux**, avec les tests correspondants
     - `src/actions/gloses-actions.ts`, `src/lib/service/get-gloses.ts`, `infra/database/repositories.ts`.
-    - `SELECT_ALL` dans `infra/database/sql_queries.ts` : son test passe à `SELECT_ALL_GLOSES_BY_ID` s'il couvre encore quelque chose.
+    - `SELECT_ALL` dans `infra/database/sql_queries.ts` : son test part avec elle, `pg-glose-repository.test.ts` relit déjà les gloses et leurs thèmes contre une vraie base.
     - Chercher les appelants restants avant chaque suppression.
 - [ ] 10. **Documentation**
     - `ARCHITECTURE.md` (tranches migrées, exception de `search-gloses.ts`, exemples du tableau des tests), `CLAUDE.md` (`src/actions/`).

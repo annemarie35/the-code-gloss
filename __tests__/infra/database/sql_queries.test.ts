@@ -8,7 +8,6 @@ import INSERT_GLOSE, {
     DELETE_FEED_SUBSCRIPTION,
     INSERT_FEED_SUBSCRIPTION,
     INSERT_PERSON,
-    SELECT_ALL,
     SELECT_ALL_FEED_SUBSCRIPTIONS,
     SELECT_ALL_PEOPLE,
     SELECT_FEED_SUBSCRIPTION_BY_ID,
@@ -76,14 +75,6 @@ describe('Sql Queries', () => {
             ])
 
             expect(result.rowCount).toBe(1)
-        })
-
-        it('should select all gloses with their themes', async () => {
-            const result = await pool.query(SELECT_ALL('public'))
-
-            const eventSourcing = result.rows.find((row) => row.title === 'Event sourcing')
-
-            expect(eventSourcing?.themes).toEqual(['DDD', 'CRAFT'])
         })
     })
 
