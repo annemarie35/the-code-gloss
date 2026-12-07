@@ -15,6 +15,7 @@ import { listGloses } from '@/src/core/usecases/gloses/list-gloses'
 import { glosesController } from '@/src/adapters/api/gloses-controller'
 import { pgPersonRepository } from '@/src/infrastructure/postgres/pg-person-repository'
 import { listPeople } from '@/src/core/usecases/people/list-people'
+import { addPerson } from '@/src/core/usecases/people/add-person'
 import { deletePerson } from '@/src/core/usecases/people/delete-person'
 import { peopleController } from '@/src/adapters/api/people-controller'
 // Type only: the Next routes import this module and must not load the MCP SDK
@@ -46,6 +47,7 @@ export const container = {
     }),
     peopleController: peopleController({
         listPeople: listPeople({ personRepository }),
+        addPerson: addPerson({ personRepository, clock: systemClock }),
         deletePerson: deletePerson({ personRepository })
     })
 }

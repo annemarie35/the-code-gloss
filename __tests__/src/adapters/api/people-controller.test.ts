@@ -1,14 +1,31 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { peopleController } from '@/src/adapters/api/people-controller'
+import { invalidPerson } from '@/src/core/domain/person/person-errors'
+import { toPersonDto } from '@/src/adapters/presenters/person-presenter'
+import { err, ok } from '@/src/core/shared/result'
 import { aPerson } from '@/__tests__/fakes/in-memory-person-repository'
 import { createMockApiResponse } from '@/__tests__/test-helpers.ts'
 
+const GRACE = aPerson({ id: 7, firstName: 'Grace', lastName: 'Hopper' })
+const INPUT = {
+    firstName: 'Grace',
+    lastName: 'Hopper',
+    nickname: null,
+    blogUrl: 'https://grace.example.com/',
+    linkedinUrl: null,
+    biography: 'Built the first compiler.',
+    yearOfBirth: 1906,
+    tags: 'Compiler'
+}
+
 const buildController = ({
     listPeople = vi.fn().mockResolvedValue([]),
+    addPerson = vi.fn().mockResolvedValue(ok(GRACE)),
     deletePerson = vi.fn().mockResolvedValue(undefined)
 } = {}) => ({
+    addPerson,
     deletePerson,
-    controller: peopleController({ listPeople, deletePerson })
+    controller: peopleController({ listPeople, addPerson, deletePerson })
 })
 
 describe('peopleController', () => {
@@ -55,6 +72,78 @@ describe('peopleController', () => {
 
             // @ts-expect-error -- partial request and response mocks
             await controller.list({}, res)
+
+            expect(res.status).toHaveBeenCalledWith(500)
+            expect(json).toHaveBeenCalledWith({ error: 'Erreur interne' })
+            expect(console.error).toHaveBeenCalledWith('[code-gloss people-controller]', failure)
+        })
+    })
+
+    describe('add', () => {
+        it.each([
+            ['a JSON text', JSON.stringify(INPUT)],
+            ['an object parsed by Next', INPUT]
+        ])('should return 201 with the saved person for a body sent as %s', async (_label, body) => {
+            const { controller, addPerson } = buildController()
+            const { res, json } = createMockApiResponse()
+
+            // @ts-expect-error -- partial request and response mocks
+            await controller.add({ body }, res)
+
+            expect(addPerson).toHaveBeenCalledExactlyOnceWith(INPUT)
+            expect(res.status).toHaveBeenCalledWith(201)
+            expect(json).toHaveBeenCalledWith({ message: 'Personne ajoutée avec succès', person: toPersonDto(GRACE) })
+        })
+
+        it('should leave the missing fields to the domain, which names them', async () => {
+            const { controller, addPerson } = buildController({
+                addPerson: vi.fn().mockResolvedValue(err(invalidPerson('Le prénom est obligatoire')))
+            })
+            const { res, json } = createMockApiResponse()
+
+            // @ts-expect-error -- partial request and response mocks
+            await controller.add({ body: '{}' }, res)
+
+            expect(addPerson).toHaveBeenCalledExactlyOnceWith({})
+            expect(res.status).toHaveBeenCalledWith(400)
+            expect(json).toHaveBeenCalledWith({ error: 'Le prénom est obligatoire', code: 'invalid-person' })
+        })
+
+        it('should give the use case neither the id nor the date that a client would choose', async () => {
+            const { controller, addPerson } = buildController()
+            const { res } = createMockApiResponse()
+
+            // @ts-expect-error -- partial request and response mocks
+            await controller.add({ body: { ...INPUT, id: 1, createdAt: '1990-01-01' } }, res)
+
+            expect(addPerson).toHaveBeenCalledExactlyOnceWith(INPUT)
+        })
+
+        it.each([
+            ['an unreadable JSON', '{', 'Le corps de la requête doit être un objet JSON'],
+            ['a JSON null', 'null', 'Le corps de la requête doit être un objet JSON'],
+            ['no body', undefined, 'Le corps de la requête doit être un objet JSON'],
+            ['a name that is not a text', { ...INPUT, firstName: 42 }, 'Champ invalide : firstName'],
+            ['a year that is not a number', { ...INPUT, yearOfBirth: '1906' }, 'Champ invalide : yearOfBirth']
+        ])('should return 400 for %s, without adding anybody', async (_label, body, error) => {
+            const { controller, addPerson } = buildController()
+            const { res, json } = createMockApiResponse()
+
+            // @ts-expect-error -- partial request and response mocks
+            await controller.add({ body }, res)
+
+            expect(addPerson).not.toHaveBeenCalled()
+            expect(res.status).toHaveBeenCalledWith(400)
+            expect(json).toHaveBeenCalledWith({ error, code: 'invalid-request' })
+        })
+
+        it('should return 500 and log the error when the person cannot be saved, without its message', async () => {
+            const failure = new Error('connection refused')
+            const { controller } = buildController({ addPerson: vi.fn().mockRejectedValue(failure) })
+            const { res, json } = createMockApiResponse()
+
+            // @ts-expect-error -- partial request and response mocks
+            await controller.add({ body: INPUT }, res)
 
             expect(res.status).toHaveBeenCalledWith(500)
             expect(json).toHaveBeenCalledWith({ error: 'Erreur interne' })
