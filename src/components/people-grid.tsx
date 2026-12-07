@@ -38,7 +38,7 @@ type PeopleGridProps = {
 export const transformPeople = (people: PersonDto[]): PersonCard[] => {
     return people.map((person) => ({
         id: person.id,
-        fullName: `${person.firstName}${person.lastName ? ` ${person.lastName}` : ''}`,
+        fullName: [person.firstName, person.lastName].filter(Boolean).join(' '),
         nickname: person.nickname,
         biography: person.biography,
         yearOfBirth: person.yearOfBirth,

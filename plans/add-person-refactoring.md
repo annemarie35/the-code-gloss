@@ -113,7 +113,7 @@ Les règles de l'[ADR 003](../documentation/adr/003-error-handling-result-vs-exc
 
 ### Bascule
 
-- [ ] 6. **Route, client et formulaire**, en un seul commit (décision 2)
+- [x] 6. **Route, client et formulaire**, en un seul commit (décision 2)
     - Route : lecture seule, origine, limite de débit, puis `container.peopleController.add(req, res)`.
     - Client : `addPerson(input)` dans `people-api.ts`, qui renvoie `{ person, error }`. Tests : succès, erreur avec et sans `code`, réseau coupé.
     - `src/components/people-form-action.ts`, sur le modèle de `gloss-terms-form-action.ts`.

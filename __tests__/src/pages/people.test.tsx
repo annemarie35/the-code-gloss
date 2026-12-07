@@ -3,13 +3,11 @@ import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import React from 'react'
 import PeoplePage from '@/src/pages/people'
-import { addPerson } from '@/src/actions/people-actions'
-import { deletePerson, listPeople } from '@/src/client/api/people-api'
+import { addPerson, deletePerson, listPeople } from '@/src/client/api/people-api'
 import { toPersonDto } from '@/src/adapters/presenters/person-presenter'
 import { aPerson } from '@/__tests__/fakes/in-memory-person-repository'
 
-vi.mock('@/src/client/api/people-api', () => ({ listPeople: vi.fn(), deletePerson: vi.fn() }))
-vi.mock('@/src/actions/people-actions', () => ({ addPerson: vi.fn() }))
+vi.mock('@/src/client/api/people-api', () => ({ listPeople: vi.fn(), addPerson: vi.fn(), deletePerson: vi.fn() }))
 
 const ada = toPersonDto(aPerson())
 const grace = toPersonDto(aPerson({ id: 2, firstName: 'Grace', lastName: 'Hopper' }))
@@ -27,8 +25,6 @@ const pendingRead = () => {
 const clickDelete = (fullName: string) => userEvent.click(screen.getByRole('button', { name: `Supprimer ${fullName}` }))
 
 const addAda = async () => {
-    vi.mocked(addPerson).mockResolvedValueOnce({ message: 'Ada ajouté(e) avec succès', error: null })
-
     await userEvent.type(screen.getByRole('textbox', { name: /first name/i }), 'Ada')
     await userEvent.type(screen.getByRole('textbox', { name: /last name/i }), 'Lovelace')
     await userEvent.type(screen.getByRole('textbox', { name: /tags/i }), 'pioneer')
@@ -39,7 +35,7 @@ describe('People', () => {
     beforeEach(() => {
         vi.resetAllMocks()
         vi.mocked(listPeople).mockResolvedValue({ people: [], error: null })
-        vi.mocked(addPerson).mockResolvedValue({ message: null, error: null })
+        vi.mocked(addPerson).mockResolvedValue({ person: ada, error: null })
         vi.mocked(deletePerson).mockResolvedValue({ error: null })
     })
 

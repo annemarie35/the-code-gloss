@@ -105,14 +105,14 @@
                         },
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n  \"first_name\": \"Alistair\",\n  \"last_name\": \"Cockburn\",\n  \"nickname\": null,\n  \"blog_url\": null,\n  \"linkedin_url\": null,\n  \"biography\": null,\n  \"year_of_birth\": null,\n  \"tags\": \"hexagonal architecture\"\n}",
+                            "raw": "{\n  \"firstName\": \"Alistair\",\n  \"lastName\": \"Cockburn\",\n  \"nickname\": null,\n  \"blogUrl\": null,\n  \"linkedinUrl\": null,\n  \"biography\": null,\n  \"yearOfBirth\": null,\n  \"tags\": \"hexagonal architecture\"\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"
                                 }
                             }
                         },
-                        "description": "201 { message }. Écriture : en-tête Origin égal à baseUrl exigé (403 Forbidden sinon). Répond 403 { code: \"read-only\" } quand READ_ONLY=true (Fly)."
+                        "description": "201 { message, person }, 400 invalid-request ou invalid-person, 429 too-many-people (10 par minute). Prénom, nom et tags obligatoires. Prénom, nom et pseudo ≤ 100, tags ≤ 200, URL http(s) ≤ 500, biographie ≤ 2000 caractères. Écriture : en-tête Origin égal à baseUrl exigé (403 Forbidden sinon). Répond 403 { code: \"read-only\" } quand READ_ONLY=true (Fly)."
                     }
                 },
                 {

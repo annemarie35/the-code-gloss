@@ -186,6 +186,26 @@ test('should tell that a person cannot be added, and keep the others on screen',
     await expect(cardNames(page)).toHaveText(['Ada Lovelace'])
 })
 
+test('should tell why a person is refused, and keep what was typed', async ({ page }) => {
+    await page.goto('/people')
+
+    await fillForm(page, {
+        'first name': 'G'.repeat(101),
+        'last name': 'Hopper',
+        biography: 'Built the first compiler.',
+        tags: 'Compiler'
+    })
+    await submitForm(page)
+
+    await expect(page.getByText('Le prénom ne doit pas dépasser 100 caractères')).toBeVisible()
+    await expect(page.getByRole('textbox', { name: 'biography', exact: true })).toHaveValue('Built the first compiler.')
+
+    await page.reload()
+
+    await expect(page.getByText(LOADING_MESSAGE)).toHaveCount(0)
+    await expect(cardNames(page)).toHaveCount(0)
+})
+
 test('should remove a deleted person only, for good', async ({ page }) => {
     await givenPeople(ADA, GRACE)
     await page.goto('/people')
