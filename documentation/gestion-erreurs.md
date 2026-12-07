@@ -116,6 +116,24 @@ sequenceDiagram
 | Désabonnement d'un id inconnu                                                                                        | `unsubscribeFromFeed`    | aucun (nominal)                              | 200             | rien à afficher                                                                                                              | —                                                 |
 | Base en panne, erreur SQL autre que `23505`, bug                                                                     | n'importe où             | aucun (exception)                            | 500             | au chargement d'un flux, « Impossible de charger : url » ; ailleurs, le texte générique du client                            | message générique, erreur dans stderr             |
 
+## Une autre tranche : ajouter une personne
+
+Les mêmes règles, pour `POST /api/people`. Le controller vérifie la forme du corps avec zod (`parse-body.ts`), `createPerson` vérifie les règles métier, et seule la table `person-error-status.ts` traduit un `kind` en statut.
+
+| Cas                                                                                                       | Créé par                | `code`                  | HTTP             | Formulaire de `/people`                                  |
+| --------------------------------------------------------------------------------------------------------- | ----------------------- | ----------------------- | ---------------- | -------------------------------------------------------- |
+| Champ obligatoire vide, texte trop long, caractère interdit, URL qui n'est pas en http(s), année invalide | `createPerson`          | `invalid-person`        | 400              | message du domaine, ex. « Le prénom est obligatoire »    |
+| JSON illisible, corps qui n'est pas un objet, champ du mauvais type                                       | controller, avec zod    | `invalid-request`       | 400              | message de l'API, ex. « Champ invalide : yearOfBirth »   |
+| Plus de 10 ajouts par minute                                                                              | route Next              | `too-many-people`       | 429              | « Trop de personnes ajoutées, réessaie dans une minute » |
+| Site en lecture seule                                                                                     | route Next              | `read-only`             | 403              | « Le site est en lecture seule pour le moment »          |
+| Autre origine, mauvaise méthode                                                                           | route Next              | aucun                   | 403 · 405        | texte générique du client                                |
+| Réseau coupé                                                                                              | `http-client.ts`        | aucun (`kind: network`) | —                | texte générique du client                                |
+| Base en panne, erreur SQL, bug                                                                            | n'importe où, exception | aucun                   | 500, journalisée | texte générique du client                                |
+
+- **Pas de `Result` pour `save`** : aucune contrainte de la table `people` ne donne d'erreur attendue, car deux personnes peuvent avoir le même nom.
+- **Un refus garde la saisie** : l'action du formulaire renvoie l'erreur avec les champs refusés.
+- **Supprimer un id inconnu est nominal** : `DELETE /api/people` répond 200, comme le désabonnement. Plus de 30 suppressions par minute donnent une 429 `too-many-deletions`.
+
 ## Les règles derrière le schéma
 
 - **Erreurs comme valeurs** : une erreur attendue est un objet `{ kind, message, … }` construit par une fabrique, sans classe. Le type de chaque use case liste ses échecs possibles.

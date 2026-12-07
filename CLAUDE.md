@@ -25,8 +25,7 @@ src/
   mcp/            # MCP server entry point (stdio)
   pages/          # Next.js Pages Router (index, about, api/*)
   components/     # React components (card-grid, footer, header, navbar, theme-filter, gloss-terms-*)
-  actions/        # legacy HTTP call to add a person, not migrated yet
-  lib/            # legacy utilities (rate limiter, HTTP client of the action)
+  lib/            # rate limiter
   helpers/        # Helper functions
   styles/         # Global styles
 

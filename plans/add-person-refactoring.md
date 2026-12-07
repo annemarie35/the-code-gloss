@@ -128,7 +128,7 @@ Les règles de l'[ADR 003](../documentation/adr/003-error-handling-result-vs-exc
     - `pino` et `pino-pretty`, que seul `src/lib/http.ts` utilise.
     - Le mécanisme `toleratedCoreImports` d'`eslint.config.mjs` et ses tests : le cœur n'a plus d'exception.
     - Chercher les appelants restants avant chaque suppression.
-- [ ] 8. **Documentation**
+- [x] 8. **Documentation**
     - `ARCHITECTURE.md` : retirer la section « Layered architecture », ses règles de nommage et l'exception du cœur ; ajouter la règle « zod pour la forme, domaine pour les règles ».
     - `documentation/gestion-erreurs.md` : le tableau des personnes ci-dessus. ADR 003 : une note datée, les personnes sont migrées et il n'y a plus qu'un style.
     - `CLAUDE.md`, `documentation/architecture.md`, `documentation/architecture-cible.md`, collection Postman, `documentation/journal.md`.

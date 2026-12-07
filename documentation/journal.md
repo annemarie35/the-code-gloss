@@ -53,6 +53,13 @@
     - La page retient les id supprimés : une lecture en retard ne peut plus remettre une personne à l'écran
     - 30 suppressions par minute et par IP, sur leur propre compteur
     - :clown_face: Un test de la route, lancé avant le changement de code mais déjà privé de son mock, a supprimé une personne de la base de dev. Ligne restaurée depuis les seeds, et `npm run test` pointe maintenant vers une adresse où rien n'écoute : un mock oublié fait échouer le test
+- Ajout d'une personne en architecture hexagonale (issue #203, branche `refactor/add-person-hexagonal`, [plan](../plans/done/add-person-refactoring.md)) : c'était la dernière action du flux en couches, qui a disparu avec `src/actions/`, `src/lib/http.ts`, `infra/repositories/` et `pino`
+    - Avant de commencer, les réponses du `POST` mesurées sur la base e2e : `null` et `{}` créaient une personne vide, un lien `javascript:` était accepté, et un corps valide en `application/json` répondait 500
+    - Zod vérifie la forme (`parse-body.ts`, deuxième brique de #204), `createPerson` les règles métier. Un test enregistre dans un vrai Postgres la plus longue personne acceptée : le domaine et les colonnes ne peuvent pas diverger sans le dire
+    - Le formulaire affiche la vraie raison d'un refus, et garde toute la saisie
+    - :clown_face: Après un refus, la biographie et le pseudo s'effaçaient, pas le prénom : React 19 remet à zéro les champs non contrôlés d'un formulaire à la fin de son action. L'action renvoie maintenant les champs refusés, qui redeviennent les valeurs par défaut
+    - Le cœur n'a plus aucune exception à la règle de dépendance, et ESLint plus de liste d'imports tolérés
+    - Reste : lire le corps des autres routes avec zod (#204), et demander confirmation avant de supprimer (#207)
 
 ## 04/12/2026
 

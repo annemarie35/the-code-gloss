@@ -6,9 +6,8 @@ Ce document propose une organisation cible du code. Le métier (gloses, personne
 
 Aujourd'hui :
 
-- les flux, les gloses, la lecture et la suppression des personnes suivent cette cible, l'ajout d'une personne pas encore (voir « Migration incrémentale ») ;
-- son usecase (`src/core/domain/usecases/add-person.ts`) injecte déjà son repository, mais l'importe aussi comme valeur par défaut : le métier dépend de l'infrastructure ;
-- la route `people.ts` contient encore de la logique pour l'ajout (parsing du body, construction de la réponse).
+- les flux, les gloses et les personnes suivent cette cible, le flux en couches a disparu ;
+- il reste à déplacer la connexion, les requêtes SQL et le limiteur de débit (voir « Correspondance existant → cible »).
 
 ## La règle de dépendance
 
@@ -92,7 +91,7 @@ src/
 
   pages/                         # Next.js : UI + api/*.ts réduits au minimum
   client/
-    api/          gloses-api.ts, people-api.ts, feeds-api.ts   # appels HTTP via httpClient
+    api/          gloses-api.ts, people-api.ts, feeds-api.ts   # appels HTTP via httpRequest
   components/     # dont les actions de formulaire (useActionState)
 ```
 
@@ -100,7 +99,7 @@ src/
 
 > **Pourquoi pas `actions/` ?**
 >
-> - En React 19, une _Action_ est une fonction async passée à `useActionState`, `<form action>` ou `startTransition`. Seuls `addGlossTermAction` (aujourd'hui dans `src/components/gloss-terms-form-action.ts`) et `addPerson` correspondent à cette définition ; `listGloses`, `getFeedItems` ou `listPeople` sont de simples lectures appelées dans un `useEffect`.
+> - En React 19, une _Action_ est une fonction async passée à `useActionState`, `<form action>` ou `startTransition`. Seuls `addGlossTermAction` (`src/components/gloss-terms-form-action.ts`) et `addPersonAction` (`src/components/people-form-action.ts`) correspondent à cette définition ; `listGloses`, `getFeedItems` ou `listPeople` sont de simples lectures appelées dans un `useEffect`.
 > - Une _Server Action_ (`'use server'`) n'existe que dans l'App Router de Next.js. En Pages Router, la directive n'a aucun effet : ces fonctions s'exécutent dans le navigateur. Le nom laisse croire le contraire.
 > - Les « actions » Redux/Flux (`{ type, payload }`) sont encore une autre notion.
 > - Le rôle réel du dossier est celui d'un **client HTTP de l'API**, un adaptateur côté front : `client/api` le dit explicitement.
@@ -169,7 +168,7 @@ export interface Clock {
 
 ### 3. Use case — `src/core/usecases/gloses/add-glose.ts`
 
-Même style que `add-person.ts` aujourd'hui (injection des dépendances), mais via un port typé plutôt qu'une fonction importée depuis l'infra.
+Les dépendances sont injectées, via un port typé plutôt qu'une fonction importée depuis l'infra.
 
 ```ts
 import { createGlose, GloseInput } from '@/src/core/domain/glose/Glose'
@@ -321,7 +320,7 @@ sequenceDiagram
     participant DB as PostgreSQL
 
     Form->>Api: addGlose(title, description, tags, themes)
-    Api->>Route: POST /api/gloses (httpClient)
+    Api->>Route: POST /api/gloses (httpRequest)
     Route->>Route: rate limit + same origin
     Route->>Ctrl: post(req, res)
     Ctrl->>Ctrl: parseGloseInput(body)
@@ -366,27 +365,27 @@ export const inMemoryGloseRepository = (initial: Glose[] = []): GloseRepository 
 
 ## Correspondance existant → cible
 
-| Fichier actuel                                  | Destination cible                                                     |
-| ----------------------------------------------- | --------------------------------------------------------------------- |
-| `src/core/domain/models/Glose.ts`               | `src/core/domain/glose/Glose.ts` + `Theme.ts`                         |
-| `src/core/domain/Types/Person.ts`               | `src/core/domain/person/Person.ts` (reste l'ajout et les seeds)       |
-| `src/core/domain/models/Feed.ts`                | `src/core/domain/feed/Feed.ts`                                        |
-| `src/core/domain/usecases/add-person.ts`        | `src/core/usecases/people/add-person.ts` (port `PersonRepository`)    |
-| ~~`src/core/domain/usecases/delete-person.ts`~~ | `src/core/usecases/people/delete-person.ts` (fait)                    |
-| ~~`src/lib/service/add-glose.ts`~~              | `src/core/usecases/gloses/add-glose.ts` (fait)                        |
-| ~~`src/lib/service/get-gloses.ts`~~             | `src/core/usecases/gloses/list-gloses.ts` (fait)                      |
-| ~~`src/lib/service/get-people.ts`~~             | `src/core/usecases/people/list-people.ts` (fait)                      |
-| `src/lib/service/get-feeds.ts` (parsing XML)    | `src/core/domain/feed/parse-feed.ts`                                  |
-| `src/lib/service/get-feeds.ts` (`fetch`)        | `src/infrastructure/rss/http-feed-reader.ts` (port `FeedReader`)      |
-| ~~`src/lib/filter-by-themes.ts`~~               | `src/core/domain/glose/filter-by-themes.ts` (fait)                    |
-| `src/actions/*-actions.ts`                      | `src/client/api/*-api.ts` (reste l'ajout dans `people-actions.ts`)    |
-| `src/lib/rate-limiter.ts`                       | `src/infrastructure/http/rate-limiter.ts`                             |
-| `isValidOrigin` dans `src/pages/api/*.ts`       | `src/infrastructure/http/origin-check.ts` (fait)                      |
-| ~~`infra/database/repositories.ts`~~            | `src/infrastructure/postgres/pg-glose-repository.ts` (fait)           |
-| `infra/repositories/person_repository.ts`       | `src/infrastructure/postgres/pg-person-repository.ts` (reste l'ajout) |
-| `infra/database/connectionPool.ts`              | `src/infrastructure/postgres/connection-pool.ts`                      |
-| `infra/database/sql_queries.ts`                 | `src/infrastructure/postgres/sql-queries.ts`                          |
-| `infra/database/seeds/`, `scripts/`, `backups/` | restent dans `infra/` (outillage, hors application)                   |
+| Fichier actuel                                  | Destination cible                                                |
+| ----------------------------------------------- | ---------------------------------------------------------------- |
+| `src/core/domain/models/Glose.ts`               | `src/core/domain/glose/Glose.ts` + `Theme.ts`                    |
+| ~~`src/core/domain/Types/Person.ts`~~           | `src/core/domain/person/Person.ts` (fait)                        |
+| `src/core/domain/models/Feed.ts`                | `src/core/domain/feed/Feed.ts`                                   |
+| ~~`src/core/domain/usecases/add-person.ts`~~    | `src/core/usecases/people/add-person.ts` (fait)                  |
+| ~~`src/core/domain/usecases/delete-person.ts`~~ | `src/core/usecases/people/delete-person.ts` (fait)               |
+| ~~`src/lib/service/add-glose.ts`~~              | `src/core/usecases/gloses/add-glose.ts` (fait)                   |
+| ~~`src/lib/service/get-gloses.ts`~~             | `src/core/usecases/gloses/list-gloses.ts` (fait)                 |
+| ~~`src/lib/service/get-people.ts`~~             | `src/core/usecases/people/list-people.ts` (fait)                 |
+| `src/lib/service/get-feeds.ts` (parsing XML)    | `src/core/domain/feed/parse-feed.ts`                             |
+| `src/lib/service/get-feeds.ts` (`fetch`)        | `src/infrastructure/rss/http-feed-reader.ts` (port `FeedReader`) |
+| ~~`src/lib/filter-by-themes.ts`~~               | `src/core/domain/glose/filter-by-themes.ts` (fait)               |
+| ~~`src/actions/*-actions.ts`~~                  | `src/client/api/*-api.ts` (fait)                                 |
+| `src/lib/rate-limiter.ts`                       | `src/infrastructure/http/rate-limiter.ts`                        |
+| `isValidOrigin` dans `src/pages/api/*.ts`       | `src/infrastructure/http/origin-check.ts` (fait)                 |
+| ~~`infra/database/repositories.ts`~~            | `src/infrastructure/postgres/pg-glose-repository.ts` (fait)      |
+| ~~`infra/repositories/person_repository.ts`~~   | `src/infrastructure/postgres/pg-person-repository.ts` (fait)     |
+| `infra/database/connectionPool.ts`              | `src/infrastructure/postgres/connection-pool.ts`                 |
+| `infra/database/sql_queries.ts`                 | `src/infrastructure/postgres/sql-queries.ts`                     |
+| `infra/database/seeds/`, `scripts/`, `backups/` | restent dans `infra/` (outillage, hors application)              |
 
 ## Migration incrémentale
 
@@ -395,5 +394,5 @@ Chaque étape est livrable seule, avec ses tests, sans casser l'existant.
 1. **Ports et entités** : créer `src/core/ports/*` et `createGlose`, avec les tests de `createGlose` (un port ne déclare que des types : `npm run type-check` le vérifie). Rien d'autre ne change.
 2. **Use cases gloses** : réécrire `add-glose` et `list-gloses` sur les ports, testés avec le faux repository en mémoire (fait).
 3. **Adaptateurs** : `pgGloseRepository` implémente `GloseRepository` ; déplacer la connexion et les requêtes SQL.
-4. **Contrôleur et composition** : `glosesController` + `container.ts` ; `pages/api/gloses.ts` devient une délégation (fait, `rss.ts` compris). `feeds`, la lecture et la suppression de `people` sont faits, reste l'ajout d'une personne.
-5. **Nettoyage** : supprimer `src/lib/service/` (fait) et `infra/repositories/`, renommer `src/actions/` en `src/client/api/`, puis mettre à jour `ARCHITECTURE.md` (« Layered architecture », « Naming rules » et tableau des tests citent `src/actions/`) et le schéma de [architecture.md](architecture.md).
+4. **Contrôleur et composition** : `glosesController` + `container.ts` ; `pages/api/gloses.ts` devient une délégation (fait, `rss.ts` compris). `feeds` et `people` sont faits aussi.
+5. **Nettoyage** : `src/lib/service/`, `infra/repositories/` et `src/actions/` sont supprimés, `ARCHITECTURE.md` et le schéma de [architecture.md](architecture.md) sont à jour (fait).
