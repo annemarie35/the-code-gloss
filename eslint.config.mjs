@@ -38,7 +38,6 @@ const outerLayersPattern = (tolerated) => ({
 
 // Remove a file from here once its import is gone
 const toleratedCoreImports = {
-    'src/core/usecases/gloses/search-gloses.ts': '@/src/lib/filter-by-themes',
     'src/core/domain/usecases/add-person.ts': '@/infra/repositories/person_repository.ts',
     'src/core/domain/usecases/delete-person.ts': '@/infra/repositories/person_repository.ts'
 }
@@ -131,9 +130,8 @@ const eslintConfig = [
         files: [
             'src/core/usecases/feeds/**',
             'src/core/domain/feed/**',
-            'src/core/usecases/gloses/ask-gloses.ts',
+            'src/core/usecases/gloses/**',
             'src/core/domain/question/**',
-            'src/core/usecases/gloses/add-glose.ts',
             'src/core/domain/glose/**'
         ],
         rules: { 'no-restricted-syntax': ['error', throwRestriction, ...dynamicImportRestrictions()] }

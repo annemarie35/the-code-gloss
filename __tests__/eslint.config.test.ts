@@ -24,7 +24,9 @@ describe('ESLint config', () => {
             'src/core/domain/question/question-errors.ts',
             'src/core/domain/glose/NewGlose.ts',
             'src/core/domain/glose/glose-errors.ts',
-            'src/core/usecases/gloses/add-glose.ts'
+            'src/core/usecases/gloses/add-glose.ts',
+            'src/core/usecases/gloses/search-gloses.ts',
+            'src/core/usecases/gloses/list-gloses.ts'
         ])('should refuse a throw in %s and point to ADR 003', async (filePath) => {
             const messages = await restrictedSyntaxMessages(throwingCode, filePath)
 
@@ -39,9 +41,9 @@ describe('ESLint config', () => {
         })
 
         it.each([
-            'src/lib/service/get-gloses.ts',
+            'src/lib/service/get-people.ts',
             'src/infrastructure/rss/http-feed-reader.ts',
-            'src/core/usecases/gloses/search-gloses.ts'
+            'src/core/domain/usecases/add-person.ts'
         ])('should leave the throws of %s alone, outside the migrated slice', async (filePath) => {
             expect(await restrictedSyntaxMessages(throwingCode, filePath)).toEqual([])
         })
@@ -61,7 +63,7 @@ describe('ESLint config', () => {
             '@anthropic-ai/sdk',
             '@modelcontextprotocol/server',
             '@/infra/repositories/person_repository.ts',
-            '@/src/lib/filter-by-themes',
+            '@/src/lib/rate-limiter',
             '@/src/adapters/api/feeds-controller',
             '@/src/infrastructure/postgres/pg-glose-repository',
             '@/src/composition/container',
@@ -85,7 +87,6 @@ export const values = [ok, feedNotFound]
         })
 
         it.each([
-            ['src/core/usecases/gloses/search-gloses.ts', '@/src/lib/filter-by-themes'],
             ['src/core/domain/usecases/add-person.ts', '@/infra/repositories/person_repository.ts'],
             ['src/core/domain/usecases/delete-person.ts', '@/infra/repositories/person_repository.ts']
         ])(
@@ -98,11 +99,9 @@ export const values = [ok, feedNotFound]
         )
 
         it.each([
-            ['src/core/usecases/gloses/search-gloses.ts', 'pg'],
-            ['src/core/usecases/gloses/search-gloses.ts', '@/infra/database/connectionPool'],
-            ['src/core/usecases/gloses/search-gloses.ts', '@/src/lib/rate-limiter'],
+            ['src/core/domain/usecases/add-person.ts', 'pg'],
             ['src/core/domain/usecases/add-person.ts', '@/infra/database/connectionPool'],
-            ['src/core/domain/usecases/add-person.ts', '@/src/lib/filter-by-themes'],
+            ['src/core/domain/usecases/add-person.ts', '@/src/lib/rate-limiter'],
             ['src/core/domain/usecases/delete-person.ts', 'next/server']
         ])('should still refuse in %s any other outer import, such as %s', async (filePath, source) => {
             const code = `import { something } from '${source}'\nexport const value = something\n`
@@ -121,10 +120,10 @@ export const values = [ok, feedNotFound]
             }
 
             it.each([
-                '../../../lib/filter-by-themes',
+                '../../../lib/rate-limiter',
                 '../../../infrastructure/postgres/pg-glose-repository',
                 '../../../../infra/database/connectionPool',
-                './../../../lib/filter-by-themes'
+                './../../../lib/rate-limiter'
             ])('should refuse a relative import of %s that leaves the core', async (source) => {
                 const code = `import { something } from '${source}'\nexport const value = something\n`
 
@@ -139,26 +138,24 @@ export const values = [ok, feedNotFound]
                 expect(await dependencyRuleMessages(code, 'src/core/domain/feed/FeedSubscription.ts')).toEqual([])
             })
 
-            it.each([
-                '@/src/lib/filter-by-themes',
-                '@/infra/database/connectionPool',
-                'pg',
-                './../../../lib/filter-by-themes'
-            ])('should refuse a dynamic import of %s from the core', async (source) => {
-                const code = `export const load = () => import('${source}')\n`
+            it.each(['@/src/lib/rate-limiter', '@/infra/database/connectionPool', 'pg', './../../../lib/rate-limiter'])(
+                'should refuse a dynamic import of %s from the core',
+                async (source) => {
+                    const code = `export const load = () => import('${source}')\n`
 
-                const messages = await dependencyRuleMessages(code, 'src/core/usecases/gloses/new-use-case.ts')
+                    const messages = await dependencyRuleMessages(code, 'src/core/usecases/gloses/new-use-case.ts')
 
-                expect(messages).toHaveLength(1)
-            })
+                    expect(messages).toHaveLength(1)
+                }
+            )
 
             it.each([
-                ['a template literal', 'import(`@/src/lib/filter-by-themes`)'],
+                ['a template literal', 'import(`@/src/lib/rate-limiter`)'],
                 ['a variable', 'import(source)']
             ])(
                 'should refuse a dynamic import of %s from the core, whose source ESLint cannot read',
                 async (_, call) => {
-                    const code = `const source = '@/src/lib/filter-by-themes'\nexport const load = () => ${call}\n`
+                    const code = `const source = '@/src/lib/rate-limiter'\nexport const load = () => ${call}\n`
 
                     const messages = await dependencyRuleMessages(code, 'src/core/usecases/gloses/new-use-case.ts')
 
@@ -167,9 +164,9 @@ export const values = [ok, feedNotFound]
             )
 
             it('should refuse a dynamic import with a template literal in a file with a tolerated import', async () => {
-                const code = 'export const load = () => import(`@/src/lib/filter-by-themes`)\n'
+                const code = 'export const load = () => import(`@/infra/repositories/person_repository.ts`)\n'
 
-                const messages = await dependencyRuleMessages(code, 'src/core/usecases/gloses/search-gloses.ts')
+                const messages = await dependencyRuleMessages(code, 'src/core/domain/usecases/add-person.ts')
 
                 expect(messages).toHaveLength(1)
             })

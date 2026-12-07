@@ -1,4 +1,4 @@
-import { GloseComplete } from '@/src/core/domain/models/Glose.ts'
+import type { GloseDto } from '@/src/adapters/presenters/glose-presenter'
 import { formatDate } from '@/src/helpers/date-formatter.ts'
 import { ThemePill } from '@/src/components/ui/theme-pill'
 
@@ -9,15 +9,15 @@ type GlossTerm = {
 }
 
 type GlossGridProps = {
-    cards?: GloseComplete[]
+    cards?: GloseDto[]
 }
 
-const defaultGlossData: GloseComplete[] = [
+const defaultGlossData: GloseDto[] = [
     {
         id: 1,
         title: 'Hexagonale architecture',
         description: 'Invented by Alistair Cockburn in 2005',
-        created_at: '2023-05-10T00:00:00.000Z',
+        createdAt: '2023-05-10T00:00:00.000Z',
         tags: 'Craft, Architecture',
         themes: []
     }
@@ -42,11 +42,14 @@ const tagColorMap: Record<string, string> = {
     TypeScript: 'bg-blue-700'
 }
 
-export const transformData = (gloses: GloseComplete[]) => {
+export const transformData = (gloses: GloseDto[]) => {
     let nextTagId = 1
 
     return gloses.map((rawGlose) => {
-        const tagNames = rawGlose.tags.split(',').map((tag) => tag.trim())
+        const tagNames = rawGlose.tags
+            .split(',')
+            .map((tag) => tag.trim())
+            .filter(Boolean)
 
         const tags: GlossTerm[] = tagNames.map((tagName) => {
             const color = tagColorMap[tagName] || tagColorMap.default
@@ -61,7 +64,7 @@ export const transformData = (gloses: GloseComplete[]) => {
             id: rawGlose.id,
             title: rawGlose.title,
             description: rawGlose.description,
-            created_at: rawGlose.created_at,
+            createdAt: rawGlose.createdAt,
             tags,
             themes: rawGlose.themes
         }
@@ -85,11 +88,13 @@ export default function GlossGrid({ cards = defaultGlossData }: GlossGridProps) 
                             <h2 className="text-xl font-semibold mb-2 text-gray-800">{glose.title}</h2>
                             <p className="text-gray-600 mb-4">{glose.description}</p>
 
-                            <div className="text-sm text-gray-500 mb-4 ">
-                                <span className="inline-block">
-                                    <span className="font-medium">Créé le:</span> {formatDate(glose.created_at)}
-                                </span>
-                            </div>
+                            {glose.createdAt && (
+                                <div className="text-sm text-gray-500 mb-4 ">
+                                    <span className="inline-block">
+                                        <span className="font-medium">Créé le:</span> {formatDate(glose.createdAt)}
+                                    </span>
+                                </div>
+                            )}
 
                             <div className="flex flex-wrap gap-2">
                                 {glose.tags.map((tag) => (

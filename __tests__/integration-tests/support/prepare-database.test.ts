@@ -4,7 +4,13 @@ import pkg from 'pg'
 import { readFileSync } from 'fs'
 import { resolve } from 'path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { clearFeedSubscriptions, E2E_DATABASE, prepareE2eDatabase } from '@/integration-tests/support/prepare-database'
+import {
+    clearFeedSubscriptions,
+    clearGloses,
+    insertGloses,
+    E2E_DATABASE,
+    prepareE2eDatabase
+} from '@/integration-tests/support/prepare-database'
 
 const { Client } = pkg
 
@@ -75,5 +81,56 @@ describe('e2e database', () => {
 
         expect(await countSubscriptions(E2E_DATABASE)).toBe(0)
         expect(await countSubscriptions(connection().database)).toBe(1)
+    })
+
+    const titlesOf = (database: string) =>
+        inDatabase(database, async (client) => {
+            const { rows } = await client.query('SELECT title FROM gloses ORDER BY id')
+            return rows.map((row) => row.title)
+        })
+
+    const tdd = {
+        title: 'TDD',
+        description: 'Write a failing test first.',
+        tags: 'Test, Craft',
+        themes: ['CRAFT', 'TEST'],
+        createdAt: '2026-11-24T12:00:00.000Z'
+    }
+
+    it('should insert gloses in the e2e database only, then clear them there only', async () => {
+        await prepareE2eDatabase(connection())
+        await inDatabase(connection().database, async (client) => {
+            await client.query(readFileSync(resolve('infra/database/scripts/migrations.sql'), 'utf-8'))
+            await client.query("INSERT INTO gloses (title) VALUES ('Dev glose')")
+        })
+
+        await insertGloses(connection(), [tdd, { ...tdd, title: 'Mechanical sympathy' }])
+
+        expect(await titlesOf(E2E_DATABASE)).toEqual(['TDD', 'Mechanical sympathy'])
+        expect(await titlesOf(connection().database)).toEqual(['Dev glose'])
+
+        await clearGloses(connection())
+
+        expect(await titlesOf(E2E_DATABASE)).toEqual([])
+        expect(await titlesOf(connection().database)).toEqual(['Dev glose'])
+    })
+
+    it('should insert every field of a glose', async () => {
+        await prepareE2eDatabase(connection())
+        await clearGloses(connection())
+
+        await insertGloses(connection(), [tdd])
+
+        const rows = await inDatabase(E2E_DATABASE, async (client) => (await client.query('SELECT * FROM gloses')).rows)
+        expect(rows).toEqual([
+            {
+                id: 1,
+                title: tdd.title,
+                description: tdd.description,
+                tags: tdd.tags,
+                themes: tdd.themes,
+                created_at: new Date(tdd.createdAt)
+            }
+        ])
     })
 })

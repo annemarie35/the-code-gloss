@@ -1,80 +1,42 @@
 import handler from '@/src/pages/api/rss'
-import { describe, expect, it, vi, beforeEach } from 'vitest'
-import * as getGlosesMod from '@/src/lib/service/get-gloses'
-import * as rateLimiterMod from '@/src/lib/rate-limiter'
-import { gloses } from '@/__tests__/test-helpers'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { container } from '@/src/composition/container'
+import { rateLimit } from '@/src/lib/rate-limiter'
+import { createMockApiResponse } from '@/__tests__/test-helpers'
 
-vi.mock('@/src/lib/service/get-gloses')
 vi.mock('@/src/lib/rate-limiter', () => ({
     rateLimit: vi.fn().mockReturnValue(true),
     getIp: vi.fn().mockReturnValue('127.0.0.1')
 }))
+vi.mock('@/src/composition/container', () => ({
+    container: { glosesController: { rss: vi.fn() } }
+}))
 
 describe('RSS API', () => {
-    let res: { setHeader: ReturnType<typeof vi.fn>; status: ReturnType<typeof vi.fn>; send: ReturnType<typeof vi.fn> }
-
     beforeEach(() => {
-        const send = vi.fn()
-        res = {
-            setHeader: vi.fn(),
-            status: vi.fn().mockReturnValue({ send }),
-            send
-        }
+        vi.clearAllMocks()
     })
 
-    it('should return a 200 response with rss+xml content type', async () => {
-        vi.spyOn(getGlosesMod, 'getGlosesInMemory').mockResolvedValue(gloses)
+    it('should delegate to the controller', async () => {
+        const { res } = createMockApiResponse()
+        const req = { method: 'GET' }
 
-        // @ts-expect-error -- partial request mock, type not needed for this test
-        await handler({}, res)
+        // @ts-expect-error -- partial request mock
+        await handler(req, res)
 
-        expect(res.setHeader).toHaveBeenCalledWith('Content-Type', 'application/rss+xml; charset=utf-8')
-        expect(res.status).toHaveBeenCalledWith(200)
+        expect(container.glosesController.rss).toHaveBeenCalledWith(req, res)
     })
 
-    it('should return a valid rss feed with channel metadata', async () => {
-        vi.spyOn(getGlosesMod, 'getGlosesInMemory').mockResolvedValue(gloses)
+    it('should return 429 past 30 requests per minute and per ip, without reading the gloses', async () => {
+        vi.mocked(rateLimit).mockReturnValueOnce(false)
+        const { res, send } = createMockApiResponse()
 
-        // @ts-expect-error -- partial request mock, type not needed for this test
-        await handler({}, res)
+        // @ts-expect-error -- partial request mock
+        await handler({ method: 'GET' }, res)
 
-        const xml: string = res.status.mock.results[0].value.send.mock.calls[0][0]
-        expect(xml).toContain('<?xml version="1.0" encoding="UTF-8"?>')
-        expect(xml).toContain('<rss version="2.0">')
-        expect(xml).toContain('<title>Code Gloss</title>')
-        expect(xml).toContain('<link>http://localhost:3000</link>')
-        expect(xml).toContain('<description>Glossaire de termes du développement logiciel</description>')
-    })
-
-    it('should include glose items in the feed', async () => {
-        vi.spyOn(getGlosesMod, 'getGlosesInMemory').mockResolvedValue(gloses)
-
-        // @ts-expect-error -- partial request mock, type not needed for this test
-        await handler({}, res)
-
-        const xml: string = res.status.mock.results[0].value.send.mock.calls[0][0]
-        expect(xml).toContain('<![CDATA[Hexagonale architecture]]>')
-        expect(xml).toContain('<![CDATA[Invented by Alistair Cockburn in 2005]]>')
-        expect(xml).toContain('<![CDATA[Craft, Architecture]]>')
-    })
-
-    it('should return an empty feed when there are no gloses', async () => {
-        vi.spyOn(getGlosesMod, 'getGlosesInMemory').mockResolvedValue([])
-
-        // @ts-expect-error -- partial request mock, type not needed for this test
-        await handler({}, res)
-
-        const xml: string = res.status.mock.results[0].value.send.mock.calls[0][0]
-        expect(xml).toContain('<channel>')
-        expect(xml).not.toContain('<item>')
-    })
-
-    it('should return 429 when rate limit is exceeded', async () => {
-        vi.spyOn(rateLimiterMod, 'rateLimit').mockReturnValueOnce(false)
-
-        // @ts-expect-error -- partial request mock, type not needed for this test
-        await handler({}, res)
-
+        expect(rateLimit).toHaveBeenCalledWith('127.0.0.1', 30, 60_000)
         expect(res.status).toHaveBeenCalledWith(429)
+        expect(send).toHaveBeenCalledWith('Too Many Requests')
+        expect(container.glosesController.rss).not.toHaveBeenCalled()
     })
 })

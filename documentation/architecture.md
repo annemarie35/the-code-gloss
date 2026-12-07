@@ -1,72 +1,59 @@
 # Architecture de code-gloss
 
+Les flux, les gloses et la boîte à questions suivent l'[architecture cible](architecture-cible.md) (hexagonale). Les personnes passent encore par le flux en couches.
+
+## Gloses, flux et questions : architecture hexagonale
+
 ```mermaid
-flowchart TD
-    subgraph Client["Navigateur"]
+flowchart LR
+    subgraph Browser["Navigateur"]
         P_index["pages/index.tsx"]
         P_rss["pages/rss.tsx"]
         P_feeds["pages/feeds.tsx"]
-        P_people["pages/people.tsx"]
-        C_gloseForm["components/gloss-terms-form.tsx"]
-        C_peopleForm["components/people-form.tsx"]
+        Client["client/api<br/>gloses-api.ts, feeds-api.ts, ask-api.ts"]
     end
 
-    subgraph Actions["Actions — src/actions (httpClient)"]
-        A_gloses["gloses-actions.ts"]
-        A_feeds["feeds-actions.ts"]
-        A_people["people-actions.ts"]
+    subgraph Driving["Adaptateurs entrants"]
+        Routes["pages/api<br/>gloses.ts, rss.ts, feeds.ts, feeds/[id]/items.ts, ask.ts<br/>(origine, rate limit)"]
+        Controllers["adapters/api<br/>gloses-controller.ts, feeds-controller.ts, ask-controller.ts<br/>+ adapters/presenters"]
+        Mcp["mcp/stdio.ts<br/>adapters/mcp/create-mcp-server.ts"]
     end
 
-    subgraph API["API routes — src/pages/api (origin check + rate limit)"]
-        R_gloses["gloses.ts"]
-        R_rss["rss.ts"]
-        R_feeds["feeds.ts"]
-        R_people["people.ts"]
-    end
+    Core{{"<b>Cœur</b> — src/core<br/>usecases/gloses : list, search, add, ask<br/>usecases/feeds : list, subscribe, unsubscribe, read<br/>domain, ports"}}
 
-    subgraph Services["Services — src/lib/service"]
-        S_getGloses["get-gloses.ts"]
-        S_addGlose["add-glose.ts"]
-        S_getFeeds["get-feeds.ts"]
-        S_getPeople["get-people.ts"]
-    end
-
-    subgraph Domain["Domaine — src/core/domain"]
-        U_addPerson["usecases/add-person.ts"]
-        U_deletePerson["usecases/delete-person.ts"]
-    end
-
-    subgraph Infra["Infra — repositories"]
-        Repo_gloses["database/repositories.ts"]
-        Repo_person["repositories/person_repository.ts"]
-        Pool["database/connectionPool.ts"]
+    subgraph Driven["Adaptateurs sortants — src/infrastructure"]
+        PgRepos["postgres<br/>pg-glose-repository.ts<br/>pg-feed-subscription-repository.ts"]
+        Reader["rss/http-feed-reader.ts"]
+        Assistant["claude/claude-glossary-assistant.ts"]
     end
 
     DB[("PostgreSQL")]
     Ext(["Flux RSS externes"])
+    Claude(["API Claude"])
 
-    P_index & P_rss & C_gloseForm --> A_gloses
-    P_feeds --> A_feeds
-    P_people & C_peopleForm --> A_people
+    P_index & P_rss & P_feeds --> Client
+    Client -- HTTP --> Routes --> Controllers --> Core
+    Mcp --> Core
+    Core --> PgRepos --> DB
+    Core --> Reader --> Ext
+    Core --> Assistant --> Claude
+```
 
-    A_gloses --> R_gloses
-    A_feeds --> R_feeds
-    A_people --> R_people
+`src/composition/` construit les adaptateurs et les injecte. Il n'est pas dessiné.
 
-    R_gloses --> S_getGloses & S_addGlose
-    R_rss --> S_getGloses
-    R_feeds --> S_getFeeds
-    R_people --> S_getPeople & U_addPerson & U_deletePerson
+## Personnes : flux en couches
 
-    S_getGloses & S_addGlose --> Repo_gloses
-    S_getPeople --> Repo_person
-    U_addPerson & U_deletePerson --> Repo_person
-    S_getFeeds -->|fetch serveur| Ext
-
-    Repo_gloses & Repo_person --> Pool --> DB
+```mermaid
+flowchart LR
+    Page["pages/people.tsx<br/>components/people-form.tsx"] --> Action["actions/people-actions.ts<br/>(httpClient)"]
+    Action -- HTTP --> Route["pages/api/people.ts"]
+    Route --> Service["lib/service/get-people.ts"]
+    Route --> Usecases["core/domain/usecases<br/>add-person.ts, delete-person.ts"]
+    Service & Usecases --> Repo["infra/repositories/person_repository.ts"]
+    Repo --> Pool["infra/database/connectionPool.ts"] --> DB[("PostgreSQL")]
 ```
 
 ## Écarts au modèle cible
 
-- Le repository des gloses est dans `infra/database/repositories.ts`, celui des personnes dans `infra/repositories/person_repository.ts`.
-- La route `people.ts` passe par des usecases du domaine (`add-person`, `delete-person`), alors que les autres routes appellent directement les services.
+- Les use cases des personnes importent leur repository depuis `infra/` : ce sont les deux dernières exceptions à la règle de dépendance du cœur (`toleratedCoreImports` dans `eslint.config.mjs`).
+- La connexion et les requêtes SQL restent dans `infra/database/` (`connectionPool.ts`, `sql_queries.ts`).

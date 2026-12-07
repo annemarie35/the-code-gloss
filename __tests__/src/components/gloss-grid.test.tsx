@@ -1,14 +1,14 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import GlossGrid, { transformData } from '@/src/components/gloss-grid.tsx'
-import { GloseComplete } from '@/src/core/domain/models/Glose.ts'
+import type { GloseDto } from '@/src/adapters/presenters/glose-presenter'
 
-const mockGloses: GloseComplete[] = [
+const mockGloses: GloseDto[] = [
     {
         id: 1,
         title: 'Test Card 1',
         description: 'Description du test card 1',
-        created_at: new Date('2023-05-10').toString(),
+        createdAt: new Date('2023-05-10').toString(),
         tags: 'Test, React',
         themes: []
     },
@@ -16,7 +16,7 @@ const mockGloses: GloseComplete[] = [
         id: 2,
         title: 'Test Card 2',
         description: 'Description du test card 2',
-        created_at: new Date('2023-06-15').toString(),
+        createdAt: new Date('2023-06-15').toString(),
         tags: 'TypeScript',
         themes: []
     }
@@ -60,6 +60,13 @@ describe('GlossGrid Component', () => {
         expect(screen.getByText(/15 juin 2023/)).toBeInTheDocument()
     })
 
+    it('devrait afficher une glose sans date, sans la ligne de date', () => {
+        render(<GlossGrid cards={[{ ...mockGloses[0], createdAt: '' }]} />)
+
+        expect(screen.getByText('Test Card 1')).toBeInTheDocument()
+        expect(screen.queryByText('Créé le:')).not.toBeInTheDocument()
+    })
+
     it('devrait afficher les tags pour chaque glose', () => {
         render(<GlossGrid cards={mockGloses} />)
 
@@ -69,7 +76,7 @@ describe('GlossGrid Component', () => {
     })
 
     it('devrait afficher le thème de la glose dans sa carte', () => {
-        const gloseWithTheme: GloseComplete = { ...mockGloses[0], themes: ['DDD'] }
+        const gloseWithTheme: GloseDto = { ...mockGloses[0], themes: ['DDD'] }
 
         render(<GlossGrid cards={[gloseWithTheme]} />)
 
@@ -77,7 +84,7 @@ describe('GlossGrid Component', () => {
     })
 
     it('devrait afficher chaque thème comme une pastille non cliquable', () => {
-        const gloseWithThemes: GloseComplete = { ...mockGloses[0], themes: ['DDD', 'CRAFT'] }
+        const gloseWithThemes: GloseDto = { ...mockGloses[0], themes: ['DDD', 'CRAFT'] }
 
         render(<GlossGrid cards={[gloseWithThemes]} />)
 
@@ -125,13 +132,22 @@ describe('GlossGrid Component', () => {
             expect(colorOf('Elixir')).toEqual([{ name: 'Elixir', color: 'bg-gray-500' }])
         })
 
+        it.each([
+            ['no tags', '', []],
+            ['only spaces', '  ', []],
+            ['an empty tag between two commas', 'Test, , React', ['Test', 'React']],
+            ['a trailing comma', 'Test,', ['Test']]
+        ])('should leave the empty tags out for %s', (_label, tags, expected) => {
+            expect(colorOf(tags).map(({ name }) => name)).toEqual(expected)
+        })
+
         it('should map gloses for better tags display', () => {
             const rawData = [
                 {
                     id: 1,
                     title: 'Test Card 1',
                     description: 'Description du test card 1',
-                    created_at: '2023-05-10T00:00:00.000Z',
+                    createdAt: '2023-05-10T00:00:00.000Z',
                     tags: 'Test, React',
                     themes: []
                 },
@@ -139,7 +155,7 @@ describe('GlossGrid Component', () => {
                     id: 2,
                     title: 'Test Card 2',
                     description: 'Description du test card 2',
-                    created_at: '2023-06-15T00:00:00.000Z',
+                    createdAt: '2023-06-15T00:00:00.000Z',
                     tags: 'TypeScript',
                     themes: []
                 }
@@ -152,7 +168,7 @@ describe('GlossGrid Component', () => {
                     title: 'Test Card 1',
                     description: 'Description du test card 1',
 
-                    created_at: '2023-05-10T00:00:00.000Z',
+                    createdAt: '2023-05-10T00:00:00.000Z',
                     tags: [
                         { id: 1, name: 'Test', color: 'bg-blue-500' },
                         { id: 2, name: 'React', color: 'bg-green-500' }
@@ -163,7 +179,7 @@ describe('GlossGrid Component', () => {
                     id: 2,
                     title: 'Test Card 2',
                     description: 'Description du test card 2',
-                    created_at: '2023-06-15T00:00:00.000Z',
+                    createdAt: '2023-06-15T00:00:00.000Z',
                     tags: [{ id: 3, name: 'TypeScript', color: 'bg-blue-700' }],
                     themes: []
                 }

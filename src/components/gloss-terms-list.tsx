@@ -1,4 +1,4 @@
-import { GloseComplete } from '@/src/core/domain/models/Glose'
+import type { GloseDto } from '@/src/adapters/presenters/glose-presenter'
 import GlossGrid from '@/src/components/gloss-grid.tsx'
 
 export default function GlossTermsList({ loading = false, glosesList = [], error = '' }: GlossTermsListProps) {
@@ -14,6 +14,6 @@ export default function GlossTermsList({ loading = false, glosesList = [], error
 
 type GlossTermsListProps = {
     loading: boolean
-    glosesList: GloseComplete[]
+    glosesList: GloseDto[]
     error: string
 }

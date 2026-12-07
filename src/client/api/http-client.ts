@@ -11,20 +11,32 @@ export const httpRequest = async <T>(
     url: string,
     { method, body }: HttpRequestOptions
 ): Promise<Result<T, HttpError>> => {
+    const logFailure = (cause: unknown) => console.error(`[code-gloss http-client] ${method} ${url}`, cause)
+
     let response: Response
     try {
         response = await fetch(url, { method, headers: { Accept: 'application/json' }, mode: 'cors', body })
-    } catch {
+    } catch (cause) {
+        logFailure(cause)
         return err({ kind: 'network' })
     }
 
-    const payload = await response.json().catch(() => UNREADABLE)
+    const payload = await response.json().catch((cause) => {
+        if (response.ok) logFailure(cause)
+        return UNREADABLE
+    })
     if (response.ok) {
         if (payload === UNREADABLE)
             return err({ kind: 'http', status: response.status, message: 'Réponse illisible du serveur' })
         return ok(payload as T)
     }
-    return err({ kind: 'http', status: response.status, ...readApiError(payload, response.status) })
+    const error: HttpError = {
+        kind: 'http',
+        status: response.status,
+        ...readApiError(payload, response.status)
+    }
+    if (response.status >= 500) logFailure(error)
+    return err(error)
 }
 
 const readApiError = (payload: unknown, status: number): { code?: string; message: string } => {

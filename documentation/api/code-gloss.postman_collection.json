@@ -32,7 +32,7 @@
                             "host": ["{{baseUrl}}"],
                             "path": ["api", "gloses"]
                         },
-                        "description": "200 { message, gloses }. 60 requêtes par minute."
+                        "description": "200 { message, gloses }, 429 too-many-reads (60 par minute)."
                     }
                 },
                 {
