@@ -130,9 +130,8 @@ const eslintConfig = [
         files: [
             'src/core/usecases/feeds/**',
             'src/core/domain/feed/**',
-            'src/core/usecases/gloses/ask-gloses.ts',
+            'src/core/usecases/gloses/**',
             'src/core/domain/question/**',
-            'src/core/usecases/gloses/add-glose.ts',
             'src/core/domain/glose/**'
         ],
         rules: { 'no-restricted-syntax': ['error', throwRestriction, ...dynamicImportRestrictions()] }

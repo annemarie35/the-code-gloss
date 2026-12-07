@@ -24,7 +24,9 @@ describe('ESLint config', () => {
             'src/core/domain/question/question-errors.ts',
             'src/core/domain/glose/NewGlose.ts',
             'src/core/domain/glose/glose-errors.ts',
-            'src/core/usecases/gloses/add-glose.ts'
+            'src/core/usecases/gloses/add-glose.ts',
+            'src/core/usecases/gloses/search-gloses.ts',
+            'src/core/usecases/gloses/list-gloses.ts'
         ])('should refuse a throw in %s and point to ADR 003', async (filePath) => {
             const messages = await restrictedSyntaxMessages(throwingCode, filePath)
 
@@ -41,7 +43,7 @@ describe('ESLint config', () => {
         it.each([
             'src/lib/service/get-gloses.ts',
             'src/infrastructure/rss/http-feed-reader.ts',
-            'src/core/usecases/gloses/search-gloses.ts'
+            'src/core/domain/usecases/add-person.ts'
         ])('should leave the throws of %s alone, outside the migrated slice', async (filePath) => {
             expect(await restrictedSyntaxMessages(throwingCode, filePath)).toEqual([])
         })
