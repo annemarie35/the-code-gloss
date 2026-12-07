@@ -4,7 +4,7 @@
 
 ## Contexte
 
-C'est la dernière action du flux en couches, après la [lecture](done/get-people-refactoring.md) et la [suppression](done/delete-person-refactoring.md) des personnes :
+C'est la dernière action du flux en couches, après la [lecture](get-people-refactoring.md) et la [suppression](delete-person-refactoring.md) des personnes :
 
 ```
 components/people-form.tsx ─▶ src/actions/people-actions.ts (addPerson, httpClient)
@@ -44,7 +44,7 @@ components/people-form.tsx ─▶ components/people-form-action.ts ─▶ client
 
 ## Gestion des erreurs
 
-Les règles de l'[ADR 003](../documentation/adr/003-error-handling-result-vs-exceptions.md), illustrées par [gestion-erreurs.md](../documentation/gestion-erreurs.md) : une erreur attendue est une valeur `Result`, une exception est réservée à l'imprévu, et le client décide sur `code`, jamais sur le texte.
+Les règles de l'[ADR 003](../../documentation/adr/003-error-handling-result-vs-exceptions.md), illustrées par [gestion-erreurs.md](../../documentation/gestion-erreurs.md) : une erreur attendue est une valeur `Result`, une exception est réservée à l'imprévu, et le client décide sur `code`, jamais sur le texte.
 
 | Cas                                                                 | Créé par                           | `code`            | HTTP             | Formulaire                                               |
 | ------------------------------------------------------------------- | ---------------------------------- | ----------------- | ---------------- | -------------------------------------------------------- |
@@ -133,7 +133,7 @@ Les règles de l'[ADR 003](../documentation/adr/003-error-handling-result-vs-exc
     - `documentation/gestion-erreurs.md` : le tableau des personnes ci-dessus. ADR 003 : une note datée, les personnes sont migrées et il n'y a plus qu'un style.
     - `CLAUDE.md`, `documentation/architecture.md`, `documentation/architecture-cible.md`, collection Postman, `documentation/journal.md`.
     - Cocher dans #204 ce que l'étape 4 a fait.
-- [ ] 9. **Vérifications finales**
+- [x] 9. **Vérifications finales**
     - `npm run test`, `npm run test:db`, `npm run test:integration`, `npm run type-check`, `npm run lint`, `npm run build`.
     - Le seed TypeScript sur une base jetable, jamais sur la base de dev.
     - `/verify` avec des personnes `verify-…` seulement : ajout, refus, réseau coupé. Comparer le nombre de personnes avant et après.
