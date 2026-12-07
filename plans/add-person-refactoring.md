@@ -106,7 +106,7 @@ Les règles de l'[ADR 003](../documentation/adr/003-error-handling-result-vs-exc
 
 ### Adaptateurs
 
-- [ ] 4. **`parse-body.ts`** (décision 1)
+- [x] 4. **`parse-body.ts`** (décision 1)
     - Tests : texte JSON, objet déjà lu, JSON illisible, `null`, tableau, nombre, corps absent, champ du mauvais type, champ inconnu ignoré.
 - [ ] 5. **`peopleController.add`, `person-error-status.ts` et container**, sans changer la route
     - 201 avec le DTO, 400 `invalid-request` sans appeler le use case, 400 `invalid-person`, 500 journalisée sans son message.
