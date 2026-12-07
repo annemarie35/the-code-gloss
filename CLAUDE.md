@@ -25,7 +25,7 @@ src/
   mcp/            # MCP server entry point (stdio)
   pages/          # Next.js Pages Router (index, about, api/*)
   components/     # React components (card-grid, footer, header, navbar, theme-filter, gloss-terms-*)
-  actions/        # legacy HTTP calls of the pages (gloses, people), not migrated yet
+  actions/        # legacy HTTP calls of the people pages, not migrated yet
   lib/            # legacy services and utilities (rate limiter)
   helpers/        # Helper functions
   styles/         # Global styles
@@ -111,8 +111,8 @@ Tests use `jsdom` environment. Setup file: `setup-tests.ts`.
 
 - Prerequisites: the Postgres container started (`npm run start:database`), `POSTGRESQL_*` loaded by direnv, Chromium installed (`npx playwright install chromium`)
 - Playwright's `webServer` builds the app and runs `next start` on port 3100, next to `npm run dev`, never reusing a running server: Next 16 forbids a second `next dev` on the project, and the dev server's data must stay untouched
-- The app reads its own `code_gloss_e2e` database (`integration-tests/support/prepare-database.ts`, run before each launch); `clearFeedSubscriptions` empties it before each test and always connects to that database
-- The specs run one at a time (`fullyParallel: false`, `workers: 1` in `playwright.config.ts`): they all share `code_gloss_e2e`, and a spec running in another worker would empty `feed_subscriptions` in the middle of a test. Keep it so as long as the specs share one database
+- The app reads its own `code_gloss_e2e` database (`integration-tests/support/prepare-database.ts`, run before each launch); `clearFeedSubscriptions` and `clearGloses` empty their table before each test, `insertGloses` fills it without going through the form, and all three always connect to that database
+- The specs run one at a time (`fullyParallel: false`, `workers: 1` in `playwright.config.ts`): they all share `code_gloss_e2e`, and a spec running in another worker would empty a table in the middle of a test. Keep it so as long as the specs share one database
 - A local `node:http` server on port 4100 (`integration-tests/support/feed-server.ts`) serves the RSS fixtures of `integration-tests/fixtures/`; `FEED_READER_ALLOWED_ADDRESSES=127.0.0.1`, set by the `webServer` only, lets the SSRF guard of the feeds routes accept it, and the container logs a warning when it is set. The MCP server never reads it: its `read_feed` keeps the public address rule. Never set it in `.envrc`
 - The support modules have their tests under `__tests__/integration-tests/` (feed server in `npm run test`, database in `npm run test:db`)
 

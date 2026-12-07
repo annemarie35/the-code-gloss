@@ -30,6 +30,15 @@
 ## 07/12/2026
 
 - Collection Postman des routes de l'API ([fichier](api/code-gloss.postman_collection.json)) : les écritures y envoient l'en-tête `Origin` attendu, et chaque requête décrit ses statuts, ses codes d'erreur et ses limites
+- Lecture des gloses en architecture hexagonale (issue #194, branche `refactor/get-gloses-hexagonal`, [plan](../plans/get-gloses-refactoring.md)) : `GET /api/gloses`, `GET /api/rss`, l'accueil et la page `/rss`. Il ne reste que les personnes dans le flux en couches
+    - Les tests Playwright d'abord, sur l'ancien code : six parcours de lecture, qui n'ont pas changé d'une ligne pendant le refactoring. Avant de leur faire confiance, sept pannes volontaires, chacune attrapée par le bon test
+    - Use case `listGloses`, actions `list` et `rss` du controller, presenter du flux RSS. Le flux servi est identique à l'octet près à celui d'avant
+    - Une seule lecture de la table, triée par id, pour le site et le MCP : l'ancienne n'avait pas d'`ORDER BY`
+    - `filterByThemes` entre dans le domaine : une exception de moins à la règle de dépendance du cœur
+    - `GET /api/gloses` renvoie `createdAt`, comme le `POST`, au lieu de `created_at` : la route, le client et les pages ont basculé dans le même commit
+    - :clown_face: Une glose dont les tags sont `NULL` faisait planter l'accueil : les lignes étaient castées, pas converties. Et une date absente convertie en `''` l'aurait fait planter à son tour, car `formatDate('')` lève une `RangeError` : les pages n'affichent pas de date dans ce cas
+    - :clown_face: Premier lancement des tests Playwright : le titre de la page est aussi un `h2`, compté comme une carte
+    - Reste : le `<link>` du flux RSS pointe vers `localhost:3000` même en production, et un `]]>` dans une glose casse le XML
 
 ## 04/12/2026
 

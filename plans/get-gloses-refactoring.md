@@ -100,7 +100,7 @@ pages/index.tsx, pages/rss.tsx ─▶ client/api/gloses-api.ts (listGloses, http
     - `src/actions/gloses-actions.ts`, `src/lib/service/get-gloses.ts`, `infra/database/repositories.ts`.
     - `SELECT_ALL` dans `infra/database/sql_queries.ts` : son test part avec elle, `pg-glose-repository.test.ts` relit déjà les gloses et leurs thèmes contre une vraie base.
     - Chercher les appelants restants avant chaque suppression.
-- [ ] 10. **Documentation**
+- [x] 10. **Documentation**
     - `ARCHITECTURE.md` (tranches migrées, exception de `search-gloses.ts`, exemples du tableau des tests), `CLAUDE.md` (`src/actions/`).
     - `documentation/architecture.md` et `documentation/architecture-cible.md` (correspondance existant → cible).
     - Une entrée dans `documentation/journal.md`.

@@ -4,7 +4,7 @@ Before creating any new file, read an existing similar file to understand the pa
 
 ### Hexagonal architecture (ports and adapters) — for new code
 
-New features follow `documentation/architecture-cible.md`. Feed subscriptions are the first slice built this way, then the MCP server, the question box (`/api/ask`) and adding a glose (`POST /api/gloses`, `plans/done/add-glose-refactoring.md`): use the feeds slice as the reference. The layered flow further down describes the code not migrated yet (reading gloses, people); don't migrate it as a side effect of unrelated work.
+New features follow `documentation/architecture-cible.md`. Feed subscriptions are the first slice built this way, then the MCP server, the question box (`/api/ask`), adding a glose (`POST /api/gloses`, `plans/done/add-glose-refactoring.md`) and reading the gloses (`GET /api/gloses`, `GET /api/rss`): use the feeds slice as the reference. The layered flow further down describes the code not migrated yet (people); don't migrate it as a side effect of unrelated work.
 
 ```
 pages/api/feeds.ts ─▶ adapters/api/ ─┐                      ┌─▶ ports/feed-subscription-repository ◀─ infrastructure/postgres/…
@@ -100,8 +100,8 @@ Test files mirror the source path under `__tests__/`:
 | --------------------------------- | ------------------------------------------------ |
 | `src/pages/about.tsx`             | `__tests__/src/pages/about.test.tsx`             |
 | `src/pages/api/gloses.ts`         | `__tests__/src/api/gloses.test.ts`               |
-| `src/lib/service/get-gloses.ts`   | `__tests__/src/lib/service/get-gloses.test.ts`   |
-| `src/actions/gloses-actions.ts`   | `__tests__/src/actions/gloses-actions.test.ts`   |
+| `src/lib/service/get-people.ts`   | `__tests__/src/lib/service/get-people.test.ts`   |
+| `src/client/api/gloses-api.ts`    | `__tests__/src/client/api/gloses-api.test.ts`    |
 | `src/components/navbar.tsx`       | `__tests__/src/components/navbar.test.tsx`       |
 | `src/core/domain/models/Glose.ts` | `__tests__/src/core/domain/models/Glose.test.ts` |
 
@@ -111,7 +111,7 @@ Note: API routes map to `__tests__/src/api/` (not `__tests__/src/pages/api/`).
 
 - Export types from API route files — put them in `src/core/domain/`
 - Put parsing or business logic inside an API route
-- Call `fetch()` directly from a page — use an action
+- Call `fetch()` directly from a page — use a client of `src/client/api/` (an action for the people pages, not migrated yet)
 - Import from `src/pages/api/` in pages or components
 - In new code: import an adapter, `next`, `pg` or `src/lib/` from `src/core/`, instantiate an adapter outside `src/composition/`, or `throw` an expected error instead of returning a `Result`
 - Create a source file without its test file, unless it declares only types (see above)
