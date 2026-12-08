@@ -971,6 +971,16 @@
             "biography": "Creator of Open Space Technology in the mid-1980s, author of Open Space Technology: A User's Guide (1997).",
             "year_of_birth": null,
             "tags": "Facilitation, Agile"
+        },
+        {
+            "first_name": "James O.",
+            "last_name": "Coplien",
+            "nickname": "Cope",
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Author of Advanced C++ Programming Styles and Idioms (1991), co-author with Neil B. Harrison of Organizational Patterns of Agile Software Development (2004). Named the curiously recurring template pattern and developed DCI with Trygve Reenskaug.",
+            "year_of_birth": null,
+            "tags": "Patterns, C++, Agile"
         }
     ],
     "feeds": [
