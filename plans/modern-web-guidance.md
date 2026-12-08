@@ -1,0 +1,95 @@
+# Plan — Guider les agents de code avec Modern Web Guidance
+
+> Issue [#210](https://github.com/annemarie35/the-code-gloss/issues/210) · branche `chore/modern-web-guidance`
+
+## Contexte
+
+D'après les évaluations publiées par Chrome, un agent de code sans guidage réussit environ la moitié des vérifications sur le web moderne, contre environ 90 % avec [Modern Web Guidance](https://github.com/GoogleChrome/modern-web-guidance) (fiche : [ai-gets-wrong-web-dev-chrome](../documentation/second-brain/30-sources/ai-gets-wrong-web-dev-chrome.md)). Ces chiffres viennent de l'éditeur de l'outil : ce plan vérifie l'apport sur code-gloss avant de l'adopter.
+
+C'est une skill qui demande à l'agent de chercher un guide avant tout travail HTML, CSS ou JavaScript côté navigateur :
+
+```
+Claude Code ─▶ skill modern-web-guidance ─▶ npx -y modern-web-guidance@latest search "<besoin>"
+                                         ─▶ npx -y modern-web-guidance@latest retrieve "<id>" ─▶ guide en Markdown
+```
+
+Rien n'entre dans les dépendances ni dans le code livré au navigateur.
+
+Constaté en lisant le dépôt, npm et le code du CLI le 8 décembre 2026, version 1.0.4 :
+
+| Question de #210     | Réponse                                                                                                        |
+| -------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Licence              | Apache-2.0                                                                                                     |
+| Version de Node      | 22 au moins, le projet est en 24 (`.nvmrc`)                                                                    |
+| Code tiers exécuté   | oui : `@latest` peut lancer une version publiée le jour même                                                   |
+| Fichiers ajoutés     | aucun attendu dans le dépôt avec le plugin ; ceux de `npx … install` ne sont pas vérifiés                      |
+| Données envoyées     | à Google, par défaut : texte des recherches, guides lus, système, agent ; pas d'envoi du code du projet trouvé |
+| Partage par le dépôt | impossible en l'état : `.claude/` est dans `.gitignore`                                                        |
+
+## Guides utiles à code-gloss
+
+| Travail                                   | Guides                                                                                                         |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Confirmer une suppression (#207)          | `dialog`, `declarative-dialog-popover-control`                                                                 |
+| `people-form.tsx`, `gloss-terms-form.tsx` | `forms`, `required-field-feedback`, `validate-input-after-interaction`, `accessible-error-announcement`        |
+| [Passkeys](authentification-passkey.md)   | `passkeys`, `passkey-registration`, `passkey-authentication`, `passkey-management`, `passkey-reauthentication` |
+| CSP de `next.config.ts`                   | `security`, `trusted-types`                                                                                    |
+
+## Décisions
+
+1. **Plugin Claude Code, en portée `local`**, plutôt que `npx … install`. Il se retire en une commande et ne touche pas aux fichiers suivis. `CLAUDE.md` donne les commandes d'installation, puisque `.claude/` n'est pas partagé.
+2. **Lire le code du CLI avant de le lancer** : réseau, fichiers lus et écrits, données envoyées. Un envoi du code du projet arrête le plan.
+3. **Approuver les commandes au cas par cas pendant l'essai.** Ensuite, n'autoriser au plus que `search` et `retrieve`, jamais `npx *`.
+4. **Les règles du projet passent avant les guides** : `CLAUDE.md`, `ARCHITECTURE.md` et la CSP. Un guide qui les contredit se discute, il ne s'applique pas tout seul.
+5. **Essai sur la confirmation de suppression (#207)** plutôt que sur `people-form.tsx` : le besoin est réel, petit, et touche au focus et au clavier, où l'article situe les erreurs des agents. L'essai se fait sur des branches jetables ; le code retenu part dans la PR de #207.
+6. **Télémétrie refusée** par un `.mwgrc` commité à la racine (`"telemetry": false`) : le réglage suit le dépôt. La branche d'essai « avec » part de `main` et doit le reprendre.
+
+## À trancher
+
+1. **Navigateurs pris en charge.** Sans consigne, les guides utilisent sans repli ce qui est « Baseline Widely available ». Or a0e590a a corrigé un plantage sur Safari 16 et Chrome avant 120. **Tranché le 8 décembre 2026** : Safari 16 et Chrome 110 au minimum, écrit dans `CLAUDE.md`, avec un repli pour tout ce qui est plus récent.
+2. **Forme de la confirmation de #207.** L'issue propose « Confirmer » et « Annuler » dans la carte, les guides pourraient mener à un `<dialog>` modal. Recommandation : donner aux deux essais les critères d'acceptation de l'issue, sans imposer la forme, puis choisir.
+
+## Étapes
+
+### Vérifier avant d'installer
+
+- [x] 1. **Lire le code du CLI** (`npm pack modern-web-guidance@1.0.4`, sans l'exécuter) : appels réseau, données envoyées, fichiers écrits, option pour refuser la télémétrie s'il y en a une
+- [x] 2. **Reporter les réponses dans #210 dans un fichier local dans le dossier private-doc** : licence, fichiers ajoutés, code tiers, données envoyées
+
+### Installer
+
+- [x] 3. **Installer le plugin**, puis redémarrer Claude Code
+
+    ```bash
+    claude plugin marketplace add GoogleChrome/modern-web-guidance
+    claude plugin install modern-web-guidance@googlechrome --scope local
+    ```
+
+- [x] 4. **Vérifier l'installation** : la skill apparaît dans la liste, `git status` reste vide, et une recherche « confirm dialog » renvoie un guide
+
+### Essayer, avec et sans
+
+- [ ] 5. **Sans la guidance** : plugin désactivé, session neuve, réaliser #207 sur une branche jetable
+- [ ] 6. **Avec la guidance** : plugin activé, session neuve, même consigne, même point de départ
+- [ ] 7. **Comparer les deux résultats** sur les mêmes critères :
+    - critères d'acceptation de #207 : double-clic, deux actions distinctes, parcours au clavier ;
+    - focus à l'ouverture et à la fermeture, nom accessible des boutons ;
+    - quantité de code écrit à la main, respect d'`ARCHITECTURE.md`, navigateurs pris en charge ;
+    - guides réellement consultés, et temps passé.
+- [ ] 8. **Décider** : garder, garder pour certains travaux seulement, ou désinstaller. Un seul essai donne une impression, pas une mesure.
+
+### Documenter, si la guidance est gardée
+
+- [ ] 9. **`CLAUDE.md`** : navigateurs pris en charge, commandes d'installation et de mise à jour du plugin, priorité des règles du projet, commandes à ne pas autoriser en bloc
+- [ ] 10. **`plans/authentification-passkey.md`** : ajouter la lecture des guides passkeys avant d'écrire le code
+
+### Clore
+
+- [ ] 11. **Second brain** : constat de l'essai dans la fiche, et mouvement de radar si la décision le justifie (Assess → Trial, ou Hold)
+- [ ] 12. **Déplacer ce plan dans `plans/done/`** et fermer #210
+
+## Hors périmètre
+
+- Le code définitif de #207, dans sa propre PR.
+- La reprise des formulaires et de la CSP : une issue par sujet, si l'essai est concluant.
+- `legacy-scan`, qui cherche les motifs anciens dans tout le code : il ne couvre qu'environ 20 % des guides.
