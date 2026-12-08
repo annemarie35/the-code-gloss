@@ -43,6 +43,9 @@ const TAGS: RequiredField = {
 
 const MAX_URL_LENGTH = 500
 const SMALLEST_YEAR = -32768
+const EASTERNMOST_UTC_OFFSET_MS = 14 * 60 * 60 * 1000
+
+const latestYearOnEarth = (now: Date) => new Date(now.getTime() + EASTERNMOST_UTC_OFFSET_MS).getUTCFullYear()
 
 const checkOptionalText = (
     value: string | null | undefined,
@@ -71,7 +74,7 @@ const checkUrl = (value: string | null | undefined, label: string): Result<strin
 
 const checkYearOfBirth = (year: number | null | undefined, now: Date): Result<number | null, InvalidPerson> => {
     if (year === null || year === undefined) return ok(null)
-    const isValid = Number.isInteger(year) && year >= SMALLEST_YEAR && year <= now.getUTCFullYear()
+    const isValid = Number.isInteger(year) && year >= SMALLEST_YEAR && year <= latestYearOnEarth(now)
     return isValid ? ok(year) : err(invalidPerson("L'année de naissance est invalide"))
 }
 

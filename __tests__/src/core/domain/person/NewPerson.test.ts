@@ -131,6 +131,20 @@ describe('createPerson', () => {
         it.each([2027, 99999, -32769, 1815.5, NaN, Infinity])('should refuse %d', (yearOfBirth) => {
             expect(create({ yearOfBirth })).toEqual(err(invalidPerson("L'année de naissance est invalide")))
         })
+
+        describe('on the evening of 31 December in UTC, already 1 January further east', () => {
+            const newYearsEve = new Date('2026-12-31T23:30:00.000Z')
+
+            it('should accept the year that has begun somewhere', () => {
+                expect(createPerson({ ...COMPLETE, yearOfBirth: 2027 }, newYearsEve).ok).toBe(true)
+            })
+
+            it('should refuse the year after', () => {
+                expect(createPerson({ ...COMPLETE, yearOfBirth: 2028 }, newYearsEve)).toEqual(
+                    err(invalidPerson("L'année de naissance est invalide"))
+                )
+            })
+        })
     })
 
     it('should accept every person of the seeds', () => {
