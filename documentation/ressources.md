@@ -68,6 +68,7 @@
 - [x] Ola Ellnestam
 - [x] Daniel Brolund
 - [x] Harrison Owen
+- [x] James O. Coplien
 
 ## BOOKS
 
