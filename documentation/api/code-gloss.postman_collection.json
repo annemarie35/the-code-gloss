@@ -112,7 +112,7 @@
                                 }
                             }
                         },
-                        "description": "201 { message, person }, 400 invalid-request ou invalid-person, 429 too-many-people (10 par minute). Prénom, nom et tags obligatoires. Prénom, nom et pseudo ≤ 100, tags ≤ 200, URL http(s) ≤ 500, biographie ≤ 2000 caractères. Écriture : en-tête Origin égal à baseUrl exigé (403 Forbidden sinon). Répond 403 { code: \"read-only\" } quand READ_ONLY=true (Fly)."
+                        "description": "201 { message, person }, 400 invalid-request ou invalid-person, 429 too-many-people (10 par minute). Prénom, nom et tags obligatoires. Prénom, nom et pseudo ≤ 100, tags ≤ 200, biographie ≤ 2000 caractères. URL complètes, commençant par http:// ou https://, ≤ 500 caractères. Année de naissance entière, de -32768 à l'année déjà commencée quelque part (UTC+14). Écriture : en-tête Origin égal à baseUrl exigé (403 Forbidden sinon). Répond 403 { code: \"read-only\" } quand READ_ONLY=true (Fly)."
                     }
                 },
                 {
