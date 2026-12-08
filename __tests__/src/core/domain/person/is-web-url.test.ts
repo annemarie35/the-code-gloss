@@ -17,6 +17,8 @@ describe('isWebUrl', () => {
         'ftp://ada.example.com',
         'ada.example.com',
         'https://',
+        'https:ada.example.com',
+        'http:/ada.example.com',
         ''
     ])('should refuse %j', (url) => {
         expect(isWebUrl(url)).toBe(false)

@@ -103,14 +103,18 @@ describe('createPerson', () => {
             )
         })
 
-        it.each(['ada.example.com', 'javascript:alert(1)', 'ftp://ada.example.com', 'https://', 'data:text/html,a'])(
-            'should refuse %s, since the page makes a link of it',
-            (value) => {
-                expect(create({ [field]: value })).toEqual(
-                    err(invalidPerson(`${label} doit commencer par http:// ou https://`))
-                )
-            }
-        )
+        it.each([
+            'ada.example.com',
+            'javascript:alert(1)',
+            'ftp://ada.example.com',
+            'https://',
+            'https:ada.example.com',
+            'data:text/html,a'
+        ])('should refuse %s, since the page makes a link of it', (value) => {
+            expect(create({ [field]: value })).toEqual(
+                err(invalidPerson(`${label} doit être une adresse complète, commençant par http:// ou https://`))
+            )
+        })
 
         it('should refuse the NUL character', () => {
             expect(create({ [field]: 'https://a.example/\u0000' })).toEqual(

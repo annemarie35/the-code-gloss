@@ -1,8 +1,10 @@
-const WEB_PROTOCOLS = ['http:', 'https:']
+const WEB_ADDRESS_START = /^https?:\/\//i
 
 export const isWebUrl = (text: string): boolean => {
+    if (!WEB_ADDRESS_START.test(text)) return false
     try {
-        return WEB_PROTOCOLS.includes(new URL(text).protocol)
+        new URL(text)
+        return true
     } catch {
         return false
     }

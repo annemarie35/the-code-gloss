@@ -64,7 +64,9 @@ const checkRequiredText = (value: string | null | undefined, field: RequiredFiel
 const checkUrl = (value: string | null | undefined, label: string): Result<string | null, InvalidPerson> => {
     const url = checkOptionalText(value, textField(label, MAX_URL_LENGTH))
     if (!url.ok || url.value === null) return url
-    return isWebUrl(url.value) ? url : err(invalidPerson(`${label} doit commencer par http:// ou https://`))
+    return isWebUrl(url.value)
+        ? url
+        : err(invalidPerson(`${label} doit être une adresse complète, commençant par http:// ou https://`))
 }
 
 const checkYearOfBirth = (year: number | null | undefined, now: Date): Result<number | null, InvalidPerson> => {
