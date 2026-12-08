@@ -160,6 +160,7 @@ The app runs on Fly.io at https://the-code-gloss.fly.dev (plan: `plans/done/depl
 - **API routes** are in `src/pages/api/` with CSRF protection
 - **CSP headers** are configured in `next.config.ts` — do not remove them
 - No `.env` files should be committed; use `.envrc` with direnv
+- **Browser support**: Safari 16 and Chrome 110 at least. Anything more recent needs a fallback, even when it is Baseline Widely available
 
 ## Architecture Conventions
 
