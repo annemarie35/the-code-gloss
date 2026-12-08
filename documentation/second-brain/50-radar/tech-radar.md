@@ -96,6 +96,12 @@ Revue mensuelle. Chaque mouvement est noté dans la note hebdo et dans l'histori
 - **Quadrant** : langages & frameworks
 - **Pourquoi** : validation d'entrée des API routes (cf. `../..`)
 
+### Modern Web Guidance
+
+- **Quadrant** : outils
+- **Depuis** : 2026-12-08
+- **Pourquoi** : skills de Chrome qui donnent aux agents de code les bonnes pratiques du web moderne (accessibilité, UX, performance, sécurité), voir [[ai-gets-wrong-web-dev-chrome]]
+
 ## Hold
 
 ### Rate limiter en mémoire en multi-instance

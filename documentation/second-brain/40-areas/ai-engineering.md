@@ -19,6 +19,7 @@ tags: [ai-engineering]
 
 - [[ce-qui-rend-un-changement-couteux]]
 - [[ai-prompts-legacy-code-carlo]]
+- [[ai-gets-wrong-web-dev-chrome]]
 
 ## Questions ouvertes
 

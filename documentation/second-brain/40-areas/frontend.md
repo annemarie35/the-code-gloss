@@ -15,7 +15,8 @@ tags: [frontend]
 
 ## Sources
 
--
+- [[ai-gets-wrong-web-dev-chrome]]
+- [[react-forms-beyond-onsubmit]]
 
 ## Questions ouvertes
 
