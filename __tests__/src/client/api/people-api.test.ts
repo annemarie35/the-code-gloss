@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { deletePerson, listPeople } from '@/src/client/api/people-api'
+import { addPerson, deletePerson, listPeople } from '@/src/client/api/people-api'
 import { toPersonDto } from '@/src/adapters/presenters/person-presenter'
 import { aPerson } from '@/__tests__/fakes/in-memory-person-repository'
 
@@ -82,6 +82,58 @@ describe('People API client', () => {
             global.fetch = vi.fn().mockRejectedValue(new Error('network error'))
 
             expect(await deletePerson(12)).toEqual({ error: DELETE_ERROR })
+        })
+    })
+
+    describe('addPerson', () => {
+        const ADD_ERROR = "Une erreur est survenue dans l'ajout d'une personne"
+        const input = {
+            firstName: 'Ada',
+            lastName: 'Lovelace',
+            nickname: null,
+            blogUrl: null,
+            linkedinUrl: null,
+            biography: null,
+            yearOfBirth: 1815,
+            tags: 'Pioneer'
+        }
+
+        it('should post the person and return the saved one', async () => {
+            const person = toPersonDto(aPerson())
+            global.fetch = vi.fn().mockResolvedValue({
+                ok: true,
+                status: 201,
+                json: () => Promise.resolve({ message: 'Personne ajoutée avec succès', person })
+            })
+
+            expect(await addPerson(input)).toEqual({ person, error: null })
+            expect(fetch).toHaveBeenCalledWith(
+                '/api/people',
+                expect.objectContaining({ method: 'POST', body: JSON.stringify(input) })
+            )
+        })
+
+        it.each([
+            [400, 'invalid-person', 'Le prénom est obligatoire'],
+            [400, 'invalid-request', 'Champ invalide : yearOfBirth'],
+            [429, 'too-many-people', 'Trop de personnes ajoutées, réessaie dans une minute'],
+            [403, 'read-only', 'Le site est en lecture seule pour le moment']
+        ])('should return the message of the api for a %d %s', async (status, code, error) => {
+            mockApiError(status, { error, code })
+
+            expect(await addPerson(input)).toEqual({ person: null, error })
+        })
+
+        it('should return a generic message for an error without a code', async () => {
+            mockApiError(500, { error: 'Erreur interne' })
+
+            expect(await addPerson(input)).toEqual({ person: null, error: ADD_ERROR })
+        })
+
+        it('should return a generic message on network error', async () => {
+            global.fetch = vi.fn().mockRejectedValue(new Error('network error'))
+
+            expect(await addPerson(input)).toEqual({ person: null, error: ADD_ERROR })
         })
     })
 })

@@ -1,4 +1,5 @@
 import type { PersonDto } from '@/src/adapters/presenters/person-presenter'
+import { isWebUrl } from '@/src/core/domain/person/is-web-url'
 import { formatDate } from '@/src/helpers/date-formatter'
 
 type PersonCard = {
@@ -35,15 +36,17 @@ type PeopleGridProps = {
     deletionErrors?: Record<number, string>
 }
 
+const webUrlOrNull = (url: string | null) => (url && isWebUrl(url) ? url : null)
+
 export const transformPeople = (people: PersonDto[]): PersonCard[] => {
     return people.map((person) => ({
         id: person.id,
-        fullName: `${person.firstName}${person.lastName ? ` ${person.lastName}` : ''}`,
+        fullName: [person.firstName, person.lastName].filter(Boolean).join(' '),
         nickname: person.nickname,
         biography: person.biography,
         yearOfBirth: person.yearOfBirth,
-        blogUrl: person.blogUrl,
-        linkedinUrl: person.linkedinUrl,
+        blogUrl: webUrlOrNull(person.blogUrl),
+        linkedinUrl: webUrlOrNull(person.linkedinUrl),
         tags: (person.tags ?? '')
             .split(',')
             .map((tag) => tag.trim())

@@ -1,29 +1,25 @@
 'use client'
 import { useActionState, useEffect, useState } from 'react'
-import { addPerson } from '@/src/actions/people-actions'
+import { addPersonAction, PeopleFormState } from '@/src/components/people-form-action'
 
-export type InitialState = {
-    message: string | null
-    error: string | null
-}
-
-const initialState: InitialState = {
-    message: '',
-    error: ''
-}
+const initialState: PeopleFormState = { message: null, error: null, refused: null }
 
 export default function PeopleForm({ onSuccess }: { onSuccess?: () => void }) {
-    const [state, formAction, isPending] = useActionState(addPerson, initialState)
-    const { message, error } = state
+    const [state, formAction, isPending] = useActionState(addPersonAction, initialState)
+    const { message, error, refused } = state
 
-    useEffect(() => {
-        if (state.message) {
-            onSuccess?.()
-        }
-    }, [state])
     const [firstName, setFirstName] = useState('')
     const [lastName, setLastName] = useState('')
     const [tags, setTags] = useState('')
+
+    useEffect(() => {
+        if (state.message) {
+            setFirstName('')
+            setLastName('')
+            setTags('')
+            onSuccess?.()
+        }
+    }, [state])
 
     const isFormValid = firstName.trim() !== '' && lastName.trim() !== '' && tags.trim() !== ''
 
@@ -78,6 +74,7 @@ export default function PeopleForm({ onSuccess }: { onSuccess?: () => void }) {
                         placeholder="ada_codes"
                         className="py-2 px-3 rounded-sm"
                         aria-label="nickname"
+                        defaultValue={refused?.nickname ?? ''}
                     />
                 </div>
                 <div>
@@ -91,6 +88,7 @@ export default function PeopleForm({ onSuccess }: { onSuccess?: () => void }) {
                         placeholder="https://myblog.dev"
                         className="py-2 px-3 rounded-sm"
                         aria-label="blog url"
+                        defaultValue={refused?.blogUrl ?? ''}
                     />
                 </div>
                 <div>
@@ -104,6 +102,7 @@ export default function PeopleForm({ onSuccess }: { onSuccess?: () => void }) {
                         placeholder="https://linkedin.com/in/ada"
                         className="py-2 px-3 rounded-sm"
                         aria-label="linkedin url"
+                        defaultValue={refused?.linkedinUrl ?? ''}
                     />
                 </div>
                 <div>
@@ -116,6 +115,7 @@ export default function PeopleForm({ onSuccess }: { onSuccess?: () => void }) {
                         placeholder="A short biography..."
                         className="py-2 px-3 rounded-sm"
                         aria-label="biography"
+                        defaultValue={refused?.biography ?? ''}
                     />
                 </div>
                 <div>
@@ -129,6 +129,7 @@ export default function PeopleForm({ onSuccess }: { onSuccess?: () => void }) {
                         placeholder="1815"
                         className="py-2 px-3 rounded-sm"
                         aria-label="year of birth"
+                        defaultValue={refused?.yearOfBirth ?? ''}
                     />
                 </div>
                 <div>

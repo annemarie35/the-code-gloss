@@ -1,11 +1,11 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
-import { addPerson } from '@/src/core/domain/usecases/add-person.ts'
 import { rateLimit, getIp } from '@/src/lib/rate-limiter'
 import { isSameOrigin } from '@/src/infrastructure/http/origin-check'
 import { isReadOnly, READ_ONLY_RESPONSE } from '@/src/infrastructure/http/read-only'
 import { container } from '@/src/composition/container'
 
 const GET_LIMIT = 60
+const ADD_LIMIT = 10
 const DELETE_LIMIT = 30
 const WINDOW_MS = 60_000
 
@@ -19,9 +19,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         if (!isSameOrigin(req.headers)) {
             return res.status(403).json({ error: 'Forbidden' })
         }
-
-        await addPerson(JSON.parse(req.body))
-        return res.status(201).json({ message: 'Personne ajoutée avec succès' })
+        if (!rateLimit(`${ip}:person-add`, ADD_LIMIT, WINDOW_MS)) {
+            return res
+                .status(429)
+                .json({ error: 'Trop de personnes ajoutées, réessaie dans une minute', code: 'too-many-people' })
+        }
+        return container.peopleController.add(req, res)
     }
 
     if (req.method === 'DELETE') {

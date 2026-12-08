@@ -42,12 +42,10 @@ describe('ESLint config', () => {
             expect(await restrictedSyntaxMessages(code, 'src/core/usecases/feeds/read-feed.ts')).toEqual([])
         })
 
-        it.each([
-            'src/lib/http.ts',
-            'src/infrastructure/rss/http-feed-reader.ts',
-            'src/core/domain/usecases/add-person.ts'
-        ])('should leave the throws of %s alone, outside the migrated slice', async (filePath) => {
-            expect(await restrictedSyntaxMessages(throwingCode, filePath)).toEqual([])
+        it('should leave the throws of an adapter alone, which converts them at its boundary', async () => {
+            expect(await restrictedSyntaxMessages(throwingCode, 'src/infrastructure/rss/http-feed-reader.ts')).toEqual(
+                []
+            )
         })
     })
 
@@ -88,27 +86,10 @@ export const values = [ok, feedNotFound]
             expect(await restrictedImportMessages(code, 'src/core/domain/feed/FeedSubscription.ts')).toEqual([])
         })
 
-        it.each([['src/core/domain/usecases/add-person.ts', '@/infra/repositories/person_repository.ts']])(
-            'should accept in %s its tolerated import only, a known exception named in ARCHITECTURE.md',
-            async (filePath, source) => {
-                const code = `import { something } from '${source}'\nexport const value = something\n`
+        it('should leave no exception to the use case that had one', async () => {
+            const code = `import { something } from '@/infra/repositories/person_repository.ts'\nexport const value = something\n`
 
-                expect(await restrictedImportMessages(code, filePath)).toEqual([])
-            }
-        )
-
-        it.each([
-            ['src/core/domain/usecases/add-person.ts', 'pg'],
-            ['src/core/domain/usecases/add-person.ts', '@/infra/database/connectionPool'],
-            ['src/core/domain/usecases/add-person.ts', '@/src/lib/rate-limiter'],
-            ['src/core/domain/usecases/add-person.ts', 'next/server']
-        ])('should still refuse in %s any other outer import, such as %s', async (filePath, source) => {
-            const code = `import { something } from '${source}'\nexport const value = something\n`
-
-            const messages = await restrictedImportMessages(code, filePath)
-
-            expect(messages).toHaveLength(1)
-            expect(messages[0]).toContain('Dependency rule')
+            expect(await restrictedImportMessages(code, 'src/core/domain/usecases/add-person.ts')).toHaveLength(1)
         })
 
         describe('imports that do not go through the @/ alias', () => {
@@ -161,14 +142,6 @@ export const values = [ok, feedNotFound]
                     expect(messages).toHaveLength(1)
                 }
             )
-
-            it('should refuse a dynamic import with a template literal in a file with a tolerated import', async () => {
-                const code = 'export const load = () => import(`@/infra/repositories/person_repository.ts`)\n'
-
-                const messages = await dependencyRuleMessages(code, 'src/core/domain/usecases/add-person.ts')
-
-                expect(messages).toHaveLength(1)
-            })
         })
 
         it('should not apply outside the core', async () => {

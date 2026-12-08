@@ -2,11 +2,16 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import PeopleForm from '@/src/components/people-form'
 import { cleanup, render } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { createMockFetchResponse } from '@/__tests__/test-helpers'
+import { toPersonDto } from '@/src/adapters/presenters/person-presenter'
+import { aPerson } from '@/__tests__/fakes/in-memory-person-repository'
 
 describe('People Form', () => {
     beforeEach(() => {
-        global.fetch = vi.fn().mockResolvedValue(createMockFetchResponse({ ok: true, status: 200 }))
+        global.fetch = vi.fn().mockResolvedValue({
+            ok: true,
+            status: 201,
+            json: () => Promise.resolve({ person: toPersonDto(aPerson()) })
+        })
         cleanup()
     })
 
@@ -141,6 +146,53 @@ describe('People Form', () => {
             await user.click(getByRole('button'))
 
             expect(onSuccess).toHaveBeenCalledOnce()
+        })
+
+        it('should empty the form after a success, so that a second click adds nobody', async () => {
+            const { getByRole, getAllByRole, findByText } = render(<PeopleForm />)
+            await userEvent.type(getByRole('textbox', { name: 'first name' }), 'Ada')
+            await userEvent.type(getByRole('textbox', { name: 'last name' }), 'Lovelace')
+            await userEvent.type(getByRole('textbox', { name: 'biography' }), 'First programmer')
+            await userEvent.type(getByRole('spinbutton', { name: 'year of birth' }), '1815')
+            await userEvent.type(getByRole('textbox', { name: 'tags' }), 'pioneer')
+
+            await userEvent.click(getByRole('button'))
+
+            expect(await findByText('Ada ajouté(e) avec succès')).toBeInTheDocument()
+            for (const field of [...getAllByRole('textbox'), getByRole('spinbutton')]) {
+                expect((field as HTMLInputElement).value).toBe('')
+            }
+            expect(getByRole('button')).toBeDisabled()
+        })
+
+        it('should tell why a person is refused and keep every field', async () => {
+            const error = "L'année de naissance est invalide"
+            global.fetch = vi.fn().mockResolvedValue({
+                ok: false,
+                status: 400,
+                json: () => Promise.resolve({ error, code: 'invalid-person' })
+            })
+            const onSuccess = vi.fn()
+            const { getByRole, findByText } = render(<PeopleForm onSuccess={onSuccess} />)
+            const fields: [string, string, string][] = [
+                ['textbox', 'first name', 'Ada'],
+                ['textbox', 'last name', 'Lovelace'],
+                ['textbox', 'nickname', 'ada_codes'],
+                ['textbox', 'blog url', 'https://ada.example.com'],
+                ['textbox', 'linkedin url', 'https://linkedin.example.com/in/ada'],
+                ['textbox', 'biography', 'First programmer'],
+                ['spinbutton', 'year of birth', '2999'],
+                ['textbox', 'tags', 'pioneer']
+            ]
+            for (const [role, name, value] of fields) await userEvent.type(getByRole(role, { name }), value)
+
+            await userEvent.click(getByRole('button'))
+
+            expect(await findByText(error)).toBeInTheDocument()
+            expect(onSuccess).not.toHaveBeenCalled()
+            for (const [role, name, value] of fields) {
+                expect((getByRole(role, { name }) as HTMLInputElement).value).toBe(value)
+            }
         })
     })
 })

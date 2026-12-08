@@ -101,3 +101,7 @@ Revisit this decision if any of these becomes true:
 - the gloses or people slice migrates to the target architecture: apply the same rules and extend the lint rule;
 - a case classified as alternative becomes rare enough to be exceptional, or the reverse;
 - chaining `Result`s becomes verbose enough to justify combinators or a library.
+
+## Follow-up
+
+- **2026-12-07**: the gloses and people slices are migrated with the same rules, and `src/lib/http.ts` is gone. A single style is left: `Result` in the core and `src/client/api/http-client.ts` in the browser. The lint rule covers `src/core/domain/person/**` and `src/core/usecases/people/**`. The cases of a person are listed in [gestion-erreurs.md](../gestion-erreurs.md).

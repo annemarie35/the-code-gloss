@@ -1,6 +1,7 @@
 import { invalidGlose, InvalidGlose } from './glose-errors'
 import { isTheme, Theme } from '@/src/core/domain/models/Glose'
 import { err, ok, Result } from '@/src/core/shared/result'
+import { characterCount, hasNul } from '@/src/core/shared/text'
 
 export type NewGlose = {
     title: string
@@ -38,15 +39,12 @@ const TAGS: TextField = {
     max: 200
 }
 
-const NUL = '\u0000'
 const MAX_SHOWN_THEME_LENGTH = 30
-
-const characterCount = (text: string) => [...text].length
 
 const checkText = (value: unknown, field: TextField): Result<string, InvalidGlose> => {
     const text = typeof value === 'string' ? value.trim() : ''
     if (!text) return err(invalidGlose(field.required))
-    if (text.includes(NUL)) return err(invalidGlose(field.invalidCharacter))
+    if (hasNul(text)) return err(invalidGlose(field.invalidCharacter))
     if (characterCount(text) > field.max) return err(invalidGlose(field.tooLong))
     return ok(text)
 }

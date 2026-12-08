@@ -14,6 +14,17 @@ export async function listPeople(): Promise<PeopleResponse> {
     return { people: result.value.people, error: null }
 }
 
+export async function addPerson(input: NewPersonRequest): Promise<AddPersonResponse> {
+    const result = await httpRequest<{ person: PersonDto }>(PEOPLE_API_URL, {
+        method: 'POST',
+        body: JSON.stringify(input)
+    })
+    if (!result.ok) {
+        return { person: null, error: messageOf(result.error, "Une erreur est survenue dans l'ajout d'une personne") }
+    }
+    return { person: result.value.person, error: null }
+}
+
 export async function deletePerson(id: number): Promise<DeletePersonResponse> {
     const result = await httpRequest(`${PEOPLE_API_URL}?id=${id}`, { method: 'DELETE' })
     if (!result.ok)
@@ -22,4 +33,9 @@ export async function deletePerson(id: number): Promise<DeletePersonResponse> {
 }
 
 export type PeopleResponse = { people: PersonDto[]; error: string | null }
+export type NewPersonRequest = Omit<PersonDto, 'id' | 'createdAt' | 'lastName' | 'tags'> & {
+    lastName: string
+    tags: string
+}
+export type AddPersonResponse = { person: PersonDto; error: null } | { person: null; error: string }
 export type DeletePersonResponse = { error: string | null }

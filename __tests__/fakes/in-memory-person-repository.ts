@@ -3,9 +3,15 @@ import { PersonRepository } from '@/src/core/ports/person-repository'
 
 export const inMemoryPersonRepository = (initial: Person[] = []): PersonRepository => {
     let people = initial.map((person) => ({ ...person }))
+    let nextId = people.reduce((max, person) => Math.max(max, person.id), 0) + 1
     return {
         async findAll() {
             return people.map((person) => ({ ...person }))
+        },
+        async save(person) {
+            const saved = { ...person, id: nextId++ }
+            people.push(saved)
+            return { ...saved }
         },
         async delete(id) {
             people = people.filter((person) => person.id !== id)
