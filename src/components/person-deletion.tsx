@@ -63,7 +63,7 @@ export default function PersonDeletion({ fullName, onConfirm, onDeleted }: Perso
                 aria-labelledby={titleId}
                 aria-describedby={descriptionId}
                 onCancel={preventCloseWhileSending}
-                className="m-auto max-w-md rounded-lg p-6 shadow-xl backdrop:bg-black/50"
+                className="m-auto max-w-md rounded-lg p-6 shadow-xl backdrop:bg-[#00000080]"
             >
                 <h1 id={titleId} className="text-xl font-semibold mb-2 text-gray-800">
                     Supprimer {fullName} ?

@@ -85,7 +85,10 @@ Choix du projet, qu'aucun guide ne traite : « Supprimer définitivement » igno
     - focus sur « People » après une suppression (G6) ;
     - cibles d'au moins 24 × 24 px (G9) ;
     - vérifier que les tests de double-clic échouent sur l'ancien code
-- [ ] 5. **Navigateurs** : rien au-delà de Safari 16 et Chrome 110 (`showModal()` et `close()`, `useId`, `aria-disabled:` de Tailwind, `event.detail`) ; pas de `command` (D1) ni de `closedby` (D5), `overscroll-behavior` en amélioration progressive (D6)
+- [x] 5. **Navigateurs** : rien au-delà de Safari 16 et Chrome 110 (`showModal()` et `close()`, `useId`, `aria-disabled:` de Tailwind, `event.detail`) ; pas de `command` (D1) ni de `closedby` (D5), `overscroll-behavior` en amélioration progressive (D6) ; vérifié dans le CSS compilé :
+    - `backdrop:bg-black/50` passait par `color-mix(in oklab, var(--color-black) 50%, transparent)` sous `@supports (color: color-mix(…))` : Safari 16.2 à 17.3 et Chrome 111 à 121 ont `color-mix()` mais ne transmettent pas les variables de `:root` à `::backdrop` (Safari 17.4, Chrome 122), donc fond transparent ; remplacé par `backdrop:bg-[#00000080]`, qui compile sans variable
+    - `showModal()`, `close()`, l'évènement `cancel` et `:modal` : Safari 15.4 et Chrome 105 au plus tard ; `[aria-disabled=true]`, `event.detail`, `focus()` sur un titre en `tabIndex={-1}` : partout
+    - hors périmètre : Tailwind v4 lui-même vise Safari 16.4 et Chrome 111 (`@property`, `color-mix()`), pour tout le site
 - [ ] 6. **Vérifications** : `npm run test`, `npm run type-check`, `npm run lint`, `npm run test:integration`, puis `/verify` dans le vrai navigateur ; parcours au clavier seul et audit axe ou Lighthouse de `/people` (G10)
     - [ ] `npm run test`, `type-check`, `lint`, `test:integration` (hors sandbox : il interdit d'écouter un port local)
     - [ ] parcours au clavier seul, dans Playwright
