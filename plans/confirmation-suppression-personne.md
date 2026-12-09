@@ -95,7 +95,7 @@ Choix du projet, qu'aucun guide ne traite : « Supprimer définitivement » igno
     - [x] audit axe ponctuel de `/people` : aucune violation avec la modale ouverte ni avec l'erreur ; contraste du bouton « Supprimer » corrigé à l'étape 1 (`text-red-700`) ; restent `<title>`, `lang`, `main` et landmarks, communs à tout le site, hors périmètre
     - [x] `/verify` sur le serveur dev, dans Chromium et dans WebKit (Playwright) : ouverture, Annuler, Échap, double-clics, refus puis nouvel essai, réussite, rechargement. Au clavier, même comportement dans les deux. À la souris, WebKit, comme Safari, ne donne pas le focus à un bouton cliqué : après « Annuler » le focus revient au `body` et non à « Supprimer », et après un refus il est sur la modale et non sur « Supprimer définitivement » ; l'erreur reste annoncée (`role="alert"`). Comportement de la plateforme, laissé tel quel (D7)
     - [ ] essai dans un vrai Safari 16 : le WebKit de Playwright est récent, il ne remplace pas la version minimale
-- [ ] 7. **PR** qui ferme #207 ; supprimer ensuite les branches `trial/207-*`
+- [x] 7. **PR** qui ferme #207 : [#216](https://github.com/annemarie35/the-code-gloss/pull/216) ; branches locales `trial/207-*` supprimées (772c9fd, 79e436a, b2eb999, 45122c9)
 
 ## Hors périmètre
 
