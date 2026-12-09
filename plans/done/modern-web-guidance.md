@@ -42,7 +42,7 @@ Constaté en lisant le dépôt, npm et le code du CLI le 8 décembre 2026, versi
 3. **Approuver les commandes au cas par cas pendant l'essai.** Ensuite, n'autoriser au plus que `search` et `retrieve`, jamais `npx *`.
 4. **Les règles du projet passent avant les guides** : `CLAUDE.md`, `ARCHITECTURE.md` et la CSP. Un guide qui les contredit se discute, il ne s'applique pas tout seul.
 5. **Essai sur la confirmation de suppression (#207)** plutôt que sur `people-form.tsx` : le besoin est réel, petit, et touche au focus et au clavier, où l'article situe les erreurs des agents. L'essai se fait sur des branches jetables ; le code retenu part dans la PR de #207.
-6. **Télémétrie refusée** par un `.mwgrc` commité à la racine (`"telemetry": false`) : le réglage suit le dépôt. La branche d'essai « avec » part de `main` et doit le reprendre.
+6. **Télémétrie refusée** par un `.mwgrc` commité à la racine (`"telemetry": false`) : le réglage suit le dépôt. `.mwgrc` n'existe que sur la branche `chore/modern-web-guidance` tant qu'elle n'est pas fusionnée : une branche d'essai part de 57d7ed2, ou copie `.mwgrc` elle-même. Le troisième essai, parti de `main`, ne l'avait pas.
 
 ## À trancher
 
@@ -54,7 +54,7 @@ Constaté en lisant le dépôt, npm et le code du CLI le 8 décembre 2026, versi
 ### Vérifier avant d'installer
 
 - [x] 1. **Lire le code du CLI** (`npm pack modern-web-guidance@1.0.4`, sans l'exécuter) : appels réseau, données envoyées, fichiers écrits, option pour refuser la télémétrie s'il y en a une
-- [x] 2. **Reporter les réponses dans #210 dans un fichier local dans le dossier private-doc** : licence, fichiers ajoutés, code tiers, données envoyées
+- [x] 2. **Reporter les réponses** : licence, fichiers ajoutés, code tiers, données envoyées. Dans le tableau « Constaté en lisant le dépôt » de ce plan ; le détail de la lecture du CLI est resté dans des notes locales, hors du dépôt
 
 ### Installer
 

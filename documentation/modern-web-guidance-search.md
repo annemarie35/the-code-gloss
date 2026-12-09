@@ -22,10 +22,10 @@ Pour partir du code existant plutôt que d'un besoin, c'est `legacy-scan` ([mode
 Depuis la racine du dépôt :
 
 ```bash
-npx -y modern-web-guidance@latest search "confirmation modal dialog" --telemetry=false
+npx -y modern-web-guidance@1.0.4 search "confirmation modal dialog" --telemetry=false
 ```
 
-Quand la skill la lance, elle ajoute `--skill-version <version>`, qui permet au CLI de signaler une skill trop ancienne.
+La version est épinglée par `CLAUDE.md` : le `SKILL.md` écrit `@latest`, l'agent le remplace par `@1.0.4`. Quand la skill la lance, elle ajoute aussi `--skill-version <version>`, qui permet au CLI de signaler une skill trop ancienne.
 
 ## Écrire la requête
 
@@ -83,7 +83,7 @@ Choisir d'après les `description`, pas d'après le rang :
 - **Une recherche par besoin de l'issue**, notée dans le plan avec les `id` retenus.
 - **La télémétrie** : `.mwgrc` la refuse, mais seulement quand le CLI part de la racine du dépôt. `--telemetry=false` sur chaque commande couvre le cas où un agent la lance depuis un dossier temporaire, comme au troisième essai. Avec la télémétrie active, `search` envoie le texte de la requête, les guides trouvés et leur score.
 - **Le sandbox de Claude Code** : `~/.npm` y est en lecture seule. Préfixer avec `NPM_CONFIG_CACHE=$TMPDIR/npm-cache`, sans changer de dossier.
-- **L'autorisation** : `search` fait partie des deux commandes que `CLAUDE.md` permet d'autoriser en bloc, avec `retrieve`. Jamais `npx -y modern-web-guidance@latest *`.
+- **L'autorisation** : `search` fait partie des deux commandes que `CLAUDE.md` permet d'autoriser en bloc, avec `retrieve`, dans la version épinglée et avec `--telemetry=false`. Jamais `@latest`, ni `npx -y modern-web-guidance@latest *`.
 - **Les résultats ne décident de rien** : ils mènent à des guides, et les guides à des propositions que le plan marque et que je choisis.
 
 ## Liens

@@ -26,20 +26,20 @@ C'est l'inverse du travail habituel :
 - **Ce qui part chez Google** avec la télémétrie active : le type de commande, sans les chemins ni les résultats. Aucun envoi du code n'a été trouvé à la lecture du CLI, mais `legacy-scan.mjs` est minifié et n'a été fouillé que par mots-clés.
 - **Ce qu'il lit** : les fichiers du projet, et la liste de `git ls-files`. Il n'écrit rien dans le dépôt.
 - **Réseau** : `npx` télécharge le paquet. Dans le sandbox de Claude Code, `~/.npm` est en lecture seule : préfixer avec `NPM_CONFIG_CACHE=$TMPDIR/npm-cache`, sans changer de dossier.
-- **Autorisation** : `CLAUDE.md` n'autorise en bloc que `search` et `retrieve`. `legacy-scan` est donc approuvé à chaque lancement, et `@latest` peut exécuter une version publiée le jour même.
+- **Autorisation** : `CLAUDE.md` n'autorise en bloc que `search` et `retrieve`. `legacy-scan` est donc approuvé à chaque lancement, et toujours avec la version épinglée, `@1.0.4`.
 
 ## Lancer le scan
 
 À la main, sur le code qui part dans le navigateur :
 
 ```bash
-npx -y modern-web-guidance@latest legacy-scan src --telemetry=false
+npx -y modern-web-guidance@1.0.4 legacy-scan src --telemetry=false
 ```
 
 Avec `--json`, pour une sortie à traiter ou à donner à un agent :
 
 ```bash
-npx -y modern-web-guidance@latest legacy-scan src --json --telemetry=false
+npx -y modern-web-guidance@1.0.4 legacy-scan src --json --telemetry=false
 ```
 
 Restreindre le chemin limite le bruit : `src/components` et `src/pages` pour l'interface, `src/styles` pour le CSS. `infra/`, `integration-tests/` et `__tests__/` ne partent pas dans le navigateur.
@@ -56,7 +56,7 @@ un rapport.
 
 La skill suit alors quatre étapes :
 
-1. **Scanner** : `legacy-scan <chemin> --json`.
+1. **Scanner** : `legacy-scan <chemin> --json`. Le `SKILL.md` écrit cette commande avec `@latest` et sans `--telemetry=false` : l'agent remplace `@latest` par `@1.0.4` et ajoute `--telemetry=false`, comme le demande `CLAUDE.md`.
 2. **Vérifier** : chaque constat porte une grille `keepWhen` / `dropWhen`. L'agent écarte les faux positifs : replis, helpers partagés, code tiers, ressemblances.
 3. **Rapporter** : les constats retenus, en rappelant que le scan ne couvre qu'environ 20 % des guides.
 4. **Moderniser**, seulement si on l'a demandé : `retrieve` du guide de chaque constat, remplacement, puis nouveau scan des fichiers modifiés.

@@ -15,13 +15,13 @@ search "<requête>" ─▶ id ─▶ retrieve "<id>,<id>" ─▶ guides ─▶ p
 Depuis la racine du dépôt, un guide :
 
 ```bash
-npx -y modern-web-guidance@latest retrieve "dialog" --telemetry=false
+npx -y modern-web-guidance@1.0.4 retrieve "dialog" --telemetry=false
 ```
 
 Plusieurs guides en une fois, séparés par des virgules, sans espace :
 
 ```bash
-npx -y modern-web-guidance@latest retrieve "dialog,platform-controls-dismiss-dialog" --telemetry=false
+npx -y modern-web-guidance@1.0.4 retrieve "dialog,platform-controls-dismiss-dialog" --telemetry=false
 ```
 
 ## Quels guides demander
@@ -77,8 +77,8 @@ Un guide propose, il ne décide pas. Avant d'en tirer un point du plan :
 - **La télémétrie** : `.mwgrc` la refuse depuis la racine du dépôt ; `--telemetry=false` sur chaque commande couvre les autres cas. Active, elle envoie l'identifiant du guide lu.
 - **Ce que la commande écrit** : rien dans le dépôt ; seulement le fichier `mwg-guide-*.md` du dossier temporaire pour une sortie longue.
 - **Le sandbox de Claude Code** : préfixer avec `NPM_CONFIG_CACHE=$TMPDIR/npm-cache`, sans changer de dossier.
-- **L'autorisation** : `retrieve` fait partie des deux commandes que `CLAUDE.md` permet d'autoriser en bloc, avec `search`.
-- **Une copie hors ligne** existe dans le plugin installé, sans réseau ni télémétrie, mais figée à la version du plugin (1.0.4 ici), alors que `@latest` lit les guides à jour : `~/.claude/plugins/cache/googlechrome/modern-web-guidance/<version>/skills/modern-web-guidance/guides/<catégorie>/<id>.md`, par exemple `guides/ui-components/dialog.md`.
+- **L'autorisation** : `retrieve` fait partie des deux commandes que `CLAUDE.md` permet d'autoriser en bloc, avec `search`, dans la version épinglée (`@1.0.4`, pas le `@latest` des renvois entre guides) et avec `--telemetry=false`.
+- **Une copie hors ligne** existe dans le plugin installé, sans réseau ni télémétrie, figée à la version du plugin, qui peut différer de la version épinglée du CLI : `~/.claude/plugins/cache/googlechrome/modern-web-guidance/<version>/skills/modern-web-guidance/guides/<catégorie>/<id>.md`, par exemple `guides/ui-components/dialog.md`.
 
 ## Liens
 

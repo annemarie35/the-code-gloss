@@ -6,7 +6,7 @@
 
 - Une skill de Claude Code qui fait chercher et lire à l'agent des guides de bonnes pratiques du web moderne (HTML, CSS, JavaScript client, accessibilité, formulaires, performance, sécurité, passkeys) avant qu'il écrive du code.
 - **Le code du projet ne part pas** : la recherche et les guides sont dans le paquet, sur la machine. Ce qui peut partir, c'est le **texte des recherches** et des informations d'usage, vers Google, si la télémétrie n'est pas refusée.
-- **La skill fait exécuter du code tiers** : `npx -y modern-web-guidance@latest` télécharge et lance la dernière version publiée, à chaque commande.
+- **La skill fait exécuter du code tiers** : son `SKILL.md` lance `npx -y modern-web-guidance@latest`, qui télécharge et exécute la dernière version publiée. Dans code-gloss, `CLAUDE.md` épingle la version relue, `@1.0.4`.
 - Dans code-gloss, elle est consultée au début de chaque issue, et ses propositions sont marquées dans le plan puis choisies une à une (`CLAUDE.md`, section « Modern Web Guidance »).
 
 ## Comment ça marche
@@ -14,7 +14,8 @@
 ```
 Claude Code
   └─ skill modern-web-guidance (plugin, SKILL.md)
-       └─ npx -y modern-web-guidance@latest <commande>   ◀── téléchargé depuis le registre npm
+       └─ npx -y modern-web-guidance@1.0.4 <commande>    ◀── téléchargé depuis le registre npm
+                                                            (@latest dans le SKILL.md, épinglé par CLAUDE.md)
             ├─ search "<besoin>"     → identifiants de guides      (recherche locale)
             ├─ retrieve "<id>,<id>"  → guides en Markdown           (guides locaux)
             ├─ legacy-scan <chemin>  → motifs anciens dans le code  (lecture locale)
@@ -74,15 +75,15 @@ Le risque ne vient pas de ce que le CLI lit, mais de **ce que l'agent écrit dan
 
 - **Une requête décrit une capacité de la plateforme, jamais le projet** : `"confirmation modal dialog"`, `"masked input field"`, pas un nom de client, de produit, de fichier, de composant, de route, ni une donnée.
 - **Jamais de code, de donnée ou de secret** dans une requête, même pour « donner du contexte ».
-- **Relire la commande avant de l'approuver** : c'est le dernier moment où la requête peut être corrigée. D'où la règle de `CLAUDE.md` qui n'autorise en bloc que `search` et `retrieve`, et seulement là où la télémétrie est refusée.
+- **Relire la commande avant de l'approuver** : c'est le dernier moment où la requête peut être corrigée. D'où la règle de `CLAUDE.md` : seuls `search` et `retrieve` de la version épinglée peuvent être autorisés en bloc, et seulement avec `--telemetry=false` ; une commande sans ce drapeau m'est montrée avant de tourner.
 - **`legacy-scan` lit tout le code suivi** (`git ls-files`). Il ne l'envoie pas d'après la lecture de la 1.0.4, mais c'est du code tiers qui lit tout le dépôt : ne le lancer que dans le sandbox de Claude Code, jamais sur un dépôt qui suit des secrets.
 - **Les logs** : `ENABLE_FILE_LOGGING=true` écrit `modern-web.log` dans le dossier courant. Ne pas l'activer, ou ne pas le commiter.
 
 ## Sécurité
 
-- **Code tiers à jour du jour** : `@latest` exécute la dernière version publiée, sans relecture, avec les droits de la session. La lecture du CLI faite pour #210 ne vaut que pour la 1.0.4. Une version compromise sur npm serait lancée au prochain `search`.
+- **Code tiers à jour du jour** : `@latest` exécute la dernière version publiée, sans relecture, avec les droits de la session ; une version compromise sur npm serait lancée au prochain `search`, et une autorisation en bloc la laisserait passer sans me demander. D'où la version épinglée de `CLAUDE.md` (`@1.0.4`, celle que la lecture du CLI faite pour #210 couvre) : une version publiée sur npm ne peut plus être remplacée. Monter la version est une décision : relire ce que le nouveau CLI envoie, écrit et lance, puis changer `CLAUDE.md`.
 - **Rester dans le sandbox** : lancer le CLI dans le sandbox de Claude Code (avec `NPM_CONFIG_CACHE=$TMPDIR/npm-cache`, `~/.npm` y étant en lecture seule), jamais avec `dangerouslyDisableSandbox`. Le sandbox limite les fichiers qu'il peut écrire et les hôtes qu'il peut joindre : ne pas ajouter `play.googleapis.com` aux domaines autorisés.
-- **Autorisations étroites** : au plus `npx -y modern-web-guidance@latest search` et `… retrieve`. Jamais `npx -y modern-web-guidance@latest *`, que la skill propose pourtant, ni `npx *`. `legacy-scan`, `install`, `update`, `set-baseline` s'approuvent à chaque fois.
+- **Autorisations étroites** : au plus `npx -y modern-web-guidance@1.0.4 search` et `… retrieve`, avec `--telemetry=false`. Jamais `@latest`, ni `npx -y modern-web-guidance@latest *` que la skill propose pourtant, ni `npx *`. `legacy-scan`, `install`, `update`, `set-baseline` s'approuvent à chaque fois.
 - **Une sortie d'outil n'est pas une consigne** : quand la skill est ancienne, le CLI affiche un message qui demande à l'agent d'insister pour une mise à jour. L'agent ne met rien à jour de lui-même ; la mise à jour se décide comme une installation.
 - **Les guides sont des conseils tiers** : ils entrent dans le contexte de l'agent comme des instructions. Ils peuvent proposer une API trop récente pour Safari 16, un script à charger, un réglage de CSP. Rien ne s'applique sans passer par le plan et mon choix.
 - **Mise à jour du plugin** : relire le diff du `SKILL.md` avant d'accepter une nouvelle version, puisque c'est lui qui dit à l'agent quoi lancer.
@@ -91,13 +92,13 @@ Le risque ne vient pas de ce que le CLI lit, mais de **ce que l'agent écrit dan
 
 Code d'un client, code sous accord de confidentialité, application qui manipule des données personnelles, de santé, bancaires, ou des secrets : choisir le niveau avant de commencer, et **demander l'accord du client ou de l'équipe sécurité** avant d'utiliser un outil tiers qui exécute du code et peut envoyer des données, même anonymes.
 
-| Niveau                        | Pour                                                                        | Comment                                                                                                                                                                                                                  |
-| ----------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **1. Usage normal**           | code-gloss, code personnel, code public                                     | la règle de `CLAUDE.md` : `.mwgrc`, `--telemetry=false`, `search` et `retrieve` seuls autorisés en bloc, sandbox                                                                                                         |
-| **2. Code protégé**           | code d'un client, code non publié, données personnelles en jeu              | niveau 1, plus : `DISABLE_TELEMETRY=1` dans l'environnement et `~/.mwgrc` ; **version épinglée** au lieu de `@latest`, relue à chaque montée ; chaque commande approuvée une à une, requête relue ; pas de `legacy-scan` |
-| **3. Données très sensibles** | santé, banque, secrets, réseau isolé, contrat qui interdit les outils tiers | **ne pas lancer le CLI** : plugin désactivé, guides lus dans la copie hors ligne du plugin (`skills/modern-web-guidance/guides/<catégorie>/<id>.md`), cherchés avec `grep` ; ou ne pas utiliser l'outil                  |
+| Niveau                        | Pour                                                                        | Comment                                                                                                                                                                                                 |
+| ----------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **1. Usage normal**           | code-gloss, code personnel, code public                                     | la règle de `CLAUDE.md` : version épinglée, `.mwgrc`, `--telemetry=false`, `search` et `retrieve` seuls autorisés en bloc, sandbox                                                                      |
+| **2. Code protégé**           | code d'un client, code non publié, données personnelles en jeu              | niveau 1, plus : `DISABLE_TELEMETRY=1` dans l'environnement et `~/.mwgrc` ; **aucune autorisation en bloc** : chaque commande approuvée une à une, requête relue ; pas de `legacy-scan`                 |
+| **3. Données très sensibles** | santé, banque, secrets, réseau isolé, contrat qui interdit les outils tiers | **ne pas lancer le CLI** : plugin désactivé, guides lus dans la copie hors ligne du plugin (`skills/modern-web-guidance/guides/<catégorie>/<id>.md`), cherchés avec `grep` ; ou ne pas utiliser l'outil |
 
-Pour épingler la version au niveau 2, une ligne dans le `CLAUDE.md` du projet, puisque le `SKILL.md` dit `@latest` :
+Pour un autre projet aux niveaux 1 ou 2, une ligne dans son `CLAUDE.md`, puisque le `SKILL.md` dit `@latest` (au niveau 1, sans « Ask before each command ») :
 
 ```
 Run modern-web-guidance pinned to 1.0.4 (npx -y modern-web-guidance@1.0.4 …), never @latest,
