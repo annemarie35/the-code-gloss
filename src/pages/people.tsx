@@ -9,8 +9,6 @@ export default function PeoplePage() {
     const [data, setData] = useState<PersonDto[]>([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
-    const [deletionErrors, setDeletionErrors] = useState<Record<number, string>>({})
-    const [deletingIds, setDeletingIds] = useState<number[]>([])
     const lastRead = useRef(0)
     const deletedIds = useRef(new Set<number>())
 
@@ -28,30 +26,18 @@ export default function PeoplePage() {
     }, [])
 
     const handleDelete = async (id: number) => {
-        setDeletionErrors((prev) => ({ ...prev, [id]: '' }))
-        setDeletingIds((prev) => [...prev, id])
         const { error } = await deletePerson(id)
-        setDeletingIds((prev) => prev.filter((deletingId) => deletingId !== id))
-        if (error) {
-            setDeletionErrors((prev) => ({ ...prev, [id]: error }))
-            return
-        }
+        if (error) return error
         deletedIds.current.add(id)
         setData((prev) => prev.filter((p) => p.id !== id))
+        return null
     }
 
     return (
         <div>
             <PageLayout title="People">
                 <PeopleForm onSuccess={fetchPeople} />
-                <PeopleList
-                    loading={loading}
-                    peopleList={data}
-                    error={error}
-                    onDelete={handleDelete}
-                    deletingIds={deletingIds}
-                    deletionErrors={deletionErrors}
-                />
+                <PeopleList loading={loading} peopleList={data} error={error} onDelete={handleDelete} />
             </PageLayout>
         </div>
     )

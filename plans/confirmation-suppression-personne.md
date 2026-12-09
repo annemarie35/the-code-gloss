@@ -73,7 +73,7 @@ Choix du projet, qu'aucun guide ne traite : « Supprimer définitivement » igno
 ## Étapes (TDD : test rouge → code → vert)
 
 - [x] 1. **`PersonDeletion`** et `__tests__/src/components/person-deletion.test.tsx` : rien n'est envoyé à l'ouverture, modale nommée et décrite (D3), focus sur « Annuler » (G3), noms accessibles (G7), annulation, double-clic sur « Supprimer » sans envoi, clic de double-clic ignoré sur « Supprimer définitivement », `aria-disabled` et clics ignorés pendant l'envoi (G4), erreur en `role="alert"` puis nouvel essai (G5), fermeture et `onDeleted` après une réussite ; simulation de `showModal()` dans `setup-tests.ts` ; styles D6 et cibles de 24 px (G9)
-- [ ] 2. **`PeopleGrid`** utilise `PersonDeletion` à la place du bouton ; ses tests, ceux de `PeopleList` et de la page `/people` passent au parcours en deux temps ; la page perd `deletingIds` et `deletionErrors`
+- [x] 2. **`PeopleGrid`** utilise `PersonDeletion` à la place du bouton ; ses tests, ceux de `PeopleList` et de la page `/people` passent au parcours en deux temps ; la page perd `deletingIds` et `deletionErrors`
 - [ ] 3. **Focus après une suppression réussie** sur le titre « People » (G6) : test de la page, puis le code ; `PeopleList` garde la grille et son titre quand la liste lue est vide, sinon supprimer la dernière personne faisait disparaître le titre qui devait recevoir le focus
 - [ ] 4. **Playwright** (`integration-tests/read-people.spec.ts`) :
     - adapter les deux tests qui cliquent sur « Supprimer » ;

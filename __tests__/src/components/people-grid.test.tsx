@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import PeopleGrid, { transformPeople } from '@/src/components/people-grid'
 import type { PersonDto } from '@/src/adapters/presenters/person-presenter'
 
@@ -107,21 +108,30 @@ describe('PeopleGrid Component', () => {
         expect(deleteButtons).toHaveLength(mockPeople.length)
     })
 
-    it('should call onDelete with the person id when delete button is clicked', () => {
-        const onDelete = vi.fn()
+    it('should ask for a confirmation before calling onDelete', async () => {
+        const onDelete = vi.fn(async (): Promise<string | null> => null)
         render(<PeopleGrid people={mockPeople} onDelete={onDelete} />)
 
-        fireEvent.click(screen.getByRole('button', { name: /Supprimer Ada Lovelace/i }))
-        expect(onDelete).toHaveBeenCalledWith(1)
+        await userEvent.click(screen.getByRole('button', { name: 'Supprimer Ada Lovelace' }))
+
+        expect(onDelete).not.toHaveBeenCalled()
+
+        await userEvent.click(screen.getByRole('button', { name: 'Supprimer définitivement Ada Lovelace' }))
+
+        expect(onDelete).toHaveBeenCalledExactlyOnceWith(1)
     })
 
-    it('should display the deletion error in the card of its person only', () => {
-        render(<PeopleGrid people={mockPeople} onDelete={vi.fn()} deletionErrors={{ 2: 'Suppression refusée' }} />)
+    it('should display the deletion error in the confirmation of its person', async () => {
+        const onDelete = vi.fn(async (): Promise<string | null> => 'Suppression refusée')
+        render(<PeopleGrid people={mockPeople} onDelete={onDelete} />)
 
-        const card = (name: string) => screen.getByRole('heading', { level: 2, name }).parentElement
+        await userEvent.click(screen.getByRole('button', { name: 'Supprimer Grace Hopper' }))
+        await userEvent.click(screen.getByRole('button', { name: 'Supprimer définitivement Grace Hopper' }))
+
+        expect(screen.getByRole('dialog', { name: 'Supprimer Grace Hopper ?' })).toHaveTextContent(
+            'Suppression refusée'
+        )
         expect(screen.getAllByRole('alert')).toHaveLength(1)
-        expect(card('Grace Hopper')).toHaveTextContent('Suppression refusée')
-        expect(card('Ada Lovelace')).not.toHaveTextContent('Suppression refusée')
     })
 
     it('should apply responsive grid layout', () => {

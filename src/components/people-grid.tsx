@@ -1,6 +1,7 @@
 import type { PersonDto } from '@/src/adapters/presenters/person-presenter'
 import { isWebUrl } from '@/src/core/domain/person/is-web-url'
 import { formatDate } from '@/src/helpers/date-formatter'
+import PersonDeletion from '@/src/components/person-deletion'
 
 type PersonCard = {
     id: number
@@ -31,9 +32,7 @@ const defaultPeopleData: PersonDto[] = [
 
 type PeopleGridProps = {
     people?: PersonDto[]
-    onDelete?: (id: number) => void
-    deletingIds?: number[]
-    deletionErrors?: Record<number, string>
+    onDelete?: (id: number) => Promise<string | null>
 }
 
 const webUrlOrNull = (url: string | null) => (url && isWebUrl(url) ? url : null)
@@ -55,12 +54,7 @@ export const transformPeople = (people: PersonDto[]): PersonCard[] => {
     }))
 }
 
-export default function PeopleGrid({
-    people = defaultPeopleData,
-    onDelete,
-    deletingIds = [],
-    deletionErrors = {}
-}: PeopleGridProps) {
+export default function PeopleGrid({ people = defaultPeopleData, onDelete }: PeopleGridProps) {
     const transformedPeople = transformPeople(people)
 
     return (
@@ -119,21 +113,13 @@ export default function PeopleGrid({
                                     )}
                                 </div>
                                 {onDelete && (
-                                    <button
-                                        onClick={() => onDelete(person.id)}
-                                        disabled={deletingIds.includes(person.id)}
-                                        className="text-red-500 text-sm hover:text-red-700 disabled:opacity-50 disabled:cursor-not-allowed"
-                                        aria-label={`Supprimer ${person.fullName}`}
-                                    >
-                                        Supprimer
-                                    </button>
+                                    <PersonDeletion
+                                        fullName={person.fullName}
+                                        onConfirm={() => onDelete(person.id)}
+                                        onDeleted={() => {}}
+                                    />
                                 )}
                             </div>
-                            {deletionErrors[person.id] && (
-                                <p role="alert" className="text-red-500 text-sm mt-2">
-                                    {deletionErrors[person.id]}
-                                </p>
-                            )}
                         </div>
                     </div>
                 ))}
