@@ -129,6 +129,28 @@ describe('People', () => {
             expect(screen.getByText('Grace Hopper')).toBeInTheDocument()
         })
 
+        it('should give the focus to the title of the list once a person is deleted', async () => {
+            render(<PeoplePage />)
+            await screen.findByText('Ada Lovelace')
+
+            await clickDelete('Ada Lovelace')
+
+            expect(screen.getByRole('heading', { level: 1, name: 'People' })).toHaveFocus()
+        })
+
+        it('should keep the title of the list, with the focus, once the last person is deleted', async () => {
+            vi.mocked(listPeople)
+                .mockReset()
+                .mockResolvedValue({ people: [ada], error: null })
+            render(<PeoplePage />)
+            await screen.findByText('Ada Lovelace')
+
+            await clickDelete('Ada Lovelace')
+
+            expect(screen.queryByText('Ada Lovelace')).not.toBeInTheDocument()
+            expect(screen.getByRole('heading', { level: 1, name: 'People' })).toHaveFocus()
+        })
+
         it('should delete nothing until the deletion is confirmed', async () => {
             render(<PeoplePage />)
             await screen.findByText('Ada Lovelace')

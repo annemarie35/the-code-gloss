@@ -28,6 +28,10 @@ describe('People List', () => {
         it('does not display a loading message by default', () => {
             expect(screen.queryByText(/Chargement des données en cours/i)).not.toBeInTheDocument()
         })
+
+        it('keeps the title of an empty list', () => {
+            expect(screen.getByRole('heading', { level: 1, name: 'People' })).toBeInTheDocument()
+        })
     })
 
     describe('When people are not loaded yet', () => {
@@ -38,6 +42,10 @@ describe('People List', () => {
         it('displays a loading message', () => {
             expect(screen.queryByText(/Chargement des données en cours/i)).toBeInTheDocument()
         })
+
+        it('displays no title yet', () => {
+            expect(screen.queryByRole('heading', { name: 'People' })).not.toBeInTheDocument()
+        })
     })
 
     describe('When there is a problem while fetching people', () => {
@@ -47,6 +55,10 @@ describe('People List', () => {
 
         it('should display an error message', () => {
             expect(screen.getByText(/Une erreur est survenue./i)).toBeInTheDocument()
+        })
+
+        it('should display no title over a list that could not be read', () => {
+            expect(screen.queryByRole('heading', { name: 'People' })).not.toBeInTheDocument()
         })
     })
 

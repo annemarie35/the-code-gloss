@@ -2,6 +2,7 @@ import type { PersonDto } from '@/src/adapters/presenters/person-presenter'
 import { isWebUrl } from '@/src/core/domain/person/is-web-url'
 import { formatDate } from '@/src/helpers/date-formatter'
 import PersonDeletion from '@/src/components/person-deletion'
+import { useRef } from 'react'
 
 type PersonCard = {
     id: number
@@ -56,10 +57,13 @@ export const transformPeople = (people: PersonDto[]): PersonCard[] => {
 
 export default function PeopleGrid({ people = defaultPeopleData, onDelete }: PeopleGridProps) {
     const transformedPeople = transformPeople(people)
+    const titleRef = useRef<HTMLHeadingElement>(null)
 
     return (
         <div className="p-6 bg-gray-100 min-h-screen">
-            <h1 className="text-3xl font-bold mb-8 text-center text-gray-800">People</h1>
+            <h1 ref={titleRef} tabIndex={-1} className="text-3xl font-bold mb-8 text-center text-gray-800">
+                People
+            </h1>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {transformedPeople.map((person) => (
@@ -116,7 +120,7 @@ export default function PeopleGrid({ people = defaultPeopleData, onDelete }: Peo
                                     <PersonDeletion
                                         fullName={person.fullName}
                                         onConfirm={() => onDelete(person.id)}
-                                        onDeleted={() => {}}
+                                        onDeleted={() => titleRef.current?.focus()}
                                     />
                                 )}
                             </div>
