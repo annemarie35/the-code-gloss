@@ -130,7 +130,8 @@ Constaté en lisant le dépôt, npm et le code du CLI le 8 décembre 2026, versi
 
 - [x] 9. **`CLAUDE.md`** : navigateurs pris en charge, commandes d'installation et de mise à jour du plugin, priorité des règles du projet, commandes à ne pas autoriser en bloc
     - section « Modern Web Guidance » : consultation au début d'une issue, marquage des points dans le plan, priorité des règles du projet, `--telemetry=false`, commandes autorisées, installation. Les navigateurs étaient déjà écrits (57d7ed2)
-- [ ] 10. **`plans/authentification-passkey.md`** : ajouter la lecture des guides passkeys avant d'écrire le code
+- [x] 10. **`plans/authentification-passkey.md`** : ajouter la lecture des guides passkeys avant d'écrire le code
+    - section « Avant de commencer », avant l'étape 1 : les guides peuvent remettre en cause le choix de `@simplewebauthn/browser`, pas seulement le code du navigateur
 
 ### Clore
 

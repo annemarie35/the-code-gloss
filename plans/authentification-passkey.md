@@ -36,6 +36,15 @@ Une passkey s'enregistre depuis le navigateur. Sans précaution, la première pe
 - **Le serveur MCP local** (stdio) appelle les use cases directement : il n'est pas concerné. Le MCP distant a son propre plan OAuth ([mcp-server-remote](mcp-server-remote.md)).
 - **Versions** : vérifier les versions et l'API actuelles de `@simplewebauthn/*` et `iron-session` à l'installation, et leur compatibilité avec Next 16 (Pages Router).
 
+## Avant de commencer
+
+Ce plan a été écrit avant la règle « Modern Web Guidance » de `CLAUDE.md` : la lecture des guides se fait donc avant l'étape 1, pas seulement avant le code du navigateur, puisqu'elle peut remettre en cause une décision.
+
+- [ ] **Lire les guides passkeys** de Modern Web Guidance (plan : [modern-web-guidance](modern-web-guidance.md)) : `passkeys`, `passkey-registration`, `passkey-authentication`, `passkey-management`, `passkey-reauthentication`, plus une recherche par besoin de l'étape 9 (page de connexion, formulaires masqués hors session)
+    - marquer dans ce plan chaque point qui en vient avec `(Modern Web Guidance : <id du guide>)`, et nommer le guide dont un point s'écarte ; un point marqué ne s'applique qu'une fois accepté
+    - à confronter en particulier : le choix de `@simplewebauthn/browser` face aux API natives qu'un guide proposerait, et ce qu'elles demandent au-delà de Safari 16 et Chrome 110 ; la connexion par remplissage automatique (`mediation: 'conditional'`) ; la gestion des passkeys enregistrées, que ce plan ne prévoit pas
+    - les règles du projet passent avant : `CLAUDE.md`, `ARCHITECTURE.md`, la CSP de `next.config.ts`, les navigateurs pris en charge
+
 ## Étapes (TDD : test rouge → code → vert)
 
 - [x] 0. **Garde provisoire** : `READ_ONLY=true` (`[env]` de `fly.toml` seulement) fait répondre 403 `{ code: 'read-only' }` aux POST et DELETE de `gloses`, `people`, `feeds` et au POST de `ask`, avant tout autre traitement (`src/infrastructure/http/read-only.ts`). Les GET restent ouverts, le local et les e2e écrivent comme avant.
