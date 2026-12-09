@@ -74,6 +74,6 @@ Ne pas moderniser dans la foulée du scan :
 
 - Trouver un guide : [modern-web-guidance-search](modern-web-guidance-search.md)
 - Lire un guide : [modern-web-guidance-retrieve](modern-web-guidance-retrieve.md)
-- Plan de l'essai : `plans/modern-web-guidance.md` (#210)
+- Plan de l'essai : `plans/done/modern-web-guidance.md` (#210)
 - Fiche de lecture : `documentation/second-brain/30-sources/ai-gets-wrong-web-dev-chrome.md`
 - Dépôt de l'outil : https://github.com/GoogleChrome/modern-web-guidance

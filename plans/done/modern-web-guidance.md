@@ -4,7 +4,7 @@
 
 ## Contexte
 
-D'après les évaluations publiées par Chrome, un agent de code sans guidage réussit environ la moitié des vérifications sur le web moderne, contre environ 90 % avec [Modern Web Guidance](https://github.com/GoogleChrome/modern-web-guidance) (fiche : [ai-gets-wrong-web-dev-chrome](../documentation/second-brain/30-sources/ai-gets-wrong-web-dev-chrome.md)). Ces chiffres viennent de l'éditeur de l'outil : ce plan vérifie l'apport sur code-gloss avant de l'adopter.
+D'après les évaluations publiées par Chrome, un agent de code sans guidage réussit environ la moitié des vérifications sur le web moderne, contre environ 90 % avec [Modern Web Guidance](https://github.com/GoogleChrome/modern-web-guidance) (fiche : [ai-gets-wrong-web-dev-chrome](../../documentation/second-brain/30-sources/ai-gets-wrong-web-dev-chrome.md)). Ces chiffres viennent de l'éditeur de l'outil : ce plan vérifie l'apport sur code-gloss avant de l'adopter.
 
 C'est une skill qui demande à l'agent de chercher un guide avant tout travail HTML, CSS ou JavaScript côté navigateur :
 
@@ -28,12 +28,12 @@ Constaté en lisant le dépôt, npm et le code du CLI le 8 décembre 2026, versi
 
 ## Guides utiles à code-gloss
 
-| Travail                                   | Guides                                                                                                         |
-| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| Confirmer une suppression (#207)          | `dialog`, `declarative-dialog-popover-control`                                                                 |
-| `people-form.tsx`, `gloss-terms-form.tsx` | `forms`, `required-field-feedback`, `validate-input-after-interaction`, `accessible-error-announcement`        |
-| [Passkeys](authentification-passkey.md)   | `passkeys`, `passkey-registration`, `passkey-authentication`, `passkey-management`, `passkey-reauthentication` |
-| CSP de `next.config.ts`                   | `security`, `trusted-types`                                                                                    |
+| Travail                                    | Guides                                                                                                         |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| Confirmer une suppression (#207)           | `dialog`, `declarative-dialog-popover-control`                                                                 |
+| `people-form.tsx`, `gloss-terms-form.tsx`  | `forms`, `required-field-feedback`, `validate-input-after-interaction`, `accessible-error-announcement`        |
+| [Passkeys](../authentification-passkey.md) | `passkeys`, `passkey-registration`, `passkey-authentication`, `passkey-management`, `passkey-reauthentication` |
+| CSP de `next.config.ts`                    | `security`, `trusted-types`                                                                                    |
 
 ## Décisions
 
@@ -136,8 +136,9 @@ Constaté en lisant le dépôt, npm et le code du CLI le 8 décembre 2026, versi
 ### Clore
 
 - [x] 11. **Second brain** : constat de l'essai dans la fiche, et mouvement de radar si la décision le justifie (Assess → Trial, ou Hold)
-    - fiche [ai-gets-wrong-web-dev-chrome](../documentation/second-brain/30-sources/ai-gets-wrong-web-dev-chrome.md) : section « Constat de l'essai sur code-gloss » ; radar : Assess → Trial ; note hebdo 2026-W50
-- [ ] 12. **Déplacer ce plan dans `plans/done/`** et fermer #210
+    - fiche [ai-gets-wrong-web-dev-chrome](../../documentation/second-brain/30-sources/ai-gets-wrong-web-dev-chrome.md) : section « Constat de l'essai sur code-gloss » ; radar : Assess → Trial ; note hebdo 2026-W50
+- [x] 12. **Déplacer ce plan dans `plans/done/`** et fermer #210
+    - #210 fermée par la PR #212 ; suites ouvertes : #213 (CSP), #214 (formulaires)
 
 ## Hors périmètre
 

@@ -1,6 +1,6 @@
 # Modern Web Guidance — lire un guide avec `retrieve`
 
-> Écrit le 9 décembre 2026 d'après la version 1.0.4 : le `SKILL.md` du plugin, la lecture du CLI faite pour #210, et la sortie réelle du troisième essai de #207 (`plans/modern-web-guidance.md`).
+> Écrit le 9 décembre 2026 d'après la version 1.0.4 : le `SKILL.md` du plugin, la lecture du CLI faite pour #210, et la sortie réelle du troisième essai de #207 (`plans/done/modern-web-guidance.md`).
 
 ## À quoi ça sert
 
@@ -84,4 +84,4 @@ Un guide propose, il ne décide pas. Avant d'en tirer un point du plan :
 
 - Commande précédente : [modern-web-guidance-search](modern-web-guidance-search.md)
 - Parcourir le code existant : [modern-web-guidance-legacy-scan](modern-web-guidance-legacy-scan.md)
-- Plan de l'essai : `plans/modern-web-guidance.md` (#210)
+- Plan de l'essai : `plans/done/modern-web-guidance.md` (#210)

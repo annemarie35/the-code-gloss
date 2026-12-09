@@ -40,7 +40,7 @@ Une passkey s'enregistre depuis le navigateur. Sans précaution, la première pe
 
 Ce plan a été écrit avant la règle « Modern Web Guidance » de `CLAUDE.md` : la lecture des guides se fait donc avant l'étape 1, pas seulement avant le code du navigateur, puisqu'elle peut remettre en cause une décision.
 
-- [ ] **Lire les guides passkeys** de Modern Web Guidance (plan : [modern-web-guidance](modern-web-guidance.md)) : `passkeys`, `passkey-registration`, `passkey-authentication`, `passkey-management`, `passkey-reauthentication`, plus une recherche par besoin de l'étape 9 (page de connexion, formulaires masqués hors session)
+- [ ] **Lire les guides passkeys** de Modern Web Guidance (plan : [modern-web-guidance](done/modern-web-guidance.md)) : `passkeys`, `passkey-registration`, `passkey-authentication`, `passkey-management`, `passkey-reauthentication`, plus une recherche par besoin de l'étape 9 (page de connexion, formulaires masqués hors session)
     - marquer dans ce plan chaque point qui en vient avec `(Modern Web Guidance : <id du guide>)`, et nommer le guide dont un point s'écarte ; un point marqué ne s'applique qu'une fois accepté
     - à confronter en particulier : le choix de `@simplewebauthn/browser` face aux API natives qu'un guide proposerait, et ce qu'elles demandent au-delà de Safari 16 et Chrome 110 ; la connexion par remplissage automatique (`mediation: 'conditional'`) ; la gestion des passkeys enregistrées, que ce plan ne prévoit pas
     - les règles du projet passent avant : `CLAUDE.md`, `ARCHITECTURE.md`, la CSP de `next.config.ts`, les navigateurs pris en charge

@@ -1,6 +1,6 @@
 # Modern Web Guidance — trouver un guide avec `search`
 
-> Écrit le 9 décembre 2026 d'après la version 1.0.4 : le `SKILL.md` du plugin, la lecture du CLI faite pour #210, et la sortie réelle du troisième essai de #207 (`plans/modern-web-guidance.md`).
+> Écrit le 9 décembre 2026 d'après la version 1.0.4 : le `SKILL.md` du plugin, la lecture du CLI faite pour #210, et la sortie réelle du troisième essai de #207 (`plans/done/modern-web-guidance.md`).
 
 ## À quoi ça sert
 
@@ -89,5 +89,5 @@ Choisir d'après les `description`, pas d'après le rang :
 ## Liens
 
 - Commande suivante : [modern-web-guidance-retrieve](modern-web-guidance-retrieve.md)
-- Plan de l'essai : `plans/modern-web-guidance.md` (#210)
+- Plan de l'essai : `plans/done/modern-web-guidance.md` (#210)
 - Dépôt de l'outil : https://github.com/GoogleChrome/modern-web-guidance

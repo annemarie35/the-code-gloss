@@ -37,7 +37,7 @@ format: article
 
 ## Constat de l'essai sur code-gloss
 
-Essai du 8 au 9 décembre 2026 sur la confirmation de suppression d'une personne (#207), une branche jetable par essai. Plan et tableau complet : `plans/modern-web-guidance.md` (#210).
+Essai du 8 au 9 décembre 2026 sur la confirmation de suppression d'une personne (#207), une branche jetable par essai. Plan et tableau complet : `plans/done/modern-web-guidance.md` (#210).
 
 - **Sans consigne qui la nomme, l'agent n'appelle pas la skill** : avec la consigne complète et le plugin actif, aucun guide n'a été lu (deuxième essai). Nommée dans la consigne, elle est appelée tout de suite (troisième essai).
 - **Les guides changent la forme** : avec eux, un `<dialog>` modal natif ; sans eux, une confirmation dans la carte. La consigne pèse autant : une consigne d'une phrase avait déjà mené au `<dialog>`.

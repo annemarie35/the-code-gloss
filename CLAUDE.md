@@ -164,7 +164,7 @@ The app runs on Fly.io at https://the-code-gloss.fly.dev (plan: `plans/done/depl
 
 ## Modern Web Guidance
 
-The `modern-web-guidance` skill of the Claude Code plugin is consulted by default when work on an issue starts (plan: `plans/modern-web-guidance.md`).
+The `modern-web-guidance` skill of the Claude Code plugin is consulted by default when work on an issue starts (plan: `plans/done/modern-web-guidance.md`).
 
 - Before writing the plan of an issue, run the skill: `search` for each browser-side need (HTML, CSS, client JavaScript, accessibility, forms, dialogs), then `retrieve` the matching guides. When no guide matches, or the issue has no browser side, the plan says so in one line
 - In the plan, mark every point that comes from a guide with `(Modern Web Guidance : <guide id>)`, and name the guide a point departs from. A marked point is a proposal: it is applied only once the user accepts it

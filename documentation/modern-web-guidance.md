@@ -1,6 +1,6 @@
 # Modern Web Guidance — guide d'utilisation
 
-> Écrit le 9 décembre 2026 d'après la version 1.0.4 : le `README.md` et le `SKILL.md` du plugin, la lecture du CLI faite pour #210 (`npm pack modern-web-guidance@1.0.4`), et les quatre essais de #207 (`plans/modern-web-guidance.md`). Ce qui est dit du CLI ne vaut que pour cette version.
+> Écrit le 9 décembre 2026 d'après la version 1.0.4 : le `README.md` et le `SKILL.md` du plugin, la lecture du CLI faite pour #210 (`npm pack modern-web-guidance@1.0.4`), et les quatre essais de #207 (`plans/done/modern-web-guidance.md`). Ce qui est dit du CLI ne vaut que pour cette version.
 
 ## En bref
 
@@ -121,6 +121,6 @@ Une version épinglée ne reçoit plus les nouveaux guides : la monter de temps 
 ## Liens
 
 - [`search`](modern-web-guidance-search.md) · [`retrieve`](modern-web-guidance-retrieve.md) · [`legacy-scan`](modern-web-guidance-legacy-scan.md)
-- Plan de l'essai et décision : `plans/modern-web-guidance.md` (#210)
+- Plan de l'essai et décision : `plans/done/modern-web-guidance.md` (#210)
 - Fiche de lecture : `documentation/second-brain/30-sources/ai-gets-wrong-web-dev-chrome.md`
 - Dépôt de l'outil : https://github.com/GoogleChrome/modern-web-guidance

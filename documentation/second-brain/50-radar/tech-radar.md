@@ -81,7 +81,7 @@ Revue mensuelle. Chaque mouvement est noté dans la note hebdo et dans l'histori
 - **Pourquoi** : skills de Chrome qui donnent aux agents de code les bonnes pratiques du web moderne, voir [[ai-gets-wrong-web-dev-chrome]]. Consultée au début de chaque issue de code-gloss, ses propositions marquées dans le plan et acceptées une à une
 - **Historique** :
     - 2026-12-08 : Assess, lecture de l'article
-    - 2026-12-09 : Assess → Trial, après quatre essais sur #207 (`plans/modern-web-guidance.md`)
+    - 2026-12-09 : Assess → Trial, après quatre essais sur #207 (`plans/done/modern-web-guidance.md`)
 
 ## Assess
 
