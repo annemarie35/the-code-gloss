@@ -120,11 +120,16 @@ Constaté en lisant le dépôt, npm et le code du CLI le 8 décembre 2026, versi
 
     Troisième essai : la skill citée dans la consigne est appelée tout de suite, et les guides ramènent au `<dialog>` modal du premier essai. Le navigateur fournit alors Échap, le piège du focus et son retour, et c'est le seul essai qui place le focus après une suppression réussie. En échange, un échec ferme la modale, le code et le temps augmentent, et jsdom demande une simulation globale de `<dialog>`. Deux biais pèsent sur la comparaison : la branche ne part pas de 57d7ed2 (sans `.mwgrc` ni consigne des navigateurs) et un message sur la skill a précédé la consigne.
 
-- [ ] 8. **Décider** : garder, garder pour certains travaux seulement, ou désinstaller. Un seul essai donne une impression, pas une mesure.
+- [x] 8. **Décider** : garder, garder pour certains travaux seulement, ou désinstaller. Un seul essai donne une impression, pas une mesure.
+    - **Tranché le 9 décembre 2026 : garder**, consultée par défaut au début de chaque issue, avant d'écrire son plan
+    - le deuxième essai montre que l'agent n'appelle pas la skill de lui-même : la règle est donc écrite dans `CLAUDE.md`, pas laissée à la description de la skill
+    - les guides proposent, l'utilisatrice choisit : dans le plan d'une issue, chaque point venu d'un guide porte `(Modern Web Guidance : <id du guide>)`, et ne s'applique qu'une fois accepté. Au troisième essai, les guides ont apporté le focus après une suppression, mais aussi une modale qui se ferme sur un échec
+    - le troisième essai a lancé le CLI depuis `$TMPDIR`, hors de portée du `.mwgrc` : `--telemetry=false` s'ajoute désormais à chaque commande
 
 ### Documenter, si la guidance est gardée
 
-- [ ] 9. **`CLAUDE.md`** : navigateurs pris en charge, commandes d'installation et de mise à jour du plugin, priorité des règles du projet, commandes à ne pas autoriser en bloc
+- [x] 9. **`CLAUDE.md`** : navigateurs pris en charge, commandes d'installation et de mise à jour du plugin, priorité des règles du projet, commandes à ne pas autoriser en bloc
+    - section « Modern Web Guidance » : consultation au début d'une issue, marquage des points dans le plan, priorité des règles du projet, `--telemetry=false`, commandes autorisées, installation. Les navigateurs étaient déjà écrits (57d7ed2)
 - [ ] 10. **`plans/authentification-passkey.md`** : ajouter la lecture des guides passkeys avant d'écrire le code
 
 ### Clore
