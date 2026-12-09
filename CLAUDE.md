@@ -160,6 +160,24 @@ The app runs on Fly.io at https://the-code-gloss.fly.dev (plan: `plans/done/depl
 - **API routes** are in `src/pages/api/` with CSRF protection
 - **CSP headers** are configured in `next.config.ts` — do not remove them
 - No `.env` files should be committed; use `.envrc` with direnv
+- **Browser support**: Safari 16 and Chrome 110 at least. Anything more recent needs a fallback, even when it is Baseline Widely available
+
+## Modern Web Guidance
+
+The `modern-web-guidance` skill of the Claude Code plugin is consulted by default when work on an issue starts (plan: `plans/done/modern-web-guidance.md`).
+
+- Before writing the plan of an issue, run the skill: `search` for each browser-side need (HTML, CSS, client JavaScript, accessibility, forms, dialogs), then `retrieve` the matching guides. When no guide matches, or the issue has no browser side, the plan says so in one line
+- In the plan, mark every point that comes from a guide with `(Modern Web Guidance : <guide id>)`, and name the guide a point departs from. A marked point is a proposal: it is applied only once the user accepts it
+- The project rules come before the guides: `CLAUDE.md`, `ARCHITECTURE.md`, the CSP of `next.config.ts` and the supported browsers. A guide that contradicts them is discussed in the plan, never applied on its own
+- Run the CLI from the repository root, where `.mwgrc` refuses the telemetry, and add `--telemetry=false` to every command anyway: a run from another folder does not read `.mwgrc`
+- Run the CLI pinned to the version read for #210: replace `@latest` in the skill's commands with `@1.0.4`. `@latest` would run any newly published version, unread and unapproved. Raising the version is a decision: read what the new CLI sends, writes and runs, then change it here
+- Allow at most `npx -y modern-web-guidance@1.0.4 search` and `npx -y modern-web-guidance@1.0.4 retrieve`, and only with `--telemetry=false`: a command without it is shown for approval, never run on the allowlist. Never allow `@latest` nor `npx -y modern-web-guidance@1.0.4 *`; `legacy-scan`, `install`, `update` and `set-baseline` are approved one by one
+- `.claude/` is not shared: install the plugin per machine, in `local` scope
+
+    ```bash
+    claude plugin marketplace add GoogleChrome/modern-web-guidance
+    claude plugin install modern-web-guidance@googlechrome --scope local
+    ```
 
 ## Architecture Conventions
 
