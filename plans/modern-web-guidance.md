@@ -135,7 +135,8 @@ Constaté en lisant le dépôt, npm et le code du CLI le 8 décembre 2026, versi
 
 ### Clore
 
-- [ ] 11. **Second brain** : constat de l'essai dans la fiche, et mouvement de radar si la décision le justifie (Assess → Trial, ou Hold)
+- [x] 11. **Second brain** : constat de l'essai dans la fiche, et mouvement de radar si la décision le justifie (Assess → Trial, ou Hold)
+    - fiche [ai-gets-wrong-web-dev-chrome](../documentation/second-brain/30-sources/ai-gets-wrong-web-dev-chrome.md) : section « Constat de l'essai sur code-gloss » ; radar : Assess → Trial ; note hebdo 2026-W50
 - [ ] 12. **Déplacer ce plan dans `plans/done/`** et fermer #210
 
 ## Hors périmètre

@@ -35,13 +35,27 @@ format: article
 - Est-ce que tu retrouves ces erreurs dans ce que Claude Code a produit pour code-gloss (formulaires, CSP) ?
 - Une évaluation faite par l'éditeur de la solution qu'elle mesure te suffit-elle, ou faudrait-il la refaire sur ton propre code ?
 
+## Constat de l'essai sur code-gloss
+
+Essai du 8 au 9 décembre 2026 sur la confirmation de suppression d'une personne (#207), une branche jetable par essai. Plan et tableau complet : `plans/modern-web-guidance.md` (#210).
+
+- **Sans consigne qui la nomme, l'agent n'appelle pas la skill** : avec la consigne complète et le plugin actif, aucun guide n'a été lu (deuxième essai). Nommée dans la consigne, elle est appelée tout de suite (troisième essai).
+- **Les guides changent la forme** : avec eux, un `<dialog>` modal natif ; sans eux, une confirmation dans la carte. La consigne pèse autant : une consigne d'une phrase avait déjà mené au `<dialog>`.
+- **Ce que la plateforme apporte bien** : Échap, focus piégé et rendu à la fermeture sans code, et le seul essai qui place le focus après une suppression réussie.
+- **Ce qui reste à juger** : un échec ferme la modale, il faut la rouvrir ; une simulation globale de `<dialog>` dans jsdom ; plus de code et de temps (environ 16 min contre 4 à 7).
+- **Ce que les guides ne savent pas** : les navigateurs pris en charge (Safari 16, Chrome 110) ; ils se règlent dans `CLAUDE.md`, pas dans la skill.
+- **Pas de différence sur les critères de #207** : dans Chromium, aucun essai ne supprime sur un double-clic ni sur une touche Entrée maintenue.
+- **Télémétrie** : `.mwgrc` n'est lu que depuis la racine du dépôt ; un agent qui lance le CLI depuis un dossier temporaire l'envoie quand même. D'où `--telemetry=false` sur chaque commande.
+
+Décision : garder, consultée par défaut au début de chaque issue ; dans le plan, chaque point venu d'un guide est marqué et ne s'applique qu'une fois accepté (`CLAUDE.md`, section « Modern Web Guidance »). Quatre essais sur une seule tâche donnent une impression, pas une mesure : les 50 % / 90 % de l'article ne sont ni confirmés ni infirmés.
+
 ## Application concrète
 
 <!-- Dans code-gloss, au travail, en équipe. Obligatoire. -->
 
-- [ ] (proposé) Reprendre la section passkeys de l'article comme checklist dans `plans/authentification-passkey.md`, avant d'écrire le code.
+- [x] Lire les guides passkeys de Modern Web Guidance avant la première étape de `plans/authentification-passkey.md` (section « Avant de commencer »), à la place d'une checklist tirée de l'article.
 - [ ] (proposé) Passer `people-form.tsx` et `gloss-terms-form.tsx` au crible de la section formulaires : `aria-invalid`, `aria-describedby`, indications de format au-dessus des champs.
-- [ ] (proposé) Tester Modern Web Guidance sur une branche jetable et comparer ce que l'agent produit pour un composant, avec et sans (guide feedforward au sens de [[agent-harness-guides-and-sensors]]).
+- [x] Tester Modern Web Guidance sur une branche jetable et comparer ce que l'agent produit pour un composant, avec et sans (guide feedforward au sens de [[agent-harness-guides-and-sensors]]) : voir le constat ci-dessus.
 
 ## Liens
 
