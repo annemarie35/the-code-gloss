@@ -69,7 +69,15 @@ Constaté en lisant le dépôt, npm et le code du CLI le 8 décembre 2026, versi
 
 ### Essayer, avec et sans
 
-- [ ] 5. **Sans la guidance** : plugin désactivé, session neuve, réaliser #207 sur une branche jetable
+- [x] 5. **Sans la guidance** : plugin désactivé, session neuve, réaliser #207 sur une branche jetable
+    - branche `trial/207-without-guidance`, partie de 57d7ed2, commit 45122c9 : +316 / −37 sur 5 fichiers, dont environ 80 lignes dans `people-grid.tsx`
+    - forme : confirmation dans la carte, pas de `<dialog>`. « Supprimer » garde sa place et devient « Annuler » (largeur fixe), si bien qu'un double-clic ouvre puis referme ; « Confirmer » apparaît sous la ligne
+    - focus : il reste sur « Supprimer » à l'ouverture, pour qu'une touche Entrée maintenue ne confirme pas ; Échap referme et le rend à « Supprimer ». Après une suppression réussie, le focus n'est rendu à aucun élément
+    - noms accessibles : « Supprimer X », « Annuler la suppression de X », « Confirmer la suppression de X », `aria-expanded`, `aria-controls`, `role="group"` ; `aria-disabled` plutôt que `disabled` sur « Confirmer » pendant l'envoi, pour garder le focus
+    - un échec garde la confirmation ouverte, pour réessayer
+    - rien de plus récent que Safari 16 et Chrome 110
+    - tests : composant, liste, page, et quatre cas Playwright, dont deux clics aux mêmes coordonnées sur deux cartes de même hauteur ; ce cas a dû agrandir la fenêtre, les cartes étant sous les 720 px par défaut
+    - aucun guide consulté ; temps non mesuré
 - [ ] 6. **Avec la guidance** : plugin activé, session neuve, même consigne, même point de départ
 - [ ] 7. **Comparer les deux résultats** sur les mêmes critères :
     - critères d'acceptation de #207 : double-clic, deux actions distinctes, parcours au clavier ;
