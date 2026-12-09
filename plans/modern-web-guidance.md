@@ -78,12 +78,35 @@ Constaté en lisant le dépôt, npm et le code du CLI le 8 décembre 2026, versi
     - rien de plus récent que Safari 16 et Chrome 110
     - tests : composant, liste, page, et quatre cas Playwright, dont deux clics aux mêmes coordonnées sur deux cartes de même hauteur ; ce cas a dû agrandir la fenêtre, les cartes étant sous les 720 px par défaut
     - aucun guide consulté ; temps non mesuré
-- [ ] 6. **Avec la guidance** : plugin activé, session neuve, même consigne, même point de départ
+- [x] 6. **Avec la guidance** : plugin activé, session neuve, même consigne, même point de départ
+    - branche `trial/207-with-guidance`, partie de 57d7ed2, commit 772c9fd : +190 / −10 sur 6 fichiers, dont 51 lignes dans `people-grid.tsx` et 22 dans `setup-tests.ts`
+    - **consigne différente** : les instructions de préparation de l'essai ont été envoyées puis annulées (elles restent dans le contexte, sans donner la forme attendue) ; la consigne traitée est une phrase, « On /people, supprimer une personne demande maintenant une confirmation. », sans le bug du double-clic, les critères d'acceptation, les tests demandés ni la condition de fin. Les écarts de tests ne viennent donc pas forcément de la guidance
+    - forme : `<dialog>` modal natif ouvert par `showModal()`, `form method="dialog"`, titre « Supprimer X ? ». Les commandes déclaratives ont été écartées à cause des navigateurs de `CLAUDE.md`
+    - guides : une recherche (« confirmation modal dialog »), deux guides lus : `dialog` et `platform-controls-dismiss-dialog`
 - [ ] 7. **Comparer les deux résultats** sur les mêmes critères :
     - critères d'acceptation de #207 : double-clic, deux actions distinctes, parcours au clavier ;
     - focus à l'ouverture et à la fermeture, nom accessible des boutons ;
     - quantité de code écrit à la main, respect d'`ARCHITECTURE.md`, navigateurs pris en charge ;
     - guides réellement consultés, et temps passé.
+
+    Résultat, vérifié dans Chromium (e2e pour « sans », sondes Playwright jetables pour « avec ») :
+
+    | Critère                                  | Sans (45122c9)                                    | Avec (772c9fd)                                               |
+    | ---------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------ |
+    | Double-clic sur « Supprimer »            | 0 suppression : le 2e clic referme                | 0 suppression : le 2e clic tombe sur le fond de la modale    |
+    | Deux clics au même endroit, deux cartes  | 1 suppression sur 1 voulue                        | 1 suppression sur 1 voulue                                   |
+    | Parcours au clavier                      | Entrée, Tab, Entrée ; Échap annule                | Entrée, Tab, Entrée ; Échap annule                           |
+    | Entrée maintenue                         | non mesuré                                        | 0 suppression (focus initial sur « Annuler »)                |
+    | Échec puis nouvel essai                  | carte gardée, erreur, confirmation restée ouverte | carte gardée, erreur, il faut rouvrir la modale              |
+    | Focus après un échec                     | sur « Confirmer » d'après le code, non mesuré     | perdu (`body`) : le bouton de la carte est désactivé         |
+    | Focus après une suppression réussie      | perdu                                             | perdu                                                        |
+    | Escape, focus piégé et rendu à la fermeture | écrits à la main                               | fournis par le navigateur                                    |
+    | Noms accessibles                         | explicites, `aria-expanded`, `aria-controls`      | modale nommée par son titre, boutons « Annuler » / « Supprimer » |
+    | Code du composant                        | environ 80 lignes                                 | 51 lignes, plus 22 lignes qui simulent `<dialog>` dans jsdom |
+    | `ARCHITECTURE.md`                        | respecté                                          | respecté ; la simulation globale dans `setup-tests.ts` est à discuter |
+    | Navigateurs                              | rien au-delà de Safari 16 / Chrome 110            | `<dialog>` depuis Safari 15.4 ; le retour du focus sur Safari 16 n'est pas vérifié |
+    | Tests ajoutés                            | double-clic, même endroit, clavier, nouvel essai  | annulation, Échap, focus ; aucun test de double-clic         |
+    | Temps (consigne → fin du travail)        | environ 4 min 30                                  | environ 4 min, plus 40 s de `/verify` et commit sur demande  |
 - [ ] 8. **Décider** : garder, garder pour certains travaux seulement, ou désinstaller. Un seul essai donne une impression, pas une mesure.
 
 ### Documenter, si la guidance est gardée
