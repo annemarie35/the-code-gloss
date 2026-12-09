@@ -90,10 +90,11 @@ Choix du projet, qu'aucun guide ne traite : « Supprimer définitivement » igno
     - `showModal()`, `close()`, l'évènement `cancel` et `:modal` : Safari 15.4 et Chrome 105 au plus tard ; `[aria-disabled=true]`, `event.detail`, `focus()` sur un titre en `tabIndex={-1}` : partout
     - hors périmètre : Tailwind v4 lui-même vise Safari 16.4 et Chrome 111 (`@property`, `color-mix()`), pour tout le site
 - [ ] 6. **Vérifications** : `npm run test`, `npm run type-check`, `npm run lint`, `npm run test:integration`, puis `/verify` dans le vrai navigateur ; parcours au clavier seul et audit axe ou Lighthouse de `/people` (G10)
-    - [ ] `npm run test`, `type-check`, `lint`, `test:integration` (hors sandbox : il interdit d'écouter un port local)
-    - [ ] parcours au clavier seul, dans Playwright
-    - [ ] audit axe ponctuel de `/people` : aucune violation avec la modale ouverte ni avec l'erreur ; contraste du bouton « Supprimer » corrigé (`text-red-700`) ; restent `<title>`, `lang`, `main` et landmarks, communs à tout le site, hors périmètre
-    - [ ] `/verify` dans le vrai navigateur, et un essai dans Safari
+    - [x] `npm run test` (916), `type-check`, `lint`, `test:integration` (28) ; hors sandbox, qui interdit d'écouter un port local
+    - [x] parcours au clavier seul, dans Playwright et dans le vrai navigateur
+    - [x] audit axe ponctuel de `/people` : aucune violation avec la modale ouverte ni avec l'erreur ; contraste du bouton « Supprimer » corrigé à l'étape 1 (`text-red-700`) ; restent `<title>`, `lang`, `main` et landmarks, communs à tout le site, hors périmètre
+    - [x] `/verify` sur le serveur dev, dans Chromium et dans WebKit (Playwright) : ouverture, Annuler, Échap, double-clics, refus puis nouvel essai, réussite, rechargement. Au clavier, même comportement dans les deux. À la souris, WebKit, comme Safari, ne donne pas le focus à un bouton cliqué : après « Annuler » le focus revient au `body` et non à « Supprimer », et après un refus il est sur la modale et non sur « Supprimer définitivement » ; l'erreur reste annoncée (`role="alert"`). Comportement de la plateforme, laissé tel quel (D7)
+    - [ ] essai dans un vrai Safari 16 : le WebKit de Playwright est récent, il ne remplace pas la version minimale
 - [ ] 7. **PR** qui ferme #207 ; supprimer ensuite les branches `trial/207-*`
 
 ## Hors périmètre
