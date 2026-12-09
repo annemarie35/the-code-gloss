@@ -206,35 +206,182 @@ test('should tell why a person is refused, and keep what was typed', async ({ pa
     await expect(cardNames(page)).toHaveCount(0)
 })
 
-test('should remove a deleted person only, for good', async ({ page }) => {
+const READ_ONLY = 'Le site est en lecture seule pour le moment'
+
+const deleteButton = (page: Page, fullName: string) =>
+    page.getByRole('button', { name: `Supprimer ${fullName}`, exact: true })
+
+const confirmation = (page: Page, fullName: string) => page.getByRole('dialog', { name: `Supprimer ${fullName} ?` })
+
+const confirmButton = (page: Page, fullName: string) =>
+    page.getByRole('button', { name: `Supprimer définitivement ${fullName}`, exact: true })
+
+const cancelButton = (page: Page, fullName: string) =>
+    page.getByRole('button', { name: `Annuler la suppression de ${fullName}`, exact: true })
+
+const listTitle = (page: Page) => page.getByRole('heading', { level: 1, name: 'People' })
+
+const refuseDeletions = (page: Page) =>
+    page.route(
+        ({ pathname, searchParams }) => pathname === '/api/people' && searchParams.has('id'),
+        (route) => route.fulfill({ status: 403, json: { error: READ_ONLY, code: 'read-only' } })
+    )
+
+const recordDeletions = (page: Page) => {
+    const deletions: string[] = []
+    page.on('request', (request) => {
+        if (request.method() === 'DELETE') deletions.push(request.url())
+    })
+    return deletions
+}
+
+test('should remove a deleted person only, for good, once the deletion is confirmed', async ({ page }) => {
     await givenPeople(ADA, GRACE)
     await page.goto('/people')
     await expect(cardNames(page)).toHaveText(['Ada Lovelace', 'Grace Hopper'])
 
+    await deleteButton(page, 'Ada Lovelace').click()
+    await expect(confirmation(page, 'Ada Lovelace')).toBeVisible()
     const personDeleted = page.waitForResponse((response) => response.request().method() === 'DELETE')
-    await page.getByRole('button', { name: 'Supprimer Ada Lovelace' }).click()
+    await confirmButton(page, 'Ada Lovelace').click()
     expect((await personDeleted).status()).toBe(200)
+
+    await expect(confirmation(page, 'Ada Lovelace')).toBeHidden()
     await expect(cardNames(page)).toHaveText(['Grace Hopper'])
+    await expect(listTitle(page)).toBeFocused()
 
     await page.reload()
 
     await expect(cardNames(page)).toHaveText(['Grace Hopper'])
 })
 
-test('should keep a person whose deletion is refused, and tell why', async ({ page }) => {
+test('should keep a person whose deletion is refused, tell why, and let the visitor try again', async ({ page }) => {
     await givenPeople(ADA, GRACE)
-    await page.route(
-        ({ pathname, searchParams }) => pathname === '/api/people' && searchParams.has('id'),
-        (route) =>
-            route.fulfill({
-                status: 403,
-                json: { error: 'Le site est en lecture seule pour le moment', code: 'read-only' }
-            })
-    )
+    await refuseDeletions(page)
     await page.goto('/people')
 
-    await page.getByRole('button', { name: 'Supprimer Ada Lovelace' }).click()
+    await deleteButton(page, 'Ada Lovelace').click()
+    await confirmButton(page, 'Ada Lovelace').click()
 
-    await expect(card(page, 'Ada Lovelace').getByText('Le site est en lecture seule pour le moment')).toBeVisible()
+    await expect(confirmation(page, 'Ada Lovelace').getByRole('alert')).toHaveText(READ_ONLY)
+    await expect(confirmButton(page, 'Ada Lovelace')).toBeFocused()
+
+    await page.unrouteAll()
+    await confirmButton(page, 'Ada Lovelace').click()
+
+    await expect(confirmation(page, 'Ada Lovelace')).toBeHidden()
+    await expect(cardNames(page)).toHaveText(['Grace Hopper'])
+})
+
+test('should delete nobody when the visitor cancels, with the button or with Escape', async ({ page }) => {
+    await givenPeople(ADA, GRACE)
+    const deletions = recordDeletions(page)
+    await page.goto('/people')
+
+    await deleteButton(page, 'Ada Lovelace').click()
+    await expect(cancelButton(page, 'Ada Lovelace')).toBeFocused()
+    await cancelButton(page, 'Ada Lovelace').click()
+
+    await expect(confirmation(page, 'Ada Lovelace')).toBeHidden()
+    await expect(deleteButton(page, 'Ada Lovelace')).toBeFocused()
+
+    await page.keyboard.press('Enter')
+    await expect(confirmation(page, 'Ada Lovelace')).toBeVisible()
+    await page.keyboard.press('Escape')
+
+    await expect(confirmation(page, 'Ada Lovelace')).toBeHidden()
+    await expect(deleteButton(page, 'Ada Lovelace')).toBeFocused()
     await expect(cardNames(page)).toHaveText(['Ada Lovelace', 'Grace Hopper'])
+    expect(deletions).toEqual([])
+})
+
+test('should delete a person with the keyboard alone', async ({ page }) => {
+    await givenPeople(ADA, GRACE)
+    await page.goto('/people')
+
+    await deleteButton(page, 'Ada Lovelace').focus()
+    await page.keyboard.press('Enter')
+    await page.keyboard.press('Tab')
+    await expect(confirmButton(page, 'Ada Lovelace')).toBeFocused()
+    await page.keyboard.press('Enter')
+
+    await expect(cardNames(page)).toHaveText(['Grace Hopper'])
+    await expect(listTitle(page)).toBeFocused()
+})
+
+test('should keep the page out of reach while the confirmation is open', async ({ page }) => {
+    await givenPeople(ADA, GRACE)
+    await page.goto('/people')
+
+    await deleteButton(page, 'Ada Lovelace').click()
+    await page.getByRole('textbox', { name: 'first name', exact: true }).focus()
+
+    await expect(page.getByRole('textbox', { name: 'first name', exact: true })).not.toBeFocused()
+    await expect(cancelButton(page, 'Ada Lovelace')).toBeFocused()
+})
+
+test('should delete nobody on a double click on a delete button', async ({ page }) => {
+    await givenPeople(ADA, GRACE)
+    const deletions = recordDeletions(page)
+    await page.goto('/people')
+
+    await deleteButton(page, 'Ada Lovelace').dblclick()
+
+    await expect(confirmation(page, 'Ada Lovelace')).toBeVisible()
+    await expect(cardNames(page)).toHaveText(['Ada Lovelace', 'Grace Hopper'])
+    expect(deletions).toEqual([])
+})
+
+test('should send one deletion for a double click on the confirmation, even when it is refused', async ({ page }) => {
+    await givenPeople(ADA, GRACE)
+    await refuseDeletions(page)
+    const deletions = recordDeletions(page)
+    await page.goto('/people')
+
+    await deleteButton(page, 'Ada Lovelace').click()
+    await confirmButton(page, 'Ada Lovelace').dblclick()
+
+    await expect(confirmation(page, 'Ada Lovelace').getByRole('alert')).toHaveText(READ_ONLY)
+    expect(deletions).toHaveLength(1)
+})
+
+test('should not delete the next person with a second click at the same place', async ({ page }) => {
+    await givenPeople(
+        { firstName: 'Ada', lastName: 'Lovelace', tags: 'Pioneer', createdAt: '2026-11-24T12:00:00.000Z' },
+        { firstName: 'Grace', lastName: 'Hopper', tags: 'Compiler', createdAt: '2026-10-05T12:00:00.000Z' }
+    )
+    await page.setViewportSize({ width: 600, height: 1200 })
+    const deletions = recordDeletions(page)
+    await page.goto('/people')
+    const box = await deleteButton(page, 'Ada Lovelace').boundingBox()
+    if (!box) throw new Error('no delete button for Ada Lovelace')
+    const x = box.x + box.width / 2
+    const y = box.y + box.height / 2
+
+    await page.mouse.click(x, y)
+    await confirmButton(page, 'Ada Lovelace').click()
+    await expect(cardNames(page)).toHaveText(['Grace Hopper'])
+    const graceBox = await deleteButton(page, 'Grace Hopper').boundingBox()
+    expect(graceBox?.y).toBeLessThan(y)
+    expect((graceBox?.y ?? 0) + (graceBox?.height ?? 0)).toBeGreaterThan(y)
+    await page.mouse.click(x, y)
+
+    await expect(confirmation(page, 'Grace Hopper')).toBeVisible()
+    await expect(cardNames(page)).toHaveText(['Grace Hopper'])
+    expect(deletions).toHaveLength(1)
+})
+
+test('should give every deletion button a target of at least 24 pixels', async ({ page }) => {
+    await givenPeople(ADA)
+    await page.goto('/people')
+
+    const buttons = [deleteButton(page, 'Ada Lovelace')]
+    await buttons[0].click()
+    buttons.push(cancelButton(page, 'Ada Lovelace'), confirmButton(page, 'Ada Lovelace'))
+
+    for (const button of buttons) {
+        const box = await button.boundingBox()
+        expect(box?.width).toBeGreaterThanOrEqual(24)
+        expect(box?.height).toBeGreaterThanOrEqual(24)
+    }
 })
