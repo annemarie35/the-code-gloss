@@ -113,6 +113,20 @@ describe('PersonDeletion', () => {
         expect(onDeleted).not.toHaveBeenCalled()
     })
 
+    it('should open the confirmation again to tell why when the browser closed it during the deletion', async () => {
+        const { onConfirm, answer } = pendingConfirm()
+        renderDeletion(onConfirm)
+        await open()
+        await userEvent.click(confirmButton())
+        const dialog = screen.getByRole('dialog') as HTMLDialogElement
+
+        act(() => dialog.close())
+        await answer(READ_ONLY)
+
+        expect(screen.getByRole('dialog')).toBe(dialog)
+        expect(screen.getByRole('alert')).toHaveTextContent(READ_ONLY)
+    })
+
     it('should tell the deletion failed when it throws', async () => {
         const { onDeleted } = renderDeletion(
             vi.fn(async (): Promise<string | null> => Promise.reject(new Error('bug')))

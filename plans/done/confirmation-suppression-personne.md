@@ -97,6 +97,7 @@ Choix du projet, qu'aucun guide ne traite : « Supprimer définitivement » igno
     - [x] essai dans un vrai Safari 16, le 2026-12-09 : rien à signaler
 - [x] 7. **PR** qui ferme #207 : [#216](https://github.com/annemarie35/the-code-gloss/pull/216) ; branches locales `trial/207-*` supprimées (772c9fd, 79e436a, b2eb999, 45122c9)
 - [x] 8. **Exception de `onConfirm`** (relecture de la PR, 2026-12-10) : une exception laissait `sending` à `true`, si bien que « Annuler » et Échap ne faisaient plus rien et que la page restait inerte jusqu'au rechargement. `PersonDeletion` l'attrape, affiche « Une erreur est survenue dans la suppression d'une personne » et rend les boutons actifs. Deux tests du composant, et un essai dans Chromium avec un `throw` temporaire dans `handleDelete`
+- [x] 9. **Modale fermée pendant l'envoi** (relecture de la PR, 2026-12-10) : dans Chrome 120 et suivants, un second Échap donne un `cancel` non annulable et ferme la modale malgré `preventCloseWhileSending`. La réouverture sur un échec n'avait aucun test : un test du composant ferme la modale pendant l'envoi, répond un refus et vérifie que la modale se rouvre avec l'erreur. Il échoue sans la réouverture
 
 ## Hors périmètre
 
