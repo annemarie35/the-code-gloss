@@ -27,6 +27,10 @@
 - clean/reset mocks in tests with before each
 - do not import types from db ?
 
+## 10/12/2026
+
+- Relecture de la PR #216 : si la suppression levait une exception, la modale restait bloquée, sans « Annuler » ni Échap, et la page derrière restait inerte jusqu'au rechargement. Le cas n'arrive qu'avec un bug, puisque le client renvoie ses erreurs en valeurs, mais le piège était total. La modale affiche maintenant une erreur et laisse le visiteur réessayer ou annuler
+
 ## 09/12/2026
 
 - Essai de [Modern Web Guidance](https://github.com/GoogleChrome/modern-web-guidance) (issue #210, PR #212, [plan](../plans/done/modern-web-guidance.md)) : une skill qui fait chercher à l'agent un guide avant tout travail côté navigateur

@@ -96,6 +96,7 @@ Choix du projet, qu'aucun guide ne traite : « Supprimer définitivement » igno
     - [x] `/verify` sur le serveur dev, dans Chromium et dans WebKit (Playwright) : ouverture, Annuler, Échap, double-clics, refus puis nouvel essai, réussite, rechargement. Au clavier, même comportement dans les deux. À la souris, WebKit, comme Safari, ne donne pas le focus à un bouton cliqué : après « Annuler » le focus revient au `body` et non à « Supprimer », et après un refus il est sur la modale et non sur « Supprimer définitivement » ; l'erreur reste annoncée (`role="alert"`). Comportement de la plateforme, laissé tel quel (D7)
     - [x] essai dans un vrai Safari 16, le 2026-12-09 : rien à signaler
 - [x] 7. **PR** qui ferme #207 : [#216](https://github.com/annemarie35/the-code-gloss/pull/216) ; branches locales `trial/207-*` supprimées (772c9fd, 79e436a, b2eb999, 45122c9)
+- [x] 8. **Exception de `onConfirm`** (relecture de la PR, 2026-12-10) : une exception laissait `sending` à `true`, si bien que « Annuler » et Échap ne faisaient plus rien et que la page restait inerte jusqu'au rechargement. `PersonDeletion` l'attrape, affiche « Une erreur est survenue dans la suppression d'une personne » et rend les boutons actifs. Deux tests du composant, et un essai dans Chromium avec un `throw` temporaire dans `handleDelete`
 
 ## Hors périmètre
 

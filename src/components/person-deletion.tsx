@@ -38,10 +38,18 @@ export default function PersonDeletion({ fullName, onConfirm, onDeleted }: Perso
         if (sending || event.detail > 1) return
         setError('')
         setSending(true)
-        const failure = await onConfirm()
-        setSending(false)
+        let failure: string | null
+        try {
+            failure = await onConfirm()
+        } catch {
+            failure = "Une erreur est survenue dans la suppression d'une personne"
+        } finally {
+            setSending(false)
+        }
         if (failure) {
             setError(failure)
+            const dialog = dialogRef.current
+            if (dialog && !dialog.open) dialog.showModal()
             return
         }
         dialogRef.current?.close()

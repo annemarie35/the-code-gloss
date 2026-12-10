@@ -113,6 +113,31 @@ describe('PersonDeletion', () => {
         expect(onDeleted).not.toHaveBeenCalled()
     })
 
+    it('should tell the deletion failed when it throws', async () => {
+        const { onDeleted } = renderDeletion(
+            vi.fn(async (): Promise<string | null> => Promise.reject(new Error('bug')))
+        )
+        await open()
+
+        await userEvent.click(confirmButton())
+
+        expect(screen.getByRole('alert')).toHaveTextContent(
+            "Une erreur est survenue dans la suppression d'une personne"
+        )
+        expect(confirmButton()).toHaveAttribute('aria-disabled', 'false')
+        expect(onDeleted).not.toHaveBeenCalled()
+    })
+
+    it('should let the visitor cancel once the deletion has thrown', async () => {
+        renderDeletion(vi.fn(async (): Promise<string | null> => Promise.reject(new Error('bug'))))
+        await open()
+        await userEvent.click(confirmButton())
+
+        await userEvent.click(cancelButton())
+
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+
     it('should clear the error when the visitor tries again', async () => {
         const onConfirm = vi.fn<() => Promise<string | null>>().mockResolvedValueOnce(READ_ONLY)
         onConfirm.mockReturnValueOnce(new Promise(() => {}))
