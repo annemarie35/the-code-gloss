@@ -7,6 +7,7 @@ export type GloseDto = {
     tags: string
     themes: Theme[]
     createdAt: string
+    introductionYear: number | null
 }
 
 export const toGloseDto = (glose: GloseComplete): GloseDto => ({
@@ -15,5 +16,6 @@ export const toGloseDto = (glose: GloseComplete): GloseDto => ({
     description: glose.description,
     tags: glose.tags,
     themes: glose.themes,
-    createdAt: glose.created_at
+    createdAt: glose.created_at,
+    introductionYear: glose.introduction_year
 })

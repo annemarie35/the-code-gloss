@@ -25,11 +25,21 @@ describe('addGlose', () => {
             description: 'Write a failing test first.',
             tags: 'tests',
             themes: ['CRAFT', 'TEST'],
-            created_at: '2026-12-03T10:00:00.000Z'
+            created_at: '2026-12-03T10:00:00.000Z',
+            introduction_year: null
         }
 
         expect(await add(input)).toEqual(ok(glose))
         expect(gloseRepository.gloses).toEqual([existing, glose])
+    })
+
+    it('should save the year the concept was introduced', async () => {
+        const gloseRepository = inMemoryGloseRepository()
+        const add = addGlose({ gloseRepository, clock: fixedClock(now) })
+
+        await add({ ...input, introductionYear: 2002 })
+
+        expect(gloseRepository.gloses).toEqual([expect.objectContaining({ title: 'TDD', introduction_year: 2002 })])
     })
 
     it('should not save an invalid glose', async () => {

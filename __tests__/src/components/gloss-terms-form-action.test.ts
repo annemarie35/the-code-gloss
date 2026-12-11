@@ -21,7 +21,8 @@ const savedGlose = {
     description: 'Created by Kent Beck',
     tags: 'XP',
     themes: ['CRAFT' as const],
-    createdAt: '2026-12-03T10:00:00.000Z'
+    createdAt: '2026-12-03T10:00:00.000Z',
+    introductionYear: null
 }
 
 describe('addGlossTermAction', () => {
@@ -47,6 +48,34 @@ describe('addGlossTermAction', () => {
             themes: ['CRAFT']
         })
         expect(state).toEqual({ message: 'Nouveau terme TDD ajouté avec succès', error: null })
+    })
+
+    it.each([
+        ['1974', 1974],
+        [' 1974 ', 1974]
+    ])('should send the introduction year %j as a number', async (typed, year) => {
+        addGloseMock.mockResolvedValue({ glose: savedGlose, error: null })
+
+        await addGlossTermAction(previousState, formDataOf({ 'glose-introduction-year': typed }))
+
+        expect(addGloseMock).toHaveBeenCalledWith(expect.objectContaining({ introductionYear: year }))
+    })
+
+    it.each([[''], ['   ']])('should send no introduction year when the field is left empty (%j)', async (typed) => {
+        addGloseMock.mockResolvedValue({ glose: savedGlose, error: null })
+
+        await addGlossTermAction(previousState, formDataOf({ 'glose-introduction-year': typed }))
+
+        expect(addGloseMock.mock.calls[0][0]).not.toHaveProperty('introductionYear')
+    })
+
+    it('should send a typed text that is not a year as is, so the api explains what is wrong', async () => {
+        addGloseMock.mockResolvedValue({ glose: null, error: "L'année d'introduction doit être un nombre entier" })
+
+        const state = await addGlossTermAction(previousState, formDataOf({ 'glose-introduction-year': '19a4' }))
+
+        expect(addGloseMock).toHaveBeenCalledWith(expect.objectContaining({ introductionYear: '19a4' }))
+        expect(state).toEqual({ message: null, error: "L'année d'introduction doit être un nombre entier" })
     })
 
     it('should send every selected theme, and none when no theme is selected', async () => {

@@ -48,6 +48,34 @@ describe('node infra/database/scripts/migrate.ts', () => {
         }
     }, 60_000)
 
+    it('should add an optional introduction year to the existing gloses, and refuse a year below 1', async () => {
+        const admin = new Pool({ connectionString: container.getConnectionUri() })
+        await admin.query('CREATE DATABASE before_introduction_year')
+        await admin.end()
+        const databaseUrl = container.getConnectionUri().replace(/\/[^/]+$/, '/before_introduction_year')
+        const pool = new Pool({ connectionString: databaseUrl })
+        try {
+            await pool.query(
+                `CREATE TABLE gloses (id SERIAL PRIMARY KEY, description varchar(500), title varchar(100), tags varchar(200), created_at timestamp with time zone)`
+            )
+            await pool.query(`INSERT INTO gloses (title) VALUES ('Coupling')`)
+
+            const first = await runMigrate(databaseUrl)
+            const second = await runMigrate(databaseUrl)
+
+            expect(first.code, first.output).toBe(0)
+            expect(second.code, second.output).toBe(0)
+            const { rows } = await pool.query('SELECT title, introduction_year FROM gloses')
+            expect(rows).toEqual([{ title: 'Coupling', introduction_year: null }])
+            await pool.query(`INSERT INTO gloses (title, introduction_year) VALUES ('Connascence', 1992)`)
+            await expect(
+                pool.query(`INSERT INTO gloses (title, introduction_year) VALUES ('Nothing', 0)`)
+            ).rejects.toThrow('gloses_introduction_year_check')
+        } finally {
+            await pool.end()
+        }
+    }, 60_000)
+
     it('should exit with an error when the database cannot be reached', async () => {
         const { code, output } = await runMigrate('postgres://127.0.0.1:1/none')
 

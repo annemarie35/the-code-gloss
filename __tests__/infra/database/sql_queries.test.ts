@@ -65,16 +65,19 @@ describe('Sql Queries', () => {
     })
 
     describe('Glose', () => {
-        it('should insert a glose with its themes', async () => {
+        it('should insert a glose with its themes and its introduction year', async () => {
             const result = await pool.query(INSERT_GLOSE('public'), [
                 'The fundamental idea of Event Sourcing is that...',
                 'Event sourcing',
                 'DDD, code',
                 new Date().toISOString(),
-                ['DDD', 'CRAFT']
+                ['DDD', 'CRAFT'],
+                2005
             ])
 
-            expect(result.rowCount).toBe(1)
+            expect(result.rows).toEqual([
+                expect.objectContaining({ title: 'Event sourcing', themes: ['DDD', 'CRAFT'], introduction_year: 2005 })
+            ])
         })
     })
 

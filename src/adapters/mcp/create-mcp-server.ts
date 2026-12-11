@@ -26,7 +26,8 @@ const glose = z.object({
     description: z.string(),
     tags: z.string(),
     created_at: z.string(),
-    themes: z.array(theme)
+    themes: z.array(theme),
+    introduction_year: z.number().nullable()
 })
 
 const feedSubscription = z.object({ id: z.number(), url: z.string(), createdAt: z.string() })

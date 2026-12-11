@@ -13,8 +13,13 @@ export const inMemoryGloseRepository = (
         async findAll() {
             return gloses.map(copyOf)
         },
-        async save({ createdAt, ...glose }) {
-            const saved = copyOf({ ...glose, id: nextId++, created_at: createdAt.toISOString() })
+        async save({ createdAt, introductionYear, ...glose }) {
+            const saved = copyOf({
+                ...glose,
+                id: nextId++,
+                created_at: createdAt.toISOString(),
+                introduction_year: introductionYear
+            })
             gloses.push(saved)
             return copyOf(saved)
         }
@@ -28,5 +33,6 @@ export const aGlose = (overrides: Partial<GloseComplete> = {}): GloseComplete =>
     created_at: '2026-11-24T10:00:00.000Z',
     tags: 'performance, hardware',
     themes: ['SOFTWARE_ENGINEERING'],
+    introduction_year: null,
     ...overrides
 })

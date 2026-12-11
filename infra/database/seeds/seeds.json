@@ -4,337 +4,393 @@
             "description": "Architecture pattern, also called ports and adapters, that isolates the application core from the outside world (user interface, database, external services). The core talks to the outside only through ports, and adapters implement those ports for each technology, so the core can be tested and driven without them. Introduced by Alistair Cockburn in 2005.",
             "tags": "Craft, Architecture",
             "title": "Hexagonal architecture",
-            "themes": ["ARCHITECTURE", "CRAFT"]
+            "themes": ["ARCHITECTURE", "CRAFT"],
+            "introduction_year": 2005
         },
         {
             "description": "Software design approach that models the code on the business domain, built with domain experts through a shared ubiquitous language. Strategic design splits a large system into bounded contexts; tactical patterns include entities, value objects, aggregates, repositories and domain events. Introduced by Eric Evans in his 2003 book Domain-Driven Design: Tackling Complexity in the Heart of Software.",
             "tags": "DDD, Architecture, Design",
             "title": "Domain-Driven Design (DDD)",
-            "themes": ["DDD", "ARCHITECTURE"]
+            "themes": ["DDD", "ARCHITECTURE"],
+            "introduction_year": 2003
         },
         {
             "description": "Software engineer and instructor, Robert C. Martin, introduced the collection of principles in his 2000 paper Design Principles and Design Patterns about software rot. The SOLID acronym was coined around 2004 by Michael Feathers.",
             "tags": "Design, OOP",
             "title": "SOLID",
-            "themes": ["DESIGN"]
+            "themes": ["DESIGN"],
+            "introduction_year": 2000
         },
         {
             "description": "Automated testing technique that feeds a program large amounts of random, malformed or unexpected inputs to find crashes, assertion failures and security vulnerabilities. Coined by Barton Miller at the University of Wisconsin in 1988, in a class project that sent random input to Unix utilities.",
             "tags": "Testing, Security",
             "title": "Fuzz testing",
-            "themes": ["TEST", "CRAFT"]
+            "themes": ["TEST", "CRAFT"],
+            "introduction_year": 1988
         },
         {
             "description": "Object-oriented design principle: instead of asking an object for its data and deciding outside of it, tell the object what to do, so that behaviour stays with the data it uses. The phrase comes from Alec Sharp's Smalltalk by Example (1997) and was popularised by Andy Hunt and Dave Thomas, the Pragmatic Programmers.",
             "tags": "Design, OOP",
             "title": "Tell, Don't Ask",
-            "themes": ["DESIGN"]
+            "themes": ["DESIGN"],
+            "introduction_year": 1997
         },
         {
             "description": "Communication protocol that gives a client and a server a persistent, full-duplex channel over a single TCP connection, so the server can push messages without being polled. The connection starts as an HTTP request upgraded through a handshake, then uses the ws:// or wss:// schemes. Standardised by the IETF as RFC 6455 in 2011.",
             "tags": "Web, Network, Real-time",
             "title": "WebSocket",
-            "themes": ["WEB"]
+            "themes": ["WEB"],
+            "introduction_year": null
         },
         {
             "description": "A distributed data store cannot guarantee Consistency (every read sees the latest write), Availability (every request gets a response) and Partition tolerance all at once: during a network partition it must give up either consistency or availability. Conjectured by Eric Brewer in 2000 and proven by Seth Gilbert and Nancy Lynch in 2002.",
             "tags": "Distributed systems, Database",
             "title": "CAP theorem",
-            "themes": ["DATABASE"]
+            "themes": ["DATABASE"],
+            "introduction_year": 2000
         },
         {
             "description": "Distinction made by Fred Brooks in his 1986 essay No Silver Bullet: essential complexity is inherent to the problem the software must solve, while accidental complexity comes from the tools, languages and choices used to solve it. Only accidental complexity can be removed, so no single technique can bring an order-of-magnitude gain in productivity. Ben Moseley and Peter Marks revisited it in Out of the Tar Pit (2006).",
             "tags": "Design, Complexity",
             "title": "Accidental vs essential complexity",
-            "themes": ["DESIGN"]
+            "themes": ["DESIGN"],
+            "introduction_year": 1986
         },
         {
             "description": "Team sizing rule from Amazon: a team should be small enough to be fed by two pizzas. Fewer people means fewer communication paths, so the team can decide quickly and own its service end to end with little coordination overhead. The rule is attributed to Jeff Bezos in the early 2000s, when Amazon reorganised into small autonomous teams.",
             "tags": "Team, Organisation",
             "title": "Two-pizza team",
-            "themes": ["AGILE"]
+            "themes": ["AGILE"],
+            "introduction_year": null
         },
         {
             "description": "Organisations that design systems produce designs that copy their own communication structures: the boundaries between modules follow the boundaries between teams. Team organisation is therefore an architecture decision. Stated by Melvin Conway in his 1968 paper How Do Committees Invent? and named Conway's law by Fred Brooks in The Mythical Man-Month (1975).",
             "tags": "Architecture, Organisation, Team",
             "title": "Conway's law",
-            "themes": ["ARCHITECTURE"]
+            "themes": ["ARCHITECTURE"],
+            "introduction_year": 1968
         },
         {
             "description": "Development practice where code is written in short cycles driven by tests: write a failing test (red), write the simplest code that makes it pass (green), then improve the design while keeping the tests green (refactor). Tests become a safety net and a guide for design. Kent Beck developed it as part of Extreme Programming and described it in Test-Driven Development: By Example (2002).",
             "tags": "Testing, XP, Design",
             "title": "Test-Driven Development (TDD)",
-            "themes": ["TEST", "CRAFT"]
+            "themes": ["TEST", "CRAFT"],
+            "introduction_year": null
         },
         {
             "description": "Migration pattern that replaces a legacy system gradually instead of rewriting it in one go: a new system grows around the old one, features are moved over one at a time behind a routing layer, until the legacy system can be switched off. Each step delivers value and keeps the risk small. Named by Martin Fowler in 2004 after the strangler fig, a plant that grows around its host tree until it replaces it.",
             "tags": "Legacy, Migration, Architecture",
             "title": "Strangler fig",
-            "themes": ["ARCHITECTURE"]
+            "themes": ["ARCHITECTURE"],
+            "introduction_year": 2004
         },
         {
             "description": "Technique that turns a feature on or off at runtime through configuration, without deploying new code. It separates deployment from release: unfinished code can be merged and shipped hidden, then rolled out progressively, tested on a subset of users or switched off in an incident. Each flag adds branching to the code, so it should be removed once no longer needed. Pete Hodgson classifies the kinds of flags in Feature Toggles (aka Feature Flags) (2017).",
             "tags": "Deployment, Release, Continuous Delivery",
             "title": "Feature flag",
-            "themes": ["OPS"]
+            "themes": ["OPS"],
+            "introduction_year": null
         },
         {
             "description": "Persistence pattern that stores every change to the application state as an immutable event in an append-only log, instead of overwriting the current state. The current state is rebuilt by replaying the events, which gives a full audit trail and lets you reconstruct the state at any past moment. Described by Martin Fowler in his 2005 article Event Sourcing, and popularised by Greg Young together with CQRS.",
             "tags": "Architecture, Persistence, CQRS",
             "title": "Event sourcing",
-            "themes": ["ARCHITECTURE", "DDD"]
+            "themes": ["ARCHITECTURE", "DDD"],
+            "introduction_year": null
         },
         {
             "description": "Property of an operation that produces the same result whether it is applied once or several times. It makes retries safe: after a timeout or a lost response, a client can resend the request without creating a duplicate payment or order. In HTTP, RFC 9110 (2022) defines methods such as GET, PUT and DELETE as idempotent, but not POST, which APIs often make safe to retry with an idempotency key.",
             "tags": "HTTP, Distributed systems, Reliability",
             "title": "Idempotence",
-            "themes": ["WEB", "ARCHITECTURE"]
+            "themes": ["WEB", "ARCHITECTURE"],
+            "introduction_year": null
         },
         {
             "description": "Stability pattern that wraps calls to a remote service and stops calling it once failures pass a threshold. While open, calls fail fast instead of waiting for timeouts, which keeps one failing dependency from exhausting threads and cascading through the system. After a delay, a half-open state lets a trial call through to check whether the service has recovered. Popularised by Michael Nygard in Release It! (2007).",
             "tags": "Resilience, Distributed systems, Stability",
             "title": "Circuit breaker",
-            "themes": ["ARCHITECTURE", "OPS"]
+            "themes": ["ARCHITECTURE", "OPS"],
+            "introduction_year": null
         },
         {
             "description": "Technique that measures how good a test suite is by injecting small faults (mutants) into the code, such as flipping a condition or changing an operator, then running the tests. A mutant that makes a test fail is killed; one that survives reveals behaviour no test checks, which code coverage alone cannot show. Proposed by Richard Lipton in 1971 and published by DeMillo, Lipton and Sayward in Hints on Test Data Selection (1978).",
             "tags": "Testing, Quality, Test suite",
             "title": "Mutation testing",
-            "themes": ["TEST"]
+            "themes": ["TEST"],
+            "introduction_year": 1971
         },
         {
             "description": "Testing technique for legacy code: run the existing system on a large set of inputs, record its outputs as the reference (the golden master), then check after each change that the outputs are still identical. It builds a safety net for refactoring code that has no tests and whose expected behaviour nobody can fully state. Close to the characterization tests described by Michael Feathers in Working Effectively with Legacy Code (2004).",
             "tags": "Testing, Legacy, Refactoring",
             "title": "Golden master",
-            "themes": ["TEST", "CRAFT"]
+            "themes": ["TEST", "CRAFT"],
+            "introduction_year": null
         },
         {
             "description": "Testing technique where the test produces an output, such as text, JSON or an image, and compares it with a previously approved version stored next to the test. When they differ, a diff shows the change and a person decides whether to approve the new output. It replaces many hand-written assertions on complex results and makes a good safety net for legacy code. Popularised by Llewellyn Falco through the ApprovalTests libraries.",
             "tags": "Testing, Legacy, Refactoring",
             "title": "Approval testing",
-            "themes": ["TEST"]
+            "themes": ["TEST"],
+            "introduction_year": null
         },
         {
             "description": "Practice of separating programmers from the code they write, so that the code belongs to the team and its defects can be discussed openly. Developers ask others to read their code to find errors, and criticism targets the code, never the person. It laid the ground for code reviews and collective code ownership. Described by Gerald Weinberg in The Psychology of Computer Programming (1971).",
             "tags": "Code review, Team, Collaboration",
             "title": "Egoless programming",
-            "themes": ["CRAFT"]
+            "themes": ["CRAFT"],
+            "introduction_year": 1971
         },
         {
             "description": "Research programme that measures software delivery performance. Its metrics are change lead time, deployment frequency, change fail rate and failed deployment recovery time (called time to restore service until 2023), plus deployment rework rate since 2024. Its studies show that speed and stability go together instead of trading off. Founded by Nicole Forsgren, Jez Humble and Gene Kim; its findings are summarised in the book Accelerate (2018).",
             "tags": "DevOps, Metrics, Continuous Delivery",
             "title": "DORA (DevOps Research and Assessment)",
-            "themes": ["OPS"]
+            "themes": ["OPS"],
+            "introduction_year": null
         },
         {
             "description": "Reusable solutions to recurring design problems, each described by a name, the problem it solves, its solution and its trade-offs. A shared name such as Strategy or Observer lets developers discuss a design in a few words. Catalogued for object-oriented software in Design Patterns (1994) by Erich Gamma, Richard Helm, Ralph Johnson and John Vlissides, the Gang of Four, inspired by the architect Christopher Alexander's A Pattern Language (1977).",
             "tags": "Design, OOP, Patterns",
             "title": "Design Patterns",
-            "themes": ["DESIGN"]
+            "themes": ["DESIGN"],
+            "introduction_year": null
         },
         {
             "description": "Agile method that pushes good engineering practices to the extreme so that software can change at low cost: pair programming, test-driven development, continuous integration, refactoring, simple design, small releases and close work with the customer. It rests on values such as communication, simplicity, feedback and courage. Created by Kent Beck in the late 1990s and described in Extreme Programming Explained (1999).",
             "tags": "Agile, XP, Practices",
             "title": "Extreme Programming (XP)",
-            "themes": ["AGILE", "CRAFT"]
+            "themes": ["AGILE", "CRAFT"],
+            "introduction_year": null
         },
         {
             "description": "Practice where two developers work on the same code at one workstation: the driver writes the code while the navigator reviews each line and thinks about the overall direction, and they switch roles often. Code is reviewed as it is written, knowledge spreads across the team and fewer defects get through. A core practice of Extreme Programming; Laurie Williams and Robert Kessler studied its effects in Pair Programming Illuminated (2002).",
             "tags": "XP, Collaboration, Code review",
             "title": "Pair programming",
-            "themes": ["CRAFT", "AGILE"]
+            "themes": ["CRAFT", "AGILE"],
+            "introduction_year": null
         },
         {
             "description": "Practice where the whole team works on the same thing, at the same time, on the same computer. One person, the driver, types while the others navigate and decide what to write, and the driver changes every few minutes. Knowledge is shared continuously, decisions are made together and work no longer waits for reviews or hand-offs. Also called ensemble programming, it was popularised by Woody Zuill and his team at Hunter Industries in the early 2010s.",
             "tags": "Collaboration, Team, XP",
             "title": "Mob programming",
-            "themes": ["CRAFT", "AGILE"]
+            "themes": ["CRAFT", "AGILE"],
+            "introduction_year": null
         },
         {
             "description": "Principle of always leaving the code a little cleaner than you found it: rename an unclear variable, extract a function, remove dead code while working on a change. Many small improvements made continuously stop the code from rotting, without waiting for a big refactoring project. Adapted from the scouts' rule of leaving the campground cleaner than you found it, and popularised by Robert C. Martin in Clean Code (2008).",
             "tags": "Refactoring, Clean code, Craft",
             "title": "Boy Scout Rule",
-            "themes": ["CRAFT"]
+            "themes": ["CRAFT"],
+            "introduction_year": null
         },
         {
             "description": "Practice where every developer merges their work into the shared main branch at least daily, and each merge triggers an automated build and test run. Integration problems show up within minutes, while they are small and easy to fix, instead of piling up before a release. The term was coined by Grady Booch in 1991, made a core practice by Extreme Programming, and described by Martin Fowler in his article Continuous Integration (2000).",
             "tags": "CI, Automation, Continuous Delivery",
             "title": "Continuous integration (CI)",
-            "themes": ["OPS", "CRAFT"]
+            "themes": ["OPS", "CRAFT"],
+            "introduction_year": 1991
         },
         {
             "description": "Culture and set of practices that bring development and operations together, so that the team building the software also shares responsibility for running it. It relies on automation (continuous integration and delivery, infrastructure as code), monitoring and fast feedback to release often and safely. The term comes from the first DevOpsDays conference, organised by Patrick Debois in Ghent in 2009; its practices are gathered in The DevOps Handbook (2016).",
             "tags": "DevOps, Culture, Automation",
             "title": "DevOps",
-            "themes": ["OPS"]
+            "themes": ["OPS"],
+            "introduction_year": 2009
         },
         {
             "description": "Branching model where all developers integrate their work into a single shared branch, the trunk, at least once a day, using only very short-lived branches if any. It avoids long-lived feature branches and painful merges, and keeps the trunk always releasable; unfinished work is hidden behind feature flags. The DORA research links it to higher delivery performance. Paul Hammant documents the practice on trunkbaseddevelopment.com.",
             "tags": "Git, Branching, Continuous Integration",
             "title": "Trunk-based development",
-            "themes": ["OPS", "CRAFT"]
+            "themes": ["OPS", "CRAFT"],
+            "introduction_year": null
         },
         {
             "description": "Thinnest possible implementation of a system that performs one small function end to end, through every main architectural layer, and is built, tested and deployed automatically. Built first, it validates the architecture and the delivery pipeline early, then features are added onto it. Term coined by Alistair Cockburn; Steve Freeman and Nat Pryce start projects with one in Growing Object-Oriented Software, Guided by Tests (2009).",
             "tags": "Architecture, Agile, Delivery",
             "title": "Walking skeleton",
-            "themes": ["ARCHITECTURE", "AGILE"]
+            "themes": ["ARCHITECTURE", "AGILE"],
+            "introduction_year": null
         },
         {
             "description": "Metaphor for the future cost of code that no longer matches what we know about the problem, often because of shortcuts taken to ship faster. Like financial debt, it can be a useful trade-off, but it charges interest: every change in that code takes longer, until the debt is paid back by refactoring. Coined by Ward Cunningham in his 1992 OOPSLA experience report The WyCash Portfolio Management System.",
             "tags": "Refactoring, Quality, Maintenance",
             "title": "Technical debt",
-            "themes": ["CRAFT"]
+            "themes": ["CRAFT"],
+            "introduction_year": 1992
         },
         {
             "description": "Disciplined technique for improving the structure of existing code without changing its behaviour, through a series of small steps such as renaming, extracting a function or moving a method, each checked by the tests. It keeps code easy to change and is how technical debt gets paid back. Formalised by William Opdyke in his 1992 PhD thesis, and popularised by Martin Fowler in Refactoring: Improving the Design of Existing Code (1999).",
             "tags": "Refactoring, Design, Clean code",
             "title": "Refactoring",
-            "themes": ["CRAFT"]
+            "themes": ["CRAFT"],
+            "introduction_year": 1992
         },
         {
             "description": "Existing code that a team must keep running but is afraid to change, usually because it is hard to understand and nobody knows exactly what it does. Michael Feathers gives a practical definition in Working Effectively with Legacy Code (2004): legacy code is simply code without tests. To change it safely, you first find seams to break dependencies, put it under characterization tests, then refactor in small steps.",
             "tags": "Legacy, Testing, Refactoring",
             "title": "Legacy code",
-            "themes": ["CRAFT", "TEST"]
+            "themes": ["CRAFT", "TEST"],
+            "introduction_year": null
         },
         {
             "description": "Design guideline, also called the principle of least knowledge: a method should only talk to its close collaborators (its own object, its parameters, the objects it creates and its fields) and not reach through them, as in a.getB().getC().doSomething(). It reduces coupling, so a change in one class ripples less through the code. Formulated in 1987 on the Demeter project at Northeastern University, and published by Karl Lieberherr and Ian Holland.",
             "tags": "Design, OOP, Coupling",
             "title": "Law of Demeter",
-            "themes": ["DESIGN"]
+            "themes": ["DESIGN"],
+            "introduction_year": 1987
         },
         {
             "description": "Principle of implementing a feature only when it is actually needed, not when you merely foresee needing it. Speculative code costs time to build, delays what is needed now, and adds complexity to carry and maintain, often for a need that never comes. It relies on simple design and refactoring to add the feature later. A principle of Extreme Programming, associated with Ron Jeffries; Martin Fowler details its costs in his article Yagni (2015).",
             "tags": "XP, Simplicity, Design",
             "title": "YAGNI (You Aren't Gonna Need It)",
-            "themes": ["CRAFT", "DESIGN"]
+            "themes": ["CRAFT", "DESIGN"],
+            "introduction_year": null
         },
         {
             "description": "Methodology of twelve principles for building web applications that are easy to deploy and scale in the cloud, such as storing config in environment variables, treating backing services as attached resources, running stateless processes, keeping dev and prod close and handling logs as event streams. Published in 2011 by Adam Wiggins, co-founder of Heroku, on 12factor.net.",
             "tags": "Cloud, Deployment, Configuration",
             "title": "The Twelve-Factor App",
-            "themes": ["OPS", "ARCHITECTURE"]
+            "themes": ["OPS", "ARCHITECTURE"],
+            "introduction_year": 2011
         },
         {
             "description": "Principle of preferring the simplest solution that works over a clever or general one. Simple code is easier to read, test, debug and change, while every unnecessary layer or abstraction adds a cost that the whole team pays on each change. The phrase is attributed to Kelly Johnson, an aircraft engineer at Lockheed's Skunk Works, around 1960, and was later adopted as a design principle in software.",
             "tags": "Simplicity, Design, Clean code",
             "title": "KISS (Keep It Simple, Stupid)",
-            "themes": ["DESIGN", "CRAFT"]
+            "themes": ["DESIGN", "CRAFT"],
+            "introduction_year": null
         },
         {
             "description": "Principle stating that every piece of knowledge must have a single, unambiguous, authoritative representation within a system. It targets duplicated knowledge, such as a business rule written in two places that drift apart, rather than any two similar lines of code, which may well change for different reasons. Formulated by Andy Hunt and Dave Thomas in The Pragmatic Programmer (1999).",
             "tags": "Design, Duplication, Clean code",
             "title": "DRY (Don't Repeat Yourself)",
-            "themes": ["DESIGN", "CRAFT"]
+            "themes": ["DESIGN", "CRAFT"],
+            "introduction_year": 1999
         },
         {
             "description": "Architecture pattern that uses separate models to change data (commands) and to read it (queries), so each side can be designed, stored and scaled for its own needs. It often goes with event sourcing, but adds complexity and is worth it only where reads and writes really differ. Named by Greg Young, it extends the Command-Query Separation principle that Bertrand Meyer described in Object-Oriented Software Construction (1988).",
             "tags": "Architecture, DDD, Event sourcing",
             "title": "CQRS (Command Query Responsibility Segregation)",
-            "themes": ["ARCHITECTURE", "DDD"]
+            "themes": ["ARCHITECTURE", "DDD"],
+            "introduction_year": null
         },
         {
             "description": "When a measure becomes a target, it ceases to be a good measure: people optimise the number instead of what it was meant to reflect. In software, a code coverage threshold yields tests without assertions, and a velocity target inflates story points. Metrics stay useful to learn, not to judge. Stated by the economist Charles Goodhart in 1975; the common phrasing comes from the anthropologist Marilyn Strathern in 1997.",
             "tags": "Metrics, Management, Team",
             "title": "Goodhart's law",
-            "themes": ["AGILE"]
+            "themes": ["AGILE"],
+            "introduction_year": 1975
         },
         {
             "description": "With a sufficient number of users of an API, it does not matter what you promise in the contract: all observable behaviours of your system will be depended on by somebody. Even an undocumented detail such as response order, timing or an error message can break clients when it changes, so the real contract is wider than the documented one. Observed by Hyrum Wright at Google and discussed in Software Engineering at Google (2020).",
             "tags": "API, Compatibility, Contract",
             "title": "Hyrum's law",
-            "themes": ["ARCHITECTURE"]
+            "themes": ["ARCHITECTURE"],
+            "introduction_year": null
         },
         {
             "description": "Robustness principle: be conservative in what you send, be liberal in what you accept. Strict output and tolerant input let systems built by different teams keep working together despite small deviations. Too much tolerance has a cost, though: accepted mistakes become de facto standards that everyone must support. Stated by Jon Postel in the IP and TCP specifications, RFC 760 and RFC 761 (1980); RFC 9413 (2023) discusses its limits.",
             "tags": "Protocols, Interoperability, API",
             "title": "Postel's law",
-            "themes": ["WEB", "ARCHITECTURE"]
+            "themes": ["WEB", "ARCHITECTURE"],
+            "introduction_year": 1980
         },
         {
             "description": "Minimum number of team members who would have to suddenly leave, as if hit by a truck, before a project stalls because nobody else knows how a critical part works. A truck factor of one reveals a knowledge silo and a risk for the team. It is raised by spreading knowledge: pair and mob programming, code reviews, collective code ownership and up-to-date documentation. Also called the bus factor.",
             "tags": "Team, Knowledge sharing, Risk",
             "title": "Truck factor",
-            "themes": ["AGILE", "CRAFT"]
+            "themes": ["AGILE", "CRAFT"],
+            "introduction_year": null
         },
         {
             "description": "Incident review that looks for how the system, tools and processes allowed a failure, instead of who is to blame. Because people are not punished for honest mistakes, they share exactly what they saw and did, which is the only way to learn what really happened and fix the causes. It ends with concrete actions. Popularised by John Allspaw in his 2012 article Blameless PostMortems and a Just Culture, written at Etsy.",
             "tags": "Incident, Culture, Learning",
             "title": "Blameless postmortem",
-            "themes": ["OPS"]
+            "themes": ["OPS"],
+            "introduction_year": null
         },
         {
             "description": "Practice of moving testing, quality and security checks earlier in the development cycle, to the left of a timeline that runs from design to production. A defect found while writing the code costs far less to fix than one found after release, so teams test from the start, automate checks in the pipeline and involve testers and security experts in design. The term comes from Larry Smith's 2001 article Shift-Left Testing.",
             "tags": "Testing, Quality, DevSecOps",
             "title": "Shift left",
-            "themes": ["TEST", "OPS"]
+            "themes": ["TEST", "OPS"],
+            "introduction_year": 2001
         },
         {
             "description": "Understanding how the underlying hardware works, such as CPU caches, memory access and disks, in order to write software that works with it rather than against it. Data laid out to fit cache lines and read sequentially can run orders of magnitude faster. The phrase comes from the racing driver Jackie Stewart, who said drivers need it with their car; Martin Thompson brought it to software, notably with the LMAX Disruptor.",
             "tags": "Performance, Hardware, Low latency",
             "title": "Mechanical sympathy",
-            "themes": ["SOFTWARE_ENGINEERING"]
+            "themes": ["SOFTWARE_ENGINEERING"],
+            "introduction_year": null
         },
         {
             "description": "Technique for making a large change to a codebase without breaking it: write down the goal, try it naively, note in a graph the prerequisites revealed by what breaks, then revert. Repeat for each prerequisite and make the changes from the leaves of the graph up, so the code keeps working and every step can be committed. Suited to big refactorings in legacy code. Described by Ola Ellnestam and Daniel Brolund in The Mikado Method (2014).",
             "tags": "Refactoring, Legacy",
             "title": "Mikado method",
-            "themes": ["CRAFT"]
+            "themes": ["CRAFT"],
+            "introduction_year": null
         },
         {
             "description": "Access control flaw where an application uses an identifier sent by the client, such as an id in a URL, to fetch an object without checking that the requester may access it: changing /invoices/42 to /invoices/43 shows someone else's invoice. The fix is an authorization check on every access, on the server; unguessable ids only hide the flaw. OWASP listed it in its Top 10 of 2007 and 2013, then merged it into Broken Access Control in 2017.",
             "tags": "Security, Access control, API",
             "title": "IDOR (Insecure Direct Object Reference)",
-            "themes": ["WEB"]
+            "themes": ["WEB"],
+            "introduction_year": null
         },
         {
             "description": "Attack where a malicious site makes the victim's browser send a request to another site where the victim is logged in. The browser attaches the session cookies, so the request runs with the victim's rights: changing an email, making a transfer. Defenses check that the request comes from the site itself: an anti-CSRF token in each form, SameSite cookies, or a check of the Origin header. The OWASP Top 10 listed it in 2007 and 2013.",
             "tags": "Security, Web, Cookies",
             "title": "CSRF (Cross-Site Request Forgery)",
-            "themes": ["WEB"]
+            "themes": ["WEB"],
+            "introduction_year": null
         },
         {
             "description": "Meeting format with no agenda set in advance: participants open the sessions they want on a shared board, then join the ones that interest them. The law of two feet says to leave a session where you neither learn nor contribute. Agile communities use it for unconferences and for retrospectives or kick-offs at scale, since the people facing a problem pick what to work on. Created by Harrison Owen in the mid-1980s and described in his book Open Space Technology: A User's Guide (1997).",
             "tags": "Facilitation, Unconference, Self-organization",
             "title": "Open Space Technology (OST)",
-            "themes": ["AGILE"]
+            "themes": ["AGILE"],
+            "introduction_year": null
         },
         {
             "description": "Two components are connascent when a change in one requires a change in the other for the system to stay correct. Connascence grades coupling: static forms (name, type, meaning, position, algorithm) are weaker than dynamic ones (execution order, timing, value, identity). Refactor strong forms into weaker ones, and keep strong connascence local. Introduced by Meilir Page-Jones in 1992 in Communications of the ACM.",
             "tags": "Design, Coupling",
             "title": "Connascence",
-            "themes": ["DESIGN"]
+            "themes": ["DESIGN"],
+            "introduction_year": 1992
         },
         {
             "description": "The range of ideas a group sees as acceptable at a given time; anything outside it is dismissed as unthinkable. In a software team it explains why a practice such as TDD or pair programming can be rejected outright: arguments rarely move the window in one jump, while small accepted experiments widen it step by step. Described by Joseph P. Overton of the Mackinac Center for Public Policy in the 1990s, and named after him following his death in 2003.",
             "tags": "Culture, Change, Influence",
             "title": "Overton window",
-            "themes": ["AGILE"]
+            "themes": ["AGILE"],
+            "introduction_year": null
         },
         {
             "description": "The degree of interdependence between modules: how much one must know about another, and change with it. Loose coupling lets a module change, be tested or be replaced without rippling through the code; tight coupling turns a local change into a cascade. It goes with cohesion: aim for low coupling and high cohesion. Introduced by Larry Constantine, and published with Wayne Stevens and Glenford Myers in Structured Design (IBM Systems Journal, 1974).",
             "tags": "Design, Coupling, Modularity",
             "title": "Coupling",
-            "themes": ["DESIGN"]
+            "themes": ["DESIGN"],
+            "introduction_year": 1974
         },
         {
             "description": "Code whose control flow twists and tangles like a plate of spaghetti, so that following one path means jumping all over the program. It is hard to read, test and change: a fix in one place breaks another. First said of unstructured programs full of GOTO jumps, the kind Edsger Dijkstra argued against in his 1968 letter Go To Statement Considered Harmful; today it names any code with tangled control flow and dependencies.",
             "tags": "Code quality, Complexity, Legacy",
             "title": "Spaghetti code",
-            "themes": ["CRAFT"]
+            "themes": ["CRAFT"],
+            "introduction_year": null
         },
         {
             "description": "A system with no discernible architecture: haphazardly structured, sprawling, held together with duct tape and baling wire. Time pressure, cost, lack of experience and changing requirements make it widespread, and every quick fix makes it harder to change. Named as a pattern by Brian Foote and Joseph Yoder in Big Ball of Mud, presented at PLoP 1997 and later published in Pattern Languages of Program Design 4 (2000).",
             "tags": "Architecture, Legacy, Anti-pattern",
             "title": "Big ball of mud",
-            "themes": ["ARCHITECTURE"]
+            "themes": ["ARCHITECTURE"],
+            "introduction_year": 1997
         },
         {
             "description": "A technique where an object receives the collaborators it needs, through its constructor, a setter or a parameter, instead of creating them itself. The code depends on abstractions, so a test can pass a fake and production a real database or HTTP client without changing it. Martin Fowler and IoC advocates chose the name, less generic than inversion of control, in his 2004 article Inversion of Control Containers and the Dependency Injection pattern.",
             "tags": "Design, Testability, Decoupling",
             "title": "Dependency injection",
-            "themes": ["DESIGN"]
+            "themes": ["DESIGN"],
+            "introduction_year": 2004
         }
     ],
     "people": [

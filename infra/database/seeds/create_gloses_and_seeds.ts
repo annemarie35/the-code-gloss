@@ -16,7 +16,14 @@ export async function createAndSeedDatabase({
         const created_at = new Date().toISOString()
 
         for (const glose of gloses) {
-            await poolDb(INSERT_GLOSE('public'), [glose.description, glose.title, glose.tags, created_at, glose.themes])
+            await poolDb(INSERT_GLOSE('public'), [
+                glose.description,
+                glose.title,
+                glose.tags,
+                created_at,
+                glose.themes,
+                glose.introduction_year ?? null
+            ])
         }
         for (const person of people) {
             await poolDb(INSERT_PERSON('public'), [

@@ -19,7 +19,8 @@ const defaultGlossData: GloseDto[] = [
         description: 'Invented by Alistair Cockburn in 2005',
         createdAt: '2023-05-10T00:00:00.000Z',
         tags: 'Craft, Architecture',
-        themes: []
+        themes: [],
+        introductionYear: null
     }
 ]
 
@@ -66,7 +67,8 @@ export const transformData = (gloses: GloseDto[]) => {
             description: rawGlose.description,
             createdAt: rawGlose.createdAt,
             tags,
-            themes: rawGlose.themes
+            themes: rawGlose.themes,
+            introductionYear: rawGlose.introductionYear
         }
     })
 }
@@ -87,6 +89,15 @@ export default function GlossGrid({ cards = defaultGlossData }: GlossGridProps) 
                         <div className="p-6">
                             <h2 className="text-xl font-semibold mb-2 text-gray-800">{glose.title}</h2>
                             <p className="text-gray-600 mb-4">{glose.description}</p>
+
+                            {glose.introductionYear !== null && (
+                                <dl className="flex gap-1 text-sm text-gray-500 mb-2">
+                                    <dt className="font-medium">Introduit en</dt>
+                                    <dd>
+                                        <time dateTime={String(glose.introductionYear)}>{glose.introductionYear}</time>
+                                    </dd>
+                                </dl>
+                            )}
 
                             {glose.createdAt && (
                                 <div className="text-sm text-gray-500 mb-4 ">

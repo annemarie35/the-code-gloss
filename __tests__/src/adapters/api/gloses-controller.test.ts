@@ -44,7 +44,8 @@ describe('glosesController', () => {
                         description: GLOSE.description,
                         tags: GLOSE.tags,
                         themes: ['CRAFT'],
-                        createdAt: GLOSE.created_at
+                        createdAt: GLOSE.created_at,
+                        introductionYear: GLOSE.introduction_year
                     }
                 ]
             })
@@ -103,7 +104,8 @@ describe('glosesController', () => {
                     description: GLOSE.description,
                     tags: GLOSE.tags,
                     themes: ['CRAFT'],
-                    createdAt: GLOSE.created_at
+                    createdAt: GLOSE.created_at,
+                    introductionYear: GLOSE.introduction_year
                 }
             })
         })
@@ -140,6 +142,34 @@ describe('glosesController', () => {
 
             expect(res.status).toHaveBeenCalledWith(400)
             expect(json).toHaveBeenCalledWith({ error: 'Le titre est obligatoire', code: 'invalid-glose' })
+        })
+
+        it('should pass the introduction year of the body to the use case', async () => {
+            const { controller, addGlose } = buildController()
+            const { res } = createMockApiResponse()
+
+            // @ts-expect-error -- partial request and response mocks
+            await controller.add({ body: { ...INPUT, introductionYear: 2002 } }, res)
+
+            expect(addGlose).toHaveBeenCalledWith({ ...INPUT, introductionYear: 2002 })
+        })
+
+        it('should return 400 invalid-glose for an introduction year the domain refuses', async () => {
+            const { controller } = buildController({
+                addGlose: vi
+                    .fn()
+                    .mockResolvedValue(err(invalidGlose("L'année d'introduction ne peut pas être dans le futur")))
+            })
+            const { res, json } = createMockApiResponse()
+
+            // @ts-expect-error -- partial request and response mocks
+            await controller.add({ body: { ...INPUT, introductionYear: 3000 } }, res)
+
+            expect(res.status).toHaveBeenCalledWith(400)
+            expect(json).toHaveBeenCalledWith({
+                error: "L'année d'introduction ne peut pas être dans le futur",
+                code: 'invalid-glose'
+            })
         })
 
         it('should return 500 and log the error on an unexpected error, without its message', async () => {

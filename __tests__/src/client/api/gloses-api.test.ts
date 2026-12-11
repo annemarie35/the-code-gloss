@@ -8,7 +8,8 @@ const glose = {
     description: 'Write a failing test first.',
     tags: 'tests',
     themes: ['CRAFT'],
-    createdAt: '2026-12-03T10:00:00.000Z'
+    createdAt: '2026-12-03T10:00:00.000Z',
+    introductionYear: 2002
 }
 const GENERIC_ERROR = "Une erreur est survenue dans l'ajout d'un nouveau terme"
 
@@ -61,6 +62,15 @@ describe('Gloses API client', () => {
                 '/api/gloses',
                 expect.objectContaining({ method: 'POST', body: JSON.stringify(input) })
             )
+        })
+
+        it('should send the introduction year of the glose', async () => {
+            mockFetchOk({ message: 'Glose ajoutée avec succès', glose })
+
+            await addGlose({ ...input, introductionYear: 2002 })
+
+            const [, init] = vi.mocked(fetch).mock.calls[0]
+            expect(JSON.parse(String(init?.body))).toEqual({ ...input, introductionYear: 2002 })
         })
 
         it.each([

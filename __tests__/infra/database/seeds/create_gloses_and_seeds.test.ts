@@ -20,7 +20,8 @@ describe('CreateAndSeedDatabase', () => {
                         description: 'Invented by Alistair Cockburn in 2005',
                         tags: 'Craft',
                         title: 'Hexagonale architecture',
-                        themes: ['CRAFT']
+                        themes: ['CRAFT'],
+                        introduction_year: 2005
                     },
                     {
                         description: 'Invented by Eric Evans in 2003',
@@ -167,7 +168,16 @@ describe('CreateAndSeedDatabase', () => {
                     'Hexagonale architecture',
                     'Craft',
                     expect.any(String),
-                    ['CRAFT']
+                    ['CRAFT'],
+                    2005
+                ])
+                expect(queryMock).toHaveBeenNthCalledWith(2, INSERT_GLOSE('public'), [
+                    'Invented by Eric Evans in 2003',
+                    'DDD',
+                    'Architecture',
+                    expect.any(String),
+                    undefined,
+                    null
                 ])
             })
 

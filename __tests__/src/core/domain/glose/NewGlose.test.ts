@@ -19,6 +19,7 @@ describe('createGlose', () => {
                 description: 'Write code that works with the hardware, not against it.',
                 tags: 'performance, hardware',
                 themes: ['SOFTWARE_ENGINEERING', 'CRAFT'],
+                introductionYear: null,
                 createdAt: now
             })
         )
@@ -129,5 +130,46 @@ describe('createGlose', () => {
         expect(createGlose({ ...input, themes: 'CRAFT' }, now)).toEqual(
             err(invalidGlose('Les thèmes doivent être une liste'))
         )
+    })
+
+    describe('introduction year', () => {
+        it('should keep the year the concept was introduced', () => {
+            expect(createGlose({ ...input, introductionYear: 1974 }, now)).toEqual(
+                ok(expect.objectContaining({ introductionYear: 1974 }))
+            )
+        })
+
+        it.each([[undefined], [null]])('should accept a glose without year (%s)', (introductionYear) => {
+            expect(createGlose({ ...input, introductionYear }, now)).toEqual(
+                ok(expect.objectContaining({ introductionYear: null }))
+            )
+        })
+
+        it('should accept the current year', () => {
+            expect(createGlose({ ...input, introductionYear: 2026 }, now)).toEqual(
+                ok(expect.objectContaining({ introductionYear: 2026 }))
+            )
+        })
+
+        it.each([['1974'], [1974.5], [Number.NaN], [Number.POSITIVE_INFINITY], [true]])(
+            'should refuse a year that is not a whole number (%s)',
+            (introductionYear) => {
+                expect(createGlose({ ...input, introductionYear }, now)).toEqual(
+                    err(invalidGlose("L'année d'introduction doit être un nombre entier"))
+                )
+            }
+        )
+
+        it.each([[0], [-300]])('should refuse a year below 1 (%s)', (introductionYear) => {
+            expect(createGlose({ ...input, introductionYear }, now)).toEqual(
+                err(invalidGlose("L'année d'introduction doit être positive"))
+            )
+        })
+
+        it('should refuse a year after the current one', () => {
+            expect(createGlose({ ...input, introductionYear: 2027 }, now)).toEqual(
+                err(invalidGlose("L'année d'introduction ne peut pas être dans le futur"))
+            )
+        })
     })
 })
