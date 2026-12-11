@@ -9,7 +9,14 @@ export const E2E_DATABASE = 'code_gloss_e2e'
 
 type Connection = { host?: string; port?: number; database?: string; user?: string; password?: string }
 
-export type E2eGlose = { title: string; description: string; tags: string; themes: string[]; createdAt: string }
+export type E2eGlose = {
+    title: string
+    description: string
+    tags: string
+    themes: string[]
+    createdAt: string
+    introductionYear?: number
+}
 
 export type E2ePerson = {
     firstName: string
@@ -55,10 +62,10 @@ export const clearGloses = (connection: Connection) =>
 
 export const insertGloses = (connection: Connection, gloses: E2eGlose[]) =>
     withClient({ ...connection, database: E2E_DATABASE }, async (client) => {
-        for (const { title, description, tags, themes, createdAt } of gloses) {
+        for (const { title, description, tags, themes, createdAt, introductionYear } of gloses) {
             await client.query(
-                'INSERT INTO gloses (title, description, tags, themes, created_at) VALUES ($1, $2, $3, $4, $5)',
-                [title, description, tags, themes, createdAt]
+                'INSERT INTO gloses (title, description, tags, themes, created_at, introduction_year) VALUES ($1, $2, $3, $4, $5, $6)',
+                [title, description, tags, themes, createdAt, introductionYear ?? null]
             )
         }
     })

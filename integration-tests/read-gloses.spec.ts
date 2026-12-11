@@ -22,6 +22,14 @@ const BLUE_GREEN: E2eGlose = {
     themes: ['OPS'],
     createdAt: '2026-09-15T12:00:00.000Z'
 }
+const CONWAYS_LAW: E2eGlose = {
+    title: "Conway's law",
+    description: 'Systems mirror the communication structure of the organisation that designs them.',
+    tags: 'Organisation',
+    themes: ['ARCHITECTURE'],
+    createdAt: '2026-08-20T12:00:00.000Z',
+    introductionYear: 1968
+}
 
 const PAGE_TITLES = /^(✨ Make your code knowledge shine ✨|Flux RSS)$/
 const ERROR_MESSAGE = 'Une erreur est survenue en récupérant la liste des gloses'
@@ -78,6 +86,34 @@ test('should still display every glose after adding one and reloading the page',
 
     await expect(cardTitles(page)).toHaveText([TDD.title, MECHANICAL_SYMPATHY.title, BLUE_GREEN.title])
     await expect(card(page, BLUE_GREEN).getByText(BLUE_GREEN.description)).toBeVisible()
+})
+
+test('should display the introduction year of a glose, and no year for a glose without one', async ({ page }) => {
+    await givenGloses(CONWAYS_LAW, TDD)
+
+    await page.goto('/')
+
+    const conwaysLaw = card(page, CONWAYS_LAW)
+    await expect(conwaysLaw.getByRole('term')).toHaveText('Introduit en')
+    await expect(conwaysLaw.getByRole('definition')).toHaveText('1968')
+    await expect(card(page, TDD).getByText(TDD.description)).toBeVisible()
+    await expect(card(page, TDD).getByRole('term')).toHaveCount(0)
+})
+
+test('should add a glose with its introduction year', async ({ page }) => {
+    await page.goto('/')
+
+    await page.getByRole('textbox', { name: 'title' }).fill(CONWAYS_LAW.title)
+    await page.getByRole('textbox', { name: 'description' }).fill(CONWAYS_LAW.description)
+    await page.getByRole('textbox', { name: 'tags' }).fill(CONWAYS_LAW.tags)
+    await page.getByRole('combobox', { name: 'theme' }).selectOption('ARCHITECTURE')
+    await page.getByRole('textbox', { name: 'Introduction year' }).fill('1968')
+    await page.getByRole('button', { name: 'Ajouter', exact: true }).click()
+    await expect(page.getByText(`Nouveau terme ${CONWAYS_LAW.title} ajouté avec succès`)).toBeVisible()
+
+    await page.reload()
+
+    await expect(card(page, CONWAYS_LAW).getByRole('definition')).toHaveText('1968')
 })
 
 test('should filter the gloses by theme', async ({ page }) => {
