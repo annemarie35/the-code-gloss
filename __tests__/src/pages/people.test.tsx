@@ -22,7 +22,10 @@ const pendingRead = () => {
     return (people: PeopleRead['people']) => act(async () => answer({ people, error: null }))
 }
 
-const clickDelete = (fullName: string) => userEvent.click(screen.getByRole('button', { name: `Supprimer ${fullName}` }))
+const clickDelete = async (fullName: string) => {
+    await userEvent.click(screen.getByRole('button', { name: `Supprimer ${fullName}` }))
+    await userEvent.click(screen.getByRole('button', { name: `Supprimer définitivement ${fullName}` }))
+}
 
 const addAda = async () => {
     await userEvent.type(screen.getByRole('textbox', { name: /first name/i }), 'Ada')
@@ -126,6 +129,38 @@ describe('People', () => {
             expect(screen.getByText('Grace Hopper')).toBeInTheDocument()
         })
 
+        it('should give the focus to the title of the list once a person is deleted', async () => {
+            render(<PeoplePage />)
+            await screen.findByText('Ada Lovelace')
+
+            await clickDelete('Ada Lovelace')
+
+            expect(screen.getByRole('heading', { level: 1, name: 'People' })).toHaveFocus()
+        })
+
+        it('should keep the title of the list, with the focus, once the last person is deleted', async () => {
+            vi.mocked(listPeople)
+                .mockReset()
+                .mockResolvedValue({ people: [ada], error: null })
+            render(<PeoplePage />)
+            await screen.findByText('Ada Lovelace')
+
+            await clickDelete('Ada Lovelace')
+
+            expect(screen.queryByText('Ada Lovelace')).not.toBeInTheDocument()
+            expect(screen.getByRole('heading', { level: 1, name: 'People' })).toHaveFocus()
+        })
+
+        it('should delete nothing until the deletion is confirmed', async () => {
+            render(<PeoplePage />)
+            await screen.findByText('Ada Lovelace')
+
+            await userEvent.click(screen.getByRole('button', { name: 'Supprimer Ada Lovelace' }))
+
+            expect(deletePerson).not.toHaveBeenCalled()
+            expect(screen.getByRole('dialog', { name: 'Supprimer Ada Lovelace ?' })).toBeInTheDocument()
+        })
+
         it('should keep the card and tell why when the deletion fails, until the next attempt', async () => {
             vi.mocked(deletePerson).mockResolvedValueOnce({ error: READ_ONLY })
             render(<PeoplePage />)
@@ -134,29 +169,35 @@ describe('People', () => {
             await clickDelete('Ada Lovelace')
 
             expect(screen.getByRole('alert')).toHaveTextContent(READ_ONLY)
-            expect(screen.getByText('Ada Lovelace')).toBeInTheDocument()
+            expect(screen.getByRole('heading', { level: 2, name: 'Ada Lovelace' })).toBeInTheDocument()
 
             vi.mocked(deletePerson).mockReturnValueOnce(new Promise(() => {}))
-            await clickDelete('Ada Lovelace')
+            await userEvent.click(screen.getByRole('button', { name: 'Supprimer définitivement Ada Lovelace' }))
 
             expect(screen.queryByRole('alert')).not.toBeInTheDocument()
         })
 
-        it('should send one deletion for a double click, and let the visitor try again after a failure', async () => {
+        it('should send one deletion for double clicks, and let the visitor try again after a failure', async () => {
             let answer: (response: { error: string | null }) => void = () => {}
             vi.mocked(deletePerson).mockReturnValueOnce(new Promise((resolve) => (answer = resolve)))
             render(<PeoplePage />)
             await screen.findByText('Ada Lovelace')
 
             await userEvent.dblClick(screen.getByRole('button', { name: 'Supprimer Ada Lovelace' }))
+            await userEvent.dblClick(screen.getByRole('button', { name: 'Supprimer définitivement Ada Lovelace' }))
 
-            expect(deletePerson).toHaveBeenCalledOnce()
-            expect(screen.getByRole('button', { name: 'Supprimer Ada Lovelace' })).toBeDisabled()
-            expect(screen.getByRole('button', { name: 'Supprimer Grace Hopper' })).toBeEnabled()
+            expect(deletePerson).toHaveBeenCalledExactlyOnceWith(ada.id)
+            expect(screen.getByRole('button', { name: 'Supprimer définitivement Ada Lovelace' })).toHaveAttribute(
+                'aria-disabled',
+                'true'
+            )
 
             await act(async () => answer({ error: READ_ONLY }))
 
-            expect(screen.getByRole('button', { name: 'Supprimer Ada Lovelace' })).toBeEnabled()
+            expect(screen.getByRole('button', { name: 'Supprimer définitivement Ada Lovelace' })).toHaveAttribute(
+                'aria-disabled',
+                'false'
+            )
         })
 
         it('should not bring a deleted person back with a late answer, nor lose an added one', async () => {

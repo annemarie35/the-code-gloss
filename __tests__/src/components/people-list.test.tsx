@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import PeopleList from '@/src/components/people-list'
 import type { PersonDto } from '@/src/adapters/presenters/person-presenter'
 
@@ -27,6 +28,10 @@ describe('People List', () => {
         it('does not display a loading message by default', () => {
             expect(screen.queryByText(/Chargement des données en cours/i)).not.toBeInTheDocument()
         })
+
+        it('keeps the title of an empty list', () => {
+            expect(screen.getByRole('heading', { level: 1, name: 'People' })).toBeInTheDocument()
+        })
     })
 
     describe('When people are not loaded yet', () => {
@@ -37,6 +42,10 @@ describe('People List', () => {
         it('displays a loading message', () => {
             expect(screen.queryByText(/Chargement des données en cours/i)).toBeInTheDocument()
         })
+
+        it('displays no title yet', () => {
+            expect(screen.queryByRole('heading', { name: 'People' })).not.toBeInTheDocument()
+        })
     })
 
     describe('When there is a problem while fetching people', () => {
@@ -46,6 +55,10 @@ describe('People List', () => {
 
         it('should display an error message', () => {
             expect(screen.getByText(/Une erreur est survenue./i)).toBeInTheDocument()
+        })
+
+        it('should display no title over a list that could not be read', () => {
+            expect(screen.queryByRole('heading', { name: 'People' })).not.toBeInTheDocument()
         })
     })
 
@@ -77,11 +90,12 @@ describe('People List', () => {
             expect(screen.getByRole('button', { name: /Supprimer Ada Lovelace/i })).toBeInTheDocument()
         })
 
-        it('should call onDelete with person id when delete button is clicked', () => {
-            const onDelete = vi.fn()
+        it('should call onDelete with person id once the deletion is confirmed', async () => {
+            const onDelete = vi.fn(async (): Promise<string | null> => null)
             render(<PeopleList loading={false} peopleList={people} error={''} onDelete={onDelete} />)
 
-            fireEvent.click(screen.getByRole('button', { name: /Supprimer Ada Lovelace/i }))
+            await userEvent.click(screen.getByRole('button', { name: 'Supprimer Ada Lovelace' }))
+            await userEvent.click(screen.getByRole('button', { name: 'Supprimer définitivement Ada Lovelace' }))
 
             expect(onDelete).toHaveBeenCalledWith(1)
         })

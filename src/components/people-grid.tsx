@@ -1,6 +1,8 @@
 import type { PersonDto } from '@/src/adapters/presenters/person-presenter'
 import { isWebUrl } from '@/src/core/domain/person/is-web-url'
 import { formatDate } from '@/src/helpers/date-formatter'
+import PersonDeletion from '@/src/components/person-deletion'
+import { useRef } from 'react'
 
 type PersonCard = {
     id: number
@@ -31,9 +33,7 @@ const defaultPeopleData: PersonDto[] = [
 
 type PeopleGridProps = {
     people?: PersonDto[]
-    onDelete?: (id: number) => void
-    deletingIds?: number[]
-    deletionErrors?: Record<number, string>
+    onDelete?: (id: number) => Promise<string | null>
 }
 
 const webUrlOrNull = (url: string | null) => (url && isWebUrl(url) ? url : null)
@@ -55,17 +55,15 @@ export const transformPeople = (people: PersonDto[]): PersonCard[] => {
     }))
 }
 
-export default function PeopleGrid({
-    people = defaultPeopleData,
-    onDelete,
-    deletingIds = [],
-    deletionErrors = {}
-}: PeopleGridProps) {
+export default function PeopleGrid({ people = defaultPeopleData, onDelete }: PeopleGridProps) {
     const transformedPeople = transformPeople(people)
+    const titleRef = useRef<HTMLHeadingElement>(null)
 
     return (
         <div className="p-6 bg-gray-100 min-h-screen">
-            <h1 className="text-3xl font-bold mb-8 text-center text-gray-800">People</h1>
+            <h1 ref={titleRef} tabIndex={-1} className="text-3xl font-bold mb-8 text-center text-gray-800">
+                People
+            </h1>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {transformedPeople.map((person) => (
@@ -119,21 +117,13 @@ export default function PeopleGrid({
                                     )}
                                 </div>
                                 {onDelete && (
-                                    <button
-                                        onClick={() => onDelete(person.id)}
-                                        disabled={deletingIds.includes(person.id)}
-                                        className="text-red-500 text-sm hover:text-red-700 disabled:opacity-50 disabled:cursor-not-allowed"
-                                        aria-label={`Supprimer ${person.fullName}`}
-                                    >
-                                        Supprimer
-                                    </button>
+                                    <PersonDeletion
+                                        fullName={person.fullName}
+                                        onConfirm={() => onDelete(person.id)}
+                                        onDeleted={() => titleRef.current?.focus()}
+                                    />
                                 )}
                             </div>
-                            {deletionErrors[person.id] && (
-                                <p role="alert" className="text-red-500 text-sm mt-2">
-                                    {deletionErrors[person.id]}
-                                </p>
-                            )}
                         </div>
                     </div>
                 ))}

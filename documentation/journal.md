@@ -27,6 +27,41 @@
 - clean/reset mocks in tests with before each
 - do not import types from db ?
 
+## 10/12/2026
+
+- Relecture de la PR #216 : si la suppression levait une exception, la modale restait bloquée, sans « Annuler » ni Échap, et la page derrière restait inerte jusqu'au rechargement. Le cas n'arrive qu'avec un bug, puisque le client renvoie ses erreurs en valeurs, mais le piège était total. La modale affiche maintenant une erreur et laisse le visiteur réessayer ou annuler
+
+## 09/12/2026
+
+- Essai de [Modern Web Guidance](https://github.com/GoogleChrome/modern-web-guidance) (issue #210, PR #212, [plan](../plans/done/modern-web-guidance.md)) : une skill qui fait chercher à l'agent un guide avant tout travail côté navigateur
+    - Le code du CLI lu avant de le lancer : il n'envoie pas le code du projet, mais envoie par défaut à Google les recherches, les guides lus, le système et l'agent. Télémétrie refusée par un `.mwgrc` commité, et `--telemetry=false` sur chaque commande
+    - Quatre essais de #207 sur des branches jetables, un sans la guidance, trois avec, comparés sur les mêmes critères avec une même sonde Playwright
+    - :clown_face: Au deuxième essai, avec la consigne complète, l'agent n'a jamais appelé la skill : le résultat rejoignait celui de l'essai sans guidance. La consigne pèse plus que la skill installée
+    - Au troisième, la skill citée dans la consigne ramène au `<dialog>` modal : Échap, piège et retour du focus fournis par le navigateur, et le seul essai qui place le focus après une suppression. En échange, plus de code, plus de temps, et une modale qui se fermait sur un échec
+    - Décision : gardée, consultée au début de chaque issue avant d'écrire son plan (`CLAUDE.md`). Les points venus d'un guide sont marqués dans le plan et ne s'appliquent qu'une fois acceptés
+    - CLI épinglé en `1.0.4` : autoriser `@latest` lancerait toute nouvelle version sans relecture
+    - Navigateurs pris en charge écrits dans `CLAUDE.md` : Safari 16 et Chrome 110 au moins, car les guides utilisent sans repli tout ce qui est « Baseline Widely available »
+    - Suites : la CSP (#213), les formulaires (#214), et les guides passkeys à lire avant l'authentification
+- Confirmation avant de supprimer une personne (issue #207, PR #216, [plan](../plans/done/confirmation-suppression-personne.md)) : un double-clic sur « Supprimer » pouvait supprimer deux personnes, la carte suivante prenant la place de la première sous la souris
+    - Premier plan écrit avec Modern Web Guidance, chaque conseil des guides accepté ou écarté un par un : `command` et `closedby` écartés pour Safari 16, et `form method="dialog"` parce que la modale ne doit pas se fermer avant la réponse
+    - `<dialog>` modal ouvert au centre, loin du bouton de la carte, focus sur « Annuler ». « Supprimer définitivement » ignore un clic de double-clic, et `aria-disabled` garde le focus pendant l'envoi
+    - Un refus garde la modale ouverte et affiche l'erreur en `role="alert"` ; une réussite donne le focus au titre « People »
+    - jsdom n'a pas `showModal()` : `setup-tests.ts` le simule, et Playwright vérifie Échap, l'inertie de la page et le retour du focus
+    - :clown_face: Le fond `backdrop:bg-black/50` restait transparent dans Safari 16.2 à 17.3 et Chrome 111 à 121 : Tailwind passe par une variable de `:root`, que ces versions ne transmettent pas à `::backdrop`. Remplacé par une couleur écrite en dur
+    - :clown_face: Dans WebKit, comme dans Safari, un bouton cliqué ne prend pas le focus : après « Annuler », le focus revient au `body`. Comportement de la plateforme, laissé tel quel
+    - Vérifié au clavier seul, avec axe, dans Chromium, WebKit et un vrai Safari 16
+    - Reste : annuler une suppression après coup, et la même confirmation pour les gloses et les flux si le besoin existe
+
+## 08/12/2026
+
+- Corrections de l'ajout d'une personne avant la fusion de la PR #208
+    - :clown_face: Prénom, nom et tags restaient remplis après un ajout : un second clic ajoutait la même personne
+    - :clown_face: `URL.canParse` n'existe ni dans Safari 16 ni dans Chrome avant 120 : la page entière aurait planté dès qu'une personne avait un lien
+    - Un lien `javascript:` enregistré avant la validation devenait encore un lien de la page : seules les adresses web en deviennent un
+    - `https:ada.example.com` passait, car `new URL` en lit le protocole
+    - L'année de naissance était bornée par l'année UTC : le 1er janvier, à l'est de Greenwich, on ne pouvait pas saisir l'année de sa propre date
+- James O. Coplien ajouté aux seeds
+
 ## 07/12/2026
 
 - Collection Postman des routes de l'API ([fichier](api/code-gloss.postman_collection.json)) : les écritures y envoient l'en-tête `Origin` attendu, et chaque requête décrit ses statuts, ses codes d'erreur et ses limites
