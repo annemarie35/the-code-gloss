@@ -133,6 +133,7 @@
 - [ ] Comparing Techniques by Means of Encapsulation and Connascence, Meilir Page-Jones (1992) — article des Communications of the ACM qui introduit la connascence pour mesurer le couplage
 - [ ] Structured Design, Wayne Stevens, Glenford Myers et Larry Constantine (1974) — article de l'IBM Systems Journal qui introduit le couplage et la cohésion
 - [ ] Big Ball of Mud, Brian Foote et Joseph Yoder (1997) — présenté à PLoP 1997, décrit l'architecture la plus répandue : celle qu'on n'a pas conçue, et les forces qui y mènent (https://www.laputan.org/mud/)
+- [ ] Inversion of Control Containers and the Dependency Injection pattern, Martin Fowler (2004) — article qui nomme l'injection de dépendances, en décrit trois formes (constructeur, setter, interface) et la compare au service locator (https://martinfowler.com/articles/injection.html)
 
 ## STANDARDS
 
