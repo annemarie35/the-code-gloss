@@ -19,7 +19,8 @@ const defaultGlossData: GloseDto[] = [
         description: 'Invented by Alistair Cockburn in 2005',
         createdAt: '2023-05-10T00:00:00.000Z',
         tags: 'Craft, Architecture',
-        themes: []
+        themes: [],
+        introductionYear: null
     }
 ]
 

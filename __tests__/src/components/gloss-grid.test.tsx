@@ -10,7 +10,8 @@ const mockGloses: GloseDto[] = [
         description: 'Description du test card 1',
         createdAt: new Date('2023-05-10').toString(),
         tags: 'Test, React',
-        themes: []
+        themes: [],
+        introductionYear: null
     },
     {
         id: 2,
@@ -18,7 +19,8 @@ const mockGloses: GloseDto[] = [
         description: 'Description du test card 2',
         createdAt: new Date('2023-06-15').toString(),
         tags: 'TypeScript',
-        themes: []
+        themes: [],
+        introductionYear: null
     }
 ]
 
@@ -149,7 +151,8 @@ describe('GlossGrid Component', () => {
                     description: 'Description du test card 1',
                     createdAt: '2023-05-10T00:00:00.000Z',
                     tags: 'Test, React',
-                    themes: []
+                    themes: [],
+                    introductionYear: null
                 },
                 {
                     id: 2,
@@ -157,7 +160,8 @@ describe('GlossGrid Component', () => {
                     description: 'Description du test card 2',
                     createdAt: '2023-06-15T00:00:00.000Z',
                     tags: 'TypeScript',
-                    themes: []
+                    themes: [],
+                    introductionYear: null
                 }
             ]
             const response = transformData(rawData)

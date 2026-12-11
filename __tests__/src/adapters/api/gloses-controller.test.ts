@@ -44,7 +44,8 @@ describe('glosesController', () => {
                         description: GLOSE.description,
                         tags: GLOSE.tags,
                         themes: ['CRAFT'],
-                        createdAt: GLOSE.created_at
+                        createdAt: GLOSE.created_at,
+                        introductionYear: GLOSE.introduction_year
                     }
                 ]
             })
@@ -103,7 +104,8 @@ describe('glosesController', () => {
                     description: GLOSE.description,
                     tags: GLOSE.tags,
                     themes: ['CRAFT'],
-                    createdAt: GLOSE.created_at
+                    createdAt: GLOSE.created_at,
+                    introductionYear: GLOSE.introduction_year
                 }
             })
         })

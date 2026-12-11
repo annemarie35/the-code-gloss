@@ -21,7 +21,8 @@ const savedGlose = {
     description: 'Created by Kent Beck',
     tags: 'XP',
     themes: ['CRAFT' as const],
-    createdAt: '2026-12-03T10:00:00.000Z'
+    createdAt: '2026-12-03T10:00:00.000Z',
+    introductionYear: null
 }
 
 describe('addGlossTermAction', () => {
