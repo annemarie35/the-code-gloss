@@ -131,7 +131,8 @@ describe('e2e database', () => {
                 description: tdd.description,
                 tags: tdd.tags,
                 themes: tdd.themes,
-                created_at: new Date(tdd.createdAt)
+                created_at: new Date(tdd.createdAt),
+                introduction_year: null
             }
         ])
     })

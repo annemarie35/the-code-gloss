@@ -54,7 +54,7 @@ Pour le champ du formulaire :
 
 ## Étapes (TDD, un commit par étape)
 
-- [ ] 1. **Migration** : `ALTER TABLE gloses ADD COLUMN IF NOT EXISTS introduction_year SMALLINT` et la contrainte `gloses_introduction_year_check` dans un bloc `DO`. Vérifier en jouant `migrations.sql` deux fois sur une base jetable avec des gloses.
+- [x] 1. **Migration** : `ALTER TABLE gloses ADD COLUMN IF NOT EXISTS introduction_year SMALLINT` et la contrainte `gloses_introduction_year_check` dans un bloc `DO`. Vérifier en jouant `migrations.sql` deux fois sur une base jetable avec des gloses.
 - [ ] 2. **Modèle** : `introduction_year: number | null` dans `GloseComplete` ; mettre à jour le fake `in-memory-glose-repository.ts` et les fixtures de tests.
 - [ ] 3. **Domaine** : `createGlose` accepte `introductionYear` facultatif (absent ou `null` → `null`), refuse un non-entier, un nombre < 1 ou > l'année de `now`. Tests dans `NewGlose.test.ts`.
 - [ ] 4. **Adaptateur Postgres** : `introduction_year` dans `SELECT_ALL_GLOSES_BY_ID` et `INSERT_GLOSE` (`sql_queries.ts`), `save` et `toGlose` (`pg-glose-repository.ts`). Tests testcontainers (`npm run test:db`) : lecture d'une glose avec et sans année.
