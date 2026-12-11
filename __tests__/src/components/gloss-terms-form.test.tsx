@@ -56,6 +56,22 @@ describe('Gloss Form Terms', () => {
             expect(year).toHaveAccessibleDescription('Facultatif, par exemple 1974')
         })
 
+        it('should keep the typed year when the glose is refused, so it can be corrected', async () => {
+            const refusal = "L'année d'introduction ne peut pas être dans le futur"
+            global.fetch = vi.fn().mockResolvedValue(apiResponse(400, { error: refusal, code: 'invalid-glose' }))
+            const { getByRole, findByText } = render(<GlossTermsForm />)
+
+            await userEvent.type(getByRole('textbox', { name: /title/i }), 'TDD')
+            await userEvent.type(getByRole('textbox', { name: /description/i }), 'Created by Kent Beck')
+            await userEvent.type(getByRole('textbox', { name: /tags/i }), 'XP')
+            await userEvent.selectOptions(getByRole('combobox', { name: /theme/i }), 'CRAFT')
+            await userEvent.type(getByRole('textbox', { name: 'Introduction year' }), '2099')
+            await userEvent.click(getByRole('button', { name: /ajouter/i }))
+
+            expect(await findByText(refusal)).toBeInTheDocument()
+            expect(getByRole('textbox', { name: 'Introduction year' })).toHaveValue('2099')
+        })
+
         it('should send the typed year with the glose', async () => {
             const { getByRole } = render(<GlossTermsForm />)
 

@@ -15,6 +15,7 @@ export default function GlossTermsForm() {
     const [description, setDescription] = useState('')
     const [tags, setTags] = useState('')
     const [theme, setTheme] = useState('')
+    const [introductionYear, setIntroductionYear] = useState('')
 
     const isFormValid = title.trim() !== '' && description.trim() !== '' && tags.trim() !== '' && theme !== ''
 
@@ -84,6 +85,8 @@ export default function GlossTermsForm() {
                         maxLength={4}
                         placeholder="1974"
                         aria-describedby="glose-introduction-year-help"
+                        value={introductionYear}
+                        onChange={(e) => setIntroductionYear(e.target.value)}
                         className="py-2 px-3 rounded-sm"
                     />
                     <p id="glose-introduction-year-help" className="text-sm text-gray-600">
