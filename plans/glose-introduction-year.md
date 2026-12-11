@@ -58,7 +58,7 @@ Pour le champ du formulaire :
 - [x] 2. **Modèle** : `introduction_year: number | null` dans `GloseComplete` ; mettre à jour le fake `in-memory-glose-repository.ts` et les fixtures de tests. Le schéma de sortie de `search_gloses` refuse les propriétés en plus : `introduction_year: z.number().nullable()` y entre dès cette étape, sinon l'outil MCP échoue.
 - [x] 3. **Domaine** : `createGlose` accepte `introductionYear` facultatif (absent ou `null` → `null`), refuse un non-entier, un nombre < 1 ou > l'année de `now`. Tests dans `NewGlose.test.ts`.
 - [x] 4. **Adaptateur Postgres** : `introduction_year` dans `SELECT_ALL_GLOSES_BY_ID` et `INSERT_GLOSE` (`sql_queries.ts`), `save` et `toGlose` (`pg-glose-repository.ts`). Tests testcontainers (`npm run test:db`) : lecture d'une glose avec et sans année.
-- [ ] 5. **Contrôleur** : `parseGloseInput` laisse passer `introductionYear`. Tests du contrôleur : 400 `invalid-glose` pour une année invalide.
+- [x] 5. **Contrôleur** : `parseGloseInput` laisse passer `introductionYear`. Tests du contrôleur : 400 `invalid-glose` pour une année invalide. Aucun code à changer : `parseGloseInput` transmet déjà tout le corps ; les tests fixent ce comportement.
 - [ ] 6. **Presenter** : `introductionYear` dans `GloseDto` / `toGloseDto`. Tests. (Le schéma MCP est fait à l'étape 2.)
 - [ ] 7. **Carte** : `GlossGrid` affiche le `<dl>` avec `<time>` quand l'année est là, rien sinon. Tests de composant pour les deux cas.
 - [ ] 8. **Seeds** : `introduction_year` dans `GloseSeed`, `create_gloses_and_seeds.ts`, `seeds.json` et `gloses_seeds.sql`, pour chaque glose dont l'année est sûre (celle déjà citée dans la description, ou vérifiée à la source), `null` sinon. Rejouer `gloses_seeds.sql` dans une base jetable.
