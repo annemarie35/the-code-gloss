@@ -69,6 +69,24 @@ describe('GlossGrid Component', () => {
         expect(screen.queryByText('Créé le:')).not.toBeInTheDocument()
     })
 
+    it("devrait afficher l'année d'introduction du concept, comme une date lisible par les machines", () => {
+        render(<GlossGrid cards={[{ ...mockGloses[0], introductionYear: 1974 }]} />)
+
+        expect(screen.getByRole('term')).toHaveTextContent('Introduit en')
+        expect(screen.getByRole('definition')).toHaveTextContent('1974')
+        const year = screen.getByText('1974')
+        expect(year.tagName).toBe('TIME')
+        expect(year).toHaveAttribute('datetime', '1974')
+    })
+
+    it("devrait afficher une glose sans année d'introduction, sans la ligne d'année", () => {
+        render(<GlossGrid cards={[{ ...mockGloses[0], introductionYear: null }]} />)
+
+        expect(screen.getByText('Test Card 1')).toBeInTheDocument()
+        expect(screen.queryByText('Introduit en')).not.toBeInTheDocument()
+        expect(screen.queryByRole('term')).not.toBeInTheDocument()
+    })
+
     it('devrait afficher les tags pour chaque glose', () => {
         render(<GlossGrid cards={mockGloses} />)
 
@@ -177,7 +195,8 @@ describe('GlossGrid Component', () => {
                         { id: 1, name: 'Test', color: 'bg-blue-500' },
                         { id: 2, name: 'React', color: 'bg-green-500' }
                     ],
-                    themes: []
+                    themes: [],
+                    introductionYear: null
                 },
                 {
                     id: 2,
@@ -185,7 +204,8 @@ describe('GlossGrid Component', () => {
                     description: 'Description du test card 2',
                     createdAt: '2023-06-15T00:00:00.000Z',
                     tags: [{ id: 3, name: 'TypeScript', color: 'bg-blue-700' }],
-                    themes: []
+                    themes: [],
+                    introductionYear: null
                 }
             ])
         })
