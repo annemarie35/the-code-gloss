@@ -299,6 +299,36 @@
             "tags": "Facilitation, Unconference, Self-organization",
             "title": "Open Space Technology (OST)",
             "themes": ["AGILE"]
+        },
+        {
+            "description": "Two components are connascent when a change in one requires a change in the other for the system to stay correct. Connascence grades coupling: static forms (name, type, meaning, position, algorithm) are weaker than dynamic ones (execution order, timing, value, identity). Refactor strong forms into weaker ones, and keep strong connascence local. Introduced by Meilir Page-Jones in 1992 in Communications of the ACM.",
+            "tags": "Design, Coupling",
+            "title": "Connascence",
+            "themes": ["DESIGN"]
+        },
+        {
+            "description": "The range of ideas a group sees as acceptable at a given time; anything outside it is dismissed as unthinkable. In a software team it explains why a practice such as TDD or pair programming can be rejected outright: arguments rarely move the window in one jump, while small accepted experiments widen it step by step. Described by Joseph P. Overton of the Mackinac Center for Public Policy in the 1990s, and named after him following his death in 2003.",
+            "tags": "Culture, Change, Influence",
+            "title": "Overton window",
+            "themes": ["AGILE"]
+        },
+        {
+            "description": "The degree of interdependence between modules: how much one must know about another, and change with it. Loose coupling lets a module change, be tested or be replaced without rippling through the code; tight coupling turns a local change into a cascade. It goes with cohesion: aim for low coupling and high cohesion. Introduced by Larry Constantine, and published with Wayne Stevens and Glenford Myers in Structured Design (IBM Systems Journal, 1974).",
+            "tags": "Design, Coupling, Modularity",
+            "title": "Coupling",
+            "themes": ["DESIGN"]
+        },
+        {
+            "description": "Code whose control flow twists and tangles like a plate of spaghetti, so that following one path means jumping all over the program. It is hard to read, test and change: a fix in one place breaks another. First said of unstructured programs full of GOTO jumps, the kind Edsger Dijkstra argued against in his 1968 letter Go To Statement Considered Harmful; today it names any code with tangled control flow and dependencies.",
+            "tags": "Code quality, Complexity, Legacy",
+            "title": "Spaghetti code",
+            "themes": ["CRAFT"]
+        },
+        {
+            "description": "A system with no discernible architecture: haphazardly structured, sprawling, held together with duct tape and baling wire. Time pressure, cost, lack of experience and changing requirements make it widespread, and every quick fix makes it harder to change. Named as a pattern by Brian Foote and Joseph Yoder in Big Ball of Mud, presented at PLoP 1997 and later published in Pattern Languages of Program Design 4 (2000).",
+            "tags": "Architecture, Legacy, Anti-pattern",
+            "title": "Big ball of mud",
+            "themes": ["ARCHITECTURE"]
         }
     ],
     "people": [

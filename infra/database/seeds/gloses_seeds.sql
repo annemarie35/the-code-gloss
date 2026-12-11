@@ -346,6 +346,41 @@ VALUES
     ('Meeting format with no agenda set in advance: participants open the sessions they want on a shared board, then join the ones that interest them. The law of two feet says to leave a session where you neither learn nor contribute. Agile communities use it for unconferences and for retrospectives or kick-offs at scale, since the people facing a problem pick what to work on. Created by Harrison Owen in the mid-1980s and described in his book Open Space Technology: A User''s Guide (1997).', 'Open Space Technology (OST)', 'Facilitation, Unconference, Self-organization', ARRAY['AGILE'], NOW())
 ;
 
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at)
+VALUES
+    ('Two components are connascent when a change in one requires a change in the other for the system to stay correct. Connascence grades coupling: static forms (name, type, meaning, position, algorithm) are weaker than dynamic ones (execution order, timing, value, identity). Refactor strong forms into weaker ones, and keep strong connascence local. Introduced by Meilir Page-Jones in 1992 in Communications of the ACM.', 'Connascence', 'Design, Coupling', ARRAY['DESIGN'], NOW())
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at)
+VALUES
+    ('The range of ideas a group sees as acceptable at a given time; anything outside it is dismissed as unthinkable. In a software team it explains why a practice such as TDD or pair programming can be rejected outright: arguments rarely move the window in one jump, while small accepted experiments widen it step by step. Described by Joseph P. Overton of the Mackinac Center for Public Policy in the 1990s, and named after him following his death in 2003.', 'Overton window', 'Culture, Change, Influence', ARRAY['AGILE'], NOW())
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at)
+VALUES
+    ('The degree of interdependence between modules: how much one must know about another, and change with it. Loose coupling lets a module change, be tested or be replaced without rippling through the code; tight coupling turns a local change into a cascade. It goes with cohesion: aim for low coupling and high cohesion. Introduced by Larry Constantine, and published with Wayne Stevens and Glenford Myers in Structured Design (IBM Systems Journal, 1974).', 'Coupling', 'Design, Coupling, Modularity', ARRAY['DESIGN'], NOW())
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at)
+VALUES
+    ('Code whose control flow twists and tangles like a plate of spaghetti, so that following one path means jumping all over the program. It is hard to read, test and change: a fix in one place breaks another. First said of unstructured programs full of GOTO jumps, the kind Edsger Dijkstra argued against in his 1968 letter Go To Statement Considered Harmful; today it names any code with tangled control flow and dependencies.', 'Spaghetti code', 'Code quality, Complexity, Legacy', ARRAY['CRAFT'], NOW())
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at)
+VALUES
+    ('A system with no discernible architecture: haphazardly structured, sprawling, held together with duct tape and baling wire. Time pressure, cost, lack of experience and changing requirements make it widespread, and every quick fix makes it harder to change. Named as a pattern by Brian Foote and Joseph Yoder in Big Ball of Mud, presented at PLoP 1997 and later published in Pattern Languages of Program Design 4 (2000).', 'Big ball of mud', 'Architecture, Legacy, Anti-pattern', ARRAY['ARCHITECTURE'], NOW())
+;
+
 -- Feed subscriptions: ON CONFLICT keeps the seed runnable on a database that already has them
 INSERT INTO feed_subscriptions
 (url, created_at)
