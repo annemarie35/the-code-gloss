@@ -32,7 +32,7 @@
                             "host": ["{{baseUrl}}"],
                             "path": ["api", "gloses"]
                         },
-                        "description": "200 { message, gloses }, 429 too-many-reads (60 par minute)."
+                        "description": "200 { message, gloses }, 429 too-many-reads (60 par minute). Chaque glose porte introductionYear, null quand l'année n'est pas connue."
                     }
                 },
                 {
@@ -56,14 +56,14 @@
                         },
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n  \"title\": \"Hexagonal architecture\",\n  \"description\": \"Le cœur ne dépend que de ses ports ; les adaptateurs se branchent autour.\",\n  \"tags\": \"ports, adapters\",\n  \"themes\": [\n    \"ARCHITECTURE\"\n  ]\n}",
+                            "raw": "{\n  \"title\": \"Hexagonal architecture\",\n  \"description\": \"Le cœur ne dépend que de ses ports ; les adaptateurs se branchent autour.\",\n  \"tags\": \"ports, adapters\",\n  \"themes\": [\n    \"ARCHITECTURE\"\n  ],\n  \"introductionYear\": 2005\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"
                                 }
                             }
                         },
-                        "description": "201 { message, glose }, 400 invalid-request ou invalid-glose, 429 too-many-gloses (10 par minute). Titre ≤ 100, description ≤ 500, tags ≤ 200 caractères. Thèmes : OPS, CRAFT, DATABASE, DDD, AGILE, DESIGN, TEST, WEB, ARCHITECTURE, SOFTWARE_ENGINEERING. Écriture : en-tête Origin égal à baseUrl exigé (403 Forbidden sinon). Répond 403 { code: \"read-only\" } quand READ_ONLY=true (Fly)."
+                        "description": "201 { message, glose }, 400 invalid-request ou invalid-glose, 429 too-many-gloses (10 par minute). Titre ≤ 100, description ≤ 500, tags ≤ 200 caractères. Thèmes : OPS, CRAFT, DATABASE, DDD, AGILE, DESIGN, TEST, WEB, ARCHITECTURE, SOFTWARE_ENGINEERING. introductionYear facultatif : entier de 1 à l'année en cours. Écriture : en-tête Origin égal à baseUrl exigé (403 Forbidden sinon). Répond 403 { code: \"read-only\" } quand READ_ONLY=true (Fly)."
                     }
                 }
             ]

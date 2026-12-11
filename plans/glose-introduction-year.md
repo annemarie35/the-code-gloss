@@ -66,7 +66,7 @@ Pour le champ du formulaire :
 - [x] 10. **Client** : `gloses-api.ts` envoie `introductionYear`. Tests. Fait avant l'étape 9, que l'action du formulaire appelle. `introductionYear?: number | string` : l'action envoie le texte saisi tel quel quand ce n'est pas un nombre, pour que le domaine le refuse avec son message.
 - [x] 11. **Rattrapage** : `backfill-introduction-year.sql`, généré depuis `seeds.json`, joué en dev ; la commande pour Fly dans `CLAUDE.md` (section Database Migrations).
 - [x] 12. **E2E** : `insertGloses` (`prepare-database.ts`) accepte l'année ; `read-gloses.spec.ts` vérifie qu'une glose avec une année l'affiche (Conway's law, 1968, année sûre, plutôt que TDD, restée à `null` dans les seeds), qu'une glose sans année n'a pas de ligne d'année, et qu'une glose ajoutée par le formulaire avec son année l'affiche après rechargement.
-- [ ] 13. **Documentation** : collection Postman (`documentation/api/`), `CLAUDE.md` si une commande change.
+- [x] 13. **Documentation** : collection Postman (`documentation/api/`), `CLAUDE.md` si une commande change. Fait : collection Postman (exemple et descriptions de `GET` et `POST /api/gloses`), `CLAUDE.md` à l'étape 11. La skill `add-glose` (`.claude/skills/`, protégé en écriture par le sandbox) est mise à jour à la main par l'utilisatrice, d'après le patch proposé.
 - [ ] 14. **Vérifications** : `npm run type-check`, `npm run lint`, `npm run test`, `npm run test:db`, `npm run test:integration`, puis la skill `verify` sur la page d'accueil.
 - [ ] 15. **Déploiement** : après le merge, `fly deploy`, vérifier dans `fly logs` que la `release_command` a appliqué la migration, puis `GET /api/gloses` sur https://the-code-gloss.fly.dev.
 
