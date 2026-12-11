@@ -1,10 +1,10 @@
 export const SELECT_ALL_GLOSES_BY_ID = (schema: string) =>
-    `SELECT id, title, description, tags, created_at, themes FROM ${schema}.gloses ORDER BY id`
+    `SELECT id, title, description, tags, created_at, themes, introduction_year FROM ${schema}.gloses ORDER BY id`
 
 const INSERT_GLOSE = (schema: string) => `INSERT INTO ${schema}.gloses
-                                                                    (description, title, tags, created_at, themes)
-                                                                    VALUES ($1, $2, $3, $4, $5)
-                                                                    RETURNING id, title, description, tags, created_at, themes`
+                                                                    (description, title, tags, created_at, themes, introduction_year)
+                                                                    VALUES ($1, $2, $3, $4, $5, $6)
+                                                                    RETURNING id, title, description, tags, created_at, themes, introduction_year`
 export default INSERT_GLOSE
 
 export const INSERT_PERSON = (schema: string) => `INSERT INTO ${schema}.people

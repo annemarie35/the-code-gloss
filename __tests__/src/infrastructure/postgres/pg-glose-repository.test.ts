@@ -43,14 +43,19 @@ describe('pgGloseRepository', () => {
         tags?: string | null
         created_at?: string | null
         themes?: string[] | null
+        introduction_year?: number | null
     }) =>
-        pool.query('INSERT INTO gloses (title, description, tags, created_at, themes) VALUES ($1, $2, $3, $4, $5)', [
-            row.title ?? null,
-            row.description ?? null,
-            row.tags ?? null,
-            row.created_at ?? null,
-            row.themes === undefined ? '{}' : row.themes
-        ])
+        pool.query(
+            'INSERT INTO gloses (title, description, tags, created_at, themes, introduction_year) VALUES ($1, $2, $3, $4, $5, $6)',
+            [
+                row.title ?? null,
+                row.description ?? null,
+                row.tags ?? null,
+                row.created_at ?? null,
+                row.themes === undefined ? '{}' : row.themes,
+                row.introduction_year ?? null
+            ]
+        )
 
     it('should read every glose in id order, with its creation date as an ISO string', async () => {
         await insert({
@@ -58,7 +63,8 @@ describe('pgGloseRepository', () => {
             description: 'Write a failing test first.',
             tags: 'tests',
             created_at: '2026-11-24T10:00:00.000Z',
-            themes: ['CRAFT', 'TEST']
+            themes: ['CRAFT', 'TEST'],
+            introduction_year: 2002
         })
         await insert({
             title: 'Mechanical sympathy',
@@ -76,7 +82,7 @@ describe('pgGloseRepository', () => {
                 tags: 'tests',
                 created_at: '2026-11-24T10:00:00.000Z',
                 themes: ['CRAFT', 'TEST'],
-                introduction_year: null
+                introduction_year: 2002
             },
             {
                 id: 2,
@@ -135,6 +141,12 @@ describe('pgGloseRepository', () => {
                 themes: ['CRAFT', 'TEST'],
                 introduction_year: null
             })
+        })
+
+        it('should save the year the concept was introduced', async () => {
+            expect(await repository.save({ ...newGlose, introductionYear: 2002 })).toEqual(
+                expect.objectContaining({ introduction_year: 2002 })
+            )
         })
 
         it('should return the glose that findAll reads back', async () => {
