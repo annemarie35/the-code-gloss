@@ -75,7 +75,8 @@ describe('pgGloseRepository', () => {
                 description: 'Write a failing test first.',
                 tags: 'tests',
                 created_at: '2026-11-24T10:00:00.000Z',
-                themes: ['CRAFT', 'TEST']
+                themes: ['CRAFT', 'TEST'],
+                introduction_year: null
             },
             {
                 id: 2,
@@ -83,7 +84,8 @@ describe('pgGloseRepository', () => {
                 description: 'Work with the hardware.',
                 tags: 'performance',
                 created_at: '2026-11-25T10:00:00.000Z',
-                themes: ['SOFTWARE_ENGINEERING']
+                themes: ['SOFTWARE_ENGINEERING'],
+                introduction_year: null
             }
         ])
     })
@@ -92,7 +94,7 @@ describe('pgGloseRepository', () => {
         await insert({ themes: null })
 
         expect(await repository.findAll()).toEqual([
-            { id: 1, title: '', description: '', tags: '', created_at: '', themes: [] }
+            { id: 1, title: '', description: '', tags: '', created_at: '', themes: [], introduction_year: null }
         ])
     })
 
@@ -129,7 +131,8 @@ describe('pgGloseRepository', () => {
                 description: 'Write a failing test first.',
                 tags: 'tests',
                 created_at: '2026-12-03T10:00:00.000Z',
-                themes: ['CRAFT', 'TEST']
+                themes: ['CRAFT', 'TEST'],
+                introduction_year: null
             })
         })
 

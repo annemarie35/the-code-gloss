@@ -34,7 +34,8 @@ export const gloses: GloseComplete[] = [
         id: 8,
         tags: 'Craft, Architecture',
         title: 'Hexagonale architecture',
-        themes: ['CRAFT']
+        themes: ['CRAFT'],
+        introduction_year: 2005
     }
 ]
 

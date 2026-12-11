@@ -9,7 +9,8 @@ const gloses: GloseComplete[] = [
         description: 'Test Driven Development',
         created_at: '2024-01-01',
         tags: '',
-        themes: ['CRAFT']
+        themes: ['CRAFT'],
+        introduction_year: null
     },
     {
         id: 2,
@@ -17,7 +18,8 @@ const gloses: GloseComplete[] = [
         description: 'Container orchestration',
         created_at: '2024-01-02',
         tags: '',
-        themes: ['OPS']
+        themes: ['OPS'],
+        introduction_year: null
     },
     {
         id: 3,
@@ -25,7 +27,8 @@ const gloses: GloseComplete[] = [
         description: 'Relational database',
         created_at: '2024-01-03',
         tags: '',
-        themes: ['DATABASE']
+        themes: ['DATABASE'],
+        introduction_year: null
     },
     {
         id: 4,
@@ -33,9 +36,18 @@ const gloses: GloseComplete[] = [
         description: 'Agile framework',
         created_at: '2024-01-04',
         tags: '',
-        themes: ['AGILE', 'CRAFT']
+        themes: ['AGILE', 'CRAFT'],
+        introduction_year: null
     },
-    { id: 5, title: 'Glossaire', description: 'No theme', created_at: '2024-01-05', tags: '', themes: [] }
+    {
+        id: 5,
+        title: 'Glossaire',
+        description: 'No theme',
+        created_at: '2024-01-05',
+        tags: '',
+        themes: [],
+        introduction_year: null
+    }
 ]
 
 describe('filterByThemes', () => {

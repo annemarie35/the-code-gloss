@@ -25,7 +25,8 @@ describe('addGlose', () => {
             description: 'Write a failing test first.',
             tags: 'tests',
             themes: ['CRAFT', 'TEST'],
-            created_at: '2026-12-03T10:00:00.000Z'
+            created_at: '2026-12-03T10:00:00.000Z',
+            introduction_year: null
         }
 
         expect(await add(input)).toEqual(ok(glose))
