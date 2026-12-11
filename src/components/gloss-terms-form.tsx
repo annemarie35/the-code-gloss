@@ -72,6 +72,25 @@ export default function GlossTermsForm() {
                     />
                 </div>
                 <div>
+                    <label htmlFor="glose-introduction-year" className="mr-4">
+                        Introduction year
+                    </label>
+                    <input
+                        type="text"
+                        id="glose-introduction-year"
+                        name="glose-introduction-year"
+                        inputMode="numeric"
+                        pattern="\d{1,4}"
+                        maxLength={4}
+                        placeholder="1974"
+                        aria-describedby="glose-introduction-year-help"
+                        className="py-2 px-3 rounded-sm"
+                    />
+                    <p id="glose-introduction-year-help" className="text-sm text-gray-600">
+                        Facultatif, par exemple 1974
+                    </p>
+                </div>
+                <div>
                     <label htmlFor="glose-theme" className="mr-4">
                         Theme
                     </label>
