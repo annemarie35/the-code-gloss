@@ -329,6 +329,12 @@
             "tags": "Architecture, Legacy, Anti-pattern",
             "title": "Big ball of mud",
             "themes": ["ARCHITECTURE"]
+        },
+        {
+            "description": "A technique where an object receives the collaborators it needs, through its constructor, a setter or a parameter, instead of creating them itself. The code depends on abstractions, so a test can pass a fake and production a real database or HTTP client without changing it. Martin Fowler and IoC advocates chose the name, less generic than inversion of control, in his 2004 article Inversion of Control Containers and the Dependency Injection pattern.",
+            "tags": "Design, Testability, Decoupling",
+            "title": "Dependency injection",
+            "themes": ["DESIGN"]
         }
     ],
     "people": [

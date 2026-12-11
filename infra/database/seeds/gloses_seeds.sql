@@ -381,6 +381,13 @@ VALUES
     ('A system with no discernible architecture: haphazardly structured, sprawling, held together with duct tape and baling wire. Time pressure, cost, lack of experience and changing requirements make it widespread, and every quick fix makes it harder to change. Named as a pattern by Brian Foote and Joseph Yoder in Big Ball of Mud, presented at PLoP 1997 and later published in Pattern Languages of Program Design 4 (2000).', 'Big ball of mud', 'Architecture, Legacy, Anti-pattern', ARRAY['ARCHITECTURE'], NOW())
 ;
 
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at)
+VALUES
+    ('A technique where an object receives the collaborators it needs, through its constructor, a setter or a parameter, instead of creating them itself. The code depends on abstractions, so a test can pass a fake and production a real database or HTTP client without changing it. Martin Fowler and IoC advocates chose the name, less generic than inversion of control, in his 2004 article Inversion of Control Containers and the Dependency Injection pattern.', 'Dependency injection', 'Design, Testability, Decoupling', ARRAY['DESIGN'], NOW())
+;
+
 -- Feed subscriptions: ON CONFLICT keeps the seed runnable on a database that already has them
 INSERT INTO feed_subscriptions
 (url, created_at)
