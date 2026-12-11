@@ -121,6 +121,7 @@ describe('pgGloseRepository', () => {
             description: 'Write a failing test first.',
             tags: 'tests',
             themes: ['CRAFT', 'TEST'],
+            introductionYear: null,
             createdAt: new Date('2026-12-03T10:00:00.000Z')
         }
 

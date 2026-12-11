@@ -33,6 +33,15 @@ describe('addGlose', () => {
         expect(gloseRepository.gloses).toEqual([existing, glose])
     })
 
+    it('should save the year the concept was introduced', async () => {
+        const gloseRepository = inMemoryGloseRepository()
+        const add = addGlose({ gloseRepository, clock: fixedClock(now) })
+
+        await add({ ...input, introductionYear: 2002 })
+
+        expect(gloseRepository.gloses).toEqual([expect.objectContaining({ title: 'TDD', introduction_year: 2002 })])
+    })
+
     it('should not save an invalid glose', async () => {
         const existing = aGlose({ id: 4 })
         const gloseRepository = inMemoryGloseRepository([existing])

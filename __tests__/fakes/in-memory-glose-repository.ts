@@ -13,12 +13,12 @@ export const inMemoryGloseRepository = (
         async findAll() {
             return gloses.map(copyOf)
         },
-        async save({ createdAt, ...glose }) {
+        async save({ createdAt, introductionYear, ...glose }) {
             const saved = copyOf({
                 ...glose,
                 id: nextId++,
                 created_at: createdAt.toISOString(),
-                introduction_year: null
+                introduction_year: introductionYear
             })
             gloses.push(saved)
             return copyOf(saved)
