@@ -69,6 +69,16 @@
 - [x] Daniel Brolund
 - [x] Harrison Owen
 - [x] James O. Coplien
+- [ ] Meilir Page-Jones
+- [ ] Joseph P. Overton
+- [ ] Larry Constantine
+- [ ] Wayne Stevens
+- [ ] Glenford Myers
+- [ ] Mark Richards
+- [ ] Neal Ford
+- [ ] Martin Kleppmann
+- [ ] Brian Foote
+- [ ] Joseph Yoder
 
 ## BOOKS
 
@@ -95,6 +105,10 @@
 - [ ] Refactoring: Improving the Design of Existing Code, Martin Fowler (1999) — catalogue des refactorings et de leur mise en œuvre pas à pas
 - [ ] The Mikado Method, Ola Ellnestam et Daniel Brolund (2014) — méthode pour mener un gros changement dans du code legacy, guidée par un graphe de prérequis
 - [ ] Open Space Technology: A User's Guide, Harrison Owen (1992), Abbott Publishing — le guide du format Open Space par son créateur : préparation, principes et loi des deux pieds
+- [ ] The Practical Guide to Structured Systems Design, Meilir Page-Jones (1988, 2e édition), ISBN 978-0136907695 — guide de la conception structurée, avec le couplage et la cohésion comme critères de qualité d'un découpage en modules
+- [ ] Fundamentals of Software Architecture: An Engineering Approach, Mark Richards et Neal Ford (2020), ISBN 978-1492043454 — panorama du métier d'architecte : caractéristiques d'architecture, styles et compromis, couplage et connascence
+- [ ] Designing Data-Intensive Applications: The Big Ideas Behind Reliable, Scalable, and Maintainable Systems, Martin Kleppmann (2017), ISBN 978-1449373320 — les fondements des systèmes de données : réplication, partitionnement, transactions, cohérence et traitement de flux
+- [ ] Pattern Languages of Program Design 4, Neil Harrison, Brian Foote et Hans Rohnert (dir.) (2000) — actes des conférences PLoP, dont le chapitre 29 publie Big Ball of Mud
 
 ## PAPERS
 
@@ -116,6 +130,9 @@
 - [ ] The Psychological Study of Programming, Beau Sheil (1981) — bilan des études empiriques sur la programmation, qui ne tranchent pas la question du GOTO
 - [ ] Considered harmful, Pierre Top (2024) — article du blog OCTO : pas de règle universelle, des décisions d'équipe écrites dans des ADR
 - [ ] Les exceptions ou le retour du GOTO, Pierre Top (2024) — article du blog OCTO : exception ou valeur de retour selon que le cas est alternatif ou exceptionnel
+- [ ] Comparing Techniques by Means of Encapsulation and Connascence, Meilir Page-Jones (1992) — article des Communications of the ACM qui introduit la connascence pour mesurer le couplage
+- [ ] Structured Design, Wayne Stevens, Glenford Myers et Larry Constantine (1974) — article de l'IBM Systems Journal qui introduit le couplage et la cohésion
+- [ ] Big Ball of Mud, Brian Foote et Joseph Yoder (1997) — présenté à PLoP 1997, décrit l'architecture la plus répandue : celle qu'on n'a pas conçue, et les forces qui y mènent (https://www.laputan.org/mud/)
 
 ## STANDARDS
 
