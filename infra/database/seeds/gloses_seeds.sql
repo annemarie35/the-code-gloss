@@ -388,6 +388,48 @@ VALUES
     ('A technique where an object receives the collaborators it needs, through its constructor, a setter or a parameter, instead of creating them itself. The code depends on abstractions, so a test can pass a fake and production a real database or HTTP client without changing it. Martin Fowler and IoC advocates chose the name, less generic than inversion of control, in his 2004 article Inversion of Control Containers and the Dependency Injection pattern.', 'Dependency injection', 'Design, Testability, Decoupling', ARRAY['DESIGN'], NOW(), 2004)
 ;
 
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('A style and workflow of test-driven development that starts from coarse-grained acceptance tests targeting the behaviour of a service or an API, and stubs only the last mile before the I/O, so that domain and adapter code both run in fast tests. Fine-grained tests come only where they help: the diamond replaces the test pyramid, with more acceptance tests than unit tests. Named by Thomas Pierrain and Bruno Boucard, and presented in Pierrain''s 2021 blog series.', 'Outside-in Diamond TDD', 'Testing, TDD, Acceptance tests', ARRAY['TEST', 'CRAFT'], NOW(), 2021)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('A style of test-driven development, also called classicist or Detroit school, that checks the state or output of the code under test and uses real collaborators whenever possible, keeping test doubles for awkward ones such as a database or an external service. Tests depend on behaviour rather than on calls between objects, so refactoring rarely breaks them, and design emerges while refactoring. Martin Fowler contrasts it with mockist (London school) TDD in Mocks Aren''t Stubs.', 'Chicago school TDD', 'Testing, TDD, Test doubles', ARRAY['TEST', 'CRAFT'], NOW(), NULL)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('A style of test-driven development, also called mockist, that works outside-in: it starts from the behaviour the user needs and uses mock objects to discover the roles of collaborators not written yet. Tests check the messages an object sends rather than the resulting state, which favours Tell, Don''t Ask designs but ties tests to interactions. Developed by early XP adopters in London; Steve Freeman and Nat Pryce describe it in Growing Object-Oriented Software, Guided by Tests (2009).', 'London school TDD', 'Testing, TDD, Mock objects', ARRAY['TEST', 'CRAFT'], NOW(), NULL)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Practice where the customer, developers and testers agree on the acceptance criteria of a feature as concrete examples, and turn them into executable acceptance tests before writing the code. The failing acceptance test drives development, often wrapping inner TDD cycles, and tells when the feature is done. It builds a shared understanding of the need and leaves a living specification. Markus Gärtner describes it in ATDD by Example (2012).', 'ATDD (Acceptance Test-Driven Development)', 'Testing, Acceptance tests, Collaboration', ARRAY['TEST', 'AGILE'], NOW(), NULL)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Practice that grew out of TDD: tests are named as sentences about the expected behaviour (the class should do something) rather than as tests, and acceptance criteria are written as scenarios in the Given/When/Then form that business and developers share. It answers the usual questions of TDD beginners: where to start, what to test, what to call a test. Dan North introduced it in Introducing BDD (2006), with the template he built with Chris Matts.', 'BDD (Behaviour-Driven Development)', 'Testing, Collaboration, Specification', ARRAY['TEST', 'AGILE'], NOW(), 2006)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Programming workflow where every run of the tests ends in a commit if they pass and a revert to the last green state if they fail. Losing the code on each failure pushes toward very small steps, and the working copy is always green; TCR is a constraint, often practised in katas, rather than a replacement for TDD. Kent Beck described it in his 2018 article test && commit || revert, crediting the idea to Oddmund Strømme, Lars Barlindhaug and Ole Johannessen at a code camp.', 'TCR (test && commit || revert)', 'Workflow, Small steps, Version control', ARRAY['CRAFT', 'TEST'], NOW(), 2018)
+;
+
 -- Feed subscriptions: ON CONFLICT keeps the seed runnable on a database that already has them
 INSERT INTO feed_subscriptions
 (url, created_at)

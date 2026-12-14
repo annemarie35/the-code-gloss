@@ -25,5 +25,8 @@ UPDATE gloses SET introduction_year = 1992 WHERE title = 'Connascence' AND intro
 UPDATE gloses SET introduction_year = 1974 WHERE title = 'Coupling' AND introduction_year IS NULL;
 UPDATE gloses SET introduction_year = 1997 WHERE title = 'Big ball of mud' AND introduction_year IS NULL;
 UPDATE gloses SET introduction_year = 2004 WHERE title = 'Dependency injection' AND introduction_year IS NULL;
+UPDATE gloses SET introduction_year = 2021 WHERE title = 'Outside-in Diamond TDD' AND introduction_year IS NULL;
+UPDATE gloses SET introduction_year = 2006 WHERE title = 'BDD (Behaviour-Driven Development)' AND introduction_year IS NULL;
+UPDATE gloses SET introduction_year = 2018 WHERE title = 'TCR (test && commit || revert)' AND introduction_year IS NULL;
 
 COMMIT;
