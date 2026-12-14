@@ -79,6 +79,14 @@
 - [ ] Martin Kleppmann
 - [ ] Brian Foote
 - [ ] Joseph Yoder
+- [ ] Thomas Pierrain
+- [ ] Bruno Boucard
+- [ ] Markus Gärtner
+- [ ] Dan North
+- [ ] Chris Matts
+- [ ] Oddmund Strømme
+- [ ] Lars Barlindhaug
+- [ ] Ole Johannessen
 
 ## BOOKS
 
@@ -109,6 +117,7 @@
 - [ ] Fundamentals of Software Architecture: An Engineering Approach, Mark Richards et Neal Ford (2020), ISBN 978-1492043454 — panorama du métier d'architecte : caractéristiques d'architecture, styles et compromis, couplage et connascence
 - [ ] Designing Data-Intensive Applications: The Big Ideas Behind Reliable, Scalable, and Maintainable Systems, Martin Kleppmann (2017), ISBN 978-1449373320 — les fondements des systèmes de données : réplication, partitionnement, transactions, cohérence et traitement de flux
 - [ ] Pattern Languages of Program Design 4, Neil Harrison, Brian Foote et Hans Rohnert (dir.) (2000) — actes des conférences PLoP, dont le chapitre 29 publie Big Ball of Mud
+- [ ] ATDD by Example: A Practical Guide to Acceptance Test-Driven Development, Markus Gärtner (2012), ISBN 978-0321784155 — guide pratique de l'ATDD, de la discussion des exemples aux tests d'acceptation automatisés (https://www.oreilly.com/library/view/atdd-by-example/9780132763219/, https://www.informit.com/store/atdd-by-example-a-practical-guide-to-acceptance-test-9780321784155)
 
 ## PAPERS
 
@@ -134,6 +143,13 @@
 - [ ] Structured Design, Wayne Stevens, Glenford Myers et Larry Constantine (1974) — article de l'IBM Systems Journal qui introduit le couplage et la cohésion
 - [ ] Big Ball of Mud, Brian Foote et Joseph Yoder (1997) — présenté à PLoP 1997, décrit l'architecture la plus répandue : celle qu'on n'a pas conçue, et les forces qui y mènent (https://www.laputan.org/mud/)
 - [ ] Inversion of Control Containers and the Dependency Injection pattern, Martin Fowler (2004) — article qui nomme l'injection de dépendances, en décrit trois formes (constructeur, setter, interface) et la compare au service locator (https://martinfowler.com/articles/injection.html)
+- [ ] Outside-in Diamond TDD #1 - a style made from (& for) ordinary people, Thomas Pierrain (2021) — premier article de la série qui présente le style : tests d'acceptation à gros grain, stubs au plus près des I/O, et le diamant à la place de la pyramide des tests (https://tpierrain.blogspot.com/2021/03/outside-in-diamond-tdd-1-style-made.html)
+- [ ] Outside-in Diamond TDD #2 (anatomy of a style), Thomas Pierrain (2021) — deuxième article de la série, publié le 26 mars 2021 : le comment du style, avec des exemples et les caractéristiques de ses tests d'acceptation (https://tpierrain.blogspot.com/2021/03/outside-in-diamond-tdd-2-anatomy-of.html)
+- [ ] Mocks Aren't Stubs, Martin Fowler (2004, révisé en 2007) — distingue vérification d'état et de comportement, et TDD classique (Detroit) et mockiste (London) (https://martinfowler.com/articles/mocksArentStubs.html)
+- [ ] Introducing BDD, Dan North (2006) — paru dans Better Software en mars 2006 : passer du vocabulaire du test à celui du comportement, et le gabarit Given/When/Then (https://dannorth.net/blog/introducing-bdd/)
+- [ ] test && commit || revert, Kent Beck (2018) — article publié le 28 septembre 2018 qui présente le TCR : commit si les tests passent, revert sinon, pour forcer de tout petits pas (https://medium.com/@kentbeck_7670/test-commit-revert-870bbd756864)
+- [ ] Testing the boundaries of collaboration, Kent Beck (2019) — Increment n° 10 (Testing), août 2019 : Beck raconte comment le TCR est né d'un code camp à Oslo en 2018 et pourquoi il pousse aux tout petits pas (https://increment.com/testing/testing-the-boundaries-of-collaboration/)
+- [ ] (test && commit || revert) Questions Answered, Thomas Deniffel (date non vérifiée) — réponses aux questions fréquentes sur le TCR (article non relu : Medium refuse la lecture automatique) (https://medium.com/@tdeniffel/test-commit-revert-questions-answered-ddf012a1af97)
 
 ## STANDARDS
 
@@ -152,5 +168,9 @@
 
 - [ ] 12factor.net, Adam Wiggins (2011) — les douze principes de The Twelve-Factor App
 - [ ] trunkbaseddevelopment.com, Paul Hammant — site de référence sur le trunk-based development et ses variantes
+
+## TALKS
+
+- [ ] Write Antifragile & Domain-Driven tests with "Outside-in diamond" TDD, Thomas Pierrain (2021) — talk en ligne au meetup Domain-Driven Design Africa le 20 février 2021, qui présente l'Outside-in Diamond TDD (https://www.meetup.com/domain-driven-design-africa/events/276246393)
 
 ## GLOSES
