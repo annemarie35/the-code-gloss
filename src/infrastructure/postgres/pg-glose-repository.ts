@@ -15,7 +15,8 @@ export const pgGloseRepository = (query: PgPoolQuery, schema = 'public'): GloseR
             glose.title,
             glose.tags,
             glose.createdAt.toISOString(),
-            glose.themes
+            glose.themes,
+            glose.introductionYear
         ])
         return toGlose(rows[0])
     }
@@ -28,5 +29,6 @@ const toGlose = (row: QueryResultRow): GloseComplete => ({
     description: row.description ?? '',
     tags: row.tags ?? '',
     created_at: row.created_at ? new Date(row.created_at).toISOString() : '',
-    themes: ((row.themes as unknown[] | null) ?? []).filter(isTheme)
+    themes: ((row.themes as unknown[] | null) ?? []).filter(isTheme),
+    introduction_year: (row.introduction_year as number | null | undefined) ?? null
 })

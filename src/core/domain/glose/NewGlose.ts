@@ -8,6 +8,7 @@ export type NewGlose = {
     description: string
     tags: string
     themes: Theme[]
+    introductionYear: number | null
     createdAt: Date
 }
 
@@ -16,6 +17,7 @@ export type GloseInput = {
     description?: unknown
     tags?: unknown
     themes?: unknown
+    introductionYear?: unknown
 }
 
 type TextField = { required: string; tooLong: string; invalidCharacter: string; max: number }
@@ -63,6 +65,15 @@ const checkThemes = (value: unknown): Result<Theme[], InvalidGlose> => {
     return ok([...new Set(value as Theme[])])
 }
 
+const checkIntroductionYear = (value: unknown, now: Date): Result<number | null, InvalidGlose> => {
+    if (value === undefined || value === null) return ok(null)
+    if (typeof value !== 'number' || !Number.isInteger(value))
+        return err(invalidGlose("L'année d'introduction doit être un nombre entier"))
+    if (value < 1) return err(invalidGlose("L'année d'introduction doit être positive"))
+    if (value > now.getUTCFullYear()) return err(invalidGlose("L'année d'introduction ne peut pas être dans le futur"))
+    return ok(value)
+}
+
 export const createGlose = (input: GloseInput, now: Date): Result<NewGlose, InvalidGlose> => {
     const title = checkText(input.title, TITLE)
     if (!title.ok) return title
@@ -72,12 +83,15 @@ export const createGlose = (input: GloseInput, now: Date): Result<NewGlose, Inva
     if (!tags.ok) return tags
     const themes = checkThemes(input.themes)
     if (!themes.ok) return themes
+    const introductionYear = checkIntroductionYear(input.introductionYear, now)
+    if (!introductionYear.ok) return introductionYear
 
     return ok({
         title: title.value,
         description: description.value,
         tags: tags.value,
         themes: themes.value,
+        introductionYear: introductionYear.value,
         createdAt: now
     })
 }

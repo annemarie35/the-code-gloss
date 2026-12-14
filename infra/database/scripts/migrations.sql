@@ -41,6 +41,19 @@ BEGIN
 END
 $$;
 
+ALTER TABLE gloses
+    ADD COLUMN IF NOT EXISTS introduction_year SMALLINT;
+
+DO $$
+BEGIN
+    ALTER TABLE gloses
+        DROP CONSTRAINT IF EXISTS gloses_introduction_year_check;
+    ALTER TABLE gloses
+        ADD CONSTRAINT gloses_introduction_year_check
+            CHECK (introduction_year > 0);
+END
+$$;
+
 CREATE TABLE IF NOT EXISTS urls
 (
     id          SERIAL                   NOT NULL PRIMARY KEY,

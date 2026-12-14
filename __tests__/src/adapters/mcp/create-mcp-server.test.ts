@@ -56,6 +56,20 @@ describe('createMcpServer', () => {
     })
 
     describe('search_gloses', () => {
+        it('should declare the introduction year of a glose, which may be null, in its output schema', async () => {
+            const c = await connect(deps())
+
+            const { tools } = await c.listTools()
+
+            const searchGloses = tools.find((tool) => tool.name === 'search_gloses')
+            const properties = searchGloses?.outputSchema?.properties as Record<
+                string,
+                { items: { properties: object } }
+            >
+            const gloses = properties.gloses
+            expect(gloses.items.properties).toHaveProperty('introduction_year')
+        })
+
         it('should pass the query and the themes to the use case and return the gloses', async () => {
             const searchGloses = vi.fn(async () => [tdd])
             const c = await connect(deps({ searchGloses }))

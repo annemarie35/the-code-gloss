@@ -25,4 +25,5 @@ export type GloseComplete = {
     created_at: string
     tags: string
     themes: Theme[]
+    introduction_year: number | null
 }

@@ -91,6 +91,15 @@ describe('e2e database', () => {
             return rows.map((row) => row.title)
         })
 
+    const conway = {
+        title: "Conway's law",
+        description: 'Systems mirror the communication structure of the organisation that designs them.',
+        tags: 'Organisation',
+        themes: ['ARCHITECTURE'],
+        createdAt: '2026-11-25T12:00:00.000Z',
+        introductionYear: 1968
+    }
+
     const tdd = {
         title: 'TDD',
         description: 'Write a failing test first.',
@@ -121,19 +130,33 @@ describe('e2e database', () => {
         await prepareE2eDatabase(connection())
         await clearGloses(connection())
 
-        await insertGloses(connection(), [tdd])
+        await insertGloses(connection(), [conway])
 
         const rows = await inDatabase(E2E_DATABASE, async (client) => (await client.query('SELECT * FROM gloses')).rows)
         expect(rows).toEqual([
             {
                 id: 1,
-                title: tdd.title,
-                description: tdd.description,
-                tags: tdd.tags,
-                themes: tdd.themes,
-                created_at: new Date(tdd.createdAt)
+                title: conway.title,
+                description: conway.description,
+                tags: conway.tags,
+                themes: conway.themes,
+                created_at: new Date(conway.createdAt),
+                introduction_year: 1968
             }
         ])
+    })
+
+    it('should leave the introduction year of a glose empty when it has none', async () => {
+        await prepareE2eDatabase(connection())
+        await clearGloses(connection())
+
+        await insertGloses(connection(), [tdd])
+
+        const rows = await inDatabase(
+            E2E_DATABASE,
+            async (client) => (await client.query('SELECT introduction_year FROM gloses')).rows
+        )
+        expect(rows).toEqual([{ introduction_year: null }])
     })
 
     const firstNamesOf = (database: string) =>

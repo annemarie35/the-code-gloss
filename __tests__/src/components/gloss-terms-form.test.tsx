@@ -10,7 +10,8 @@ const savedGlose = {
     description: 'Created by Kent Beck',
     tags: 'XP',
     themes: ['CRAFT'],
-    createdAt: '2026-12-03T10:00:00.000Z'
+    createdAt: '2026-12-03T10:00:00.000Z',
+    introductionYear: null
 }
 
 const apiResponse = (status: number, body: unknown) => ({
@@ -41,6 +42,50 @@ describe('Gloss Form Terms', () => {
         const { getByLabelText } = render(<GlossTermsForm />)
 
         expect(getByLabelText('Title')).toBeInTheDocument()
+    })
+
+    describe('introduction year field', () => {
+        it('should be optional, with a numeric keyboard and a help text', () => {
+            const { getByRole } = render(<GlossTermsForm />)
+
+            const year = getByRole('textbox', { name: 'Introduction year' })
+
+            expect(year).not.toBeRequired()
+            expect(year).toHaveAttribute('inputmode', 'numeric')
+            expect(year).toHaveAttribute('maxlength', '4')
+            expect(year).toHaveAccessibleDescription('Facultatif, par exemple 1974')
+        })
+
+        it('should keep the typed year when the glose is refused, so it can be corrected', async () => {
+            const refusal = "L'année d'introduction ne peut pas être dans le futur"
+            global.fetch = vi.fn().mockResolvedValue(apiResponse(400, { error: refusal, code: 'invalid-glose' }))
+            const { getByRole, findByText } = render(<GlossTermsForm />)
+
+            await userEvent.type(getByRole('textbox', { name: /title/i }), 'TDD')
+            await userEvent.type(getByRole('textbox', { name: /description/i }), 'Created by Kent Beck')
+            await userEvent.type(getByRole('textbox', { name: /tags/i }), 'XP')
+            await userEvent.selectOptions(getByRole('combobox', { name: /theme/i }), 'CRAFT')
+            await userEvent.type(getByRole('textbox', { name: 'Introduction year' }), '2099')
+            await userEvent.click(getByRole('button', { name: /ajouter/i }))
+
+            expect(await findByText(refusal)).toBeInTheDocument()
+            expect(getByRole('textbox', { name: 'Introduction year' })).toHaveValue('2099')
+        })
+
+        it('should send the typed year with the glose', async () => {
+            const { getByRole } = render(<GlossTermsForm />)
+
+            await userEvent.type(getByRole('textbox', { name: /title/i }), 'TDD')
+            await userEvent.type(getByRole('textbox', { name: /description/i }), 'Created by Kent Beck')
+            await userEvent.type(getByRole('textbox', { name: /tags/i }), 'XP')
+            await userEvent.selectOptions(getByRole('combobox', { name: /theme/i }), 'CRAFT')
+            await userEvent.type(getByRole('textbox', { name: 'Introduction year' }), '1974')
+            await userEvent.click(getByRole('button', { name: /ajouter/i }))
+
+            await vi.waitFor(() => expect(fetch).toHaveBeenCalled())
+            const [, init] = vi.mocked(fetch).mock.calls[0]
+            expect(JSON.parse(String(init?.body))).toEqual(expect.objectContaining({ introductionYear: 1974 }))
+        })
     })
 
     describe('theme select', () => {

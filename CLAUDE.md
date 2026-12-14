@@ -135,6 +135,7 @@ No migration tool: the whole schema lives in `infra/database/scripts/migrations.
 - Change the schema by editing `migrations.sql`, keeping each statement safe to run twice
 - Apply it to an existing database with `npm run database:migrations`. A brand-new container runs it on its first start (see ADR 001); `docker compose up -d --build` alone does not re-run it on a database that already has data
 - Seeds live in `infra/database/seeds/` (`seeds.json` for `seed:database:ts`, `gloses_seeds.sql` for `seed:database:pg`)
+- Data fixes stay out of `migrations.sql`, which keeps the schema only. `infra/database/scripts/backfill-introduction-year.sql` gives the gloses already in a database the `introduction_year` of `seeds.json` (#218); it only fills a `NULL` year, so it runs again safely. Run it once by hand: `docker exec -i postgresql psql -v ON_ERROR_STOP=1 "host=localhost user=username password=password123 dbname=postgres" < infra/database/scripts/backfill-introduction-year.sql` in dev, `fly mpg connect <CLUSTER_ID> -f infra/database/scripts/backfill-introduction-year.sql` on Fly (`fly mpg list` gives the id), after the deploy that adds the column. Its test checks it against `seeds.json`: give a new seeded glose its year there too
 - `infra/database/scripts/migrate.ts` applies `migrations.sql` with `pg`, without `psql`: `node infra/database/scripts/migrate.ts`. It is the Fly release command, so it imports nothing through the `@/` alias and nothing from the dev dependencies (Node strips the types itself)
 
 ## Deployment (Fly.io)
