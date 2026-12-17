@@ -1,6 +1,6 @@
 import type { GloseDto } from '@/src/adapters/presenters/glose-presenter'
 import { formatDate } from '@/src/helpers/date-formatter.ts'
-import { ThemePill } from '@/src/components/ui/theme-pill'
+import { ThemePills } from '@/src/components/ui/theme-pills'
 import { TagPill } from '@/src/components/ui/tag-pill'
 
 export type GlossTerm = {
@@ -46,9 +46,7 @@ export default function GlossCard({ glose }: GlossCardProps) {
                 </div>
 
                 <div className="flex flex-wrap gap-2 mt-4">
-                    {glose.themes.map((theme) => (
-                        <ThemePill key={theme} theme={theme} />
-                    ))}
+                    <ThemePills themes={glose.themes} />
                 </div>
             </div>
         </div>
