@@ -38,6 +38,12 @@ describe('GlossGrid Component', () => {
         expect(screen.getByText('Architecture')).toBeInTheDocument()
     })
 
+    it('devrait afficher le nombre de gloses entre parenthèses après le titre', () => {
+        render(<GlossGrid cards={mockGloses} />)
+
+        expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Gloses Terms \(2\)$/)
+    })
+
     it('devrait colorer chaque tag selon sa couleur', () => {
         render(<GlossGrid cards={mockGloses} />)
 
