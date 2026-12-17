@@ -1,0 +1,596 @@
+openapi: 3.1.0
+info:
+  title: code-gloss
+  version: 1.0.0
+  description: |
+    Routes de `src/pages/api`.
+
+    - Les lectures (`GET`) sont publiques et limitées en débit par IP.
+    - Les écritures (`POST`, `DELETE`) exigent un en-tête `Origin` égal à l'adresse du site, sinon 403 `{ "error": "Forbidden" }`, sans `code`.
+    - Quand `READ_ONLY=true` (Fly), chaque écriture et chaque appel à Claude répondent 403 `{ "error": "...", "code": "read-only" }`.
+    - Une erreur attendue répond `{ error, code }` (ADR 003) : `code` est ce sur quoi le client décide, jamais le texte. Une erreur inattendue répond 500 `{ "error": "Erreur interne" }`.
+    - Une méthode non prise en charge répond 405 avec l'en-tête `Allow`.
+servers:
+  - url: http://localhost:3000
+    description: npm run dev
+  - url: https://the-code-gloss.fly.dev
+    description: Fly.io, en lecture seule
+tags:
+  - name: gloses
+  - name: people
+  - name: feeds
+  - name: ask
+  - name: rss
+
+paths:
+  /api/gloses:
+    get:
+      tags: [gloses]
+      summary: Lister les gloses
+      description: Toutes les gloses, par id croissant. 60 lectures par minute et par IP.
+      operationId: listGloses
+      responses:
+        '200':
+          description: Les gloses
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message, gloses]
+                properties:
+                  message: { type: string, const: Voici vos gloses }
+                  gloses:
+                    type: array
+                    items: { $ref: '#/components/schemas/Glose' }
+        '429': { $ref: '#/components/responses/TooManyReads' }
+        '500': { $ref: '#/components/responses/InternalError' }
+    post:
+      tags: [gloses]
+      summary: Ajouter une glose
+      description: 10 ajouts par minute et par IP.
+      operationId: addGlose
+      parameters:
+        - $ref: '#/components/parameters/Origin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GloseInput' }
+            example:
+              title: Hexagonal architecture
+              description: Le cœur ne dépend que de ses ports ; les adaptateurs se branchent autour.
+              tags: ports, adapters
+              themes: [ARCHITECTURE]
+              introductionYear: 2005
+      responses:
+        '201':
+          description: La glose ajoutée
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message, glose]
+                properties:
+                  message: { type: string, const: Glose ajoutée avec succès }
+                  glose: { $ref: '#/components/schemas/Glose' }
+        '400':
+          description: Corps qui n'est pas un objet JSON (`invalid-request`), ou glose refusée par le domaine (`invalid-glose`)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+              examples:
+                invalid-glose:
+                  value: { error: Les thèmes doivent être une liste, code: invalid-glose }
+        '403': { $ref: '#/components/responses/ForbiddenOrReadOnly' }
+        '429':
+          description: Plus de 10 ajouts dans la minute
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+              example: { error: Trop de gloses ajoutées, réessaie dans une minute, code: too-many-gloses }
+        '500': { $ref: '#/components/responses/InternalError' }
+
+  /api/gloses/{id}/revision-sheet:
+    post:
+      tags: [gloses]
+      summary: Générer la fiche de révision d'une glose avec Claude
+      description: |
+        Claude (`claude-opus-5-5`) écrit une fiche de révision d'entretien de dev fullstack senior sur le concept de la glose. Le prompt est construit sur le serveur à partir de la glose désignée par son id ; le navigateur n'envoie que la langue. La fiche est en texte brut, à afficher comme du texte, jamais comme du HTML.
+
+        Chaque fiche dépense des tokens Anthropic : 3 fiches par minute et par IP, sur un compteur à part. Rien n'est conservé : chaque appel régénère la fiche.
+      operationId: generateRevisionSheet
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Id de la glose, entier strictement positif
+          schema: { type: integer, minimum: 1, maximum: 2147483647 }
+        - $ref: '#/components/parameters/Origin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                language:
+                  type: string
+                  description: Langue de la fiche ; `fr` quand elle est absente. Une autre valeur répond 400 `invalid-language`.
+                  enum: [fr, en]
+            example: { language: en }
+      responses:
+        '200':
+          description: La fiche
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [revisionSheet]
+                properties:
+                  revisionSheet: { type: string, description: Texte brut, sans Markdown }
+              example:
+                revisionSheet: "Definition in one sentence\nHexagonal architecture isolates the core of an application behind ports…"
+        '400':
+          description: Id invalide, corps qui n'est pas un objet JSON ou `language` qui n'est pas une chaîne (`invalid-request`), ou langue autre que `fr` et `en` (`invalid-language`)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+              examples:
+                invalid-request:
+                  value: { error: Identifiant de glose invalide, code: invalid-request }
+                invalid-language:
+                  value: { error: La langue de la fiche doit être fr ou en, code: invalid-language }
+        '403': { $ref: '#/components/responses/ForbiddenOrReadOnly' }
+        '404':
+          description: Aucune glose n'a cet id
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+              example: { error: 'Glose introuvable : 42', code: glose-not-found }
+        '429':
+          description: Plus de 3 fiches dans la minute
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+              example: { error: Trop de fiches de révision, réessaie dans une minute, code: too-many-revision-sheets }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '502': { $ref: '#/components/responses/AssistantUnavailable' }
+
+  /api/people:
+    get:
+      tags: [people]
+      summary: Lister les personnes
+      description: Les plus récentes d'abord. 60 lectures par minute et par IP.
+      operationId: listPeople
+      responses:
+        '200':
+          description: Les personnes
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message, people]
+                properties:
+                  message: { type: string, const: Voici vos personnes }
+                  people:
+                    type: array
+                    items: { $ref: '#/components/schemas/Person' }
+        '429':
+          description: Plus de 60 lectures dans la minute
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+              example: { error: Trop de lectures des personnes, réessaie dans une minute, code: too-many-reads }
+        '500': { $ref: '#/components/responses/InternalError' }
+    post:
+      tags: [people]
+      summary: Ajouter une personne
+      description: 10 ajouts par minute et par IP.
+      operationId: addPerson
+      parameters:
+        - $ref: '#/components/parameters/Origin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PersonInput' }
+            example:
+              firstName: Alistair
+              lastName: Cockburn
+              nickname: null
+              blogUrl: null
+              linkedinUrl: null
+              biography: null
+              yearOfBirth: null
+              tags: hexagonal architecture
+      responses:
+        '201':
+          description: La personne ajoutée
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message, person]
+                properties:
+                  message: { type: string, const: Personne ajoutée avec succès }
+                  person: { $ref: '#/components/schemas/Person' }
+        '400':
+          description: Corps mal formé (`invalid-request`), ou personne refusée par le domaine (`invalid-person`)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+        '403': { $ref: '#/components/responses/ForbiddenOrReadOnly' }
+        '429':
+          description: Plus de 10 ajouts dans la minute
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+              example: { error: Trop de personnes ajoutées, réessaie dans une minute, code: too-many-people }
+        '500': { $ref: '#/components/responses/InternalError' }
+    delete:
+      tags: [people]
+      summary: Supprimer une personne
+      description: Répond 200 même pour une personne qui n'existe pas. 30 suppressions par minute et par IP.
+      operationId: deletePerson
+      parameters:
+        - $ref: '#/components/parameters/QueryId'
+        - $ref: '#/components/parameters/Origin'
+      responses:
+        '200':
+          description: La personne n'existe plus
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message]
+                properties:
+                  message: { type: string, const: Personne supprimée avec succès }
+        '400': { $ref: '#/components/responses/InvalidId' }
+        '403': { $ref: '#/components/responses/ForbiddenOrReadOnly' }
+        '429':
+          description: Plus de 30 suppressions dans la minute
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+              example: { error: Trop de suppressions, réessaie dans une minute, code: too-many-deletions }
+        '500': { $ref: '#/components/responses/InternalError' }
+
+  /api/feeds:
+    get:
+      tags: [feeds]
+      summary: Lister les abonnements aux flux
+      description: 30 lectures par minute et par IP.
+      operationId: listFeedSubscriptions
+      responses:
+        '200':
+          description: Les abonnements
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message, subscriptions]
+                properties:
+                  message: { type: string, const: Voici vos flux }
+                  subscriptions:
+                    type: array
+                    items: { $ref: '#/components/schemas/FeedSubscription' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+    post:
+      tags: [feeds]
+      summary: S'abonner à un flux
+      description: L'adresse doit viser une adresse IP publique (garde SSRF).
+      operationId: subscribeToFeed
+      parameters:
+        - $ref: '#/components/parameters/Origin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [url]
+              properties:
+                url: { type: string, format: uri }
+            example: { url: 'https://martinfowler.com/feed.atom' }
+      responses:
+        '201':
+          description: L'abonnement créé
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message, subscription]
+                properties:
+                  message: { type: string, const: Flux ajouté avec succès }
+                  subscription: { $ref: '#/components/schemas/FeedSubscription' }
+        '400':
+          description: Corps mal formé (`invalid-request`) ou adresse refusée (`invalid-url`)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+              examples:
+                invalid-request:
+                  value: { error: Le champ url est obligatoire, code: invalid-request }
+        '403': { $ref: '#/components/responses/ForbiddenOrReadOnly' }
+        '409':
+          description: Déjà abonné à cette adresse
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+              example: { error: 'Flux déjà ajouté : https://martinfowler.com/feed.atom', code: already-subscribed }
+        '500': { $ref: '#/components/responses/InternalError' }
+    delete:
+      tags: [feeds]
+      summary: Se désabonner d'un flux
+      description: Idempotent.
+      operationId: unsubscribeFromFeed
+      parameters:
+        - $ref: '#/components/parameters/QueryId'
+        - $ref: '#/components/parameters/Origin'
+      responses:
+        '200':
+          description: L'abonnement n'existe plus
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message]
+                properties:
+                  message: { type: string, const: Flux supprimé avec succès }
+        '400': { $ref: '#/components/responses/InvalidId' }
+        '403': { $ref: '#/components/responses/ForbiddenOrReadOnly' }
+        '500': { $ref: '#/components/responses/InternalError' }
+
+  /api/feeds/{id}/items:
+    get:
+      tags: [feeds]
+      summary: Lire les articles d'un flux
+      description: Lit le flux en direct, sous la garde SSRF. 30 lectures par minute et par IP.
+      operationId: readFeed
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Id de l'abonnement
+          schema: { type: integer, minimum: 1, maximum: 2147483647 }
+      responses:
+        '200':
+          description: Le flux et ses articles
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Feed' }
+        '400': { $ref: '#/components/responses/InvalidId' }
+        '404':
+          description: Aucun abonnement n'a cet id
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+              example: { error: 'Flux introuvable : 42', code: not-found }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '502':
+          description: Le flux ne répond pas, ou pas avec un flux RSS ou Atom
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+              example: { error: 'Flux inaccessible : https://example.com/feed.xml', code: unavailable }
+
+  /api/ask:
+    post:
+      tags: [ask]
+      summary: Poser une question aux gloses
+      description: |
+        Claude (`claude-opus-5-5`) répond à partir des gloses, qu'il cherche avec l'outil `search_gloses` du serveur MCP. Réponse en texte brut.
+
+        Chaque question dépense des tokens Anthropic : 5 questions par minute et par IP, sur un compteur à part.
+      operationId: askGloses
+      parameters:
+        - $ref: '#/components/parameters/Origin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [question]
+              properties:
+                question: { type: string, maxLength: 500 }
+            example: { question: "Qu'est-ce que l'architecture hexagonale ?" }
+      responses:
+        '200':
+          description: La réponse
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [answer]
+                properties:
+                  answer: { type: string, description: Texte brut }
+        '400':
+          description: Pas de champ `question` texte (`invalid-request`), ou question vide ou de plus de 500 caractères (`invalid-question`)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+        '403': { $ref: '#/components/responses/ForbiddenOrReadOnly' }
+        '429':
+          description: Plus de 5 questions dans la minute
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+              example: { error: Trop de questions, réessaie dans une minute, code: too-many-questions }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '502': { $ref: '#/components/responses/AssistantUnavailable' }
+
+  /api/rss:
+    get:
+      tags: [rss]
+      summary: Flux RSS des gloses
+      description: 30 lectures par minute et par IP.
+      operationId: glosesRss
+      responses:
+        '200':
+          description: Le flux RSS 2.0 des gloses
+          content:
+            application/rss+xml:
+              schema: { type: string }
+        '429':
+          description: Plus de 30 lectures dans la minute
+          content:
+            text/plain:
+              schema: { type: string, const: Too Many Requests }
+        '500': { $ref: '#/components/responses/InternalError' }
+
+components:
+  parameters:
+    Origin:
+      name: Origin
+      in: header
+      required: true
+      description: Adresse du site, par exemple `http://localhost:3000`. Une autre origine répond 403 `Forbidden`.
+      schema: { type: string, format: uri }
+    QueryId:
+      name: id
+      in: query
+      required: true
+      schema: { type: integer, minimum: 1, maximum: 2147483647 }
+
+  responses:
+    ForbiddenOrReadOnly:
+      description: Origine refusée (sans `code`), ou site en lecture seule (`read-only`, quand `READ_ONLY=true`)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+          examples:
+            forbidden:
+              value: { error: Forbidden }
+            read-only:
+              value: { error: Le site est en lecture seule pour le moment, code: read-only }
+    InvalidId:
+      description: Id absent ou qui n'est pas un entier strictement positif
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+          examples:
+            people:
+              value: { error: Identifiant de personne invalide, code: invalid-request }
+            feeds:
+              value: { error: Identifiant de flux invalide, code: invalid-request }
+    TooManyReads:
+      description: Plus de lectures que la limite dans la minute
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+          example: { error: Trop de lectures des gloses, réessaie dans une minute, code: too-many-reads }
+    TooManyRequests:
+      description: Plus de requêtes que la limite dans la minute, sans `code`
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+          example: { error: Too Many Requests }
+    AssistantUnavailable:
+      description: Claude n'a pas pu répondre (erreur ou refus de l'API, réponse coupée, clé absente). La raison reste dans les logs du serveur.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+          example: { error: "L'assistant ne peut pas répondre pour le moment", code: assistant-unavailable }
+    InternalError:
+      description: Erreur inattendue, journalisée sur le serveur
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+          example: { error: Erreur interne }
+
+  schemas:
+    ApiError:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string, description: Message en français, à afficher }
+        code: { type: string, description: Type de l'erreur, sur lequel le client décide }
+
+    Theme:
+      type: string
+      enum: [OPS, CRAFT, DATABASE, DDD, AGILE, DESIGN, TEST, WEB, ARCHITECTURE, SOFTWARE_ENGINEERING]
+
+    Glose:
+      type: object
+      required: [id, title, description, tags, themes, createdAt, introductionYear]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        description: { type: string }
+        tags: { type: string, description: Liste séparée par des virgules }
+        themes:
+          type: array
+          items: { $ref: '#/components/schemas/Theme' }
+        createdAt: { type: string, description: Date ISO 8601, ou chaîne vide quand elle n'est pas connue }
+        introductionYear: { type: [integer, 'null'], description: Année où le concept a été introduit }
+
+    GloseInput:
+      type: object
+      properties:
+        title: { type: string, maxLength: 100, description: Obligatoire }
+        description: { type: string, maxLength: 500, description: Obligatoire }
+        tags: { type: string, maxLength: 200 }
+        themes:
+          type: array
+          items: { $ref: '#/components/schemas/Theme' }
+        introductionYear:
+          type: integer
+          minimum: 1
+          description: Facultatif ; au plus l'année en cours
+
+    Person:
+      type: object
+      required: [id, firstName, lastName, nickname, blogUrl, linkedinUrl, biography, yearOfBirth, tags, createdAt]
+      properties:
+        id: { type: integer }
+        firstName: { type: string }
+        lastName: { type: [string, 'null'] }
+        nickname: { type: [string, 'null'] }
+        blogUrl: { type: [string, 'null'] }
+        linkedinUrl: { type: [string, 'null'] }
+        biography: { type: [string, 'null'] }
+        yearOfBirth: { type: [integer, 'null'] }
+        tags: { type: [string, 'null'] }
+        createdAt: { type: [string, 'null'], description: Date ISO 8601 }
+
+    PersonInput:
+      type: object
+      properties:
+        firstName: { type: [string, 'null'], maxLength: 100, description: Obligatoire }
+        lastName: { type: [string, 'null'], maxLength: 100, description: Obligatoire }
+        nickname: { type: [string, 'null'], maxLength: 100 }
+        blogUrl: { type: [string, 'null'], maxLength: 500, description: Commence par http:// ou https:// }
+        linkedinUrl: { type: [string, 'null'], maxLength: 500, description: Commence par http:// ou https:// }
+        biography: { type: [string, 'null'], maxLength: 2000 }
+        yearOfBirth:
+          type: [integer, 'null']
+          minimum: -32768
+          description: Au plus l'année déjà commencée quelque part (UTC+14)
+        tags: { type: [string, 'null'], maxLength: 200, description: Obligatoire }
+
+    FeedSubscription:
+      type: object
+      required: [id, url, createdAt]
+      properties:
+        id: { type: integer }
+        url: { type: string, format: uri }
+        createdAt: { type: string, format: date-time }
+
+    Feed:
+      type: object
+      required: [title, items]
+      properties:
+        title: { type: string }
+        items:
+          type: array
+          items:
+            type: object
+            required: [title, description, link, pubDate]
+            properties:
+              title: { type: string, maxLength: 200 }
+              description: { type: string, maxLength: 500, description: Texte sans balises HTML }
+              link: { type: string, maxLength: 500 }
+              pubDate: { type: string, maxLength: 64 }
