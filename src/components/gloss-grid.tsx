@@ -1,12 +1,5 @@
 import type { GloseDto } from '@/src/adapters/presenters/glose-presenter'
-import { formatDate } from '@/src/helpers/date-formatter.ts'
-import { ThemePill } from '@/src/components/ui/theme-pill'
-
-type GlossTerm = {
-    id: number
-    name: string
-    color: string
-}
+import GlossCard, { GlossCardGlose, GlossTerm } from '@/src/components/gloss-card'
 
 type GlossGridProps = {
     cards?: GloseDto[]
@@ -43,7 +36,7 @@ const tagColorMap: Record<string, string> = {
     TypeScript: 'bg-blue-700'
 }
 
-export const transformData = (gloses: GloseDto[]) => {
+export const transformData = (gloses: GloseDto[]): GlossCardGlose[] => {
     let nextTagId = 1
 
     return gloses.map((rawGlose) => {
@@ -82,49 +75,7 @@ export default function GlossGrid({ cards = defaultGlossData }: GlossGridProps) 
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {transformedGloses.map((glose) => (
-                    <div
-                        key={glose.id}
-                        className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-300"
-                    >
-                        <div className="p-6">
-                            <h2 className="text-xl font-semibold mb-2 text-gray-800">{glose.title}</h2>
-                            <p className="text-gray-600 mb-4">{glose.description}</p>
-
-                            {glose.introductionYear !== null && (
-                                <dl className="flex gap-1 text-sm text-gray-500 mb-2">
-                                    <dt className="font-medium">Introduit en</dt>
-                                    <dd>
-                                        <time dateTime={String(glose.introductionYear)}>{glose.introductionYear}</time>
-                                    </dd>
-                                </dl>
-                            )}
-
-                            {glose.createdAt && (
-                                <div className="text-sm text-gray-500 mb-4 ">
-                                    <span className="inline-block">
-                                        <span className="font-medium">Créé le:</span> {formatDate(glose.createdAt)}
-                                    </span>
-                                </div>
-                            )}
-
-                            <div className="flex flex-wrap gap-2">
-                                {glose.tags.map((tag) => (
-                                    <span
-                                        key={tag.id}
-                                        className={`${tag.color} text-white text-xs px-2 py-1 rounded-full`}
-                                    >
-                                        {tag.name}
-                                    </span>
-                                ))}
-                            </div>
-
-                            <div className="flex flex-wrap gap-2 mt-4">
-                                {glose.themes.map((theme) => (
-                                    <ThemePill key={theme} theme={theme} />
-                                ))}
-                            </div>
-                        </div>
-                    </div>
+                    <GlossCard key={glose.id} glose={glose} />
                 ))}
             </div>
         </div>

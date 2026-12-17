@@ -55,62 +55,12 @@ describe('GlossGrid Component', () => {
         expect(screen.getByText('Description du test card 2')).toBeInTheDocument()
     })
 
-    it('devrait formater correctement les dates', () => {
-        render(<GlossGrid cards={mockGloses} />)
-
-        expect(screen.getByText(/10 mai 2023/)).toBeInTheDocument()
-        expect(screen.getByText(/15 juin 2023/)).toBeInTheDocument()
-    })
-
-    it('devrait afficher une glose sans date, sans la ligne de date', () => {
-        render(<GlossGrid cards={[{ ...mockGloses[0], createdAt: '' }]} />)
-
-        expect(screen.getByText('Test Card 1')).toBeInTheDocument()
-        expect(screen.queryByText('Créé le:')).not.toBeInTheDocument()
-    })
-
-    it("devrait afficher l'année d'introduction du concept, comme une date lisible par les machines", () => {
-        render(<GlossGrid cards={[{ ...mockGloses[0], introductionYear: 1974 }]} />)
-
-        expect(screen.getByRole('term')).toHaveTextContent('Introduit en')
-        expect(screen.getByRole('definition')).toHaveTextContent('1974')
-        const year = screen.getByText('1974')
-        expect(year.tagName).toBe('TIME')
-        expect(year).toHaveAttribute('datetime', '1974')
-    })
-
-    it("devrait afficher une glose sans année d'introduction, sans la ligne d'année", () => {
-        render(<GlossGrid cards={[{ ...mockGloses[0], introductionYear: null }]} />)
-
-        expect(screen.getByText('Test Card 1')).toBeInTheDocument()
-        expect(screen.queryByText('Introduit en')).not.toBeInTheDocument()
-        expect(screen.queryByRole('term')).not.toBeInTheDocument()
-    })
-
     it('devrait afficher les tags pour chaque glose', () => {
         render(<GlossGrid cards={mockGloses} />)
 
         expect(screen.getByText('Test')).toBeInTheDocument()
         expect(screen.getByText('React')).toBeInTheDocument()
         expect(screen.getByText('TypeScript')).toBeInTheDocument()
-    })
-
-    it('devrait afficher le thème de la glose dans sa carte', () => {
-        const gloseWithTheme: GloseDto = { ...mockGloses[0], themes: ['DDD'] }
-
-        render(<GlossGrid cards={[gloseWithTheme]} />)
-
-        expect(screen.getByText('DDD')).toBeInTheDocument()
-    })
-
-    it('devrait afficher chaque thème comme une pastille non cliquable', () => {
-        const gloseWithThemes: GloseDto = { ...mockGloses[0], themes: ['DDD', 'CRAFT'] }
-
-        render(<GlossGrid cards={[gloseWithThemes]} />)
-
-        expect(screen.getByText('DDD')).toHaveClass('rounded-full')
-        expect(screen.getByText('CRAFT')).toHaveClass('rounded-full')
-        expect(screen.queryByRole('button')).not.toBeInTheDocument()
     })
 
     it('devrait appliquer le bon layout de grid responsive', () => {
