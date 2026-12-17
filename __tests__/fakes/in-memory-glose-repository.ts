@@ -13,6 +13,10 @@ export const inMemoryGloseRepository = (
         async findAll() {
             return gloses.map(copyOf)
         },
+        async findById(id) {
+            const glose = gloses.find((candidate) => candidate.id === id)
+            return glose ? copyOf(glose) : null
+        },
         async save({ createdAt, introductionYear, ...glose }) {
             const saved = copyOf({
                 ...glose,
