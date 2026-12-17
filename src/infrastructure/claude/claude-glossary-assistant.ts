@@ -5,6 +5,7 @@ import type { Client } from '@modelcontextprotocol/client'
 import { GlossaryAssistant } from '@/src/core/ports/glossary-assistant'
 import { assistantUnavailable } from '@/src/core/domain/question/question-errors'
 import { err, ok } from '@/src/core/shared/result'
+import { failureReasonOf, stopReasonOf } from '@/src/infrastructure/claude/claude-failure'
 
 type Deps = { anthropic: Anthropic; mcp: Client }
 
@@ -54,21 +55,11 @@ export const claudeGlossaryAssistant = ({ anthropic, mcp }: Deps): GlossaryAssis
             } catch (error) {
                 // The boundary of an external system (ADR 003, rule 4): whatever fails, from the API, the SDK
                 // (a missing key is a plain Error) or the MCP tools, the visitor gets an answer they can read
-                return err(assistantUnavailable(reasonOf(error)))
+                return err(assistantUnavailable(failureReasonOf(error)))
             }
         }
     }
 }
-
-const reasonOf = (error: unknown) => {
-    if (error instanceof Anthropic.APIError) return `${error.status ?? 'no status'} ${error.message}`
-    return error instanceof Error ? `${error.name}: ${error.message}` : String(error)
-}
-
-const stopReasonOf = (message: Anthropic.Beta.BetaMessage) =>
-    message.stop_reason === 'refusal'
-        ? `refusal ${message.stop_details?.category ?? 'without category'}`
-        : `stopped on ${message.stop_reason}`
 
 // The tool definitions come from the MCP server, so Claude Code and the page share the same search_gloses
 const glossaryTools = async (mcp: Client): Promise<BetaRunnableTool[]> => {
