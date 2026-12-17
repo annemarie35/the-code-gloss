@@ -17,6 +17,45 @@ GlossCard ─▶ bouton « Fiche de révision » ─▶ <dialog> (langue, Géné
             └─ port RevisionSheetWriter.write(glose, language) ─▶ claudeRevisionSheetWriter ─▶ API Claude
 ```
 
+Le même flux en architecture hexagonale (`documentation/architecture-cible.md`). À gauche, les adaptateurs primaires appellent le cœur ; à droite, le cœur lit la glose et fait écrire la fiche à travers ses ports. Le cœur ne connaît ni Next, ni Claude, ni `pg`, ni le prompt.
+
+```mermaid
+flowchart LR
+    subgraph Gauche["Adaptateurs primaires : qui appelle le cœur"]
+        direction TB
+        Nav["Navigateur<br/>gloss-card.tsx → revision-sheet-dialog.tsx<br/>bouton : ui/tooltip-button.tsx<br/>→ client/api/revision-sheets-api.ts"]
+        Route["pages/api/gloses/[id]/revision-sheet.ts<br/>POST · READ_ONLY · même origine<br/>rate limit ip:revision-sheet, 3 par minute"]
+        Ctrl["adapters/api/revision-sheet-controller.ts<br/>parseId · parseBody (zod)<br/>+ revision-sheet-error-status.ts"]
+        Nav -- "POST /api/gloses/:id/revision-sheet<br/>language : fr ou en" --> Route
+        Route -- "revisionSheetContainer<br/>(composition/revision-sheet-container.ts)" --> Ctrl
+    end
+
+    Core{{"<b>Cœur</b><br/>use case generateRevisionSheet<br/>domain/revision-sheet<br/>langue et erreurs<br/><i>ports : GloseRepository,<br/>RevisionSheetWriter</i>"}}
+
+    subgraph Droite["Adaptateurs secondaires : ce que le cœur appelle"]
+        direction TB
+        PgRepo["infrastructure/postgres/<br/>pg-glose-repository.ts<br/>findById"]
+        Claude["infrastructure/claude/<br/>claude-revision-sheet-writer.ts<br/>prompt construit depuis la glose"]
+    end
+
+    DB[("PostgreSQL")]
+    Anthropic[("API Claude<br/>claude-opus-5-5")]
+    FakeClaude[("Faux serveur Claude<br/>e2e, port 4200")]
+
+    Ctrl -- "generateRevisionSheet(id, language)" --> Core
+    Core -- "port GloseRepository" --> PgRepo
+    PgRepo --> DB
+    Core -- "port RevisionSheetWriter" --> Claude
+    Claude -- "beta.messages.create<br/>un seul appel, sans outil" --> Anthropic
+    Claude -. "ANTHROPIC_BASE_URL<br/>(webServer de Playwright)" .-> FakeClaude
+```
+
+Le use case suit un ordre fixe : il vérifie la langue, puis lit la glose par son id, et seulement ensuite demande la fiche à Claude. Une langue refusée (400) ou une glose absente (404) ne dépensent donc jamais de tokens. Le prompt vit dans l'adaptateur Claude, qui reçoit la glose comme une donnée, entre balises `<glose>`.
+
+La flèche en pointillés est le chemin des tests e2e : Playwright donne au serveur de l'application l'adresse du faux serveur Claude et une fausse clé, si bien que l'adaptateur reste le vrai, mais que l'API réelle n'est jamais appelée.
+
+Contrairement à la boîte à question, il n'y a pas de boucle MCP : le serveur sait déjà quelle glose expliquer, donc Claude n'a pas besoin d'outil pour la chercher.
+
 ## Décisions
 
 Prises avec l'utilisatrice le 17/12/2026 :
