@@ -47,12 +47,7 @@ export function TooltipButton({ tooltip, onClick, children, className = '' }: To
             >
                 {children}
             </button>
-            <span
-                id={tooltipId}
-                role="tooltip"
-                hidden={!visible}
-                className="absolute left-1/2 top-full z-10 -translate-x-1/2 pt-1"
-            >
+            <span id={tooltipId} role="tooltip" hidden={!visible} className="absolute bottom-full left-0 z-10 pb-1">
                 <span className="block w-max max-w-xs rounded bg-gray-800 px-2 py-1 text-xs text-white shadow">
                     {tooltip}
                 </span>
