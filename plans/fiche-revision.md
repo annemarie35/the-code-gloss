@@ -62,7 +62,7 @@ La CSP (`script-src 'self'`) interdit les scripts d'un CDN : aucun polyfill n'es
 
 ## Étapes (TDD, un commit par étape)
 
-- [ ] 1. **Domaine** : `src/core/domain/revision-sheet/` : `revision-sheet-errors.ts` (`glose-not-found`, `invalid-language`, factories ; `assistant-unavailable` repris de `question-errors.ts`) et `revision-sheet-language.ts` (`REVISION_SHEET_LANGUAGES`, `parseRevisionSheetLanguage`). Tests.
+- [x] 1. **Domaine** : `src/core/domain/revision-sheet/` : `revision-sheet-errors.ts` (`glose-not-found`, `invalid-language`, factories ; `assistant-unavailable` repris de `question-errors.ts`) et `revision-sheet-language.ts` (`REVISION_SHEET_LANGUAGES`, `parseRevisionSheetLanguage`). Tests.
 - [ ] 2. **Ports** : `findById(id)` dans `GloseRepository` ; nouveau port `RevisionSheetWriter` (`write(glose, language)`). Mettre à jour le fake `in-memory-glose-repository.ts`, ajouter `fake-revision-sheet-writer.ts` dans `__tests__/fakes/`.
 - [ ] 3. **Use case** `generate-revision-sheet.ts` : langue invalide → `invalid-language` ; glose introuvable → `glose-not-found` ; sinon délègue au writer. Tests avec les fakes, sans `vi.mock`. Étendre la règle ESLint « pas de `throw` » au nouveau dossier du domaine, avec son cas dans `__tests__/eslint.config.test.ts`.
 - [ ] 4. **Adaptateur Postgres** : `SELECT_GLOSE_BY_ID` dans `sql_queries.ts`, `findById` dans `pg-glose-repository.ts`. Tests testcontainers (`npm run test:db`) : trouvée, absente.
