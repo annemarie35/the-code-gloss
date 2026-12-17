@@ -48,6 +48,8 @@ const card = (page: Page, { title }: E2eGlose) =>
 
 const toggleTheme = (page: Page, theme: string) => page.getByRole('button', { name: theme, exact: true }).click()
 
+const gridTitle = (page: Page) => page.getByRole('heading', { level: 1, name: /^Gloses Terms/ })
+
 test('should display every glose on the home page', async ({ page }) => {
     await givenGloses(TDD, MECHANICAL_SYMPATHY)
 
@@ -116,23 +118,28 @@ test('should add a glose with its introduction year', async ({ page }) => {
     await expect(card(page, CONWAYS_LAW).getByRole('definition')).toHaveText('1968')
 })
 
-test('should filter the gloses by theme', async ({ page }) => {
+test('should filter the gloses by theme, with the number of gloses shown in the title', async ({ page }) => {
     await givenGloses(TDD, MECHANICAL_SYMPATHY, BLUE_GREEN)
     await page.goto('/')
     await expect(cardTitles(page)).toHaveCount(3)
+    await expect(gridTitle(page)).toHaveText('Gloses Terms (3)')
 
     await toggleTheme(page, 'CRAFT')
     await expect(cardTitles(page)).toHaveText([TDD.title])
+    await expect(gridTitle(page)).toHaveText('Gloses Terms (1)')
 
     await toggleTheme(page, 'OPS')
     await expect(cardTitles(page)).toHaveText([TDD.title, BLUE_GREEN.title])
+    await expect(gridTitle(page)).toHaveText('Gloses Terms (2)')
 
     await toggleTheme(page, 'CRAFT')
     await toggleTheme(page, 'OPS')
     await expect(cardTitles(page)).toHaveText([TDD.title, MECHANICAL_SYMPATHY.title, BLUE_GREEN.title])
+    await expect(gridTitle(page)).toHaveText('Gloses Terms (3)')
 
     await toggleTheme(page, 'AGILE')
     await expect(cardTitles(page)).toHaveCount(0)
+    await expect(gridTitle(page)).toHaveCount(0)
 })
 
 test('should display neither card nor error when there is no glose', async ({ page }) => {
