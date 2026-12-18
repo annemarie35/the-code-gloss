@@ -45,7 +45,7 @@ describe('Page Frise', () => {
         })
 
         it('devrait ranger les gloses lues sur la frise, par année', async () => {
-            const frise = await screen.findByRole('region', { name: 'Frise des gloses, de 1960 à 2010' })
+            const frise = await screen.findByRole('region', { name: 'Frise des gloses, de 1968 à 2003' })
 
             expect(
                 within(frise)
@@ -92,7 +92,7 @@ describe('Page Frise', () => {
         it('devrait recalculer les bornes de la frise sur les gloses gardées', async () => {
             await userEvent.click(screen.getByRole('button', { name: 'DDD' }))
 
-            expect(screen.getByRole('region', { name: 'Frise des gloses, de 2000 à 2010' })).toBeInTheDocument()
+            expect(screen.getByRole('region', { name: 'Frise des gloses de 2003' })).toBeInTheDocument()
         })
 
         it('devrait tout remontrer quand le thème est désélectionné', async () => {

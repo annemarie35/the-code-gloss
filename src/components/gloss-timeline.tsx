@@ -14,6 +14,9 @@ const TOP_MARGIN = 16
 
 const labelBottom = (lane: number) => FIRST_LANE_BOTTOM + lane * LANE_HEIGHT
 
+const timelineName = (first: number, last: number) =>
+    first === last ? `Frise des gloses de ${first}` : `Frise des gloses, de ${first} à ${last}`
+
 const glosesCount = (count: number) => (count === 1 ? '1 glose' : `${count} gloses`)
 
 export default function GlossTimeline({ gloses }: GlossTimelineProps) {
@@ -27,7 +30,7 @@ export default function GlossTimeline({ gloses }: GlossTimelineProps) {
             ) : (
                 <div
                     role="region"
-                    aria-label={`Frise des gloses, de ${decades[0].year} à ${decades[decades.length - 1].year}`}
+                    aria-label={timelineName(items[0].introductionYear, items[items.length - 1].introductionYear)}
                     tabIndex={0}
                     className="timeline-scroller overflow-x-auto pb-2 rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C4338E]"
                 >

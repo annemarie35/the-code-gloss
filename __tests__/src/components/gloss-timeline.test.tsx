@@ -12,10 +12,16 @@ const gloses: TimelineGlose[] = [
 ]
 
 describe('GlossTimeline', () => {
-    it('devrait nommer la frise avec ses bornes, de la décennie de la plus ancienne glose à celle qui suit la plus récente', () => {
+    it('devrait nommer la frise avec l’année de la plus ancienne glose et celle de la plus récente', () => {
         render(<GlossTimeline gloses={gloses} />)
 
-        expect(screen.getByRole('region', { name: 'Frise des gloses, de 1960 à 2010' })).toBeInTheDocument()
+        expect(screen.getByRole('region', { name: 'Frise des gloses, de 1968 à 2003' })).toBeInTheDocument()
+    })
+
+    it('devrait nommer la frise avec sa seule année quand toutes ses gloses la partagent', () => {
+        render(<GlossTimeline gloses={gloses.filter(({ introductionYear }) => introductionYear === 2003)} />)
+
+        expect(screen.getByRole('region', { name: 'Frise des gloses de 2003' })).toBeInTheDocument()
     })
 
     it('devrait lister les gloses datées dans l’ordre des années, puis des titres', () => {

@@ -69,7 +69,7 @@ test('should range the dated gloses on the timeline from the oldest to the most 
 
     await page.goto('/frise')
 
-    await expect(timeline(page)).toHaveAccessibleName('Frise des gloses, de 1960 à 2030')
+    await expect(timeline(page)).toHaveAccessibleName('Frise des gloses, de 1968 à 2021')
     await expect(timelineLabels(page)).toHaveText([
         label(CONWAYS_LAW),
         label(DDD),
@@ -112,7 +112,7 @@ test('should keep the gloses of the chosen theme, on the timeline and among the 
     await toggleTheme(page, 'DDD')
 
     await expect(page.getByRole('button', { name: 'DDD', exact: true })).toHaveAttribute('aria-pressed', 'true')
-    await expect(timeline(page)).toHaveAccessibleName('Frise des gloses, de 2000 à 2010')
+    await expect(timeline(page)).toHaveAccessibleName('Frise des gloses de 2003')
     await expect(timelineLabels(page)).toHaveText([label(DDD)])
     await expect(undatedTitles(page)).toHaveText([EVENT_SOURCING.title])
 
