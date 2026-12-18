@@ -1,7 +1,80 @@
 import { describe, expect, it } from 'vitest'
-import { toTimeline } from '@/src/core/domain/glose/timeline'
+import { layoutTimeline, TIMELINE_SCALE, toTimeline } from '@/src/core/domain/glose/timeline'
 
 const glose = (title: string, introductionYear: number | null) => ({ title, introductionYear })
+
+const dated = (title: string, introductionYear: number) => ({ title, introductionYear })
+
+const tenPixelsAChar = { pxPerYear: 30, charWidth: 10, labelPadding: 0, gap: 0 }
+
+describe('layoutTimeline', () => {
+    it('should place each glose from the start of the decade of the oldest one', () => {
+        const { items } = layoutTimeline([dated('Turing machine', 1936), dated('Turing test', 1950)], TIMELINE_SCALE)
+
+        expect(items.map(({ left }) => left)).toEqual([180, 600])
+    })
+
+    it('should graduate every decade up to the one after the most recent glose', () => {
+        const { decades } = layoutTimeline([dated('Turing machine', 1936), dated('TCR', 2021)], TIMELINE_SCALE)
+
+        expect(decades).toEqual([
+            { year: 1930, left: 0 },
+            { year: 1940, left: 300 },
+            { year: 1950, left: 600 },
+            { year: 1960, left: 900 },
+            { year: 1970, left: 1200 },
+            { year: 1980, left: 1500 },
+            { year: 1990, left: 1800 },
+            { year: 2000, left: 2100 },
+            { year: 2010, left: 2400 },
+            { year: 2020, left: 2700 },
+            { year: 2030, left: 3000 }
+        ])
+    })
+
+    it('should be as wide as its decades when the labels fit in', () => {
+        expect(layoutTimeline([dated('A', 1936), dated('B', 2021)], TIMELINE_SCALE).width).toBe(3000)
+    })
+
+    it('should widen up to the end of a label that passes the last decade', () => {
+        const { width } = layoutTimeline([dated('a long title', 2025)], tenPixelsAChar)
+
+        expect(width).toBe(150 + '2025 a long title'.length * 10)
+    })
+
+    it('should put a label on the next lane when it would overlap the one before', () => {
+        const { items, lanes } = layoutTimeline([dated('ab', 1930), dated('cd', 1932)], tenPixelsAChar)
+
+        expect(items.map(({ lane }) => lane)).toEqual([0, 1])
+        expect(lanes).toBe(2)
+    })
+
+    it('should put a label back on the first lane once it is free', () => {
+        const { items, lanes } = layoutTimeline(
+            [dated('ab', 1930), dated('cd', 1932), dated('ef', 1933)],
+            tenPixelsAChar
+        )
+
+        expect(items.map(({ lane }) => lane)).toEqual([0, 1, 0])
+        expect(lanes).toBe(2)
+    })
+
+    it('should keep the gap between two labels of the same lane', () => {
+        const { items } = layoutTimeline([dated('ab', 1930), dated('cd', 1933)], { ...tenPixelsAChar, gap: 30 })
+
+        expect(items.map(({ lane }) => lane)).toEqual([0, 1])
+    })
+
+    it('should keep every field of a glose', () => {
+        const solid = { id: 3, title: 'SOLID', introductionYear: 2000, themes: ['DESIGN'] }
+
+        expect(layoutTimeline([solid], TIMELINE_SCALE).items[0]).toMatchObject(solid)
+    })
+
+    it('should give an empty layout without gloses', () => {
+        expect(layoutTimeline([], TIMELINE_SCALE)).toEqual({ items: [], lanes: 0, width: 0, decades: [] })
+    })
+})
 
 describe('toTimeline', () => {
     it('should order the dated gloses from the oldest to the most recent', () => {
