@@ -459,6 +459,34 @@ VALUES
 ;
 
 
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Plain-text language that structures executable specifications, so that business people and developers read the same examples. A feature file groups scenarios written as steps with the keywords Given, When and Then; Background, Scenario Outline and Examples factor out shared steps and data. Each step is matched to a step definition, the code that runs it, so the examples are both documentation and tests. It is the language of Cucumber, used in BDD, and is translated into over 70 languages.', 'Gherkin', 'BDD, Cucumber, Acceptance testing', ARRAY['TEST'], NOW(), NULL)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Observation that adding people to a late software project makes it later. Newcomers need time to learn the system and take it from those who already know it; the paths of communication grow as n(n-1)/2 with the size of the team; and many tasks cannot be split, as a pregnancy takes nine months however many women are assigned. Fred Brooks stated it in The Mythical Man-Month (1975), drawing on his experience managing IBM''s OS/360.', 'Brooks''s law', 'Project management, Team, Estimation', ARRAY['SOFTWARE_ENGINEERING'], NOW(), 1975)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Shared language that developers and domain experts build together and use everywhere: in conversations, documents, tests and the code itself, down to the names of classes and methods. Each term has one meaning within a bounded context; when the words of meetings and of the code drift apart, the model is wrong somewhere, and a change in the language is a change to the model. Eric Evans named it in his 2003 book Domain-Driven Design: Tackling Complexity in the Heart of Software.', 'Ubiquitous language', 'DDD, Modelling, Communication', ARRAY['DDD'], NOW(), 2003)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Workshop format for exploring a complex business domain together: domain experts and developers write each meaningful thing that happens in the domain as a domain event on an orange sticky note, put them on a wide modelling surface, then add commands in blue and other notes until the flow of the business shows. Formats range from Big Picture, to explore a whole domain, to Process Modelling and Software Design, down to aggregates and commands. Alberto Brandolini came up with it in 2013.', 'EventStorming', 'DDD, Workshop, Modelling', ARRAY['DDD'], NOW(), 2013)
+;
+
+
 -- Feed subscriptions: ON CONFLICT keeps the seed runnable on a database that already has them
 INSERT INTO feed_subscriptions
 (url, created_at)

@@ -461,6 +461,34 @@
             "title": "Principle of least astonishment (POLA)",
             "themes": ["DESIGN"],
             "introduction_year": null
+        },
+        {
+            "description": "Plain-text language that structures executable specifications, so that business people and developers read the same examples. A feature file groups scenarios written as steps with the keywords Given, When and Then; Background, Scenario Outline and Examples factor out shared steps and data. Each step is matched to a step definition, the code that runs it, so the examples are both documentation and tests. It is the language of Cucumber, used in BDD, and is translated into over 70 languages.",
+            "tags": "BDD, Cucumber, Acceptance testing",
+            "title": "Gherkin",
+            "themes": ["TEST"],
+            "introduction_year": null
+        },
+        {
+            "description": "Observation that adding people to a late software project makes it later. Newcomers need time to learn the system and take it from those who already know it; the paths of communication grow as n(n-1)/2 with the size of the team; and many tasks cannot be split, as a pregnancy takes nine months however many women are assigned. Fred Brooks stated it in The Mythical Man-Month (1975), drawing on his experience managing IBM's OS/360.",
+            "tags": "Project management, Team, Estimation",
+            "title": "Brooks's law",
+            "themes": ["SOFTWARE_ENGINEERING"],
+            "introduction_year": 1975
+        },
+        {
+            "description": "Shared language that developers and domain experts build together and use everywhere: in conversations, documents, tests and the code itself, down to the names of classes and methods. Each term has one meaning within a bounded context; when the words of meetings and of the code drift apart, the model is wrong somewhere, and a change in the language is a change to the model. Eric Evans named it in his 2003 book Domain-Driven Design: Tackling Complexity in the Heart of Software.",
+            "tags": "DDD, Modelling, Communication",
+            "title": "Ubiquitous language",
+            "themes": ["DDD"],
+            "introduction_year": 2003
+        },
+        {
+            "description": "Workshop format for exploring a complex business domain together: domain experts and developers write each meaningful thing that happens in the domain as a domain event on an orange sticky note, put them on a wide modelling surface, then add commands in blue and other notes until the flow of the business shows. Formats range from Big Picture, to explore a whole domain, to Process Modelling and Software Design, down to aggregates and commands. Alberto Brandolini came up with it in 2013.",
+            "tags": "DDD, Workshop, Modelling",
+            "title": "EventStorming",
+            "themes": ["DDD"],
+            "introduction_year": 2013
         }
     ],
     "people": [

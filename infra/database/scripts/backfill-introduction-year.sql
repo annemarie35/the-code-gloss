@@ -31,5 +31,8 @@ UPDATE gloses SET introduction_year = 2006 WHERE title = 'BDD (Behaviour-Driven 
 UPDATE gloses SET introduction_year = 2018 WHERE title = 'TCR (test && commit || revert)' AND introduction_year IS NULL;
 UPDATE gloses SET introduction_year = 2003 WHERE title = 'Anti-corruption layer (ACL)' AND introduction_year IS NULL;
 UPDATE gloses SET introduction_year = 1982 WHERE title = 'Broken windows theory' AND introduction_year IS NULL;
+UPDATE gloses SET introduction_year = 1975 WHERE title = 'Brooks''s law' AND introduction_year IS NULL;
+UPDATE gloses SET introduction_year = 2003 WHERE title = 'Ubiquitous language' AND introduction_year IS NULL;
+UPDATE gloses SET introduction_year = 2013 WHERE title = 'EventStorming' AND introduction_year IS NULL;
 
 COMMIT;
