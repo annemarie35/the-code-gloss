@@ -99,6 +99,8 @@
 - [ ] Koen Claessen
 - [ ] John Hughes
 - [ ] Alan Turing
+- [ ] Barbara Liskov
+- [ ] Jeannette Wing
 
 ## BOOKS
 
@@ -146,6 +148,9 @@
 - [ ] Continuous Deployment at IMVU: Doing the impossible fifty times a day, Timothy Fitz (2009) — billet du 10 février 2009 qui décrit le déploiement continu chez IMVU, une cinquantaine de mises en production par jour avec retour arrière automatique (https://timothyfitz.com/2009/02/10/continuous-deployment-at-imvu-doing-the-impossible-fifty-times-a-day/)
 - [ ] QuickCheck: A Lightweight Tool for Random Testing of Haskell Programs, Koen Claessen et John Hughes (2000) — papier présenté à ICFP 2000, à l'origine du property-based testing
 - [ ] Computing Machinery and Intelligence, Alan Turing (1950) — article paru dans Mind qui propose le jeu de l'imitation, devenu le test de Turing
+- [ ] On Computable Numbers, with an Application to the Entscheidungsproblem, Alan Turing (1936) — article qui décrit la machine de Turing et la machine universelle, et montre que le problème de la décision n'a pas de solution générale
+- [ ] Data Abstraction and Hierarchy, Barbara Liskov (1987) — keynote d'OOPSLA 1987 qui énonce le principe de substitution
+- [ ] A Behavioral Notion of Subtyping, Barbara Liskov et Jeannette Wing (1994) — formalise le sous-typage comportemental : préconditions, postconditions et invariants
 - [ ] The WyCash Portfolio Management System, Ward Cunningham (1992) — retour d'expérience présenté à OOPSLA, où apparaît la métaphore de la dette technique
 - [ ] Yagni, Martin Fowler (2015) — article du bliki qui détaille le coût des fonctionnalités construites trop tôt
 - [ ] Blameless PostMortems and a Just Culture, John Allspaw (2012) — article du blog d'ingénierie d'Etsy qui a popularisé les postmortems sans coupable
