@@ -54,7 +54,7 @@ La CSP (`script-src 'self'`) interdit les scripts d'un CDN : aucun polyfill n'es
 
 ## Étapes (TDD, un commit par étape)
 
-- [ ] 1. **Domaine** : `src/core/domain/glose/timeline.ts`, `toTimeline(gloses)` : les gloses datées triées par année puis par titre, et les gloses sans année à part. Tests : tri, égalité d'années, aucune glose, aucune glose datée.
+- [x] 1. **Domaine** : `src/core/domain/glose/timeline.ts`, `toTimeline(gloses)` : les gloses datées triées par année puis par titre, et les gloses sans année à part. Tests : tri, égalité d'années, aucune glose, aucune glose datée. Fait : générique sur `{ title, introductionYear }`, comme `filterByThemes` l'est sur `themes`, pour que la page lui passe ses `GloseDto` et que `introductionYear` suive le nommage de `NewGlose.ts`. Les gloses sans année sont triées par titre, et la liste reçue n'est pas modifiée.
 - [ ] 2. **Placement** : `layoutTimeline(entrées, { pxParAn })` dans le même fichier : position horizontale de chaque étiquette, ligne de chacune sans chevauchement, nombre de lignes, et les décennies de la graduation. Tests : deux étiquettes trop proches vont sur deux lignes, une étiquette loin reprend la première ligne, bornes des décennies.
 - [ ] 3. **Composant** `src/components/gloss-timeline.tsx` : le conteneur défilable (region, `tabindex="0"`, nom accessible), la liste ordonnée des étiquettes placées, la graduation décorative et la section « Date inconnue ». Tests de composant : ordre de lecture, nom de la région, focus au clavier, section des gloses sans année.
 - [ ] 4. **Page** `src/pages/frise.tsx` : `listGloses` dans `useEffect`, messages de chargement et d'erreur comme la page d'accueil. Tests dans `__tests__/src/pages/frise.test.tsx`.
