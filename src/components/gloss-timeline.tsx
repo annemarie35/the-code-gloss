@@ -1,0 +1,97 @@
+import type { GloseDto } from '@/src/adapters/presenters/glose-presenter'
+import { layoutTimeline, TIMELINE_SCALE, toTimeline } from '@/src/core/domain/glose/timeline'
+
+export type TimelineGlose = Pick<GloseDto, 'id' | 'title' | 'introductionYear'>
+
+type GlossTimelineProps = {
+    gloses: TimelineGlose[]
+}
+
+const AXIS_BOTTOM = 60
+const FIRST_LANE_BOTTOM = 80
+const LANE_HEIGHT = 38
+const TOP_MARGIN = 16
+
+const glosesCount = (count: number) => (count === 1 ? '1 glose' : `${count} gloses`)
+
+export default function GlossTimeline({ gloses }: GlossTimelineProps) {
+    const { dated, undated } = toTimeline(gloses)
+    const { items, lanes, width, decades } = layoutTimeline(dated, TIMELINE_SCALE)
+
+    return (
+        <div className="flex flex-col gap-10">
+            {items.length === 0 ? (
+                <p className="text-gray-600">Aucune glose n’a encore d’année d’introduction.</p>
+            ) : (
+                <div
+                    role="region"
+                    aria-label={`Frise des gloses, de ${decades[0].year} à ${decades[decades.length - 1].year}`}
+                    tabIndex={0}
+                    className="overflow-x-auto pb-2 rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C4338E]"
+                >
+                    <div
+                        className="relative"
+                        style={{ width: width + 1, height: FIRST_LANE_BOTTOM + lanes * LANE_HEIGHT + TOP_MARGIN }}
+                    >
+                        <ol className="list-none m-0 p-0">
+                            {items.map((glose) => {
+                                const bottom = FIRST_LANE_BOTTOM + glose.lane * LANE_HEIGHT
+                                return (
+                                    <li
+                                        key={glose.id}
+                                        className="absolute whitespace-nowrap rounded-full bg-[#FFECF5] px-3 py-1 text-[13px] leading-snug text-[#780068]"
+                                        style={{ left: glose.left, bottom }}
+                                    >
+                                        <time dateTime={String(glose.introductionYear)} className="text-[#9A2470]">
+                                            {glose.introductionYear}
+                                        </time>{' '}
+                                        {glose.title}
+                                        <span
+                                            aria-hidden="true"
+                                            className="absolute left-0 top-full w-px bg-[#F2B8D4]"
+                                            style={{ height: bottom - AXIS_BOTTOM }}
+                                        />
+                                    </li>
+                                )
+                            })}
+                        </ol>
+                        <div aria-hidden="true">
+                            <div
+                                className="absolute inset-x-0 h-0.5 bg-[#C4338E]"
+                                style={{ bottom: AXIS_BOTTOM - 1 }}
+                            />
+                            {decades.map(({ year, left }) => (
+                                <div
+                                    key={year}
+                                    className="absolute flex flex-col items-start gap-1"
+                                    style={{ left, top: `calc(100% - ${AXIS_BOTTOM + 1}px)` }}
+                                >
+                                    <span className="block h-3 w-0.5 bg-[#C4338E]" />
+                                    <span className="text-sm text-gray-600">{year}</span>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {undated.length > 0 && (
+                <section aria-labelledby="gloses-sans-annee">
+                    <h2 id="gloses-sans-annee" className="text-xl mb-4 text-gray-800">
+                        Date inconnue <span className="text-base text-gray-600">· {glosesCount(undated.length)}</span>
+                    </h2>
+                    <ul className="flex flex-wrap gap-2 list-none m-0 p-0">
+                        {undated.map((glose) => (
+                            <li
+                                key={glose.id}
+                                className="rounded-full border border-[#E8D6DF] bg-white px-3 py-1 text-sm text-gray-700"
+                            >
+                                {glose.title}
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            )}
+        </div>
+    )
+}

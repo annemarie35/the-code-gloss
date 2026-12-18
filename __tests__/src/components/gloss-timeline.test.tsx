@@ -1,0 +1,84 @@
+import { describe, it, expect } from 'vitest'
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import GlossTimeline, { TimelineGlose } from '@/src/components/gloss-timeline'
+
+const gloses: TimelineGlose[] = [
+    { id: 1, title: 'Domain-Driven Design (DDD)', introductionYear: 2003 },
+    { id: 2, title: "Conway's law", introductionYear: 1968 },
+    { id: 3, title: 'YAGNI', introductionYear: null },
+    { id: 4, title: 'Anti-corruption layer (ACL)', introductionYear: 2003 },
+    { id: 5, title: 'KISS', introductionYear: null }
+]
+
+describe('GlossTimeline', () => {
+    it('devrait nommer la frise avec ses bornes, de la décennie de la plus ancienne glose à celle qui suit la plus récente', () => {
+        render(<GlossTimeline gloses={gloses} />)
+
+        expect(screen.getByRole('region', { name: 'Frise des gloses, de 1960 à 2010' })).toBeInTheDocument()
+    })
+
+    it('devrait lister les gloses datées dans l’ordre des années, puis des titres', () => {
+        render(<GlossTimeline gloses={gloses} />)
+
+        const frise = screen.getByRole('region', { name: /Frise des gloses/ })
+        const items = within(within(frise).getByRole('list')).getAllByRole('listitem')
+        expect(items.map((item) => item.textContent)).toEqual([
+            "1968 Conway's law",
+            '2003 Anti-corruption layer (ACL)',
+            '2003 Domain-Driven Design (DDD)'
+        ])
+    })
+
+    it('devrait donner chaque année comme une date lisible par les machines', () => {
+        render(<GlossTimeline gloses={gloses} />)
+
+        expect(screen.getByText('1968').closest('time')).toHaveAttribute('dateTime', '1968')
+    })
+
+    it('devrait pouvoir recevoir le focus au clavier, pour faire défiler la frise', async () => {
+        render(<GlossTimeline gloses={gloses} />)
+
+        await userEvent.tab()
+
+        expect(screen.getByRole('region', { name: /Frise des gloses/ })).toHaveFocus()
+    })
+
+    it('devrait placer chaque glose selon son année, à l’échelle de la frise', () => {
+        render(<GlossTimeline gloses={gloses} />)
+
+        expect(screen.getByText("Conway's law").closest('li')).toHaveStyle({ left: '240px' })
+        expect(screen.getByText('Anti-corruption layer (ACL)').closest('li')).toHaveStyle({ left: '1290px' })
+    })
+
+    it('devrait cacher la graduation aux lecteurs d’écran, l’année étant déjà dans chaque glose', () => {
+        render(<GlossTimeline gloses={gloses} />)
+
+        expect(screen.getByText('1970').closest('[aria-hidden="true"]')).not.toBeNull()
+    })
+
+    it('devrait lister à part les gloses sans année, par titre', () => {
+        render(<GlossTimeline gloses={gloses} />)
+
+        const section = screen.getByRole('region', { name: /Date inconnue/ })
+        expect(
+            within(section)
+                .getAllByRole('listitem')
+                .map((item) => item.textContent)
+        ).toEqual(['KISS', 'YAGNI'])
+        expect(within(section).getByRole('heading', { name: 'Date inconnue · 2 gloses' })).toBeInTheDocument()
+    })
+
+    it('ne devrait pas afficher la section des gloses sans année quand toutes sont datées', () => {
+        render(<GlossTimeline gloses={gloses.filter(({ introductionYear }) => introductionYear !== null)} />)
+
+        expect(screen.queryByRole('heading', { name: /Date inconnue/ })).not.toBeInTheDocument()
+    })
+
+    it('devrait dire qu’aucune glose n’est datée, sans frise vide', () => {
+        render(<GlossTimeline gloses={[{ id: 3, title: 'YAGNI', introductionYear: null }]} />)
+
+        expect(screen.queryByRole('region', { name: /Frise des gloses/ })).not.toBeInTheDocument()
+        expect(screen.getByText('Aucune glose n’a encore d’année d’introduction.')).toBeInTheDocument()
+    })
+})
