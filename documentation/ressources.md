@@ -92,6 +92,7 @@
 - [ ] Laurent Bossavit
 - [ ] Emmanuel Gaillot
 - [ ] Eric S. Raymond
+- [ ] Alberto Brandolini
 
 ## BOOKS
 
@@ -170,6 +171,7 @@
 
 - [ ] ApprovalTests, Llewellyn Falco — bibliothèques d'approval testing disponibles pour de nombreux langages
 - [ ] LMAX Disruptor, Martin Thompson et l'équipe LMAX — bibliothèque Java à très faible latence, exemple de mechanical sympathy
+- [ ] Cucumber (date non vérifiée) — outil de BDD qui exécute les spécifications écrites en Gherkin, en reliant chaque étape à une step definition (https://cucumber.io/docs/gherkin/reference/)
 
 ## SITES
 
