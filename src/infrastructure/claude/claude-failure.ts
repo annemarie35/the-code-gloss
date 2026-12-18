@@ -1,7 +1,9 @@
 import Anthropic from '@anthropic-ai/sdk'
 
 export const failureReasonOf = (error: unknown): string => {
-    if (error instanceof Anthropic.APIError) return `${error.status ?? 'no status'} ${error.message}`
+    if (error instanceof Anthropic.APIError && error.apiMessage) {
+        return `${error.name}: ${error.status} ${error.apiMessage}`
+    }
     return error instanceof Error ? `${error.name}: ${error.message}` : String(error)
 }
 

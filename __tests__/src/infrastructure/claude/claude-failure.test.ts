@@ -7,15 +7,27 @@ const messageStoppedOn = (stop_reason: string, stop_details: unknown = null) =>
     ({ stop_reason, stop_details }) as Anthropic.Beta.BetaMessage
 
 describe('claude failure reasons, for the logs', () => {
-    it('should give the status and the message of an API error', () => {
+    it('should give the name, the status and the message of an API error, the status once', () => {
         const error = Anthropic.APIError.generate(
-            529,
-            { type: 'error', error: { type: 'overloaded_error', message: 'Overloaded' } },
-            'Overloaded',
+            401,
+            { type: 'error', error: { type: 'authentication_error', message: 'invalid x-api-key' } },
+            undefined,
             new Headers()
         )
 
-        expect(failureReasonOf(error)).toContain('529')
+        expect(failureReasonOf(error)).toBe('AuthenticationError: 401 invalid x-api-key')
+    })
+
+    it('should give the status of an API error without body once', () => {
+        const error = Anthropic.APIError.generate(500, undefined, 'status code (no body)', new Headers())
+
+        expect(failureReasonOf(error)).toBe('InternalServerError: 500 status code (no body)')
+    })
+
+    it('should give a connection error without a missing status', () => {
+        const error = new Anthropic.APIConnectionError({ message: 'Connection error.' })
+
+        expect(failureReasonOf(error)).toBe('APIConnectionError: Connection error.')
     })
 
     it('should give the name and the message of any other error', () => {
