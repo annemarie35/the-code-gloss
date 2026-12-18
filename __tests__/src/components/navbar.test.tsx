@@ -23,6 +23,16 @@ describe('Navbar', () => {
         expect(screen.getByRole('link', { name: 'Feeds' })).toHaveAttribute('href', '/feeds')
     })
 
+    it('should have a link to timeline page', async () => {
+        expect(screen.getByRole('link', { name: 'Timeline' })).toHaveAttribute('href', '/frise')
+    })
+
+    it('should put the timeline link between the feeds link and the rss link', async () => {
+        const names = screen.getAllByRole('link').map((link) => link.getAttribute('aria-label') ?? link.textContent)
+
+        expect(names.slice(-3)).toEqual(['Feeds', 'Timeline', 'RSS'])
+    })
+
     it('should have a link to rss page', async () => {
         expect(screen.getByRole('link', { name: 'RSS' })).toHaveAttribute('href', '/rss')
     })
