@@ -79,6 +79,6 @@ describe('GlossTimeline', () => {
         render(<GlossTimeline gloses={[{ id: 3, title: 'YAGNI', introductionYear: null }]} />)
 
         expect(screen.queryByRole('region', { name: /Frise des gloses/ })).not.toBeInTheDocument()
-        expect(screen.getByText('Aucune glose n’a encore d’année d’introduction.')).toBeInTheDocument()
+        expect(screen.getByText('Aucune glose datée à placer sur la frise.')).toBeInTheDocument()
     })
 })

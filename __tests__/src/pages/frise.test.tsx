@@ -1,14 +1,26 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { createMockFetchResponse, glosesDto } from '@/__tests__/test-helpers'
 import Page from '@/src/pages/frise'
 import type { GloseDto } from '@/src/adapters/presenters/glose-presenter'
 
 const gloses: GloseDto[] = [
-    { ...glosesDto[0], id: 1, title: 'Domain-Driven Design (DDD)', introductionYear: 2003 },
-    { ...glosesDto[0], id: 2, title: "Conway's law", introductionYear: 1968 },
-    { ...glosesDto[0], id: 3, title: 'YAGNI', introductionYear: null }
+    { ...glosesDto[0], id: 1, title: 'Domain-Driven Design (DDD)', introductionYear: 2003, themes: ['DDD'] },
+    { ...glosesDto[0], id: 2, title: "Conway's law", introductionYear: 1968, themes: ['ARCHITECTURE'] },
+    { ...glosesDto[0], id: 3, title: 'YAGNI', introductionYear: null, themes: ['CRAFT'] },
+    { ...glosesDto[0], id: 4, title: 'Event sourcing', introductionYear: null, themes: ['ARCHITECTURE', 'DDD'] }
 ]
+
+const datedTitles = () =>
+    within(screen.getByRole('region', { name: /Frise des gloses/ }))
+        .getAllByRole('listitem')
+        .map((item) => item.textContent)
+
+const undatedTitles = () =>
+    within(screen.getByRole('region', { name: /Date inconnue/ }))
+        .getAllByRole('listitem')
+        .map((item) => item.textContent)
 
 function mockFetchGloses(data: GloseDto[]) {
     const fetchResponse = createMockFetchResponse({ data, ok: true, status: 200 })
@@ -46,6 +58,55 @@ describe('Page Frise', () => {
             const section = await screen.findByRole('region', { name: /Date inconnue/ })
 
             expect(within(section).getByText('YAGNI')).toBeInTheDocument()
+        })
+    })
+
+    describe('filtre par thème', () => {
+        beforeEach(async () => {
+            mockFetchGloses(gloses)
+            render(<Page />)
+            await screen.findByRole('region', { name: /Frise des gloses/ })
+        })
+
+        it('devrait proposer un bouton par thème, aucun sélectionné', () => {
+            expect(screen.getByRole('button', { name: 'DDD' })).toHaveAttribute('aria-pressed', 'false')
+            expect(screen.getByRole('button', { name: 'ARCHITECTURE' })).toHaveAttribute('aria-pressed', 'false')
+        })
+
+        it('devrait ne garder que les gloses du thème choisi, sur la frise et parmi les gloses sans année', async () => {
+            await userEvent.click(screen.getByRole('button', { name: 'DDD' }))
+
+            expect(screen.getByRole('button', { name: 'DDD' })).toHaveAttribute('aria-pressed', 'true')
+            expect(datedTitles()).toEqual(['2003 Domain-Driven Design (DDD)'])
+            expect(undatedTitles()).toEqual(['Event sourcing'])
+        })
+
+        it('devrait garder les gloses de l’un ou l’autre des thèmes choisis', async () => {
+            await userEvent.click(screen.getByRole('button', { name: 'DDD' }))
+            await userEvent.click(screen.getByRole('button', { name: 'CRAFT' }))
+
+            expect(datedTitles()).toEqual(['2003 Domain-Driven Design (DDD)'])
+            expect(undatedTitles()).toEqual(['Event sourcing', 'YAGNI'])
+        })
+
+        it('devrait recalculer les bornes de la frise sur les gloses gardées', async () => {
+            await userEvent.click(screen.getByRole('button', { name: 'DDD' }))
+
+            expect(screen.getByRole('region', { name: 'Frise des gloses, de 2000 à 2010' })).toBeInTheDocument()
+        })
+
+        it('devrait tout remontrer quand le thème est désélectionné', async () => {
+            await userEvent.click(screen.getByRole('button', { name: 'DDD' }))
+            await userEvent.click(screen.getByRole('button', { name: 'DDD' }))
+
+            expect(datedTitles()).toEqual(["1968 Conway's law", '2003 Domain-Driven Design (DDD)'])
+        })
+
+        it('devrait dire qu’aucune glose datée ne correspond, quand le thème n’en garde aucune', async () => {
+            await userEvent.click(screen.getByRole('button', { name: 'CRAFT' }))
+
+            expect(screen.getByText('Aucune glose datée à placer sur la frise.')).toBeInTheDocument()
+            expect(undatedTitles()).toEqual(['YAGNI'])
         })
     })
 

@@ -21,7 +21,7 @@ export default function GlossTimeline({ gloses }: GlossTimelineProps) {
     return (
         <div className="flex flex-col gap-10">
             {items.length === 0 ? (
-                <p className="text-gray-600">Aucune glose n’a encore d’année d’introduction.</p>
+                <p className="text-gray-600">Aucune glose datée à placer sur la frise.</p>
             ) : (
                 <div
                     role="region"
