@@ -27,7 +27,7 @@ export default function GlossTimeline({ gloses }: GlossTimelineProps) {
                     role="region"
                     aria-label={`Frise des gloses, de ${decades[0].year} à ${decades[decades.length - 1].year}`}
                     tabIndex={0}
-                    className="overflow-x-auto pb-2 rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C4338E]"
+                    className="timeline-scroller overflow-x-auto pb-2 rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C4338E]"
                 >
                     <div
                         className="relative"
