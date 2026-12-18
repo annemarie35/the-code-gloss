@@ -11,6 +11,7 @@ UPDATE gloses SET introduction_year = 1968 WHERE title = 'Conway''s law' AND int
 UPDATE gloses SET introduction_year = 2004 WHERE title = 'Strangler fig' AND introduction_year IS NULL;
 UPDATE gloses SET introduction_year = 1971 WHERE title = 'Mutation testing' AND introduction_year IS NULL;
 UPDATE gloses SET introduction_year = 1971 WHERE title = 'Egoless programming' AND introduction_year IS NULL;
+UPDATE gloses SET introduction_year = 2008 WHERE title = 'Boy Scout Rule' AND introduction_year IS NULL;
 UPDATE gloses SET introduction_year = 1991 WHERE title = 'Continuous integration (CI)' AND introduction_year IS NULL;
 UPDATE gloses SET introduction_year = 2009 WHERE title = 'DevOps' AND introduction_year IS NULL;
 UPDATE gloses SET introduction_year = 1992 WHERE title = 'Technical debt' AND introduction_year IS NULL;

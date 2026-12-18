@@ -175,7 +175,7 @@ VALUES
 INSERT INTO gloses
 (description, title, tags, themes, created_at, introduction_year)
 VALUES
-    ('Principle of always leaving the code a little cleaner than you found it: rename an unclear variable, extract a function, remove dead code while working on a change. Many small improvements made continuously stop the code from rotting, without waiting for a big refactoring project. Adapted from the scouts'' rule of leaving the campground cleaner than you found it, and popularised by Robert C. Martin in Clean Code (2008).', 'Boy Scout Rule', 'Refactoring, Clean code, Craft', ARRAY['CRAFT'], NOW(), NULL)
+    ('Principle of always leaving the code a little cleaner than you found it: rename an unclear variable, extract a function, remove dead code while working on a change. Many small improvements made continuously stop the code from rotting, without waiting for a big refactoring project. Adapted from the scouts'' rule of leaving the campground cleaner than you found it, and popularised by Robert C. Martin in Clean Code (2008).', 'Boy Scout Rule', 'Refactoring, Clean code, Craft', ARRAY['CRAFT'], NOW(), 2008)
 ;
 
 

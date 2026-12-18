@@ -180,7 +180,7 @@
             "tags": "Refactoring, Clean code, Craft",
             "title": "Boy Scout Rule",
             "themes": ["CRAFT"],
-            "introduction_year": null
+            "introduction_year": 2008
         },
         {
             "description": "Practice where every developer merges their work into the shared main branch at least daily, and each merge triggers an automated build and test run. Integration problems show up within minutes, while they are small and easy to fix, instead of piling up before a release. The term was coined by Grady Booch in 1991, made a core practice by Extreme Programming, and described by Martin Fowler in his article Continuous Integration (2000).",
