@@ -1,6 +1,6 @@
 // @vitest-environment node
 import Anthropic from '@anthropic-ai/sdk'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { claudeRevisionSheetWriter } from '@/src/infrastructure/claude/claude-revision-sheet-writer'
 import { ok } from '@/src/core/shared/result'
 import { aGlose } from '@/__tests__/fakes/in-memory-glose-repository'
@@ -24,7 +24,14 @@ const SHEET = 'Définition en une phrase\nDDD modélise le logiciel au plus prè
 
 type ScriptedReply = { status?: number; body: unknown }
 
-const message = (content: unknown[], stop_reason: string, stop_details: unknown = null): ScriptedReply => ({
+const USAGE = { input_tokens: 10, output_tokens: 10 }
+
+const message = (
+    content: unknown[],
+    stop_reason: string,
+    stop_details: unknown = null,
+    usage: Record<string, unknown> = USAGE
+): ScriptedReply => ({
     body: {
         id: 'msg_test',
         type: 'message',
@@ -33,7 +40,7 @@ const message = (content: unknown[], stop_reason: string, stop_details: unknown 
         content,
         stop_reason,
         stop_details,
-        usage: { input_tokens: 10, output_tokens: 10 }
+        usage
     }
 })
 
@@ -52,6 +59,61 @@ const scriptedAnthropic = (reply: ScriptedReply) => {
 }
 
 describe('claudeRevisionSheetWriter', () => {
+    let info: ReturnType<typeof vi.spyOn>
+
+    beforeEach(() => {
+        info = vi.spyOn(console, 'info').mockImplementation(() => {})
+    })
+
+    afterEach(() => {
+        vi.restoreAllMocks()
+    })
+
+    it('should log the tokens a sheet spent, without the prompt nor the sheet', async () => {
+        const { anthropic } = scriptedAnthropic(
+            message([{ type: 'text', text: SHEET }], 'end_turn', null, {
+                input_tokens: 412,
+                cache_read_input_tokens: 380,
+                cache_creation_input_tokens: 0,
+                output_tokens: 1250
+            })
+        )
+
+        await claudeRevisionSheetWriter({ anthropic }).write(ddd, 'en')
+
+        expect(info).toHaveBeenCalledExactlyOnceWith(
+            '[code-gloss claude-revision-sheet-writer] glose 7 (en), claude-opus-5-5, end_turn : ' +
+                '412 tokens en entrée, 380 lus du cache, 0 écrits dans le cache, 1250 en sortie'
+        )
+    })
+
+    it('should log the tokens of a sheet cut by max_tokens, the most costly one', async () => {
+        const { anthropic } = scriptedAnthropic(
+            message([{ type: 'text', text: 'Définition en' }], 'max_tokens', null, {
+                input_tokens: 412,
+                output_tokens: 4000
+            })
+        )
+
+        await claudeRevisionSheetWriter({ anthropic }).write(ddd, 'fr')
+
+        expect(info).toHaveBeenCalledExactlyOnceWith(
+            '[code-gloss claude-revision-sheet-writer] glose 7 (fr), claude-opus-5-5, max_tokens : ' +
+                '412 tokens en entrée, 0 lus du cache, 0 écrits dans le cache, 4000 en sortie'
+        )
+    })
+
+    it('should log no tokens when the API answers an error', async () => {
+        const { anthropic } = scriptedAnthropic({
+            status: 529,
+            body: { type: 'error', error: { type: 'overloaded_error', message: 'Overloaded' } }
+        })
+
+        await claudeRevisionSheetWriter({ anthropic }).write(ddd, 'fr')
+
+        expect(info).not.toHaveBeenCalled()
+    })
+
     it('should give the sheet Claude wrote', async () => {
         const { anthropic } = scriptedAnthropic(text(`  ${SHEET}\n`))
 

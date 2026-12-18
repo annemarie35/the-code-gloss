@@ -10,6 +10,7 @@ type Deps = { anthropic: Anthropic }
 
 const MODEL = 'claude-opus-5-5'
 const MAX_TOKENS = 4000
+const LOG_PREFIX = '[code-gloss claude-revision-sheet-writer]'
 
 const SYSTEM_PROMPT = `You write interview revision sheets about software engineering concepts, for a senior fullstack developer.
 The user message gives one glose of a personal glossary, between <glose> tags: its title, description, tags and themes.
@@ -44,6 +45,15 @@ const gloseBlock = ({ title, description, tags, themes }: GloseComplete) =>
         '</glose>'
     ].join('\n')
 
+const logUsage = (glose: GloseComplete, language: RevisionSheetLanguage, message: Anthropic.Beta.BetaMessage) => {
+    const { input_tokens, cache_read_input_tokens, cache_creation_input_tokens, output_tokens } = message.usage
+    console.info(
+        `${LOG_PREFIX} glose ${glose.id} (${language}), ${message.model}, ${message.stop_reason} : ` +
+            `${input_tokens} tokens en entrée, ${cache_read_input_tokens ?? 0} lus du cache, ` +
+            `${cache_creation_input_tokens ?? 0} écrits dans le cache, ${output_tokens} en sortie`
+    )
+}
+
 export const claudeRevisionSheetWriter = ({ anthropic }: Deps): RevisionSheetWriter => ({
     async write(glose, language) {
         try {
@@ -56,6 +66,7 @@ export const claudeRevisionSheetWriter = ({ anthropic }: Deps): RevisionSheetWri
                 system: [{ type: 'text', text: SYSTEM_PROMPT, cache_control: { type: 'ephemeral' } }],
                 messages: [{ role: 'user', content: `${REQUESTS[language]}\n\n${gloseBlock(glose)}` }]
             })
+            logUsage(glose, language, message)
             if (message.stop_reason !== 'end_turn') return err(assistantUnavailable(stopReasonOf(message)))
             const sheet = message.content
                 .flatMap((block) => (block.type === 'text' ? [block.text] : []))
