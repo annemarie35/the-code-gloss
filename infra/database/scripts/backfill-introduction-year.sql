@@ -28,5 +28,7 @@ UPDATE gloses SET introduction_year = 2004 WHERE title = 'Dependency injection' 
 UPDATE gloses SET introduction_year = 2021 WHERE title = 'Outside-in Diamond TDD' AND introduction_year IS NULL;
 UPDATE gloses SET introduction_year = 2006 WHERE title = 'BDD (Behaviour-Driven Development)' AND introduction_year IS NULL;
 UPDATE gloses SET introduction_year = 2018 WHERE title = 'TCR (test && commit || revert)' AND introduction_year IS NULL;
+UPDATE gloses SET introduction_year = 2003 WHERE title = 'Anti-corruption layer (ACL)' AND introduction_year IS NULL;
+UPDATE gloses SET introduction_year = 1982 WHERE title = 'Broken windows theory' AND introduction_year IS NULL;
 
 COMMIT;

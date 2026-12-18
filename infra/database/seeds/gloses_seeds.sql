@@ -430,6 +430,21 @@ VALUES
     ('Programming workflow where every run of the tests ends in a commit if they pass and a revert to the last green state if they fail. Losing the code on each failure pushes toward very small steps, and the working copy is always green; TCR is a constraint, often practised in katas, rather than a replacement for TDD. Kent Beck described it in his 2018 article test && commit || revert, crediting the idea to Oddmund Strømme, Lars Barlindhaug and Ole Johannessen at a code camp.', 'TCR (test && commit || revert)', 'Workflow, Small steps, Version control', ARRAY['CRAFT', 'TEST'], NOW(), 2018)
 ;
 
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Strategic Domain-Driven Design pattern: a translation layer that isolates a bounded context from the model of another system, often a legacy system or an external service. The layer turns the foreign concepts into the terms of its own model through facades, adapters and translators, so the foreign model does not leak into the domain. Eric Evans described it in his 2003 book Domain-Driven Design: Tackling Complexity in the Heart of Software.', 'Anti-corruption layer (ACL)', 'DDD, Integration, Legacy', ARRAY['DDD', 'ARCHITECTURE'], NOW(), 2003)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Idea that visible neglect invites more of it: one broken window left unrepaired signals that nobody cares, and decay spreads. In software, a bad design, a hack or a failing test left in place lowers the bar for the next change; the advice is to fix, or at least board up, each broken window as soon as it is found. James Q. Wilson and George L. Kelling stated the theory in a 1982 article in The Atlantic; Andy Hunt and Dave Thomas applied it to code in The Pragmatic Programmer (1999).', 'Broken windows theory', 'Code quality, Technical debt', ARRAY['CRAFT'], NOW(), 1982)
+;
+
+
 -- Feed subscriptions: ON CONFLICT keeps the seed runnable on a database that already has them
 INSERT INTO feed_subscriptions
 (url, created_at)
