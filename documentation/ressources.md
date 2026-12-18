@@ -93,6 +93,8 @@
 - [ ] Emmanuel Gaillot
 - [ ] Eric S. Raymond
 - [ ] Alberto Brandolini
+- [ ] Timothy Fitz
+- [ ] David Farley
 
 ## BOOKS
 
@@ -110,6 +112,7 @@
 - [ ] Pair Programming Illuminated, Laurie Williams et Robert Kessler (2002) — synthèse des études sur les effets du pair programming
 - [ ] Clean Code: A Handbook of Agile Software Craftsmanship, Robert C. Martin (2008) — règles pour écrire du code lisible, dont la Boy Scout Rule
 - [ ] The Art of Unix Programming, Eric S. Raymond (2003) — la philosophie Unix en dix-sept règles, dont la Rule of Least Surprise
+- [ ] Continuous Delivery: Reliable Software Releases through Build, Test, and Deployment Automation, Jez Humble et David Farley (2010) — le livre de référence de la livraison continue et du pipeline de déploiement
 - [ ] The Pragmatic Programmer, Andy Hunt et Dave Thomas (1999) — conseils pratiques pour développeurs, dont le principe DRY
 - [ ] Code Complete, Steve McConnell (1993) — guide de construction du logiciel, dont le chapitre « Defensive programming » qui compare l'exception au GOTO
 - [ ] How JavaScript Works, Douglas Crockford (2018) — défend les valeurs de retour et réserve les exceptions aux cas désespérés
@@ -136,6 +139,7 @@
 - [ ] Event Sourcing, Martin Fowler (2005) — article qui décrit le pattern de persistance par événements
 - [ ] Hints on Test Data Selection: Help for the Practicing Programmer, Richard DeMillo, Richard Lipton et Frederick Sayward (1978) — premier article publié sur le mutation testing
 - [ ] Continuous Integration, Martin Fowler (2000) — article qui décrit la pratique de l'intégration continue
+- [ ] Continuous Deployment at IMVU: Doing the impossible fifty times a day, Timothy Fitz (2009) — billet du 10 février 2009 qui décrit le déploiement continu chez IMVU, une cinquantaine de mises en production par jour avec retour arrière automatique (https://timothyfitz.com/2009/02/10/continuous-deployment-at-imvu-doing-the-impossible-fifty-times-a-day/)
 - [ ] The WyCash Portfolio Management System, Ward Cunningham (1992) — retour d'expérience présenté à OOPSLA, où apparaît la métaphore de la dette technique
 - [ ] Yagni, Martin Fowler (2015) — article du bliki qui détaille le coût des fonctionnalités construites trop tôt
 - [ ] Blameless PostMortems and a Just Culture, John Allspaw (2012) — article du blog d'ingénierie d'Etsy qui a popularisé les postmortems sans coupable
