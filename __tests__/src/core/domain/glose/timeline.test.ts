@@ -5,7 +5,9 @@ const glose = (title: string, introductionYear: number | null) => ({ title, intr
 
 const dated = (title: string, introductionYear: number) => ({ title, introductionYear })
 
-const tenPixelsAChar = { pxPerYear: 30, charWidth: 10, labelPadding: 0, gap: 0 }
+const tenPixelsAChar = { pxPerYear: 30, charWidth: 10, wideCharWidth: 10, labelPadding: 0, gap: 0 }
+
+const twentyPixelsACapital = { ...tenPixelsAChar, wideCharWidth: 20 }
 
 describe('layoutTimeline', () => {
     it('should place each glose from the start of the decade of the oldest one', () => {
@@ -57,6 +59,23 @@ describe('layoutTimeline', () => {
 
         expect(items.map(({ lane }) => lane)).toEqual([0, 1, 0])
         expect(lanes).toBe(2)
+    })
+
+    it('should count the capitals of a title as wider than its other characters', () => {
+        const lowerCase = layoutTimeline([dated('ab', 1930), dated('cd', 1932)], twentyPixelsACapital)
+        const upperCase = layoutTimeline([dated('AB', 1930), dated('cd', 1932)], twentyPixelsACapital)
+
+        expect(lowerCase.items.map(({ lane }) => lane)).toEqual([0, 1])
+        expect(upperCase.items.map(({ lane }) => lane)).toEqual([0, 1])
+        expect(layoutTimeline([dated('AB', 1930), dated('cd', 1933)], twentyPixelsACapital).lanes).toBe(1)
+        expect(layoutTimeline([dated('AB', 1930), dated('cd', 1932.5)], twentyPixelsACapital).lanes).toBe(2)
+        expect(layoutTimeline([dated('ab', 1930), dated('cd', 1932.5)], twentyPixelsACapital).lanes).toBe(1)
+    })
+
+    it('should count a character outside the basic plane, such as an emoji, once', () => {
+        const { width } = layoutTimeline([dated('🙂', 2029)], tenPixelsAChar)
+
+        expect(width).toBe(270 + '2029 '.length * 10 + 10)
     })
 
     it('should keep the gap between two labels of the same lane', () => {

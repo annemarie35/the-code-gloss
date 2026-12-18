@@ -13,9 +13,21 @@ export const toTimeline = <T extends Datable>(gloses: T[]): Timeline<T> => ({
     undated: gloses.filter((glose) => !isDated(glose)).sort(byTitle)
 })
 
-export type TimelineScale = { pxPerYear: number; charWidth: number; labelPadding: number; gap: number }
+export type TimelineScale = {
+    pxPerYear: number
+    charWidth: number
+    wideCharWidth: number
+    labelPadding: number
+    gap: number
+}
 
-export const TIMELINE_SCALE: TimelineScale = { pxPerYear: 30, charWidth: 7.4, labelPadding: 30, gap: 10 }
+export const TIMELINE_SCALE: TimelineScale = {
+    pxPerYear: 30,
+    charWidth: 6.9,
+    wideCharWidth: 9.8,
+    labelPadding: 30,
+    gap: 10
+}
 
 export type PlacedGlose<T extends Datable> = Dated<T> & { left: number; lane: number }
 
@@ -28,8 +40,13 @@ export type TimelineLayout<T extends Datable> = {
 
 const decadeOf = (year: number) => Math.floor(year / 10) * 10
 
+const isCapital = (char: string) => /\p{Lu}/u.test(char)
+
 const labelWidth = ({ title, introductionYear }: Dated<Datable>, scale: TimelineScale) =>
-    `${introductionYear} ${title}`.length * scale.charWidth + scale.labelPadding
+    [...`${introductionYear} ${title}`].reduce(
+        (width, char) => width + (isCapital(char) ? scale.wideCharWidth : scale.charWidth),
+        scale.labelPadding
+    )
 
 export const layoutTimeline = <T extends Datable>(gloses: Dated<T>[], scale: TimelineScale): TimelineLayout<T> => {
     if (gloses.length === 0) return { items: [], lanes: 0, width: 0, decades: [] }
