@@ -175,7 +175,7 @@ VALUES
 INSERT INTO gloses
 (description, title, tags, themes, created_at, introduction_year)
 VALUES
-    ('Principle of always leaving the code a little cleaner than you found it: rename an unclear variable, extract a function, remove dead code while working on a change. Many small improvements made continuously stop the code from rotting, without waiting for a big refactoring project. Adapted from the scouts'' rule of leaving the campground cleaner than you found it, and popularised by Robert C. Martin in Clean Code (2008).', 'Boy Scout Rule', 'Refactoring, Clean code, Craft', ARRAY['CRAFT'], NOW(), NULL)
+    ('Principle of always leaving the code a little cleaner than you found it: rename an unclear variable, extract a function, remove dead code while working on a change. Many small improvements made continuously stop the code from rotting, without waiting for a big refactoring project. Adapted from the scouts'' rule of leaving the campground cleaner than you found it, and popularised by Robert C. Martin in Clean Code (2008).', 'Boy Scout Rule', 'Refactoring, Clean code, Craft', ARRAY['CRAFT'], NOW(), 2008)
 ;
 
 
@@ -429,6 +429,126 @@ INSERT INTO gloses
 VALUES
     ('Programming workflow where every run of the tests ends in a commit if they pass and a revert to the last green state if they fail. Losing the code on each failure pushes toward very small steps, and the working copy is always green; TCR is a constraint, often practised in katas, rather than a replacement for TDD. Kent Beck described it in his 2018 article test && commit || revert, crediting the idea to Oddmund Strømme, Lars Barlindhaug and Ole Johannessen at a code camp.', 'TCR (test && commit || revert)', 'Workflow, Small steps, Version control', ARRAY['CRAFT', 'TEST'], NOW(), 2018)
 ;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Strategic Domain-Driven Design pattern: a translation layer that isolates a bounded context from the model of another system, often a legacy system or an external service. The layer turns the foreign concepts into the terms of its own model through facades, adapters and translators, so the foreign model does not leak into the domain. Eric Evans described it in his 2003 book Domain-Driven Design: Tackling Complexity in the Heart of Software.', 'Anti-corruption layer (ACL)', 'DDD, Integration, Legacy', ARRAY['DDD', 'ARCHITECTURE'], NOW(), 2003)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Idea that visible neglect invites more of it: one broken window left unrepaired signals that nobody cares, and decay spreads. In software, a bad design, a hack or a failing test left in place lowers the bar for the next change; the advice is to fix, or at least board up, each broken window as soon as it is found. James Q. Wilson and George L. Kelling stated the theory in a 1982 article in The Atlantic; Andy Hunt and Dave Thomas applied it to code in The Pragmatic Programmer (1999).', 'Broken windows theory', 'Code quality, Technical debt', ARRAY['CRAFT'], NOW(), 1982)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Regular meeting where developers practise together on a small programming challenge, a kata, to improve their skills through deliberate practice. In a Prepared Kata one person codes a solution in front of the group and explains each step; in a Randori a pair codes while the group follows, switching the people at the keyboard regularly, both with TDD and baby steps. Laurent Bossavit proposed it and started it with Emmanuel Gaillot, building on the code katas of Dave Thomas.', 'Coding dojo', 'Deliberate practice, Kata, TDD', ARRAY['CRAFT'], NOW(), NULL)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Design principle stating that a component should behave the way its users expect, given its name, its context and the conventions around it. It applies to user interfaces, APIs and code alike: a getter that writes to the database, or a delete button that only archives, surprises its user, who then makes mistakes or has to read the implementation. Eric S. Raymond listed it as the Rule of Least Surprise in The Art of Unix Programming (2003).', 'Principle of least astonishment (POLA)', 'Design, API design, Usability', ARRAY['DESIGN'], NOW(), NULL)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Plain-text language that structures executable specifications, so that business people and developers read the same examples. A feature file groups scenarios written as steps with the keywords Given, When and Then; Background, Scenario Outline and Examples factor out shared steps and data. Each step is matched to a step definition, the code that runs it, so the examples are both documentation and tests. It is the language of Cucumber, used in BDD, and is translated into over 70 languages.', 'Gherkin', 'BDD, Cucumber, Acceptance testing', ARRAY['TEST'], NOW(), NULL)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Observation that adding people to a late software project makes it later. Newcomers need time to learn the system and take it from those who already know it; the paths of communication grow as n(n-1)/2 with the size of the team; and many tasks cannot be split, as a pregnancy takes nine months however many women are assigned. Fred Brooks stated it in The Mythical Man-Month (1975), drawing on his experience managing IBM''s OS/360.', 'Brooks''s law', 'Project management, Team, Estimation', ARRAY['SOFTWARE_ENGINEERING'], NOW(), 1975)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Shared language that developers and domain experts build together and use everywhere: in conversations, documents, tests and the code itself, down to the names of classes and methods. Each term has one meaning within a bounded context; when the words of meetings and of the code drift apart, the model is wrong somewhere, and a change in the language is a change to the model. Eric Evans named it in his 2003 book Domain-Driven Design: Tackling Complexity in the Heart of Software.', 'Ubiquitous language', 'DDD, Modelling, Communication', ARRAY['DDD'], NOW(), 2003)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Workshop format for exploring a complex business domain together: domain experts and developers write each meaningful thing that happens in the domain as a domain event on an orange sticky note, put them on a wide modelling surface, then add commands in blue and other notes until the flow of the business shows. Formats range from Big Picture, to explore a whole domain, to Process Modelling and Software Design, down to aggregates and commands. Alberto Brandolini came up with it in 2013.', 'EventStorming', 'DDD, Workshop, Modelling', ARRAY['DDD'], NOW(), 2013)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Practice where every change that passes the automated pipeline goes to production without a manual release step, leading to many deployments a day. It goes one step beyond continuous delivery, where the code is always releasable but releasing stays a business decision, and relies on a strong test suite, monitoring and automatic rollback. Timothy Fitz described it at IMVU in his 2009 post Continuous Deployment at IMVU: Doing the impossible fifty times a day.', 'Continuous deployment', 'Deployment, Automation, Continuous Delivery', ARRAY['OPS'], NOW(), 2009)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Practice of keeping the software releasable at all times: every change goes through a deployment pipeline that builds it, tests it and deploys it to production-like environments, so that a release can happen on demand. Releases become small, frequent and low-risk, and releasing stays a business decision; continuous deployment goes one step further and releases every change. Jez Humble and David Farley set it out in their 2010 book Continuous Delivery.', 'Continuous delivery (CD)', 'Deployment pipeline, Release, Automation', ARRAY['OPS'], NOW(), 2010)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Discipline that runs production systems with software engineering: operations problems are solved with code and automation. The business sets each service''s availability target; the error budget, one minus that target, is the unreliability allowed, and how much of it is left decides when releases go out. Ops work is capped at 50% of an SRE''s time. Benjamin Treynor Sloss built it at Google from 2003, as what happens when you ask a software engineer to design an operations team.', 'SRE (Site Reliability Engineering)', 'Reliability, Operations, Error budget', ARRAY['OPS'], NOW(), 2003)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Manifesto that carries the values of the Agile Manifesto toward code quality and the professionalism of developers: not only working software, but also well-crafted software; not only responding to change, but also steadily adding value; not only individuals and interactions, but also a community of professionals; not only customer collaboration, but also productive partnerships. Drafted after a meeting in Libertyville, Illinois, in December 2008, it was published in 2009.', 'Manifesto for Software Craftsmanship', 'Craftsmanship, Professionalism, Agile', ARRAY['CRAFT', 'AGILE'], NOW(), 2009)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Testing approach where a test states a property that must hold for every input, such as reversing a list twice gives back the list, and a tool generates hundreds of random inputs to try to break it; a failing input is shrunk to a minimal counterexample. It finds the edge cases that tests written from a few examples miss. It comes from QuickCheck, described by Koen Claessen and John Hughes in their 2000 paper QuickCheck: A Lightweight Tool for Random Testing of Haskell Programs.', 'Property-based testing', 'Testing, Random inputs, QuickCheck', ARRAY['TEST'], NOW(), 2000)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Founding text of agile, published as the Manifesto for Agile Software Development: individuals and interactions over processes and tools, working software over comprehensive documentation, customer collaboration over contract negotiation, and responding to change over following a plan. The items on the right keep their value, the items on the left are valued more, and twelve principles complete the values. Seventeen people wrote it at Snowbird, Utah, on 11 to 13 February 2001.', 'Agile Manifesto', 'Agile, Values, Principles', ARRAY['AGILE'], NOW(), 2001)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Test of machine intelligence in which a human judge holds text conversations with a person and a machine without knowing which is which; the machine passes if the judge cannot reliably tell them apart. It replaces the vague question of whether machines can think with an observable behaviour, and comes back with every advance in conversational software, up to large language models. Alan Turing proposed it as the imitation game in his 1950 paper Computing Machinery and Intelligence.', 'Turing test', 'Artificial intelligence, Imitation game', ARRAY['AI'], NOW(), 1950)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Abstract model of computation: a head reads and writes symbols on an unbounded tape of cells, moving one cell left or right, following a finite table of states and transitions. Despite its simplicity it can carry out any algorithm, so it defines what is computable; a universal machine can simulate any other from its description, an idea that prefigures the stored-program computer. Alan Turing described it in his 1936 paper On Computable Numbers, with an Application to the Entscheidungsproblem.', 'Turing machine', 'Computability, Model of computation', ARRAY['COMPUTER_SCIENCE', 'AI'], NOW(), 1936)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Principle that objects of a subtype must be usable wherever their base type is expected without breaking the program: a subtype may not strengthen the preconditions, weaken the postconditions or break the invariants of its base type. A square that inherits from a rectangle but cannot set its width and height apart is the classic violation. It is the L of SOLID. Barbara Liskov stated it in her 1987 keynote Data Abstraction and Hierarchy, and formalised it with Jeannette Wing in 1994.', 'Liskov substitution principle (LSP)', 'OOP, Inheritance, SOLID', ARRAY['DESIGN'], NOW(), 1987)
+;
+
 
 -- Feed subscriptions: ON CONFLICT keeps the seed runnable on a database that already has them
 INSERT INTO feed_subscriptions

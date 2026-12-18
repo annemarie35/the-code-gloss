@@ -87,6 +87,20 @@
 - [ ] Oddmund Strømme
 - [ ] Lars Barlindhaug
 - [ ] Ole Johannessen
+- [ ] James Q. Wilson
+- [ ] George L. Kelling
+- [ ] Laurent Bossavit
+- [ ] Emmanuel Gaillot
+- [ ] Eric S. Raymond
+- [ ] Alberto Brandolini
+- [ ] Timothy Fitz
+- [ ] David Farley
+- [ ] Benjamin Treynor Sloss
+- [ ] Koen Claessen
+- [ ] John Hughes
+- [ ] Alan Turing
+- [ ] Barbara Liskov
+- [ ] Jeannette Wing
 
 ## BOOKS
 
@@ -103,6 +117,8 @@
 - [ ] Extreme Programming Explained: Embrace Change, Kent Beck (1999) — le livre qui présente les valeurs et les pratiques d'XP
 - [ ] Pair Programming Illuminated, Laurie Williams et Robert Kessler (2002) — synthèse des études sur les effets du pair programming
 - [ ] Clean Code: A Handbook of Agile Software Craftsmanship, Robert C. Martin (2008) — règles pour écrire du code lisible, dont la Boy Scout Rule
+- [ ] The Art of Unix Programming, Eric S. Raymond (2003) — la philosophie Unix en dix-sept règles, dont la Rule of Least Surprise
+- [ ] Continuous Delivery: Reliable Software Releases through Build, Test, and Deployment Automation, Jez Humble et David Farley (2010) — le livre de référence de la livraison continue et du pipeline de déploiement
 - [ ] The Pragmatic Programmer, Andy Hunt et Dave Thomas (1999) — conseils pratiques pour développeurs, dont le principe DRY
 - [ ] Code Complete, Steve McConnell (1993) — guide de construction du logiciel, dont le chapitre « Defensive programming » qui compare l'exception au GOTO
 - [ ] How JavaScript Works, Douglas Crockford (2018) — défend les valeurs de retour et réserve les exceptions aux cas désespérés
@@ -129,6 +145,12 @@
 - [ ] Event Sourcing, Martin Fowler (2005) — article qui décrit le pattern de persistance par événements
 - [ ] Hints on Test Data Selection: Help for the Practicing Programmer, Richard DeMillo, Richard Lipton et Frederick Sayward (1978) — premier article publié sur le mutation testing
 - [ ] Continuous Integration, Martin Fowler (2000) — article qui décrit la pratique de l'intégration continue
+- [ ] Continuous Deployment at IMVU: Doing the impossible fifty times a day, Timothy Fitz (2009) — billet du 10 février 2009 qui décrit le déploiement continu chez IMVU, une cinquantaine de mises en production par jour avec retour arrière automatique (https://timothyfitz.com/2009/02/10/continuous-deployment-at-imvu-doing-the-impossible-fifty-times-a-day/)
+- [ ] QuickCheck: A Lightweight Tool for Random Testing of Haskell Programs, Koen Claessen et John Hughes (2000) — papier présenté à ICFP 2000, à l'origine du property-based testing
+- [ ] Computing Machinery and Intelligence, Alan Turing (1950) — article paru dans Mind qui propose le jeu de l'imitation, devenu le test de Turing
+- [ ] On Computable Numbers, with an Application to the Entscheidungsproblem, Alan Turing (1936) — article qui décrit la machine de Turing et la machine universelle, et montre que le problème de la décision n'a pas de solution générale
+- [ ] Data Abstraction and Hierarchy, Barbara Liskov (1987) — keynote d'OOPSLA 1987 qui énonce le principe de substitution
+- [ ] A Behavioral Notion of Subtyping, Barbara Liskov et Jeannette Wing (1994) — formalise le sous-typage comportemental : préconditions, postconditions et invariants
 - [ ] The WyCash Portfolio Management System, Ward Cunningham (1992) — retour d'expérience présenté à OOPSLA, où apparaît la métaphore de la dette technique
 - [ ] Yagni, Martin Fowler (2015) — article du bliki qui détaille le coût des fonctionnalités construites trop tôt
 - [ ] Blameless PostMortems and a Just Culture, John Allspaw (2012) — article du blog d'ingénierie d'Etsy qui a popularisé les postmortems sans coupable
@@ -150,6 +172,7 @@
 - [ ] test && commit || revert, Kent Beck (2018) — article publié le 28 septembre 2018 qui présente le TCR : commit si les tests passent, revert sinon, pour forcer de tout petits pas (https://medium.com/@kentbeck_7670/test-commit-revert-870bbd756864)
 - [ ] Testing the boundaries of collaboration, Kent Beck (2019) — Increment n° 10 (Testing), août 2019 : Beck raconte comment le TCR est né d'un code camp à Oslo en 2018 et pourquoi il pousse aux tout petits pas (https://increment.com/testing/testing-the-boundaries-of-collaboration/)
 - [ ] (test && commit || revert) Questions Answered, Thomas Deniffel (date non vérifiée) — réponses aux questions fréquentes sur le TCR (article non relu : Medium refuse la lecture automatique) (https://medium.com/@tdeniffel/test-commit-revert-questions-answered-ddf012a1af97)
+- [ ] Broken Windows, James Q. Wilson et George L. Kelling (1982) — article de The Atlantic qui énonce la théorie des vitres brisées : un désordre visible laissé en l'état appelle d'autres désordres
 
 ## STANDARDS
 
@@ -163,11 +186,16 @@
 
 - [ ] ApprovalTests, Llewellyn Falco — bibliothèques d'approval testing disponibles pour de nombreux langages
 - [ ] LMAX Disruptor, Martin Thompson et l'équipe LMAX — bibliothèque Java à très faible latence, exemple de mechanical sympathy
+- [ ] Cucumber (date non vérifiée) — outil de BDD qui exécute les spécifications écrites en Gherkin, en reliant chaque étape à une step definition (https://cucumber.io/docs/gherkin/reference/)
 
 ## SITES
 
 - [ ] 12factor.net, Adam Wiggins (2011) — les douze principes de The Twelve-Factor App
 - [ ] trunkbaseddevelopment.com, Paul Hammant — site de référence sur le trunk-based development et ses variantes
+- [ ] CodeKata, Dave Thomas (date non vérifiée) — les exercices de programmation à répéter qui ont inspiré le coding dojo (http://codekata.pragprog.com)
+- [ ] codingdojo.org (date non vérifiée) — site de la communauté du coding dojo : définition, formats Prepared Kata et Randori, catalogue de katas (https://codingdojo.org/)
+- [ ] Manifesto for Software Craftsmanship (2009) — les quatre valeurs du software craftsmanship, rédigées après une réunion à Libertyville en décembre 2008, à signer en ligne (https://manifesto.softwarecraftsmanship.org/)
+- [ ] Manifesto for Agile Software Development (2001) — les quatre valeurs et douze principes de l'agilité, que le manifeste du software craftsmanship prolonge (https://agilemanifesto.org/)
 
 ## TALKS
 

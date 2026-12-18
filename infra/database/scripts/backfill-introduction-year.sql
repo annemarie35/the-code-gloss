@@ -11,6 +11,7 @@ UPDATE gloses SET introduction_year = 1968 WHERE title = 'Conway''s law' AND int
 UPDATE gloses SET introduction_year = 2004 WHERE title = 'Strangler fig' AND introduction_year IS NULL;
 UPDATE gloses SET introduction_year = 1971 WHERE title = 'Mutation testing' AND introduction_year IS NULL;
 UPDATE gloses SET introduction_year = 1971 WHERE title = 'Egoless programming' AND introduction_year IS NULL;
+UPDATE gloses SET introduction_year = 2008 WHERE title = 'Boy Scout Rule' AND introduction_year IS NULL;
 UPDATE gloses SET introduction_year = 1991 WHERE title = 'Continuous integration (CI)' AND introduction_year IS NULL;
 UPDATE gloses SET introduction_year = 2009 WHERE title = 'DevOps' AND introduction_year IS NULL;
 UPDATE gloses SET introduction_year = 1992 WHERE title = 'Technical debt' AND introduction_year IS NULL;
@@ -28,5 +29,19 @@ UPDATE gloses SET introduction_year = 2004 WHERE title = 'Dependency injection' 
 UPDATE gloses SET introduction_year = 2021 WHERE title = 'Outside-in Diamond TDD' AND introduction_year IS NULL;
 UPDATE gloses SET introduction_year = 2006 WHERE title = 'BDD (Behaviour-Driven Development)' AND introduction_year IS NULL;
 UPDATE gloses SET introduction_year = 2018 WHERE title = 'TCR (test && commit || revert)' AND introduction_year IS NULL;
+UPDATE gloses SET introduction_year = 2003 WHERE title = 'Anti-corruption layer (ACL)' AND introduction_year IS NULL;
+UPDATE gloses SET introduction_year = 1982 WHERE title = 'Broken windows theory' AND introduction_year IS NULL;
+UPDATE gloses SET introduction_year = 1975 WHERE title = 'Brooks''s law' AND introduction_year IS NULL;
+UPDATE gloses SET introduction_year = 2003 WHERE title = 'Ubiquitous language' AND introduction_year IS NULL;
+UPDATE gloses SET introduction_year = 2013 WHERE title = 'EventStorming' AND introduction_year IS NULL;
+UPDATE gloses SET introduction_year = 2009 WHERE title = 'Continuous deployment' AND introduction_year IS NULL;
+UPDATE gloses SET introduction_year = 2010 WHERE title = 'Continuous delivery (CD)' AND introduction_year IS NULL;
+UPDATE gloses SET introduction_year = 2003 WHERE title = 'SRE (Site Reliability Engineering)' AND introduction_year IS NULL;
+UPDATE gloses SET introduction_year = 2009 WHERE title = 'Manifesto for Software Craftsmanship' AND introduction_year IS NULL;
+UPDATE gloses SET introduction_year = 2000 WHERE title = 'Property-based testing' AND introduction_year IS NULL;
+UPDATE gloses SET introduction_year = 2001 WHERE title = 'Agile Manifesto' AND introduction_year IS NULL;
+UPDATE gloses SET introduction_year = 1950 WHERE title = 'Turing test' AND introduction_year IS NULL;
+UPDATE gloses SET introduction_year = 1936 WHERE title = 'Turing machine' AND introduction_year IS NULL;
+UPDATE gloses SET introduction_year = 1987 WHERE title = 'Liskov substitution principle (LSP)' AND introduction_year IS NULL;
 
 COMMIT;

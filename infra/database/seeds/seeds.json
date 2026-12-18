@@ -180,7 +180,7 @@
             "tags": "Refactoring, Clean code, Craft",
             "title": "Boy Scout Rule",
             "themes": ["CRAFT"],
-            "introduction_year": null
+            "introduction_year": 2008
         },
         {
             "description": "Practice where every developer merges their work into the shared main branch at least daily, and each merge triggers an automated build and test run. Integration problems show up within minutes, while they are small and easy to fix, instead of piling up before a release. The term was coined by Grady Booch in 1991, made a core practice by Extreme Programming, and described by Martin Fowler in his article Continuous Integration (2000).",
@@ -433,6 +433,125 @@
             "title": "TCR (test && commit || revert)",
             "themes": ["CRAFT", "TEST"],
             "introduction_year": 2018
+        },
+        {
+            "description": "Strategic Domain-Driven Design pattern: a translation layer that isolates a bounded context from the model of another system, often a legacy system or an external service. The layer turns the foreign concepts into the terms of its own model through facades, adapters and translators, so the foreign model does not leak into the domain. Eric Evans described it in his 2003 book Domain-Driven Design: Tackling Complexity in the Heart of Software.",
+            "tags": "DDD, Integration, Legacy",
+            "title": "Anti-corruption layer (ACL)",
+            "themes": ["DDD", "ARCHITECTURE"],
+            "introduction_year": 2003
+        },
+        {
+            "description": "Idea that visible neglect invites more of it: one broken window left unrepaired signals that nobody cares, and decay spreads. In software, a bad design, a hack or a failing test left in place lowers the bar for the next change; the advice is to fix, or at least board up, each broken window as soon as it is found. James Q. Wilson and George L. Kelling stated the theory in a 1982 article in The Atlantic; Andy Hunt and Dave Thomas applied it to code in The Pragmatic Programmer (1999).",
+            "tags": "Code quality, Technical debt",
+            "title": "Broken windows theory",
+            "themes": ["CRAFT"],
+            "introduction_year": 1982
+        },
+        {
+            "description": "Regular meeting where developers practise together on a small programming challenge, a kata, to improve their skills through deliberate practice. In a Prepared Kata one person codes a solution in front of the group and explains each step; in a Randori a pair codes while the group follows, switching the people at the keyboard regularly, both with TDD and baby steps. Laurent Bossavit proposed it and started it with Emmanuel Gaillot, building on the code katas of Dave Thomas.",
+            "tags": "Deliberate practice, Kata, TDD",
+            "title": "Coding dojo",
+            "themes": ["CRAFT"],
+            "introduction_year": null
+        },
+        {
+            "description": "Design principle stating that a component should behave the way its users expect, given its name, its context and the conventions around it. It applies to user interfaces, APIs and code alike: a getter that writes to the database, or a delete button that only archives, surprises its user, who then makes mistakes or has to read the implementation. Eric S. Raymond listed it as the Rule of Least Surprise in The Art of Unix Programming (2003).",
+            "tags": "Design, API design, Usability",
+            "title": "Principle of least astonishment (POLA)",
+            "themes": ["DESIGN"],
+            "introduction_year": null
+        },
+        {
+            "description": "Plain-text language that structures executable specifications, so that business people and developers read the same examples. A feature file groups scenarios written as steps with the keywords Given, When and Then; Background, Scenario Outline and Examples factor out shared steps and data. Each step is matched to a step definition, the code that runs it, so the examples are both documentation and tests. It is the language of Cucumber, used in BDD, and is translated into over 70 languages.",
+            "tags": "BDD, Cucumber, Acceptance testing",
+            "title": "Gherkin",
+            "themes": ["TEST"],
+            "introduction_year": null
+        },
+        {
+            "description": "Observation that adding people to a late software project makes it later. Newcomers need time to learn the system and take it from those who already know it; the paths of communication grow as n(n-1)/2 with the size of the team; and many tasks cannot be split, as a pregnancy takes nine months however many women are assigned. Fred Brooks stated it in The Mythical Man-Month (1975), drawing on his experience managing IBM's OS/360.",
+            "tags": "Project management, Team, Estimation",
+            "title": "Brooks's law",
+            "themes": ["SOFTWARE_ENGINEERING"],
+            "introduction_year": 1975
+        },
+        {
+            "description": "Shared language that developers and domain experts build together and use everywhere: in conversations, documents, tests and the code itself, down to the names of classes and methods. Each term has one meaning within a bounded context; when the words of meetings and of the code drift apart, the model is wrong somewhere, and a change in the language is a change to the model. Eric Evans named it in his 2003 book Domain-Driven Design: Tackling Complexity in the Heart of Software.",
+            "tags": "DDD, Modelling, Communication",
+            "title": "Ubiquitous language",
+            "themes": ["DDD"],
+            "introduction_year": 2003
+        },
+        {
+            "description": "Workshop format for exploring a complex business domain together: domain experts and developers write each meaningful thing that happens in the domain as a domain event on an orange sticky note, put them on a wide modelling surface, then add commands in blue and other notes until the flow of the business shows. Formats range from Big Picture, to explore a whole domain, to Process Modelling and Software Design, down to aggregates and commands. Alberto Brandolini came up with it in 2013.",
+            "tags": "DDD, Workshop, Modelling",
+            "title": "EventStorming",
+            "themes": ["DDD"],
+            "introduction_year": 2013
+        },
+        {
+            "description": "Practice where every change that passes the automated pipeline goes to production without a manual release step, leading to many deployments a day. It goes one step beyond continuous delivery, where the code is always releasable but releasing stays a business decision, and relies on a strong test suite, monitoring and automatic rollback. Timothy Fitz described it at IMVU in his 2009 post Continuous Deployment at IMVU: Doing the impossible fifty times a day.",
+            "tags": "Deployment, Automation, Continuous Delivery",
+            "title": "Continuous deployment",
+            "themes": ["OPS"],
+            "introduction_year": 2009
+        },
+        {
+            "description": "Practice of keeping the software releasable at all times: every change goes through a deployment pipeline that builds it, tests it and deploys it to production-like environments, so that a release can happen on demand. Releases become small, frequent and low-risk, and releasing stays a business decision; continuous deployment goes one step further and releases every change. Jez Humble and David Farley set it out in their 2010 book Continuous Delivery.",
+            "tags": "Deployment pipeline, Release, Automation",
+            "title": "Continuous delivery (CD)",
+            "themes": ["OPS"],
+            "introduction_year": 2010
+        },
+        {
+            "description": "Discipline that runs production systems with software engineering: operations problems are solved with code and automation. The business sets each service's availability target; the error budget, one minus that target, is the unreliability allowed, and how much of it is left decides when releases go out. Ops work is capped at 50% of an SRE's time. Benjamin Treynor Sloss built it at Google from 2003, as what happens when you ask a software engineer to design an operations team.",
+            "tags": "Reliability, Operations, Error budget",
+            "title": "SRE (Site Reliability Engineering)",
+            "themes": ["OPS"],
+            "introduction_year": 2003
+        },
+        {
+            "description": "Manifesto that carries the values of the Agile Manifesto toward code quality and the professionalism of developers: not only working software, but also well-crafted software; not only responding to change, but also steadily adding value; not only individuals and interactions, but also a community of professionals; not only customer collaboration, but also productive partnerships. Drafted after a meeting in Libertyville, Illinois, in December 2008, it was published in 2009.",
+            "tags": "Craftsmanship, Professionalism, Agile",
+            "title": "Manifesto for Software Craftsmanship",
+            "themes": ["CRAFT", "AGILE"],
+            "introduction_year": 2009
+        },
+        {
+            "description": "Testing approach where a test states a property that must hold for every input, such as reversing a list twice gives back the list, and a tool generates hundreds of random inputs to try to break it; a failing input is shrunk to a minimal counterexample. It finds the edge cases that tests written from a few examples miss. It comes from QuickCheck, described by Koen Claessen and John Hughes in their 2000 paper QuickCheck: A Lightweight Tool for Random Testing of Haskell Programs.",
+            "tags": "Testing, Random inputs, QuickCheck",
+            "title": "Property-based testing",
+            "themes": ["TEST"],
+            "introduction_year": 2000
+        },
+        {
+            "description": "Founding text of agile, published as the Manifesto for Agile Software Development: individuals and interactions over processes and tools, working software over comprehensive documentation, customer collaboration over contract negotiation, and responding to change over following a plan. The items on the right keep their value, the items on the left are valued more, and twelve principles complete the values. Seventeen people wrote it at Snowbird, Utah, on 11 to 13 February 2001.",
+            "tags": "Agile, Values, Principles",
+            "title": "Agile Manifesto",
+            "themes": ["AGILE"],
+            "introduction_year": 2001
+        },
+        {
+            "description": "Test of machine intelligence in which a human judge holds text conversations with a person and a machine without knowing which is which; the machine passes if the judge cannot reliably tell them apart. It replaces the vague question of whether machines can think with an observable behaviour, and comes back with every advance in conversational software, up to large language models. Alan Turing proposed it as the imitation game in his 1950 paper Computing Machinery and Intelligence.",
+            "tags": "Artificial intelligence, Imitation game",
+            "title": "Turing test",
+            "themes": ["AI"],
+            "introduction_year": 1950
+        },
+        {
+            "description": "Abstract model of computation: a head reads and writes symbols on an unbounded tape of cells, moving one cell left or right, following a finite table of states and transitions. Despite its simplicity it can carry out any algorithm, so it defines what is computable; a universal machine can simulate any other from its description, an idea that prefigures the stored-program computer. Alan Turing described it in his 1936 paper On Computable Numbers, with an Application to the Entscheidungsproblem.",
+            "tags": "Computability, Model of computation",
+            "title": "Turing machine",
+            "themes": ["COMPUTER_SCIENCE", "AI"],
+            "introduction_year": 1936
+        },
+        {
+            "description": "Principle that objects of a subtype must be usable wherever their base type is expected without breaking the program: a subtype may not strengthen the preconditions, weaken the postconditions or break the invariants of its base type. A square that inherits from a rectangle but cannot set its width and height apart is the classic violation. It is the L of SOLID. Barbara Liskov stated it in her 1987 keynote Data Abstraction and Hierarchy, and formalised it with Jeannette Wing in 1994.",
+            "tags": "OOP, Inheritance, SOLID",
+            "title": "Liskov substitution principle (LSP)",
+            "themes": ["DESIGN"],
+            "introduction_year": 1987
         }
     ],
     "people": [
