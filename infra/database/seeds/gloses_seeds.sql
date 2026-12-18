@@ -522,6 +522,13 @@ VALUES
 ;
 
 
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Founding text of agile, published as the Manifesto for Agile Software Development: individuals and interactions over processes and tools, working software over comprehensive documentation, customer collaboration over contract negotiation, and responding to change over following a plan. The items on the right keep their value, the items on the left are valued more, and twelve principles complete the values. Seventeen people wrote it at Snowbird, Utah, on 11 to 13 February 2001.', 'Agile Manifesto', 'Agile, Values, Principles', ARRAY['AGILE'], NOW(), 2001)
+;
+
+
 -- Feed subscriptions: ON CONFLICT keeps the seed runnable on a database that already has them
 INSERT INTO feed_subscriptions
 (url, created_at)

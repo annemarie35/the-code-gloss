@@ -524,6 +524,13 @@
             "title": "Property-based testing",
             "themes": ["TEST"],
             "introduction_year": 2000
+        },
+        {
+            "description": "Founding text of agile, published as the Manifesto for Agile Software Development: individuals and interactions over processes and tools, working software over comprehensive documentation, customer collaboration over contract negotiation, and responding to change over following a plan. The items on the right keep their value, the items on the left are valued more, and twelve principles complete the values. Seventeen people wrote it at Snowbird, Utah, on 11 to 13 February 2001.",
+            "tags": "Agile, Values, Principles",
+            "title": "Agile Manifesto",
+            "themes": ["AGILE"],
+            "introduction_year": 2001
         }
     ],
     "people": [
