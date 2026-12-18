@@ -95,6 +95,9 @@
 - [ ] Alberto Brandolini
 - [ ] Timothy Fitz
 - [ ] David Farley
+- [ ] Benjamin Treynor Sloss
+- [ ] Koen Claessen
+- [ ] John Hughes
 
 ## BOOKS
 
@@ -140,6 +143,7 @@
 - [ ] Hints on Test Data Selection: Help for the Practicing Programmer, Richard DeMillo, Richard Lipton et Frederick Sayward (1978) — premier article publié sur le mutation testing
 - [ ] Continuous Integration, Martin Fowler (2000) — article qui décrit la pratique de l'intégration continue
 - [ ] Continuous Deployment at IMVU: Doing the impossible fifty times a day, Timothy Fitz (2009) — billet du 10 février 2009 qui décrit le déploiement continu chez IMVU, une cinquantaine de mises en production par jour avec retour arrière automatique (https://timothyfitz.com/2009/02/10/continuous-deployment-at-imvu-doing-the-impossible-fifty-times-a-day/)
+- [ ] QuickCheck: A Lightweight Tool for Random Testing of Haskell Programs, Koen Claessen et John Hughes (2000) — papier présenté à ICFP 2000, à l'origine du property-based testing
 - [ ] The WyCash Portfolio Management System, Ward Cunningham (1992) — retour d'expérience présenté à OOPSLA, où apparaît la métaphore de la dette technique
 - [ ] Yagni, Martin Fowler (2015) — article du bliki qui détaille le coût des fonctionnalités construites trop tôt
 - [ ] Blameless PostMortems and a Just Culture, John Allspaw (2012) — article du blog d'ingénierie d'Etsy qui a popularisé les postmortems sans coupable
@@ -183,6 +187,8 @@
 - [ ] trunkbaseddevelopment.com, Paul Hammant — site de référence sur le trunk-based development et ses variantes
 - [ ] CodeKata, Dave Thomas (date non vérifiée) — les exercices de programmation à répéter qui ont inspiré le coding dojo (http://codekata.pragprog.com)
 - [ ] codingdojo.org (date non vérifiée) — site de la communauté du coding dojo : définition, formats Prepared Kata et Randori, catalogue de katas (https://codingdojo.org/)
+- [ ] Manifesto for Software Craftsmanship (2009) — les quatre valeurs du software craftsmanship, rédigées après une réunion à Libertyville en décembre 2008, à signer en ligne (https://manifesto.softwarecraftsmanship.org/)
+- [ ] Manifesto for Agile Software Development (2001) — les quatre valeurs et douze principes de l'agilité, que le manifeste du software craftsmanship prolonge (https://agilemanifesto.org/)
 
 ## TALKS
 
