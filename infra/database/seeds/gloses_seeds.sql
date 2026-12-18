@@ -539,7 +539,7 @@ VALUES
 INSERT INTO gloses
 (description, title, tags, themes, created_at, introduction_year)
 VALUES
-    ('Abstract model of computation: a head reads and writes symbols on an unbounded tape of cells, moving one cell left or right, following a finite table of states and transitions. Despite its simplicity it can carry out any algorithm, so it defines what is computable; a universal machine can simulate any other from its description, an idea that prefigures the stored-program computer. Alan Turing described it in his 1936 paper On Computable Numbers, with an Application to the Entscheidungsproblem.', 'Turing machine', 'Computability, Model of computation', ARRAY['COMPUTER_SCIENCE'], NOW(), 1936)
+    ('Abstract model of computation: a head reads and writes symbols on an unbounded tape of cells, moving one cell left or right, following a finite table of states and transitions. Despite its simplicity it can carry out any algorithm, so it defines what is computable; a universal machine can simulate any other from its description, an idea that prefigures the stored-program computer. Alan Turing described it in his 1936 paper On Computable Numbers, with an Application to the Entscheidungsproblem.', 'Turing machine', 'Computability, Model of computation', ARRAY['COMPUTER_SCIENCE', 'AI'], NOW(), 1936)
 ;
 
 
