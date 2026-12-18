@@ -445,6 +445,20 @@ VALUES
 ;
 
 
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Regular meeting where developers practise together on a small programming challenge, a kata, to improve their skills through deliberate practice. In a Prepared Kata one person codes a solution in front of the group and explains each step; in a Randori a pair codes while the group follows, switching the people at the keyboard regularly, both with TDD and baby steps. Laurent Bossavit proposed it and started it with Emmanuel Gaillot, building on the code katas of Dave Thomas.', 'Coding dojo', 'Deliberate practice, Kata, TDD', ARRAY['CRAFT'], NOW(), NULL)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Design principle stating that a component should behave the way its users expect, given its name, its context and the conventions around it. It applies to user interfaces, APIs and code alike: a getter that writes to the database, or a delete button that only archives, surprises its user, who then makes mistakes or has to read the implementation. Eric S. Raymond listed it as the Rule of Least Surprise in The Art of Unix Programming (2003).', 'Principle of least astonishment (POLA)', 'Design, API design, Usability', ARRAY['DESIGN'], NOW(), NULL)
+;
+
+
 -- Feed subscriptions: ON CONFLICT keeps the seed runnable on a database that already has them
 INSERT INTO feed_subscriptions
 (url, created_at)
