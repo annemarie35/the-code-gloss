@@ -40,5 +40,6 @@ UPDATE gloses SET introduction_year = 2003 WHERE title = 'SRE (Site Reliability 
 UPDATE gloses SET introduction_year = 2009 WHERE title = 'Manifesto for Software Craftsmanship' AND introduction_year IS NULL;
 UPDATE gloses SET introduction_year = 2000 WHERE title = 'Property-based testing' AND introduction_year IS NULL;
 UPDATE gloses SET introduction_year = 2001 WHERE title = 'Agile Manifesto' AND introduction_year IS NULL;
+UPDATE gloses SET introduction_year = 1950 WHERE title = 'Turing test' AND introduction_year IS NULL;
 
 COMMIT;

@@ -529,6 +529,13 @@ VALUES
 ;
 
 
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Test of machine intelligence in which a human judge holds text conversations with a person and a machine without knowing which is which; the machine passes if the judge cannot reliably tell them apart. It replaces the vague question of whether machines can think with an observable behaviour, and comes back with every advance in conversational software, up to large language models. Alan Turing proposed it as the imitation game in his 1950 paper Computing Machinery and Intelligence.', 'Turing test', 'Artificial intelligence, Imitation game', ARRAY['AI'], NOW(), 1950)
+;
+
+
 -- Feed subscriptions: ON CONFLICT keeps the seed runnable on a database that already has them
 INSERT INTO feed_subscriptions
 (url, created_at)

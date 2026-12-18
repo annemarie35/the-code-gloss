@@ -531,6 +531,13 @@
             "title": "Agile Manifesto",
             "themes": ["AGILE"],
             "introduction_year": 2001
+        },
+        {
+            "description": "Test of machine intelligence in which a human judge holds text conversations with a person and a machine without knowing which is which; the machine passes if the judge cannot reliably tell them apart. It replaces the vague question of whether machines can think with an observable behaviour, and comes back with every advance in conversational software, up to large language models. Alan Turing proposed it as the imitation game in his 1950 paper Computing Machinery and Intelligence.",
+            "tags": "Artificial intelligence, Imitation game",
+            "title": "Turing test",
+            "themes": ["AI"],
+            "introduction_year": 1950
         }
     ],
     "people": [
