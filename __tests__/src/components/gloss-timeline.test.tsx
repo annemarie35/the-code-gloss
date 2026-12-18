@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { afterEach, describe, it, expect, vi } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import GlossTimeline, { TimelineGlose } from '@/src/components/gloss-timeline'
@@ -42,12 +42,35 @@ describe('GlossTimeline', () => {
         expect(screen.getByText('1968').closest('time')).toHaveAttribute('dateTime', '1968')
     })
 
-    it('devrait pouvoir recevoir le focus au clavier, pour faire défiler la frise', async () => {
-        render(<GlossTimeline gloses={gloses} />)
+    describe('focus au clavier', () => {
+        const givenWidths = ({ content, visible }: { content: number; visible: number }) => {
+            vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(content)
+            vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(visible)
+        }
 
-        await userEvent.tab()
+        afterEach(() => {
+            vi.restoreAllMocks()
+        })
 
-        expect(screen.getByRole('region', { name: /Frise des gloses/ })).toHaveFocus()
+        it('devrait pouvoir recevoir le focus quand la frise dépasse sa largeur, pour la faire défiler', async () => {
+            givenWidths({ content: 3000, visible: 1184 })
+            render(<GlossTimeline gloses={gloses} />)
+
+            await userEvent.tab()
+
+            expect(screen.getByRole('region', { name: /Frise des gloses/ })).toHaveFocus()
+        })
+
+        it('ne devrait pas être un arrêt du clavier quand la frise tient dans sa largeur', async () => {
+            givenWidths({ content: 900, visible: 1184 })
+            render(<GlossTimeline gloses={gloses} />)
+
+            await userEvent.tab()
+
+            const frise = screen.getByRole('region', { name: /Frise des gloses/ })
+            expect(frise).not.toHaveFocus()
+            expect(frise).not.toHaveAttribute('tabindex')
+        })
     })
 
     it('devrait placer chaque glose selon son année, à l’échelle de la frise', () => {

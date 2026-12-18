@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import type { GloseDto } from '@/src/adapters/presenters/glose-presenter'
 import { layoutTimeline, TIMELINE_SCALE, toTimeline } from '@/src/core/domain/glose/timeline'
 
@@ -22,6 +23,19 @@ const glosesCount = (count: number) => (count === 1 ? '1 glose' : `${count} glos
 export default function GlossTimeline({ gloses }: GlossTimelineProps) {
     const { dated, undated } = toTimeline(gloses)
     const { items, lanes, width, decades } = layoutTimeline(dated, TIMELINE_SCALE)
+    const scrollerRef = useRef<HTMLDivElement>(null)
+    const [scrollable, setScrollable] = useState(false)
+
+    useEffect(() => {
+        const scroller = scrollerRef.current
+        if (!scroller) return
+        const measure = () => setScrollable(scroller.scrollWidth > scroller.clientWidth)
+        measure()
+        if (typeof ResizeObserver === 'undefined') return
+        const observer = new ResizeObserver(measure)
+        observer.observe(scroller)
+        return () => observer.disconnect()
+    }, [width])
 
     return (
         <div className="flex flex-col gap-10">
@@ -29,9 +43,10 @@ export default function GlossTimeline({ gloses }: GlossTimelineProps) {
                 <p className="text-gray-600">Aucune glose datée à placer sur la frise.</p>
             ) : (
                 <div
+                    ref={scrollerRef}
                     role="region"
                     aria-label={timelineName(items[0].introductionYear, items[items.length - 1].introductionYear)}
-                    tabIndex={0}
+                    tabIndex={scrollable ? 0 : undefined}
                     className="timeline-scroller overflow-x-auto pb-2 rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C4338E]"
                 >
                     <div

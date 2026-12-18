@@ -121,6 +121,17 @@ test('should keep the gloses of the chosen theme, on the timeline and among the 
     await expect(timelineLabels(page)).toHaveText([label(CONWAYS_LAW), label(DDD), label(TCR)])
 })
 
+test('should take the keyboard focus only when the timeline has something to scroll', async ({ page }) => {
+    await givenGloses(CONWAYS_LAW, DDD, OUTSIDE_IN_DIAMOND)
+    await page.goto('/frise')
+    await expect(timeline(page)).toHaveAttribute('tabindex', '0')
+
+    await toggleTheme(page, 'DDD')
+
+    await expect(timelineLabels(page)).toHaveText([label(DDD)])
+    await expect(timeline(page)).not.toHaveAttribute('tabindex')
+})
+
 test('should reach the timeline from the navbar', async ({ page }) => {
     await givenGloses(DDD)
     await page.goto('/')
