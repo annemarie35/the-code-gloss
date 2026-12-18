@@ -12,6 +12,8 @@ const FIRST_LANE_BOTTOM = 80
 const LANE_HEIGHT = 38
 const TOP_MARGIN = 16
 
+const labelBottom = (lane: number) => FIRST_LANE_BOTTOM + lane * LANE_HEIGHT
+
 const glosesCount = (count: number) => (count === 1 ? '1 glose' : `${count} gloses`)
 
 export default function GlossTimeline({ gloses }: GlossTimelineProps) {
@@ -33,27 +35,32 @@ export default function GlossTimeline({ gloses }: GlossTimelineProps) {
                         className="relative"
                         style={{ width: width + 1, height: FIRST_LANE_BOTTOM + lanes * LANE_HEIGHT + TOP_MARGIN }}
                     >
+                        <div aria-hidden="true">
+                            {items.map((glose) => (
+                                <span
+                                    key={glose.id}
+                                    className="absolute w-px bg-[#F2B8D4]"
+                                    style={{
+                                        left: glose.left,
+                                        bottom: AXIS_BOTTOM,
+                                        height: labelBottom(glose.lane) - AXIS_BOTTOM
+                                    }}
+                                />
+                            ))}
+                        </div>
                         <ol className="list-none m-0 p-0">
-                            {items.map((glose) => {
-                                const bottom = FIRST_LANE_BOTTOM + glose.lane * LANE_HEIGHT
-                                return (
-                                    <li
-                                        key={glose.id}
-                                        className="absolute whitespace-nowrap rounded-full bg-[#FFECF5] px-3 py-1 text-[13px] leading-snug text-[#780068]"
-                                        style={{ left: glose.left, bottom }}
-                                    >
-                                        <time dateTime={String(glose.introductionYear)} className="text-[#9A2470]">
-                                            {glose.introductionYear}
-                                        </time>{' '}
-                                        {glose.title}
-                                        <span
-                                            aria-hidden="true"
-                                            className="absolute left-0 top-full w-px bg-[#F2B8D4]"
-                                            style={{ height: bottom - AXIS_BOTTOM }}
-                                        />
-                                    </li>
-                                )
-                            })}
+                            {items.map((glose) => (
+                                <li
+                                    key={glose.id}
+                                    className="absolute whitespace-nowrap rounded-full bg-[#FFECF5] px-3 py-1 text-[13px] leading-snug text-[#780068]"
+                                    style={{ left: glose.left, bottom: labelBottom(glose.lane) }}
+                                >
+                                    <time dateTime={String(glose.introductionYear)} className="text-[#9A2470]">
+                                        {glose.introductionYear}
+                                    </time>{' '}
+                                    {glose.title}
+                                </li>
+                            ))}
                         </ol>
                         <div aria-hidden="true">
                             <div

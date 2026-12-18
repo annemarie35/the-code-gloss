@@ -51,6 +51,17 @@ describe('GlossTimeline', () => {
         expect(screen.getByText('Anti-corruption layer (ACL)').closest('li')).toHaveStyle({ left: '1290px' })
     })
 
+    it('devrait dessiner les traits dans un calque sous les étiquettes, pour qu’aucun ne passe sur un texte', () => {
+        render(<GlossTimeline gloses={gloses} />)
+
+        const list = within(screen.getByRole('region', { name: /Frise des gloses/ })).getByRole('list')
+        const stems = list.previousElementSibling
+
+        expect(list.querySelector('[aria-hidden="true"]')).toBeNull()
+        expect(stems).toHaveAttribute('aria-hidden', 'true')
+        expect(stems?.children).toHaveLength(3)
+    })
+
     it('devrait cacher la graduation aux lecteurs d’écran, l’année étant déjà dans chaque glose', () => {
         render(<GlossTimeline gloses={gloses} />)
 
