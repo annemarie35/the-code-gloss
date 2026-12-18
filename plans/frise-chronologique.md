@@ -1,0 +1,70 @@
+# Plan — Frise chronologique des gloses
+
+> Issue [#224](https://github.com/annemarie35/the-code-gloss/issues/224) · branche `feat/frise`
+
+## Contexte
+
+Les gloses s'affichent en grille, sans ordre dans le temps. Une page `/frise` les range par année d'introduction du concept (`introduction_year`, #218), pour lire comment les concepts se sont succédé.
+
+L'utilisatrice a choisi la piste D des maquettes ([canevas](https://claude.ai/artifact/3E5QduH9imjd2XAuNt724S#artboard-Echelle)) : une bande horizontale à l'échelle du temps, où chaque année prend la même largeur. On voit le vide entre 1936 et 1968, et l'élan des années 2000. Sur les 79 gloses des seeds, 43 ont une année (de 1936 à 2021, 28 années distinctes) et 36 n'en ont pas.
+
+Lecture seule : la page réutilise `GET /api/gloses` et `src/client/api/gloses-api.ts`, comme la page d'accueil. Aucune route, aucun port, aucun adaptateur nouveau.
+
+```
+pages/frise.tsx ─▶ client/api/gloses-api.ts (listGloses) ─▶ GET /api/gloses   (existant)
+     │
+     └─▶ components/gloss-timeline.tsx ─▶ core/domain/glose/timeline.ts (fonctions pures)
+                                              toTimeline(gloses)        : datées triées, non datées
+                                              layoutTimeline(entrées)   : position et ligne de chaque étiquette
+```
+
+Le navigateur n'importe du cœur que des fonctions pures du domaine, comme `filterByThemes` (ARCHITECTURE.md).
+
+## Décisions
+
+Prises avec l'utilisatrice le 18/12/2026 :
+
+- **Forme** : la piste D, horizontale, proportionnelle aux années.
+- **Gloses sans année** : une section « Date inconnue » sous la bande, qui liste leurs titres. Elles ne prennent pas la date d'ajout dans l'app (`created_at`), qui n'a pas le même sens.
+- **Filtre par thème dès la v1** : `ThemeFilter` et `filterByThemes` de la page d'accueil, au-dessus de la bande. Le filtre s'applique aussi à la section « Date inconnue », et la bande se recalcule sur les gloses gardées.
+- **Placement des étiquettes par un calcul pur** : chaque étiquette (année et titre) part de son année et va sur la première ligne libre, pour éviter les chevauchements. `layoutTimeline`, fonction pure du domaine testée seule, estime la largeur d'une étiquette d'après le nombre de caractères de son titre. Sur les seeds : 12 lignes.
+- **Page courante dans la navbar (`aria-current`)** : hors de cette branche, dans une issue à part pour tous les liens. Ici, on ajoute seulement le lien de la frise.
+
+Proposées, à valider :
+
+1. **Échelle** : 30 px par an, de la décennie de la plus ancienne glose (1930) à la décennie qui suit la plus récente (2030), graduée par décennie. La bande fait environ 3 000 px et défile dans son propre conteneur.
+2. **Ordre de lecture** : une liste ordonnée `<ol>` dans l'ordre des années, puis des titres. Les étiquettes sont placées en position absolue, mais le lecteur d'écran et le clavier les lisent dans cet ordre, sans tenir compte de la ligne où elles sont dessinées.
+3. **Téléphone** : la même bande, qui défile horizontalement dans son conteneur ; la page, elle, ne défile pas de côté.
+4. **Navbar** : un lien « Timeline » entre « Feeds » et le lien RSS, dans la langue des autres liens. La route reste `/frise`, comme le demande l'issue.
+
+## Modern Web Guidance
+
+Guides consultés avec le CLI `@1.0.4` : `form-factor-adaptation`, `scrollability-affordance-hints`, `scroll-target-on-load`, `navbar` (recherches « keyboard scrollable region », « horizontal scroll container », « timeline ordered list », « responsive layout small screens »). Aucun guide ne traite d'une frise chronologique en tant que telle.
+
+Navigateurs du projet (Safari 16, Chrome 110) : les animations liées au défilement (Chrome 115, Safari 26), les requêtes `scroll-state` (Chrome 144), `scroll-initial-target` (Chrome 133) et `focusgroup` n'y sont pas.
+
+- **Conteneur de la bande défilable au clavier** : `tabindex="0"`, `role="region"` et un nom accessible (`aria-label="Frise des gloses, de 1930 à 2030"`). Une frise a besoin de deux dimensions pour être comprise : elle peut défiler horizontalement dans son conteneur, pendant que la page reste à la largeur de l'écran, sans `overflow-x: hidden` sur `html` ou `body` (Modern Web Guidance : form-factor-adaptation). Proposition, à valider.
+- **Pas de contenu coupé jusqu'à 320 px de large** : `min-block-size` plutôt qu'une hauteur fixe sur ce qui contient du texte, et les titres jamais tronqués par `text-overflow: ellipsis` (Modern Web Guidance : form-factor-adaptation). Proposition, à valider.
+- **Indication qu'il reste du contenu à faire défiler** : le guide propose un fondu aux bords pour un défilement horizontal, mais il repose sur les animations liées au défilement, absentes de Safari 16 et Chrome 110. Le guide autorise à s'en passer quand la barre de défilement reste visible : on garde la barre native visible, sans fondu en v1 (Modern Web Guidance : scrollability-affordance-hints, dont on s'écarte). Alternative : le repli par `IntersectionObserver` du même guide, une vingtaine de lignes. Proposition, à valider.
+- **Position de départ** : la bande s'ouvre sur sa gauche, la glose la plus ancienne, qui est le début naturel d'une frise. On n'utilise donc pas `scroll-initial-target` pour l'ouvrir sur les années récentes (Modern Web Guidance : scroll-target-on-load, non retenu). Proposition, à valider.
+- **Page courante dans la navbar** : `aria-current="page"` sur le lien de la page affichée, avec un repère visuel qui ne repose pas que sur la couleur (Modern Web Guidance : navbar). La navbar n'en a pour aucune page aujourd'hui : décidé, ce sera une issue à part pour tous les liens.
+- **Les graduations et les traits** sont décoratifs (`aria-hidden="true"`) : l'année est déjà dans le texte de chaque étiquette.
+
+La CSP (`script-src 'self'`) interdit les scripts d'un CDN : aucun polyfill n'est prévu.
+
+## Étapes (TDD, un commit par étape)
+
+- [ ] 1. **Domaine** : `src/core/domain/glose/timeline.ts`, `toTimeline(gloses)` : les gloses datées triées par année puis par titre, et les gloses sans année à part. Tests : tri, égalité d'années, aucune glose, aucune glose datée.
+- [ ] 2. **Placement** : `layoutTimeline(entrées, { pxParAn })` dans le même fichier : position horizontale de chaque étiquette, ligne de chacune sans chevauchement, nombre de lignes, et les décennies de la graduation. Tests : deux étiquettes trop proches vont sur deux lignes, une étiquette loin reprend la première ligne, bornes des décennies.
+- [ ] 3. **Composant** `src/components/gloss-timeline.tsx` : le conteneur défilable (region, `tabindex="0"`, nom accessible), la liste ordonnée des étiquettes placées, la graduation décorative et la section « Date inconnue ». Tests de composant : ordre de lecture, nom de la région, focus au clavier, section des gloses sans année.
+- [ ] 4. **Page** `src/pages/frise.tsx` : `listGloses` dans `useEffect`, messages de chargement et d'erreur comme la page d'accueil. Tests dans `__tests__/src/pages/frise.test.tsx`.
+- [ ] 5. **Filtre par thème** : `ThemeFilter` au-dessus de la bande, `filterByThemes` appliqué avant `toTimeline`, donc à la bande et à la section « Date inconnue ». Tests de la page : un thème sélectionné ne garde que ses gloses, dans les deux parties.
+- [ ] 6. **Navbar** : le lien « Timeline » vers `/frise`. Test du composant.
+- [ ] 7. **E2E** `integration-tests/frise.spec.ts` : des gloses insérées avec et sans année s'affichent dans l'ordre des années, la région défile au clavier, les gloses sans année sont listées à part, le filtre par thème garde les bonnes gloses.
+- [ ] 8. **Vérifications** : `npm run type-check`, `npm run lint`, `npm run test`, `npm run test:integration`, puis la skill `verify` : la page sur `next dev`, en largeur de bureau et à 320 px.
+
+## Fichiers touchés
+
+- Domaine : `src/core/domain/glose/timeline.ts`
+- Navigateur : `src/components/gloss-timeline.tsx`, `src/pages/frise.tsx`, `src/components/navbar.tsx`
+- Tests : miroirs sous `__tests__/`, `integration-tests/frise.spec.ts`
