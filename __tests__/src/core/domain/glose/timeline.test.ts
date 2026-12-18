@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { layoutTimeline, TIMELINE_SCALE, toTimeline } from '@/src/core/domain/glose/timeline'
+import { layoutTimeline, toTimeline } from '@/src/core/domain/glose/timeline'
 
 const glose = (title: string, introductionYear: number | null) => ({ title, introductionYear })
 
 const dated = (title: string, introductionYear: number) => ({ title, introductionYear })
+
+const thirtyPixelsAYear = { pxPerYear: 30, charWidth: 6.9, wideCharWidth: 9.8, labelPadding: 30, gap: 10 }
 
 const tenPixelsAChar = { pxPerYear: 30, charWidth: 10, wideCharWidth: 10, labelPadding: 0, gap: 0 }
 
@@ -11,13 +13,13 @@ const twentyPixelsACapital = { ...tenPixelsAChar, wideCharWidth: 20 }
 
 describe('layoutTimeline', () => {
     it('should place each glose from the start of the decade of the oldest one', () => {
-        const { items } = layoutTimeline([dated('Turing machine', 1936), dated('Turing test', 1950)], TIMELINE_SCALE)
+        const { items } = layoutTimeline([dated('Turing machine', 1936), dated('Turing test', 1950)], thirtyPixelsAYear)
 
         expect(items.map(({ left }) => left)).toEqual([180, 600])
     })
 
     it('should graduate every decade up to the one after the most recent glose', () => {
-        const { decades } = layoutTimeline([dated('Turing machine', 1936), dated('TCR', 2021)], TIMELINE_SCALE)
+        const { decades } = layoutTimeline([dated('Turing machine', 1936), dated('TCR', 2021)], thirtyPixelsAYear)
 
         expect(decades).toEqual([
             { year: 1930, left: 0 },
@@ -35,7 +37,7 @@ describe('layoutTimeline', () => {
     })
 
     it('should be as wide as its decades when the labels fit in', () => {
-        expect(layoutTimeline([dated('A', 1936), dated('B', 2021)], TIMELINE_SCALE).width).toBe(3000)
+        expect(layoutTimeline([dated('A', 1936), dated('B', 2021)], thirtyPixelsAYear).width).toBe(3000)
     })
 
     it('should widen up to the end of a label that passes the last decade', () => {
@@ -87,11 +89,11 @@ describe('layoutTimeline', () => {
     it('should keep every field of a glose', () => {
         const solid = { id: 3, title: 'SOLID', introductionYear: 2000, themes: ['DESIGN'] }
 
-        expect(layoutTimeline([solid], TIMELINE_SCALE).items[0]).toMatchObject(solid)
+        expect(layoutTimeline([solid], thirtyPixelsAYear).items[0]).toMatchObject(solid)
     })
 
     it('should give an empty layout without gloses', () => {
-        expect(layoutTimeline([], TIMELINE_SCALE)).toEqual({ items: [], lanes: 0, width: 0, decades: [] })
+        expect(layoutTimeline([], thirtyPixelsAYear)).toEqual({ items: [], lanes: 0, width: 0, decades: [] })
     })
 })
 

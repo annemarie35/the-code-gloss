@@ -21,14 +21,6 @@ export type TimelineScale = {
     gap: number
 }
 
-export const TIMELINE_SCALE: TimelineScale = {
-    pxPerYear: 30,
-    charWidth: 6.9,
-    wideCharWidth: 9.8,
-    labelPadding: 30,
-    gap: 10
-}
-
 export type PlacedGlose<T extends Datable> = Dated<T> & { left: number; lane: number }
 
 export type TimelineLayout<T extends Datable> = {

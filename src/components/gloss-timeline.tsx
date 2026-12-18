@@ -1,12 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import type { GloseDto } from '@/src/adapters/presenters/glose-presenter'
-import { layoutTimeline, TIMELINE_SCALE, toTimeline } from '@/src/core/domain/glose/timeline'
+import { layoutTimeline, TimelineScale, toTimeline } from '@/src/core/domain/glose/timeline'
 
 export type TimelineGlose = Pick<GloseDto, 'id' | 'title' | 'introductionYear'>
 
 type GlossTimelineProps = {
     gloses: TimelineGlose[]
 }
+
+const LABEL_TEXT = 'text-[13px]'
+
+const LABEL_SCALE: TimelineScale = { pxPerYear: 30, charWidth: 6.9, wideCharWidth: 9.8, labelPadding: 30, gap: 10 }
 
 const AXIS_BOTTOM = 60
 const FIRST_LANE_BOTTOM = 80
@@ -23,7 +27,7 @@ const glosesCount = (count: number) => (count === 1 ? '1 glose' : `${count} glos
 
 export default function GlossTimeline({ gloses }: GlossTimelineProps) {
     const { dated, undated } = toTimeline(gloses)
-    const { items, lanes, width, decades } = layoutTimeline(dated, TIMELINE_SCALE)
+    const { items, lanes, width, decades } = layoutTimeline(dated, LABEL_SCALE)
     const scrollerRef = useRef<HTMLDivElement>(null)
     const [scrollable, setScrollable] = useState(false)
 
@@ -74,7 +78,7 @@ export default function GlossTimeline({ gloses }: GlossTimelineProps) {
                             {items.map((glose) => (
                                 <li
                                     key={glose.id}
-                                    className="absolute whitespace-nowrap rounded-full bg-[#FFECF5] px-3 py-1 text-[13px] leading-snug text-[#780068]"
+                                    className={`absolute whitespace-nowrap rounded-full bg-[#FFECF5] px-3 py-1 ${LABEL_TEXT} leading-snug text-[#780068]`}
                                     style={{ left: glose.left, bottom: labelBottom(glose.lane) }}
                                 >
                                     <time dateTime={String(glose.introductionYear)} className="text-[#9A2470]">
