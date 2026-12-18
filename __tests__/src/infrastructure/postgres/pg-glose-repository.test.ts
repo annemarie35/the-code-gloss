@@ -121,6 +121,50 @@ describe('pgGloseRepository', () => {
         expect(await repository.findAll()).toEqual([])
     })
 
+    describe('findById', () => {
+        it('should read the glose with this id', async () => {
+            await insert({ title: 'TDD', created_at: '2026-11-24T10:00:00.000Z', themes: ['CRAFT'] })
+            await insert({
+                title: 'Mechanical sympathy',
+                description: 'Work with the hardware.',
+                tags: 'performance',
+                created_at: '2026-11-25T10:00:00.000Z',
+                themes: ['SOFTWARE_ENGINEERING'],
+                introduction_year: 2011
+            })
+
+            expect(await repository.findById(2)).toEqual({
+                id: 2,
+                title: 'Mechanical sympathy',
+                description: 'Work with the hardware.',
+                tags: 'performance',
+                created_at: '2026-11-25T10:00:00.000Z',
+                themes: ['SOFTWARE_ENGINEERING'],
+                introduction_year: 2011
+            })
+        })
+
+        it('should turn the null columns of the glose into empty values', async () => {
+            await insert({ themes: null })
+
+            expect(await repository.findById(1)).toEqual({
+                id: 1,
+                title: '',
+                description: '',
+                tags: '',
+                created_at: '',
+                themes: [],
+                introduction_year: null
+            })
+        })
+
+        it('should return null when no glose has this id', async () => {
+            await insert({ title: 'TDD' })
+
+            expect(await repository.findById(2)).toBeNull()
+        })
+    })
+
     describe('save', () => {
         const newGlose: NewGlose = {
             title: 'TDD',

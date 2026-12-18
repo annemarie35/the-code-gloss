@@ -2,6 +2,7 @@ import type { GloseDto } from '@/src/adapters/presenters/glose-presenter'
 import { formatDate } from '@/src/helpers/date-formatter.ts'
 import { ThemePills } from '@/src/components/ui/theme-pills'
 import { TagPill } from '@/src/components/ui/tag-pill'
+import RevisionSheetDialog from '@/src/components/revision-sheet-dialog'
 
 export type GlossTerm = {
     id: number
@@ -47,6 +48,10 @@ export default function GlossCard({ glose }: GlossCardProps) {
 
                 <div className="flex flex-wrap gap-2 mt-4">
                     <ThemePills themes={glose.themes} />
+                </div>
+
+                <div className="mt-4">
+                    <RevisionSheetDialog gloseId={glose.id} gloseTitle={glose.title} />
                 </div>
             </div>
         </div>

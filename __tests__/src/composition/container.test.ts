@@ -1,10 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { container, createMcpDeps } from '@/src/composition/container'
+import { container, createMcpDeps, gloseRepository } from '@/src/composition/container'
 
 vi.mock('pg')
 // The routes import this module: it must not load the MCP SDK
 vi.mock('@modelcontextprotocol/server', () => {
     throw new Error('the container must not load the MCP SDK')
+})
+vi.mock('@anthropic-ai/sdk', () => {
+    throw new Error('the container must not load the Claude SDK')
 })
 
 describe('container', () => {
@@ -30,6 +33,16 @@ describe('container', () => {
             list: expect.any(Function),
             add: expect.any(Function),
             delete: expect.any(Function)
+        })
+    })
+})
+
+describe('gloseRepository', () => {
+    it('should share the glose repository of the routes with the containers of the heavy SDKs', () => {
+        expect(gloseRepository).toEqual({
+            findAll: expect.any(Function),
+            findById: expect.any(Function),
+            save: expect.any(Function)
         })
     })
 })

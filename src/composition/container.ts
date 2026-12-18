@@ -31,7 +31,7 @@ if (allowedFeedAddresses.length > 0) {
 }
 const routesFeedReader = httpFeedReader({ isAllowedAddress: allowingAddresses(allowedFeedAddresses) })
 const mcpFeedReader = httpFeedReader()
-const gloseRepository = pgGloseRepository(query)
+export const gloseRepository = pgGloseRepository(query)
 const personRepository = pgPersonRepository(query)
 
 export const container = {

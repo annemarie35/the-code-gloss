@@ -54,7 +54,7 @@ cp .envrc.sample .envrc
 direnv allow
 ```
 
-`ANTHROPIC_API_KEY` (server side only) is needed by the question box of the home page (`/api/ask`). Restart `npm run dev` after setting it: the server reads the environment when it starts.
+`ANTHROPIC_API_KEY` (server side only) is needed by the question box of the home page (`/api/ask`) and by the revision sheets of the glose cards (`/api/gloses/[id]/revision-sheet`). Restart `npm run dev` after setting it: the server reads the environment when it starts.
 
 ### Start database and run migrations
 
@@ -94,6 +94,16 @@ The home page asks the gloses a question: Claude (`claude-opus-5-5`) answers thr
 - Errors are values (ADR 003): `invalid-question` 400, `assistant-unavailable` 502 (its `reason` stays in the logs), `too-many-questions` 429
 - The answer renders as plain text, never as HTML
 
+### Revision sheet (`POST /api/gloses/[id]/revision-sheet`)
+
+The Fiche de révision button of each glose card opens a dialog where Claude (`claude-opus-5-5`, effort `low`) writes an interview revision sheet on the concept of the glose, in French or English (plan: `plans/fiche-revision.md`).
+
+- The server builds the prompt from the glose it reads by id (`claude-revision-sheet-writer.ts`), the glose going in a `<glose>` block as data; the browser sends only the language
+- Wired in `src/composition/revision-sheet-container.ts`, loaded by that route only, for the same reason as `ask-container.ts`
+- Every sheet spends API tokens: keep the guards (`max_tokens` 4000, 3 sheets a minute per IP on the `${ip}:revision-sheet` counter, origin check, `READ_ONLY`). Nothing is stored: each Générer regenerates the sheet
+- Errors are values (ADR 003): `invalid-request` and `invalid-language` 400, `glose-not-found` 404, `too-many-revision-sheets` 429, `assistant-unavailable` 502 (its `reason` stays in the logs)
+- The sheet renders as plain text, never as HTML
+
 ## Testing
 
 ```bash
@@ -115,7 +125,8 @@ Tests use `jsdom` environment. Setup file: `setup-tests.ts`.
 - The app reads its own `code_gloss_e2e` database (`integration-tests/support/prepare-database.ts`, run before each launch); `clearFeedSubscriptions`, `clearGloses` and `clearPeople` empty their table before each test, `insertGloses` and `insertPeople` fill it without going through the form, and they all always connect to that database
 - The specs run one at a time (`fullyParallel: false`, `workers: 1` in `playwright.config.ts`): they all share `code_gloss_e2e`, and a spec running in another worker would empty a table in the middle of a test. Keep it so as long as the specs share one database
 - A local `node:http` server on port 4100 (`integration-tests/support/feed-server.ts`) serves the RSS fixtures of `integration-tests/fixtures/`; `FEED_READER_ALLOWED_ADDRESSES=127.0.0.1`, set by the `webServer` only, lets the SSRF guard of the feeds routes accept it, and the container logs a warning when it is set. The MCP server never reads it: its `read_feed` keeps the public address rule. Never set it in `.envrc`
-- The support modules have their tests under `__tests__/integration-tests/` (feed server in `npm run test`, database in `npm run test:db`)
+- A fake Claude API on port 4200 (`integration-tests/support/claude-server.ts`) answers `POST /v1/messages` with a fixed sheet naming the glose and the language read from the prompt, and refuses for a glose whose title contains `[refusal]`. `ANTHROPIC_BASE_URL` and a fake `ANTHROPIC_API_KEY`, set by the `webServer` only, point the app at it, so the e2e never reaches the real API even when direnv loads a real key. Never set `ANTHROPIC_BASE_URL` in `.envrc`
+- The support modules have their tests under `__tests__/integration-tests/` (feed server and Claude server in `npm run test`, database in `npm run test:db`)
 
 ## Linting & Formatting
 
@@ -152,13 +163,14 @@ The app runs on Fly.io at https://the-code-gloss.fly.dev (plan: `plans/done/depl
 - The rate limiter keeps its counters in memory: keep one machine (`fly deploy --ha=false` on a new app) as long as it does
 - Deploy: `fly deploy` from the repository. Check with `fly status`, `fly logs`
 - Never set `FEED_READER_ALLOWED_ADDRESSES` on Fly
-- `READ_ONLY=true` (`[env]` of `fly.toml`) makes every write and `/api/ask` answer 403 `read-only` until the passkey authentication lands (`plans/authentification-passkey.md`). Never set it in `.envrc`: the local app and the e2e write
+- `READ_ONLY=true` (`[env]` of `fly.toml`) makes every write, `/api/ask` and `/api/gloses/[id]/revision-sheet` answer 403 `read-only` until the passkey authentication lands (`plans/authentification-passkey.md`). Never set it in `.envrc`: the local app and the e2e write
 
 ## Key Conventions
 
 - **Domain logic** lives in `src/core/domain` (hexagonal architecture below)
 - **Tests** mirror source paths under `__tests__/`
 - **API routes** are in `src/pages/api/` with CSRF protection
+- **API reference**: `documentation/api/openapi.yaml` (OpenAPI 3.1) describes every route of `src/pages/api/`, with its statuses and `code`s: update it with each route change
 - **CSP headers** are configured in `next.config.ts` — do not remove them
 - No `.env` files should be committed; use `.envrc` with direnv
 - **Browser support**: Safari 16 and Chrome 110 at least. Anything more recent needs a fallback, even when it is Baseline Widely available

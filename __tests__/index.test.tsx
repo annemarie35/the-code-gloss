@@ -44,7 +44,7 @@ describe('Page', () => {
         })
 
         it('should contain a glose', async () => {
-            expect(await screen.findByText(/Hexagonale architecture/i)).toBeInTheDocument()
+            expect(await screen.findByText('Hexagonale architecture')).toBeInTheDocument()
             expect(screen.getByText('02 janvier 2025', { exact: false })).toBeInTheDocument()
         })
 
@@ -55,7 +55,7 @@ describe('Page', () => {
         })
 
         it('should not display an error message when gloses are loaded', async () => {
-            await screen.findByText(/Hexagonale architecture/i)
+            await screen.findByText('Hexagonale architecture')
 
             expect(screen.queryByText(/Une erreur est survenue/)).not.toBeInTheDocument()
         })

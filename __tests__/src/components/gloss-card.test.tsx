@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import GlossCard, { GlossCardGlose } from '@/src/components/gloss-card'
 
 const glose: GlossCardGlose = {
@@ -60,11 +61,21 @@ describe('GlossCard', () => {
         expect(screen.getByText('React')).toHaveClass('bg-green-500')
     })
 
+    it('devrait proposer de générer une fiche de révision de la glose avec Claude', async () => {
+        render(<GlossCard glose={glose} />)
+        const button = screen.getByRole('button', { name: 'Fiche de révision' })
+
+        expect(button).toHaveAccessibleDescription('Générer une fiche de révision avec Claude')
+        await userEvent.click(button)
+        expect(screen.getByRole('dialog')).toHaveAccessibleName('Fiche de révision : Test Card 1')
+    })
+
     it('devrait afficher chaque thème comme une pastille non cliquable', () => {
         render(<GlossCard glose={{ ...glose, themes: ['DDD', 'CRAFT'] }} />)
 
         expect(screen.getByText('DDD')).toHaveClass('rounded-full')
         expect(screen.getByText('CRAFT')).toHaveClass('rounded-full')
-        expect(screen.queryByRole('button')).not.toBeInTheDocument()
+        expect(screen.queryByRole('button', { name: 'DDD' })).not.toBeInTheDocument()
+        expect(screen.queryByRole('button', { name: 'CRAFT' })).not.toBeInTheDocument()
     })
 })

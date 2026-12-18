@@ -1,6 +1,9 @@
 export const SELECT_ALL_GLOSES_BY_ID = (schema: string) =>
     `SELECT id, title, description, tags, created_at, themes, introduction_year FROM ${schema}.gloses ORDER BY id`
 
+export const SELECT_GLOSE_BY_ID = (schema: string) =>
+    `SELECT id, title, description, tags, created_at, themes, introduction_year FROM ${schema}.gloses WHERE id = $1`
+
 const INSERT_GLOSE = (schema: string) => `INSERT INTO ${schema}.gloses
                                                                     (description, title, tags, created_at, themes, introduction_year)
                                                                     VALUES ($1, $2, $3, $4, $5, $6)
