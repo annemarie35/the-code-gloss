@@ -91,6 +91,17 @@ describe('GlossTimeline', () => {
         expect(stems?.children).toHaveLength(3)
     })
 
+    it('devrait faire partir chaque trait du bas plat de son étiquette, dans sa marge, et graduer au même décalage', () => {
+        render(<GlossTimeline gloses={gloses} />)
+
+        const list = within(screen.getByRole('region', { name: /Frise des gloses/ })).getByRole('list')
+        const conwayStem = list.previousElementSibling?.children[0]
+
+        expect(screen.getByText("Conway's law").closest('li')).toHaveStyle({ left: '240px' })
+        expect(conwayStem).toHaveStyle({ left: '252px' })
+        expect(screen.getByText('1970').parentElement).toHaveStyle({ left: '312px' })
+    })
+
     it('devrait cacher la graduation aux lecteurs d’écran, l’année étant déjà dans chaque glose', () => {
         render(<GlossTimeline gloses={gloses} />)
 

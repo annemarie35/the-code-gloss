@@ -12,6 +12,7 @@ const AXIS_BOTTOM = 60
 const FIRST_LANE_BOTTOM = 80
 const LANE_HEIGHT = 38
 const TOP_MARGIN = 16
+const STEM_INSET = 12
 
 const labelBottom = (lane: number) => FIRST_LANE_BOTTOM + lane * LANE_HEIGHT
 
@@ -51,7 +52,10 @@ export default function GlossTimeline({ gloses }: GlossTimelineProps) {
                 >
                     <div
                         className="relative"
-                        style={{ width: width + 1, height: FIRST_LANE_BOTTOM + lanes * LANE_HEIGHT + TOP_MARGIN }}
+                        style={{
+                            width: width + STEM_INSET + 1,
+                            height: FIRST_LANE_BOTTOM + lanes * LANE_HEIGHT + TOP_MARGIN
+                        }}
                     >
                         <div aria-hidden="true">
                             {items.map((glose) => (
@@ -59,7 +63,7 @@ export default function GlossTimeline({ gloses }: GlossTimelineProps) {
                                     key={glose.id}
                                     className="absolute w-px bg-[#F2B8D4]"
                                     style={{
-                                        left: glose.left,
+                                        left: glose.left + STEM_INSET,
                                         bottom: AXIS_BOTTOM,
                                         height: labelBottom(glose.lane) - AXIS_BOTTOM
                                     }}
@@ -82,14 +86,14 @@ export default function GlossTimeline({ gloses }: GlossTimelineProps) {
                         </ol>
                         <div aria-hidden="true">
                             <div
-                                className="absolute inset-x-0 h-0.5 bg-[#C4338E]"
-                                style={{ bottom: AXIS_BOTTOM - 1 }}
+                                className="absolute right-0 h-0.5 bg-[#C4338E]"
+                                style={{ left: STEM_INSET, bottom: AXIS_BOTTOM - 1 }}
                             />
                             {decades.map(({ year, left }) => (
                                 <div
                                     key={year}
                                     className="absolute flex flex-col items-start gap-1"
-                                    style={{ left, top: `calc(100% - ${AXIS_BOTTOM + 1}px)` }}
+                                    style={{ left: left + STEM_INSET, top: `calc(100% - ${AXIS_BOTTOM + 1}px)` }}
                                 >
                                     <span className="block h-3 w-0.5 bg-[#C4338E]" />
                                     <span className="text-sm text-gray-600">{year}</span>
