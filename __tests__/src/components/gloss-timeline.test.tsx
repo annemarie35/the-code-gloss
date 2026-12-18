@@ -73,11 +73,18 @@ describe('GlossTimeline', () => {
         })
     })
 
-    it('devrait placer chaque glose selon son année, à l’échelle de la frise', () => {
+    it('devrait placer chaque glose selon son année, à 40 px par an', () => {
         render(<GlossTimeline gloses={gloses} />)
 
-        expect(screen.getByText("Conway's law").closest('li')).toHaveStyle({ left: '240px' })
-        expect(screen.getByText('Anti-corruption layer (ACL)').closest('li')).toHaveStyle({ left: '1290px' })
+        expect(screen.getByText("Conway's law").closest('li')).toHaveStyle({ left: '320px' })
+        expect(screen.getByText('Anti-corruption layer (ACL)').closest('li')).toHaveStyle({ left: '1720px' })
+    })
+
+    it('devrait empiler les lignes d’étiquettes tous les 32 px', () => {
+        render(<GlossTimeline gloses={gloses} />)
+
+        expect(screen.getByText('Anti-corruption layer (ACL)').closest('li')).toHaveStyle({ bottom: '80px' })
+        expect(screen.getByText('Domain-Driven Design (DDD)').closest('li')).toHaveStyle({ bottom: '112px' })
     })
 
     it('devrait dessiner les traits dans un calque sous les étiquettes, pour qu’aucun ne passe sur un texte', () => {
@@ -97,9 +104,9 @@ describe('GlossTimeline', () => {
         const list = within(screen.getByRole('region', { name: /Frise des gloses/ })).getByRole('list')
         const conwayStem = list.previousElementSibling?.children[0]
 
-        expect(screen.getByText("Conway's law").closest('li')).toHaveStyle({ left: '240px' })
-        expect(conwayStem).toHaveStyle({ left: '252px' })
-        expect(screen.getByText('1970').parentElement).toHaveStyle({ left: '312px' })
+        expect(screen.getByText("Conway's law").closest('li')).toHaveStyle({ left: '320px' })
+        expect(conwayStem).toHaveStyle({ left: '332px' })
+        expect(screen.getByText('1970').parentElement).toHaveStyle({ left: '412px' })
     })
 
     it('devrait cacher la graduation aux lecteurs d’écran, l’année étant déjà dans chaque glose', () => {

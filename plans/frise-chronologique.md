@@ -77,6 +77,8 @@ Corrections demandées par l'utilisatrice après `/code-review`, une par commit 
 
 Après les six : `lint`, `npm run test` (1107) et `npm run test:integration` (38) passent.
 
+- [x] **Vide au-dessus des premières décennies** : la bande a une seule hauteur, réglée sur la décennie la plus chargée. Placer des étiquettes sous l'axe ne réduirait pas cette hauteur, seulement le vide de part et d'autre. Mesuré sur les 79 gloses des seeds : 40, 50 ou 60 px par an donnent 10, 9 ou 8 lignes au lieu de 12, pour 4 000, 5 000 ou 6 000 px de large. Décidé avec l'utilisatrice : 40 px par an et des lignes de 32 px au lieu de 38, soit 10 lignes et une bande de 416 px de haut au lieu de 552 (environ 25 % de moins), pour 4 000 px de large. Vérifié dans Chromium : aucune étiquette ne se chevauche. Le vide recule sans disparaître.
+
 ## Fichiers touchés
 
 - Domaine : `src/core/domain/glose/timeline.ts`

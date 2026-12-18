@@ -10,11 +10,11 @@ type GlossTimelineProps = {
 
 const LABEL_TEXT = 'text-[13px]'
 
-const LABEL_SCALE: TimelineScale = { pxPerYear: 30, charWidth: 6.9, wideCharWidth: 9.8, labelPadding: 30, gap: 10 }
+const LABEL_SCALE: TimelineScale = { pxPerYear: 40, charWidth: 6.9, wideCharWidth: 9.8, labelPadding: 30, gap: 10 }
 
 const AXIS_BOTTOM = 60
 const FIRST_LANE_BOTTOM = 80
-const LANE_HEIGHT = 38
+const LANE_HEIGHT = 32
 const TOP_MARGIN = 16
 const STEM_INSET = 12
 
