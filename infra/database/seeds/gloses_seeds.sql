@@ -536,6 +536,20 @@ VALUES
 ;
 
 
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Abstract model of computation: a head reads and writes symbols on an unbounded tape of cells, moving one cell left or right, following a finite table of states and transitions. Despite its simplicity it can carry out any algorithm, so it defines what is computable; a universal machine can simulate any other from its description, an idea that prefigures the stored-program computer. Alan Turing described it in his 1936 paper On Computable Numbers, with an Application to the Entscheidungsproblem.', 'Turing machine', 'Computability, Model of computation', ARRAY[]::text[], NOW(), 1936)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Principle that objects of a subtype must be usable wherever their base type is expected without breaking the program: a subtype may not strengthen the preconditions, weaken the postconditions or break the invariants of its base type. A square that inherits from a rectangle but cannot set its width and height apart is the classic violation. It is the L of SOLID. Barbara Liskov stated it in her 1987 keynote Data Abstraction and Hierarchy, and formalised it with Jeannette Wing in 1994.', 'Liskov substitution principle (LSP)', 'OOP, Inheritance, SOLID', ARRAY['DESIGN'], NOW(), 1987)
+;
+
+
 -- Feed subscriptions: ON CONFLICT keeps the seed runnable on a database that already has them
 INSERT INTO feed_subscriptions
 (url, created_at)
