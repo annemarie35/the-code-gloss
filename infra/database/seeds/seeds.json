@@ -489,6 +489,20 @@
             "title": "EventStorming",
             "themes": ["DDD"],
             "introduction_year": 2013
+        },
+        {
+            "description": "Practice where every change that passes the automated pipeline goes to production without a manual release step, leading to many deployments a day. It goes one step beyond continuous delivery, where the code is always releasable but releasing stays a business decision, and relies on a strong test suite, monitoring and automatic rollback. Timothy Fitz described it at IMVU in his 2009 post Continuous Deployment at IMVU: Doing the impossible fifty times a day.",
+            "tags": "Deployment, Automation, Continuous Delivery",
+            "title": "Continuous deployment",
+            "themes": ["OPS"],
+            "introduction_year": 2009
+        },
+        {
+            "description": "Practice of keeping the software releasable at all times: every change goes through a deployment pipeline that builds it, tests it and deploys it to production-like environments, so that a release can happen on demand. Releases become small, frequent and low-risk, and releasing stays a business decision; continuous deployment goes one step further and releases every change. Jez Humble and David Farley set it out in their 2010 book Continuous Delivery.",
+            "tags": "Deployment pipeline, Release, Automation",
+            "title": "Continuous delivery (CD)",
+            "themes": ["OPS"],
+            "introduction_year": 2010
         }
     ],
     "people": [

@@ -487,6 +487,20 @@ VALUES
 ;
 
 
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Practice where every change that passes the automated pipeline goes to production without a manual release step, leading to many deployments a day. It goes one step beyond continuous delivery, where the code is always releasable but releasing stays a business decision, and relies on a strong test suite, monitoring and automatic rollback. Timothy Fitz described it at IMVU in his 2009 post Continuous Deployment at IMVU: Doing the impossible fifty times a day.', 'Continuous deployment', 'Deployment, Automation, Continuous Delivery', ARRAY['OPS'], NOW(), 2009)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Practice of keeping the software releasable at all times: every change goes through a deployment pipeline that builds it, tests it and deploys it to production-like environments, so that a release can happen on demand. Releases become small, frequent and low-risk, and releasing stays a business decision; continuous deployment goes one step further and releases every change. Jez Humble and David Farley set it out in their 2010 book Continuous Delivery.', 'Continuous delivery (CD)', 'Deployment pipeline, Release, Automation', ARRAY['OPS'], NOW(), 2010)
+;
+
+
 -- Feed subscriptions: ON CONFLICT keeps the seed runnable on a database that already has them
 INSERT INTO feed_subscriptions
 (url, created_at)

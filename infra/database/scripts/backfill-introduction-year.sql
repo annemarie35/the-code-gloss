@@ -34,5 +34,7 @@ UPDATE gloses SET introduction_year = 1982 WHERE title = 'Broken windows theory'
 UPDATE gloses SET introduction_year = 1975 WHERE title = 'Brooks''s law' AND introduction_year IS NULL;
 UPDATE gloses SET introduction_year = 2003 WHERE title = 'Ubiquitous language' AND introduction_year IS NULL;
 UPDATE gloses SET introduction_year = 2013 WHERE title = 'EventStorming' AND introduction_year IS NULL;
+UPDATE gloses SET introduction_year = 2009 WHERE title = 'Continuous deployment' AND introduction_year IS NULL;
+UPDATE gloses SET introduction_year = 2010 WHERE title = 'Continuous delivery (CD)' AND introduction_year IS NULL;
 
 COMMIT;
