@@ -511,7 +511,7 @@ components:
 
     Theme:
       type: string
-      enum: [OPS, CRAFT, DATABASE, DDD, AGILE, DESIGN, TEST, WEB, ARCHITECTURE, SOFTWARE_ENGINEERING, AI]
+      enum: [OPS, CRAFT, DATABASE, DDD, AGILE, DESIGN, TEST, WEB, ARCHITECTURE, SOFTWARE_ENGINEERING, AI, COMPUTER_SCIENCE]
 
     Glose:
       type: object

@@ -9,7 +9,8 @@ export const THEMES = [
     'WEB',
     'ARCHITECTURE',
     'SOFTWARE_ENGINEERING',
-    'AI'
+    'AI',
+    'COMPUTER_SCIENCE'
 ] as const
 export type Theme = (typeof THEMES)[number]
 

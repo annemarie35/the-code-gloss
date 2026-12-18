@@ -37,7 +37,7 @@ BEGIN
     WHERE 'SOFTWARE ENGINEERING' = ANY (themes);
     ALTER TABLE gloses
         ADD CONSTRAINT gloses_themes_check
-            CHECK (themes <@ ARRAY['OPS', 'CRAFT', 'DATABASE', 'DDD', 'AGILE', 'DESIGN', 'TEST', 'WEB', 'ARCHITECTURE', 'SOFTWARE_ENGINEERING', 'AI']::text[]);
+            CHECK (themes <@ ARRAY['OPS', 'CRAFT', 'DATABASE', 'DDD', 'AGILE', 'DESIGN', 'TEST', 'WEB', 'ARCHITECTURE', 'SOFTWARE_ENGINEERING', 'AI', 'COMPUTER_SCIENCE']::text[]);
 END
 $$;
 
