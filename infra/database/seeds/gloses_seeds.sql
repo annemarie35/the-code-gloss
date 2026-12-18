@@ -501,6 +501,27 @@ VALUES
 ;
 
 
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Discipline that runs production systems with software engineering: operations problems are solved with code and automation. The business sets each service''s availability target; the error budget, one minus that target, is the unreliability allowed, and how much of it is left decides when releases go out. Ops work is capped at 50% of an SRE''s time. Benjamin Treynor Sloss built it at Google from 2003, as what happens when you ask a software engineer to design an operations team.', 'SRE (Site Reliability Engineering)', 'Reliability, Operations, Error budget', ARRAY['OPS'], NOW(), 2003)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Manifesto that carries the values of the Agile Manifesto toward code quality and the professionalism of developers: not only working software, but also well-crafted software; not only responding to change, but also steadily adding value; not only individuals and interactions, but also a community of professionals; not only customer collaboration, but also productive partnerships. Drafted after a meeting in Libertyville, Illinois, in December 2008, it was published in 2009.', 'Manifesto for Software Craftsmanship', 'Craftsmanship, Professionalism, Agile', ARRAY['CRAFT', 'AGILE'], NOW(), 2009)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Testing approach where a test states a property that must hold for every input, such as reversing a list twice gives back the list, and a tool generates hundreds of random inputs to try to break it; a failing input is shrunk to a minimal counterexample. It finds the edge cases that tests written from a few examples miss. It comes from QuickCheck, described by Koen Claessen and John Hughes in their 2000 paper QuickCheck: A Lightweight Tool for Random Testing of Haskell Programs.', 'Property-based testing', 'Testing, Random inputs, QuickCheck', ARRAY['TEST'], NOW(), 2000)
+;
+
+
 -- Feed subscriptions: ON CONFLICT keeps the seed runnable on a database that already has them
 INSERT INTO feed_subscriptions
 (url, created_at)
