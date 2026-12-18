@@ -87,6 +87,8 @@
 - [ ] Oddmund Strømme
 - [ ] Lars Barlindhaug
 - [ ] Ole Johannessen
+- [ ] James Q. Wilson
+- [ ] George L. Kelling
 
 ## BOOKS
 
@@ -150,6 +152,7 @@
 - [ ] test && commit || revert, Kent Beck (2018) — article publié le 28 septembre 2018 qui présente le TCR : commit si les tests passent, revert sinon, pour forcer de tout petits pas (https://medium.com/@kentbeck_7670/test-commit-revert-870bbd756864)
 - [ ] Testing the boundaries of collaboration, Kent Beck (2019) — Increment n° 10 (Testing), août 2019 : Beck raconte comment le TCR est né d'un code camp à Oslo en 2018 et pourquoi il pousse aux tout petits pas (https://increment.com/testing/testing-the-boundaries-of-collaboration/)
 - [ ] (test && commit || revert) Questions Answered, Thomas Deniffel (date non vérifiée) — réponses aux questions fréquentes sur le TCR (article non relu : Medium refuse la lecture automatique) (https://medium.com/@tdeniffel/test-commit-revert-questions-answered-ddf012a1af97)
+- [ ] Broken Windows, James Q. Wilson et George L. Kelling (1982) — article de The Atlantic qui énonce la théorie des vitres brisées : un désordre visible laissé en l'état appelle d'autres désordres
 
 ## STANDARDS
 
