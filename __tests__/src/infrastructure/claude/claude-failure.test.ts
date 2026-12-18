@@ -29,7 +29,7 @@ describe('claude failure reasons, for the logs', () => {
         expect(failureReasonOf(error)).toBe('OverloadedError: 529 Overloaded (request req_011verify)')
     })
 
-    it('should give the status of an API error without body once', () => {
+    it('should give the status and the request id of an API error without body once', () => {
         const error = Anthropic.APIError.generate(
             500,
             undefined,
@@ -37,7 +37,9 @@ describe('claude failure reasons, for the logs', () => {
             new Headers({ 'request-id': 'req_011verify' })
         )
 
-        expect(failureReasonOf(error)).toBe('InternalServerError: 500 status code (no body) (request req_011verify)')
+        expect(failureReasonOf(error)).toBe(
+            'InternalServerError: 500 status code (no body) (request_id: req_011verify)'
+        )
     })
 
     it('should give a connection error without a missing status', () => {
