@@ -89,6 +89,9 @@
 - [ ] Ole Johannessen
 - [ ] James Q. Wilson
 - [ ] George L. Kelling
+- [ ] Laurent Bossavit
+- [ ] Emmanuel Gaillot
+- [ ] Eric S. Raymond
 
 ## BOOKS
 
@@ -105,6 +108,7 @@
 - [ ] Extreme Programming Explained: Embrace Change, Kent Beck (1999) — le livre qui présente les valeurs et les pratiques d'XP
 - [ ] Pair Programming Illuminated, Laurie Williams et Robert Kessler (2002) — synthèse des études sur les effets du pair programming
 - [ ] Clean Code: A Handbook of Agile Software Craftsmanship, Robert C. Martin (2008) — règles pour écrire du code lisible, dont la Boy Scout Rule
+- [ ] The Art of Unix Programming, Eric S. Raymond (2003) — la philosophie Unix en dix-sept règles, dont la Rule of Least Surprise
 - [ ] The Pragmatic Programmer, Andy Hunt et Dave Thomas (1999) — conseils pratiques pour développeurs, dont le principe DRY
 - [ ] Code Complete, Steve McConnell (1993) — guide de construction du logiciel, dont le chapitre « Defensive programming » qui compare l'exception au GOTO
 - [ ] How JavaScript Works, Douglas Crockford (2018) — défend les valeurs de retour et réserve les exceptions aux cas désespérés
@@ -171,6 +175,8 @@
 
 - [ ] 12factor.net, Adam Wiggins (2011) — les douze principes de The Twelve-Factor App
 - [ ] trunkbaseddevelopment.com, Paul Hammant — site de référence sur le trunk-based development et ses variantes
+- [ ] CodeKata, Dave Thomas (date non vérifiée) — les exercices de programmation à répéter qui ont inspiré le coding dojo (http://codekata.pragprog.com)
+- [ ] codingdojo.org (date non vérifiée) — site de la communauté du coding dojo : définition, formats Prepared Kata et Randori, catalogue de katas (https://codingdojo.org/)
 
 ## TALKS
 
