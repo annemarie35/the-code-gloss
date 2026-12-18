@@ -8,6 +8,7 @@ export default function Navbar() {
                 <Link href="/">Add a gloss</Link>
                 <Link href="/people">Add a person</Link>
                 <Link href="/feeds">Feeds</Link>
+                <Link href="/frise">Timeline</Link>
                 <Link href="/rss" aria-label="RSS">
                     <svg
                         xmlns="http://www.w3.org/2000/svg"
