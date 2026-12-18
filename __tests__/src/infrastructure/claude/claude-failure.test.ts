@@ -18,10 +18,26 @@ describe('claude failure reasons, for the logs', () => {
         expect(failureReasonOf(error)).toBe('AuthenticationError: 401 invalid x-api-key')
     })
 
-    it('should give the status of an API error without body once', () => {
-        const error = Anthropic.APIError.generate(500, undefined, 'status code (no body)', new Headers())
+    it('should give the request id of an API error, for the Anthropic support', () => {
+        const error = Anthropic.APIError.generate(
+            529,
+            { type: 'error', error: { type: 'overloaded_error', message: 'Overloaded' } },
+            undefined,
+            new Headers({ 'request-id': 'req_011verify' })
+        )
 
-        expect(failureReasonOf(error)).toBe('InternalServerError: 500 status code (no body)')
+        expect(failureReasonOf(error)).toBe('OverloadedError: 529 Overloaded (request req_011verify)')
+    })
+
+    it('should give the status of an API error without body once', () => {
+        const error = Anthropic.APIError.generate(
+            500,
+            undefined,
+            'status code (no body)',
+            new Headers({ 'request-id': 'req_011verify' })
+        )
+
+        expect(failureReasonOf(error)).toBe('InternalServerError: 500 status code (no body) (request req_011verify)')
     })
 
     it('should give a connection error without a missing status', () => {
