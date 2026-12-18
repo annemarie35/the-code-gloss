@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { listGloses } from '@/src/client/api/gloses-api'
 import GlossTimeline from '@/src/components/gloss-timeline'
 import ThemeFilter from '@/src/components/theme-filter'
-import { filterByThemes } from '@/src/core/domain/glose/filter-by-themes'
+import { filterByThemes, toggleTheme } from '@/src/core/domain/glose/filter-by-themes'
 import type { GloseDto } from '@/src/adapters/presenters/glose-presenter'
 import { Theme } from '@/src/core/domain/models/Glose'
 
@@ -27,7 +27,7 @@ export default function FrisePage() {
     }, [])
 
     const handleToggleTheme = (theme: Theme) => {
-        setSelectedThemes((prev) => (prev.includes(theme) ? prev.filter((t) => t !== theme) : [...prev, theme]))
+        setSelectedThemes((prev) => toggleTheme(prev, theme))
     }
 
     return (
