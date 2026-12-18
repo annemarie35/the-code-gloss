@@ -64,6 +64,19 @@ La CSP (`script-src 'self'`) interdit les scripts d'un CDN : aucun polyfill n'es
 - [x] 7. **E2E** `integration-tests/frise.spec.ts` : des gloses insérées avec et sans année s'affichent dans l'ordre des années, la région défile au clavier, les gloses sans année sont listées à part, le filtre par thème garde les bonnes gloses. Fait, avec un cinquième test : le lien « Timeline » de la navbar mène à la frise. Le défilement au clavier passe par Tab jusqu'à la région, puis les flèches ; les gloses vont de 1968 à 2021 pour que la bande dépasse la fenêtre. La suite e2e entière passe (37 tests).
 - [x] 8. **Vérifications** : `npm run type-check`, `npm run lint`, `npm run test`, `npm run test:integration`, puis la skill `verify` : la page sur `next dev`, en largeur de bureau et à 320 px. Fait : `type-check`, `lint`, `test:db` (92) et `test:integration` (37) passent. `npm run test` : 1100 tests passent, un échoue hors de la frise, `claude-failure.test.ts`, déjà rouge sur `main` depuis la mise à jour du SDK Anthropic (`311aff2`, 1.16 → 1.22) : pour une erreur sans corps, le message du SDK contient maintenant `(request_id: …)`, et `failureReasonOf` l'ajoute une seconde fois. À corriger sur une branche à part. Dans Chromium sur `next dev`, avec la base de dev : en largeur de bureau, 43 gloses de 1930 à 2030 et la barre de défilement de 12 px ; à 320 px, la frise reste dans sa région (bord droit à 272 px), le filtre et les gloses sans année passent à la ligne, seul le titre de l'en-tête dépasse (#230). Aucune erreur dans la console. Reste visible : au début de la bande, un grand vide au-dessus des premières décennies, la hauteur suivant les 12 lignes des années 2000, plus marqué sur téléphone. Après le rebase sur `main` (PR #228 mergée, `claude-failure` corrigé par `5d9700b`) : `type-check`, `lint` et `npm run test` (1101) passent, ainsi que les e2e de la frise et des gloses.
 
+## Revue de code de la PR #231
+
+Corrections demandées par l'utilisatrice après `/code-review`, une par commit :
+
+- [x] 1. **Traits sous les étiquettes** : le trait d'une étiquette haute passait sur le texte des étiquettes des lignes du dessous. Les traits sont dans leur propre calque, avant la liste, sous les étiquettes opaques.
+- [x] 2. **Largeur des majuscules** : 7,4 px par caractère laissait se chevaucher un titre en majuscules et son voisin. Les majuscules comptent 9,8 px et les autres caractères 6,9 px, par point de code. Mesuré sur les 43 étiquettes de la base de dev : l'estimation n'est jamais trop courte (au moins 8,8 px de marge), aucune étiquette n'en chevauche une autre.
+- [x] 3. **Nom de la frise** : il donnait les bornes de la graduation (« de 2000 à 2010 » pour une seule glose de 2003). Il donne l'année de la plus ancienne et de la plus récente glose, ou « Frise des gloses de 2003 » quand elles partagent la même.
+- [x] 4. **Arrêt du clavier** : la frise prend `tabindex="0"` seulement quand elle dépasse sa largeur, mesurée de nouveau quand sa taille change (`ResizeObserver`).
+- [x] 5. **Départ du trait** : il part 12 px dans la marge de l'étiquette, sous son bas plat, et non sous son coin arrondi ; la graduation et l'axe sont décalés d'autant.
+- [x] 6. **Échelle à côté de sa police** : `TIMELINE_SCALE` quitte le domaine et devient `LABEL_SCALE` dans `gloss-timeline.tsx`, à côté de `LABEL_TEXT` (`text-[13px]`). `layoutTimeline` et `TimelineScale` restent dans le domaine.
+
+Après les six : `lint`, `npm run test` (1107) et `npm run test:integration` (38) passent.
+
 ## Fichiers touchés
 
 - Domaine : `src/core/domain/glose/timeline.ts`
