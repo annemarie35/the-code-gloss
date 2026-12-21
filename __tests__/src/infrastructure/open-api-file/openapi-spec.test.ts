@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { withServer } from '@/src/helpers/openapi-spec'
+import { withServer } from '@/src/infrastructure/open-api-file/openapi-spec.ts'
 
 describe('withServer', () => {
     const spec = {

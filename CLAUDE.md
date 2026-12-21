@@ -107,9 +107,10 @@ The Fiche de révision button of each glose card opens a dialog where Claude (`c
 
 The page renders `documentation/api/openapi.yaml` with Swagger UI, linked from About (plan: `plans/api-docs-swagger-ui.md`).
 
-- `getStaticProps` reads the spec at build time (`src/helpers/load-openapi-spec.ts`): no route serves the file. Keep its path static: a path given as a parameter makes Turbopack trace the whole project into `.next/standalone`
+- `getStaticProps` reads the spec at build time (`src/infrastructure/open-api-file/load-openapi-specification.ts`): no route serves the file. Keep its path static: a path given as a parameter makes Turbopack trace the whole project into `.next/standalone`
 - Swagger UI comes from `swagger-ui-dist`, mounted in a `useEffect` and loaded by `next/dynamic` on that page only. Not `swagger-ui-react`: under the Turbopack build, it crashes when a route of an OpenAPI 3.1 spec is opened (`refract is not a function`)
 - The page replaces the `servers` of the spec with its own origin, in memory, so Try it out calls the site that serves it; the file keeps its servers for Bruno
+- `src/components/api-docs-viewer.tsx` runs in the browser and imports `OpenApiSpec` and `withServer` from `src/infrastructure/open-api-file/openapi-spec.ts`: a chosen exception to the rule that browser code never imports `src/infrastructure/`. `openapi-spec.ts` must stay free of Node imports
 - The CSP of `next.config.ts` is unchanged: the page sends nothing outside the site (`integration-tests/api-docs.spec.ts`)
 - `"scarfSettings": { "enabled": false }` in `package.json` turns off the install statistics that `@scarf/scarf`, a dependency of `swagger-ui-dist`, sends to scarf.sh
 

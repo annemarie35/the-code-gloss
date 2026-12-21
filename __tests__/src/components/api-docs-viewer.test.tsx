@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import React from 'react'
 import ApiDocsViewer from '@/src/components/api-docs-viewer'
-import type { OpenApiSpec } from '@/src/helpers/openapi-spec'
+import type { OpenApiSpec } from '@/src/infrastructure/open-api-file/openapi-spec.ts'
 
 const spec: OpenApiSpec = {
     openapi: '3.1.0',

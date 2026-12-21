@@ -3,7 +3,7 @@ import { render, screen, within } from '@testing-library/react'
 import React from 'react'
 import type { GetStaticPropsContext } from 'next'
 import ApiDocs, { getStaticProps } from '@/src/pages/api-docs'
-import type { OpenApiSpec } from '@/src/helpers/openapi-spec'
+import type { OpenApiSpec } from '@/src/infrastructure/open-api-file/openapi-spec.ts'
 
 vi.mock('next/head', () => ({ default: ({ children }: React.PropsWithChildren) => <>{children}</> }))
 
