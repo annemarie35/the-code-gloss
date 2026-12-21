@@ -36,4 +36,4 @@ Modern Web Guidance : sans objet, rien ne change côté navigateur.
 - [x] **1. Domaine** : `openapi-specification.ts` (type et `withServer`) et son test passent dans `src/core/domain/api-docs/`. La slice rejoint la règle ESLint qui interdit `throw`. L'exception de `CLAUDE.md` disparaît.
 - [x] **2. Port, cas d'usage, adaptateur, conteneur** : `OpenApiSpecificationReader`, `readApiDocumentation` avec un fake, `fileOpenApiSpecificationReader` à la place de `load-openapi-specification.ts`, `api-docs-container.ts`, et `getStaticProps` qui passe par le conteneur.
 - [x] **3. Garde-fous ESLint** : aucun module Node dans `src/core/`, et aucun import de `src/infrastructure/` depuis `src/components/`, `src/client/` et les pages hors `api/`, `import()` compris, avec leurs cas de test.
-- [ ] **4. Documentation** : `ARCHITECTURE.md`, `CLAUDE.md`, puis le plan dans `plans/done/`.
+- [x] **4. Documentation** : `ARCHITECTURE.md`, `CLAUDE.md`, puis le plan dans `plans/done/`.

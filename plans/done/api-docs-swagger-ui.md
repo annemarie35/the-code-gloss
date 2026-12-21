@@ -13,7 +13,7 @@ Décisions prises sur les questions ouvertes de l'issue :
 
 **Périmètre** : une page `/api-documentation`, sa lecture de la spec, le lien depuis About, la documentation. Aucune route d'API ne change, donc `openapi.yaml` non plus.
 
-Pas de tranche hexagonale : la page ne passe par aucun use case. Elle lit un fichier du dépôt au build et affiche une bibliothèque côté navigateur.
+Pas de tranche hexagonale (décision revue depuis dans `api-docs-hexagonale.md`, qui déplace et renomme les fichiers de lecture de la spec) : la page ne passe par aucun use case. Elle lit un fichier du dépôt au build et affiche une bibliothèque côté navigateur.
 
 ## Cible
 
