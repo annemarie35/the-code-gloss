@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
-import React from 'react'
+import { render, screen, waitFor, within } from '@testing-library/react'
+import React, { StrictMode } from 'react'
 import ApiDocsViewer from '@/src/components/api-documentation-viewer'
 import type { OpenApiSpecification } from '@/src/core/domain/api-documentation/openapi-specification.ts'
 
@@ -46,5 +46,33 @@ describe('ApiDocsViewer', () => {
                 .getAllByRole('option')
                 .map((option) => option.textContent)
         ).toEqual([window.location.origin])
+    }, 15000)
+
+    it('should replace the documentation when the spec changes', async () => {
+        const { rerender } = render(<ApiDocsViewer spec={spec} />)
+        await screen.findByText('Lister les gloses', {}, TIMEOUT)
+
+        const { '/api/people': people } = spec.paths
+        rerender(<ApiDocsViewer spec={{ ...spec, paths: { '/api/people': people } }} />)
+
+        await waitFor(() => expect(screen.queryByText('Lister les gloses')).not.toBeInTheDocument(), TIMEOUT)
+        expect(await screen.findAllByText('Lister les personnes', {}, TIMEOUT)).toHaveLength(1)
+    }, 20000)
+
+    it('should show the documentation once under StrictMode, which runs the effect twice', async () => {
+        render(<ApiDocsViewer spec={spec} />, { wrapper: StrictMode })
+
+        expect(await screen.findAllByText('Lister les gloses', {}, TIMEOUT)).toHaveLength(1)
+        expect(screen.getAllByRole('combobox')).toHaveLength(1)
+    }, 15000)
+
+    it('should unmount the tree of Swagger UI when it leaves the page', async () => {
+        const { container, unmount } = render(<ApiDocsViewer spec={spec} />)
+        await screen.findByText('Lister les gloses', {}, TIMEOUT)
+        const swaggerUiRoot = container.querySelector('.swagger-ui')!.parentElement!
+
+        unmount()
+
+        await waitFor(() => expect(swaggerUiRoot).toBeEmptyDOMElement(), TIMEOUT)
     }, 15000)
 })

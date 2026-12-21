@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import SwaggerUIBundle from 'swagger-ui-dist/swagger-ui-bundle.js'
 import 'swagger-ui-dist/swagger-ui.css'
+import { unmountableSwaggerUi } from '@/src/components/unmountable-swagger-ui'
 import {
     OpenApiSpecification,
     withoutOriginHeader,
@@ -17,8 +18,14 @@ export default function ApiDocsViewer({ spec, origin = window.location.origin }:
     useEffect(() => {
         const node = container.current
         if (!node) return
-        SwaggerUIBundle({ domNode: node, spec: withoutOriginHeader(withServer(spec, origin)) })
-        return () => node.replaceChildren()
+        const domNode = document.createElement('div')
+        node.append(domNode)
+        const { plugin, unmount } = unmountableSwaggerUi()
+        SwaggerUIBundle({ domNode, spec: withoutOriginHeader(withServer(spec, origin)), plugins: [plugin] })
+        return () => {
+            unmount()
+            domNode.remove()
+        }
     }, [spec, origin])
     return <div ref={container} />
 }
