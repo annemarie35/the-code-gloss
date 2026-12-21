@@ -30,7 +30,7 @@ navigateur : /api-docs ─▶ next/dynamic(ssr: false) ─▶ src/components/api
 - **`.dockerignore` exclut `documentation/`** : l'image de production (`Dockerfile.app`) ne trouverait pas la spec au build. Ajouter l'exception `!documentation/api/openapi.yaml`, sans rouvrir le reste du dossier.
 - **`servers`** : la spec liste `http://localhost:3000` puis l'adresse de production. Une fois la page déployée, « Try it out » appellerait localhost, que `connect-src 'self'` bloque. Le composant remplace `servers` par l'origine de la page, en mémoire, sans toucher au fichier : Bruno garde les deux serveurs.
 - **CSP** : `next.config.ts` ne change pas. La page ne fait aucune requête hors du site : vérifié par l'e2e (requêtes sortantes et violations CSP dans la console).
-- **Télémétrie Scarf** : `swagger-ui-react` dépend de `@scarf/scarf`, qui envoie des statistiques d'installation à scarf.sh au `npm install`. Proposition : la couper pour tout le monde avec `"scarfSettings": { "enabled": false }` dans `package.json`, avant l'installation. **À valider.**
+- **Télémétrie Scarf** : `swagger-ui-react` dépend de `@scarf/scarf`, qui envoie des statistiques d'installation à scarf.sh au `npm install`. Proposition : la couper pour tout le monde avec `"scarfSettings": { "enabled": false }` dans `package.json`, avant l'installation (validé). npm 11 ne lance de toute façon aucun script d'installation sans approbation.
 - **Les garde-fous de `/api/ask` et de `/api/gloses/[id]/revision-sheet`** ne changent pas : « Try it out » passe par la même route, la même limite par IP et la même vérification d'origine.
 
 ## Modern Web Guidance
@@ -48,7 +48,7 @@ Les points marqués sont des propositions, appliquées une fois acceptées :
 
 ## Étapes
 
-- [ ] **1. Installer Swagger UI** : `scarfSettings` dans `package.json` si validé, puis `swagger-ui-react` et `yaml` en dépendances directes. Vérifier qu'il s'affiche avec React 19 dans un test de rendu (jsdom) ; s'il ne s'affiche pas, s'arrêter et en reparler.
+- [x] **1. Installer Swagger UI** : `scarfSettings` dans `package.json` si validé, puis `swagger-ui-react` et `yaml` en dépendances directes. Vérifier qu'il s'affiche avec React 19 dans un test de rendu (jsdom) ; s'il ne s'affiche pas, s'arrêter et en reparler. Sous Vitest, la condition `node` chargeait `swagger-ui-bundle.js`, qui embarque sa propre copie de React 18 ; `vitest.config.mts` fait pointer `#swagger-ui` vers `swagger-ui-es-bundle-core.js`, le fichier que charge le navigateur, qui utilise notre React 19.
 - [ ] **2. Lire la spec** : `src/helpers/openapi-spec.ts`, `loadOpenApiSpec()` (lit et parse `openapi.yaml`) et `withServer(spec, origin)` (fonction pure qui remplace `servers`), avec leurs tests : la spec lue a les chemins de `src/pages/api/`, et `withServer` ne modifie pas l'objet reçu.
 - [ ] **3. Composant** : `src/components/api-docs-viewer.tsx`, qui rend `SwaggerUI` avec la spec et l'origine de la page, et importe `swagger-ui.css`. Test : la spec s'affiche, les routes sont listées.
 - [ ] **4. Page** : `src/pages/api-docs.tsx`, `PageLayout` avec le titre « API », `<title>`, `getStaticProps` qui appelle `loadOpenApiSpec`, et le composant chargé par `next/dynamic` (`ssr: false`) avec un texte de chargement. Test : le titre et le texte de chargement.
