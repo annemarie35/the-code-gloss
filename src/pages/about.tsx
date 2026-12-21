@@ -1,4 +1,5 @@
 import React from 'react'
+import Link from 'next/link'
 import { Paragraph } from '@/src/components/ui/paragraph'
 import PageLayout from '@/src/pages/pageLayout'
 
@@ -18,6 +19,11 @@ const About = () => (
             {textsToDisplay.map((textToDisplay, index) => (
                 <Paragraph key={index} text={textToDisplay} />
             ))}
+            <p className="mb-2">
+                <Link href="/api-docs" className="underline">
+                    Documentation de l'API
+                </Link>
+            </p>
         </div>
     </PageLayout>
 )
