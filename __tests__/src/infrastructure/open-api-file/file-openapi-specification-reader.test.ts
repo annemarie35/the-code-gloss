@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import {
-    loadOpenapiSpecification,
+    fileOpenApiSpecificationReader,
     parseOpenApiSpecification
-} from '@/src/infrastructure/open-api-file/load-openapi-specification.ts'
+} from '@/src/infrastructure/open-api-file/file-openapi-specification-reader'
 
-describe('loadOpenapiSpecification', () => {
+describe('fileOpenApiSpecificationReader', () => {
     it('should read documentation/api/openapi.yaml', () => {
-        const spec = loadOpenapiSpecification()
+        const spec = fileOpenApiSpecificationReader().read()
 
         expect(spec.openapi).toBe('3.1.0')
         expect(Object.keys(spec.paths)).toEqual(

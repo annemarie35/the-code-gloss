@@ -107,7 +107,7 @@ The Fiche de révision button of each glose card opens a dialog where Claude (`c
 
 The page renders `documentation/api/openapi.yaml` with Swagger UI, linked from About (plan: `plans/done/api-docs-swagger-ui.md`).
 
-- `getStaticProps` reads the spec at build time (`src/infrastructure/open-api-file/load-openapi-specification.ts`): no route serves the file. Keep its path static: a path given as a parameter makes Turbopack trace the whole project into `.next/standalone`
+- `getStaticProps` reads the spec at build time (`src/infrastructure/open-api-file/file-openapi-specification-reader.ts`): no route serves the file. Keep its path static: a path given as a parameter makes Turbopack trace the whole project into `.next/standalone`
 - Swagger UI comes from `swagger-ui-dist`, mounted in a `useEffect` and loaded by `next/dynamic` on that page only. Not `swagger-ui-react`: under the Turbopack build, it crashes when a route of an OpenAPI 3.1 spec is opened (`refract is not a function`)
 - The page replaces the `servers` of the spec with its own origin, in memory, so Try it out calls the site that serves it; the file keeps its servers for Bruno
 - The CSP of `next.config.ts` is unchanged: the page sends nothing outside the site (`integration-tests/api-documentation.spec.ts`)

@@ -30,7 +30,8 @@ describe('ESLint config', () => {
             'src/core/usecases/people/list-people.ts',
             'src/core/domain/person/Person.ts',
             'src/core/domain/revision-sheet/revision-sheet-language.ts',
-            'src/core/domain/api-docs/openapi-specification.ts'
+            'src/core/domain/api-docs/openapi-specification.ts',
+            'src/core/usecases/api-docs/read-api-documentation.ts'
         ])('should refuse a throw in %s and point to ADR 003', async (filePath) => {
             const messages = await restrictedSyntaxMessages(throwingCode, filePath)
 

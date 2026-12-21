@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { parse } from 'yaml'
-import { OpenApiSpecification } from '@/src/core/domain/api-docs/openapi-specification.ts'
+import type { OpenApiSpecification } from '@/src/core/domain/api-docs/openapi-specification.ts'
+import type { OpenApiSpecificationReader } from '@/src/core/ports/openapi-specification-reader'
 
 const isOpenApiSpecification = (value: unknown): value is OpenApiSpecification =>
     typeof value === 'object' &&
@@ -16,8 +17,10 @@ export const parseOpenApiSpecification = (yaml: string, source: string): OpenApi
     return spec
 }
 
-export const loadOpenapiSpecification = (): OpenApiSpecification =>
-    parseOpenApiSpecification(
-        readFileSync(join(process.cwd(), 'documentation', 'api', 'openapi.yaml'), 'utf8'),
-        'documentation/api/openapi.yaml'
-    )
+export const fileOpenApiSpecificationReader = (): OpenApiSpecificationReader => ({
+    read: () =>
+        parseOpenApiSpecification(
+            readFileSync(join(process.cwd(), 'documentation', 'api', 'openapi.yaml'), 'utf8'),
+            'documentation/api/openapi.yaml'
+        )
+})
