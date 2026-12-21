@@ -11,7 +11,10 @@ type ApiDocsViewerProps = {
 export default function ApiDocsViewer({ spec, origin = window.location.origin }: ApiDocsViewerProps) {
     const container = useRef<HTMLDivElement>(null)
     useEffect(() => {
-        if (container.current) SwaggerUIBundle({ domNode: container.current, spec: withServer(spec, origin) })
+        const node = container.current
+        if (!node) return
+        SwaggerUIBundle({ domNode: node, spec: withServer(spec, origin) })
+        return () => node.replaceChildren()
     }, [spec, origin])
     return <div ref={container} />
 }
