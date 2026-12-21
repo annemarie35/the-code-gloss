@@ -45,4 +45,3 @@ flowchart LR
 ## Écarts au modèle cible
 
 - La connexion et les requêtes SQL restent dans `infra/database/` (`connectionPool.ts`, `sql_queries.ts`).
-- Le limiteur de débit reste dans `src/lib/rate-limiter.ts`.

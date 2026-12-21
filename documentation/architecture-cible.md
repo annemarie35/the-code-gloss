@@ -379,7 +379,7 @@ export const inMemoryGloseRepository = (initial: Glose[] = []): GloseRepository 
 | `src/lib/service/get-feeds.ts` (`fetch`)        | `src/infrastructure/rss/http-feed-reader.ts` (port `FeedReader`) |
 | ~~`src/lib/filter-by-themes.ts`~~               | `src/core/domain/glose/filter-by-themes.ts` (fait)               |
 | ~~`src/actions/*-actions.ts`~~                  | `src/client/api/*-api.ts` (fait)                                 |
-| `src/lib/rate-limiter.ts`                       | `src/infrastructure/http/rate-limiter.ts`                        |
+| ~~`src/lib/rate-limiter.ts`~~                   | `src/infrastructure/http/rate-limiter.ts` (fait)                 |
 | `isValidOrigin` dans `src/pages/api/*.ts`       | `src/infrastructure/http/origin-check.ts` (fait)                 |
 | ~~`infra/database/repositories.ts`~~            | `src/infrastructure/postgres/pg-glose-repository.ts` (fait)      |
 | ~~`infra/repositories/person_repository.ts`~~   | `src/infrastructure/postgres/pg-person-repository.ts` (fait)     |
