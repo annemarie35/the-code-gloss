@@ -202,13 +202,30 @@ export const values = [ok, feedNotFound]
         })
     })
 
-    describe('the code of the browser never imports src/infrastructure (dependency rule)', () => {
+    describe('the code of the browser never imports server code (dependency rule)', () => {
         const browserFiles = [
             'src/components/api-documentation-viewer.tsx',
             'src/client/api/gloses-api.ts',
-            'src/pages/api-documentation.tsx'
+            'src/helpers/date-formatter.ts',
+            'src/pages/index.tsx'
         ]
-        const sources = ['@/src/infrastructure/http/rate-limiter', '../../infrastructure/http/rate-limiter']
+        const sources = [
+            '@/src/infrastructure/http/rate-limiter',
+            '../../infrastructure/http/rate-limiter',
+            '@/src/composition/container',
+            '../composition/container',
+            '@/src/core/usecases/gloses/list-gloses',
+            '../core/usecases/gloses/list-gloses',
+            '@/src/core/ports/glose-repository',
+            '@/src/adapters/api/feeds-controller',
+            '@/src/mcp/stdio',
+            '@/infra/database/connectionPool',
+            '../../infra/database/connectionPool',
+            'pg',
+            '@anthropic-ai/sdk',
+            'node:fs',
+            'fs/promises'
+        ]
         const cases = browserFiles.flatMap((file) => sources.map((source) => [file, source]))
 
         it.each(cases)('should refuse in %s an import of %s', async (file, source) => {
@@ -219,12 +236,33 @@ export const values = [ok, feedNotFound]
             expect(await messagesAbout('Dependency rule', dynamicImport(source), file)).toHaveLength(1)
         })
 
-        it('should accept the domain and the container of getStaticProps', async () => {
-            const code = `import { withServer } from '@/src/core/domain/api-documentation/openapi-specification.ts'
-import { apiDocumentationContainer } from '@/src/composition/api-documentation-container'
-export const values = [withServer, apiDocumentationContainer]
+        it.each(browserFiles)(
+            'should accept in %s the domain, Result and the types of the presenters',
+            async (file) => {
+                const code = `import { THEMES } from '@/src/core/domain/models/Glose'
+import { ok } from '@/src/core/shared/result'
+import type { GloseDto } from '@/src/adapters/presenters/glose-presenter'
+export const values: [unknown, unknown, GloseDto?] = [THEMES, ok]
 `
-            expect(await messagesAbout('Dependency rule', code, 'src/pages/api-documentation.tsx')).toEqual([])
+                expect(await messagesAbout('Dependency rule', code, file)).toEqual([])
+            }
+        )
+
+        describe('the page whose getStaticProps calls a container', () => {
+            const page = 'src/pages/api-documentation.tsx'
+
+            it('should accept its container', async () => {
+                const code = staticImport('@/src/composition/api-documentation-container')
+
+                expect(await messagesAbout('Dependency rule', code, page)).toEqual([])
+            })
+
+            it.each(sources.filter((source) => !source.includes('composition')))(
+                'should refuse an import of %s',
+                async (source) => {
+                    expect(await messagesAbout('Dependency rule', staticImport(source), page)).toHaveLength(1)
+                }
+            )
         })
 
         it('should leave the API routes alone, which run on the server', async () => {

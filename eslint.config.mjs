@@ -84,15 +84,30 @@ const dynamicImportRestrictions = [
     }
 ]
 
-const infrastructureFromBrowserPattern = {
-    regex: '^(?:@/src|(?:\\./)?(?:\\.\\./)+(?:src/)?)/?infrastructure(?:/|$)',
-    message:
-        'Dependency rule (ARCHITECTURE.md): the code of the browser never imports src/infrastructure/; put pure code in src/core/domain/, and let getStaticProps go through a container.'
+const serverLayers = ['infrastructure', 'mcp', 'core/usecases', 'core/ports', 'adapters/(?!presenters/)']
+
+const serverSourceRegex = (layers) => {
+    const names = layers.join('|')
+    return [
+        `^@/(?:infra/|src/(?:${names}))`,
+        `^(?:\\./)?(?:\\.\\./)+(?:infra/|(?:src/)?(?:${names}))`,
+        '^pg(?:/|$)',
+        '^@(?:anthropic-ai|modelcontextprotocol)/',
+        nodeModulesPattern.regex
+    ].join('|')
 }
 
-const infrastructureFromBrowserDynamicImport = {
-    selector: `ImportExpression[source.value=/${infrastructureFromBrowserPattern.regex.replaceAll('/', '\\x2F')}/]`,
-    message: infrastructureFromBrowserPattern.message
+const browserRules = (layers) => {
+    const regex = serverSourceRegex(layers)
+    const message =
+        'Dependency rule (ARCHITECTURE.md): the code of the browser never imports server code; put pure code in src/core/domain/ and call the API through src/client/api/.'
+    return {
+        'no-restricted-imports': ['error', { patterns: [{ regex, message }] }],
+        'no-restricted-syntax': [
+            'error',
+            { selector: `ImportExpression[source.value=/${regex.replaceAll('/', '\\x2F')}/]`, message }
+        ]
+    }
 }
 
 const throwRestriction = {
@@ -146,12 +161,13 @@ const eslintConfig = [
         rules: { 'no-restricted-syntax': ['error', throwRestriction, ...dynamicImportRestrictions] }
     },
     {
-        files: ['src/components/**', 'src/client/**', 'src/pages/**'],
+        files: ['src/components/**', 'src/client/**', 'src/helpers/**', 'src/pages/**'],
         ignores: ['src/pages/api/**'],
-        rules: {
-            'no-restricted-imports': ['error', { patterns: [infrastructureFromBrowserPattern] }],
-            'no-restricted-syntax': ['error', infrastructureFromBrowserDynamicImport]
-        }
+        rules: browserRules([...serverLayers, 'composition'])
+    },
+    {
+        files: ['src/pages/api-documentation.tsx'],
+        rules: browserRules(serverLayers)
     },
     { ignores: ['**/node_modules/', '**/.next/', '.agents/', 'coverage/'] }
 ]
