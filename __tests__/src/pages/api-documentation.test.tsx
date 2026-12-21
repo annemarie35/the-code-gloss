@@ -2,12 +2,12 @@ import { describe, expect, it, vi } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import React from 'react'
 import type { GetStaticPropsContext } from 'next'
-import ApiDocs, { getStaticProps } from '@/src/pages/api-docs'
-import type { OpenApiSpec } from '@/src/infrastructure/open-api-file/openapi-spec.ts'
+import ApiDocumentation, { getStaticProps } from '@/src/pages/api-documentation.tsx'
+import { OpenApiSpecification } from '@/src/infrastructure/open-api-file/openapi-specification.ts'
 
 vi.mock('next/head', () => ({ default: ({ children }: React.PropsWithChildren) => <>{children}</> }))
 
-const spec: OpenApiSpec = {
+const spec: OpenApiSpecification = {
     openapi: '3.1.0',
     info: { title: 'code-gloss', version: '1.0.0' },
     paths: {
@@ -24,14 +24,14 @@ describe('ApiDocs', () => {
     })
 
     it('should be titled API', () => {
-        render(<ApiDocs spec={spec} />)
+        render(<ApiDocumentation spec={spec} />)
 
         expect(screen.getByRole('heading', { level: 2, name: 'API' })).toBeInTheDocument()
         expect(document.title).toBe('API · The Code Gloss')
     })
 
     it('should show the routes of the spec in the main landmark', async () => {
-        render(<ApiDocs spec={spec} />)
+        render(<ApiDocumentation spec={spec} />)
 
         expect(
             await within(screen.getByRole('main')).findByText('Lister les gloses', {}, { timeout: 8000 })
@@ -39,7 +39,7 @@ describe('ApiDocs', () => {
     }, 15000)
 
     it('should have one h1, the title of the spec', async () => {
-        render(<ApiDocs spec={spec} />)
+        render(<ApiDocumentation spec={spec} />)
 
         await screen.findByText('Lister les gloses', {}, { timeout: 8000 })
         expect(screen.getAllByRole('heading', { level: 1 })).toEqual([

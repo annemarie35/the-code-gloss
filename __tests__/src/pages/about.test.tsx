@@ -16,7 +16,10 @@ describe('About', () => {
     })
 
     it('should link to the documentation of the API', () => {
-        expect(screen.getByRole('link', { name: "Documentation de l'API" })).toHaveAttribute('href', '/api-docs')
+        expect(screen.getByRole('link', { name: "Documentation de l'API" })).toHaveAttribute(
+            'href',
+            '/api-documentation'
+        )
     })
 
     it('should not render any empty paragraph', () => {

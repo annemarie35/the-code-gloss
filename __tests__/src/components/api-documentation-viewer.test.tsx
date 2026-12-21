@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import React from 'react'
-import ApiDocsViewer from '@/src/components/api-docs-viewer'
-import type { OpenApiSpec } from '@/src/infrastructure/open-api-file/openapi-spec.ts'
+import ApiDocsViewer from '@/src/components/api-documentation-viewer'
+import type { OpenApiSpecification } from '@/src/infrastructure/open-api-file/openapi-specification.ts'
 
-const spec: OpenApiSpec = {
+const spec: OpenApiSpecification = {
     openapi: '3.1.0',
     info: { title: 'code-gloss', version: '1.0.0' },
     servers: [{ url: 'http://localhost:3000' }, { url: 'https://example.org' }],

@@ -20,7 +20,7 @@ const About = () => (
                 <Paragraph key={index} text={textToDisplay} />
             ))}
             <p className="mb-2">
-                <Link href="/api-docs" className="underline">
+                <Link href="/api-documentation" className="underline">
                     Documentation de l'API
                 </Link>
             </p>

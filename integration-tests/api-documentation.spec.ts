@@ -50,7 +50,7 @@ test('should be reached from the About page and list the routes of the spec', as
     await page.goto('/about')
     await page.getByRole('link', { name: "Documentation de l'API" }).click()
 
-    await expect(page).toHaveURL('/api-docs')
+    await expect(page).toHaveURL('/api-documentation')
     await expect(page).toHaveTitle('API · The Code Gloss')
     await expect(page.getByRole('heading', { level: 1 })).toContainText('code-gloss')
     for (const route of ['/api/gloses', '/api/people', '/api/feeds', '/api/ask', '/api/rss']) {
@@ -60,7 +60,7 @@ test('should be reached from the About page and list the routes of the spec', as
 
 test('should call the API of the site that serves the page', async ({ page, baseURL }) => {
     await insertGloses(connectionFromEnvironment(), [TDD])
-    await page.goto('/api-docs')
+    await page.goto('/api-documentation')
 
     await expect(page.locator('.servers select option')).toHaveText([baseURL!])
     const status = await tryItOut(page, 'gloses-listGloses')
@@ -78,7 +78,7 @@ test('should show the 403 read-only answer of a write', async ({ page, baseURL }
             ? route.fulfill({ status: 403, contentType: 'application/json', body: JSON.stringify(READ_ONLY_BODY) })
             : route.continue()
     )
-    await page.goto('/api-docs')
+    await page.goto('/api-documentation')
 
     const status = await tryItOut(page, 'gloses-addGlose', baseURL)
 
@@ -97,7 +97,7 @@ test('should send no request outside the site and log no error', async ({ page, 
         if (message.type() === 'error') errors.push(message.text())
     })
     await insertGloses(connectionFromEnvironment(), [TDD])
-    await page.goto('/api-docs')
+    await page.goto('/api-documentation')
 
     await expect(await tryItOut(page, 'gloses-listGloses')).toHaveText('200')
 
@@ -106,7 +106,7 @@ test('should send no request outside the site and log no error', async ({ page, 
 })
 
 test('should load Swagger UI on the API documentation page only', async ({ page }) => {
-    const apiDocs = await scriptsLoadedBy(page, '/api-docs')
+    const apiDocs = await scriptsLoadedBy(page, '/api-documentation')
     await expect(page.locator('.swagger-ui .opblock').first()).toBeVisible()
     const home = await scriptsLoadedBy(page, '/')
     const about = await scriptsLoadedBy(page, '/about')
