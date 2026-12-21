@@ -1,3 +1,4 @@
+import { builtinModules } from 'node:module'
 import coreWebVitals from 'eslint-config-next/core-web-vitals'
 import nextTypescript from 'eslint-config-next/typescript'
 import unusedImports from 'eslint-plugin-unused-imports'
@@ -12,6 +13,14 @@ const frameworkPaths = ['next', 'react', 'react-dom', 'pg'].map((name) => ({
 const sdkPattern = {
     group: ['next/*', 'react/*', 'react-dom/*', 'pg/*', '@anthropic-ai/*', '@modelcontextprotocol/*'],
     message: 'Dependency rule (ARCHITECTURE.md): the core imports no framework, driver nor SDK, only its ports.'
+}
+
+const nodeModuleNames = builtinModules.filter((name) => !name.includes('/') && !name.startsWith('node:'))
+
+const nodeModulesPattern = {
+    regex: `^(?:node:|(?:${nodeModuleNames.join('|')})(?:/|$))`,
+    message:
+        'Dependency rule (ARCHITECTURE.md): the core imports no Node module; declare a port in src/core/ports/ and implement it in src/infrastructure/.'
 }
 
 const outerLayers = [
@@ -45,13 +54,17 @@ const relativeOuterLayersPattern = {
 
 const coreDependencyRule = [
     'error',
-    { paths: frameworkPaths, patterns: [sdkPattern, outerLayersPattern, relativeOuterLayersPattern] }
+    {
+        paths: frameworkPaths,
+        patterns: [sdkPattern, nodeModulesPattern, outerLayersPattern, relativeOuterLayersPattern]
+    }
 ]
 
 // no-restricted-imports does not see import(): the same sources are refused there through no-restricted-syntax
 const forbiddenSourceRegex = [
     '^(?:next|react|react-dom|pg)(?:/|$)',
     '^@(?:anthropic-ai|modelcontextprotocol)/',
+    nodeModulesPattern.regex,
     outerLayersPattern.regex,
     relativeOuterLayersRegex
 ].join('|')
@@ -62,7 +75,7 @@ const dynamicImportRestrictions = [
     {
         selector: `ImportExpression[source.value=/${forbiddenSourceRegex.replaceAll('/', '\\x2F')}/]`,
         message:
-            'Dependency rule (ARCHITECTURE.md): the core imports no outer layer, framework nor SDK, not even with import().'
+            'Dependency rule (ARCHITECTURE.md): the core imports no outer layer, framework, Node module nor SDK, not even with import().'
     },
     {
         selector: "ImportExpression[source.type!='Literal']",
@@ -70,6 +83,17 @@ const dynamicImportRestrictions = [
             'Dependency rule (ARCHITECTURE.md): write the source of import() as a plain string in the core, so that ESLint can check it.'
     }
 ]
+
+const infrastructureFromBrowserPattern = {
+    regex: '^(?:@/src|(?:\\./)?(?:\\.\\./)+(?:src/)?)/?infrastructure(?:/|$)',
+    message:
+        'Dependency rule (ARCHITECTURE.md): the code of the browser never imports src/infrastructure/; put pure code in src/core/domain/, and let getStaticProps go through a container.'
+}
+
+const infrastructureFromBrowserDynamicImport = {
+    selector: `ImportExpression[source.value=/${infrastructureFromBrowserPattern.regex.replaceAll('/', '\\x2F')}/]`,
+    message: infrastructureFromBrowserPattern.message
+}
 
 const throwRestriction = {
     selector: 'ThrowStatement',
@@ -120,6 +144,14 @@ const eslintConfig = [
             'src/core/usecases/api-docs/**'
         ],
         rules: { 'no-restricted-syntax': ['error', throwRestriction, ...dynamicImportRestrictions] }
+    },
+    {
+        files: ['src/components/**', 'src/client/**', 'src/pages/**'],
+        ignores: ['src/pages/api/**'],
+        rules: {
+            'no-restricted-imports': ['error', { patterns: [infrastructureFromBrowserPattern] }],
+            'no-restricted-syntax': ['error', infrastructureFromBrowserDynamicImport]
+        }
     },
     { ignores: ['**/node_modules/', '**/.next/', '.agents/', 'coverage/'] }
 ]

@@ -154,6 +154,86 @@ export const values = [ok, feedNotFound]
         })
     })
 
+    const messagesAbout = async (rule: string, code: string, filePath: string) => {
+        const [result] = await eslint.lintText(code, { filePath })
+        return result.messages.map((m) => m.message).filter((message) => message.includes(rule))
+    }
+
+    const staticImport = (source: string) => `import { something } from '${source}'\nexport const value = something\n`
+    const dynamicImport = (source: string) => `export const load = () => import('${source}')\n`
+
+    describe('the core imports no Node module (dependency rule)', () => {
+        const nodeModules = ['node:fs', 'fs', 'node:fs/promises', 'fs/promises', 'path', 'node:test']
+
+        it.each(nodeModules)('should refuse an import of %s', async (source) => {
+            const messages = await messagesAbout(
+                'no Node module',
+                staticImport(source),
+                'src/core/domain/api-docs/openapi-specification.ts'
+            )
+
+            expect(messages).toHaveLength(1)
+        })
+
+        it.each(nodeModules)('should refuse a dynamic import of %s', async (source) => {
+            const messages = await messagesAbout(
+                'Dependency rule',
+                dynamicImport(source),
+                'src/core/domain/api-docs/openapi-specification.ts'
+            )
+
+            expect(messages).toHaveLength(1)
+        })
+
+        it('should accept a relative import that bears the name of a Node module', async () => {
+            expect(
+                await messagesAbout('Dependency rule', staticImport('./path'), 'src/core/domain/feed/parse-feed.ts')
+            ).toEqual([])
+        })
+
+        it('should leave the driven adapters alone', async () => {
+            expect(
+                await messagesAbout(
+                    'Dependency rule',
+                    staticImport('node:fs'),
+                    'src/infrastructure/open-api-file/file-openapi-specification-reader.ts'
+                )
+            ).toEqual([])
+        })
+    })
+
+    describe('the code of the browser never imports src/infrastructure (dependency rule)', () => {
+        const browserFiles = [
+            'src/components/api-documentation-viewer.tsx',
+            'src/client/api/gloses-api.ts',
+            'src/pages/api-documentation.tsx'
+        ]
+        const sources = ['@/src/infrastructure/http/rate-limiter', '../../infrastructure/http/rate-limiter']
+        const cases = browserFiles.flatMap((file) => sources.map((source) => [file, source]))
+
+        it.each(cases)('should refuse in %s an import of %s', async (file, source) => {
+            expect(await messagesAbout('Dependency rule', staticImport(source), file)).toHaveLength(1)
+        })
+
+        it.each(cases)('should refuse in %s a dynamic import of %s', async (file, source) => {
+            expect(await messagesAbout('Dependency rule', dynamicImport(source), file)).toHaveLength(1)
+        })
+
+        it('should accept the domain and the container of getStaticProps', async () => {
+            const code = `import { withServer } from '@/src/core/domain/api-docs/openapi-specification.ts'
+import { apiDocsContainer } from '@/src/composition/api-docs-container'
+export const values = [withServer, apiDocsContainer]
+`
+            expect(await messagesAbout('Dependency rule', code, 'src/pages/api-documentation.tsx')).toEqual([])
+        })
+
+        it('should leave the API routes alone, which run on the server', async () => {
+            const code = staticImport('@/src/infrastructure/http/rate-limiter')
+
+            expect(await messagesAbout('Dependency rule', code, 'src/pages/api/gloses.ts')).toEqual([])
+        })
+    })
+
     describe('ignored files', () => {
         it('should not lint the generated coverage report', async () => {
             expect(await eslint.isPathIgnored('coverage/block-navigation.js')).toBe(true)
