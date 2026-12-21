@@ -66,6 +66,7 @@ const checkThemes = (value: unknown): Result<Theme[], InvalidGlose> => {
 }
 
 const checkIntroductionYear = (value: unknown, now: Date): Result<number | null, InvalidGlose> => {
+    //TODO replace by zod or with typescript !!
     if (value === undefined || value === null) return ok(null)
     if (typeof value !== 'number' || !Number.isInteger(value))
         return err(invalidGlose("L'année d'introduction doit être un nombre entier"))
