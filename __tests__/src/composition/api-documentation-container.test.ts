@@ -1,10 +1,10 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import { apiDocsContainer } from '@/src/composition/api-docs-container'
+import { apiDocumentationContainer } from '@/src/composition/api-documentation-container.ts'
 
-describe('apiDocsContainer', () => {
+describe('apiDocumentationContainer', () => {
     it('should read the specification of documentation/api/openapi.yaml', () => {
-        const specification = apiDocsContainer.readApiDocumentation()
+        const specification = apiDocumentationContainer.readApiDocumentation()
 
         expect(specification.openapi).toBe('3.1.0')
         expect(specification.paths).toHaveProperty(['/api/gloses'])

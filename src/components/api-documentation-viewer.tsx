@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import SwaggerUIBundle from 'swagger-ui-dist/swagger-ui-bundle.js'
 import 'swagger-ui-dist/swagger-ui.css'
-import { OpenApiSpecification, withServer } from '@/src/core/domain/api-docs/openapi-specification.ts'
+import { OpenApiSpecification, withServer } from '@/src/core/domain/api-documentation/openapi-specification.ts'
 
 type ApiDocsViewerProps = {
     spec: OpenApiSpecification

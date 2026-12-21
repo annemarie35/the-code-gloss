@@ -30,8 +30,8 @@ describe('ESLint config', () => {
             'src/core/usecases/people/list-people.ts',
             'src/core/domain/person/Person.ts',
             'src/core/domain/revision-sheet/revision-sheet-language.ts',
-            'src/core/domain/api-docs/openapi-specification.ts',
-            'src/core/usecases/api-docs/read-api-documentation.ts'
+            'src/core/domain/api-documentation/openapi-specification.ts',
+            'src/core/usecases/api-documentation/read-api-documentation.ts'
         ])('should refuse a throw in %s and point to ADR 003', async (filePath) => {
             const messages = await restrictedSyntaxMessages(throwingCode, filePath)
 
@@ -169,7 +169,7 @@ export const values = [ok, feedNotFound]
             const messages = await messagesAbout(
                 'no Node module',
                 staticImport(source),
-                'src/core/domain/api-docs/openapi-specification.ts'
+                'src/core/domain/api-documentation/openapi-specification.ts'
             )
 
             expect(messages).toHaveLength(1)
@@ -179,7 +179,7 @@ export const values = [ok, feedNotFound]
             const messages = await messagesAbout(
                 'Dependency rule',
                 dynamicImport(source),
-                'src/core/domain/api-docs/openapi-specification.ts'
+                'src/core/domain/api-documentation/openapi-specification.ts'
             )
 
             expect(messages).toHaveLength(1)
@@ -220,9 +220,9 @@ export const values = [ok, feedNotFound]
         })
 
         it('should accept the domain and the container of getStaticProps', async () => {
-            const code = `import { withServer } from '@/src/core/domain/api-docs/openapi-specification.ts'
-import { apiDocsContainer } from '@/src/composition/api-docs-container'
-export const values = [withServer, apiDocsContainer]
+            const code = `import { withServer } from '@/src/core/domain/api-documentation/openapi-specification.ts'
+import { apiDocumentationContainer } from '@/src/composition/api-documentation-container'
+export const values = [withServer, apiDocumentationContainer]
 `
             expect(await messagesAbout('Dependency rule', code, 'src/pages/api-documentation.tsx')).toEqual([])
         })

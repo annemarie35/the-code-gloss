@@ -16,10 +16,10 @@ ESLint ne signale ni l'un ni l'autre, et accepte aussi `node:fs` dans `src/core/
 ## Cible
 
 ```
-build :      pages/api-documentation.tsx (getStaticProps) ─▶ composition/api-docs-container.ts
-               ├─▶ core/usecases/api-docs/read-api-documentation.ts ─▶ core/ports/openapi-specification-reader.ts
+build :      pages/api-documentation.tsx (getStaticProps) ─▶ composition/api-documentation-container.ts
+               ├─▶ core/usecases/api-documentation/read-api-documentation.ts ─▶ core/ports/openapi-specification-reader.ts
                └─▶ infrastructure/open-api-file/file-openapi-specification-reader.ts (implémente le port)
-navigateur : components/api-documentation-viewer.tsx ─▶ core/domain/api-docs/openapi-specification.ts
+navigateur : components/api-documentation-viewer.tsx ─▶ core/domain/api-documentation/openapi-specification.ts
 ```
 
 ## Choix techniques
@@ -33,7 +33,7 @@ Modern Web Guidance : sans objet, rien ne change côté navigateur.
 
 ## Étapes
 
-- [x] **1. Domaine** : `openapi-specification.ts` (type et `withServer`) et son test passent dans `src/core/domain/api-docs/`. La slice rejoint la règle ESLint qui interdit `throw`. L'exception de `CLAUDE.md` disparaît.
-- [x] **2. Port, cas d'usage, adaptateur, conteneur** : `OpenApiSpecificationReader`, `readApiDocumentation` avec un fake, `fileOpenApiSpecificationReader` à la place de `load-openapi-specification.ts`, `api-docs-container.ts`, et `getStaticProps` qui passe par le conteneur.
+- [x] **1. Domaine** : `openapi-specification.ts` (type et `withServer`) et son test passent dans `src/core/domain/api-documentation/`. La slice rejoint la règle ESLint qui interdit `throw`. L'exception de `CLAUDE.md` disparaît.
+- [x] **2. Port, cas d'usage, adaptateur, conteneur** : `OpenApiSpecificationReader`, `readApiDocumentation` avec un fake, `fileOpenApiSpecificationReader` à la place de `load-openapi-specification.ts`, `api-documentation-container.ts`, et `getStaticProps` qui passe par le conteneur.
 - [x] **3. Garde-fous ESLint** : aucun module Node dans `src/core/`, et aucun import de `src/infrastructure/` depuis `src/components/`, `src/client/` et les pages hors `api/`, `import()` compris, avec leurs cas de test.
 - [x] **4. Documentation** : `ARCHITECTURE.md`, `CLAUDE.md`, puis le plan dans `plans/done/`.

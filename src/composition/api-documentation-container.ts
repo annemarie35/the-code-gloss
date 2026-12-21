@@ -1,6 +1,6 @@
-import { readApiDocumentation } from '@/src/core/usecases/api-docs/read-api-documentation'
+import { readApiDocumentation } from '@/src/core/usecases/api-documentation/read-api-documentation'
 import { fileOpenApiSpecificationReader } from '@/src/infrastructure/open-api-file/file-openapi-specification-reader'
 
-export const apiDocsContainer = {
+export const apiDocumentationContainer = {
     readApiDocumentation: readApiDocumentation({ openApiSpecificationReader: fileOpenApiSpecificationReader() })
 }

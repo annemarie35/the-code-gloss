@@ -1,5 +1,5 @@
-import type { OpenApiSpecification } from '@/src/core/domain/api-docs/openapi-specification.ts'
-import type { OpenApiSpecificationReader } from '@/src/core/ports/openapi-specification-reader'
+import { OpenApiSpecificationReader } from '@/src/core/ports/openapi-specification-reader.ts'
+import { OpenApiSpecification } from '@/src/core/domain/api-documentation/openapi-specification.ts'
 
 type Deps = { openApiSpecificationReader: OpenApiSpecificationReader }
 

@@ -3,8 +3,8 @@ import type { GetStaticProps } from 'next'
 import dynamic from 'next/dynamic'
 import Head from 'next/head'
 import PageLayout from '@/src/pages/pageLayout'
-import { apiDocsContainer } from '@/src/composition/api-docs-container'
-import type { OpenApiSpecification } from '@/src/core/domain/api-docs/openapi-specification.ts'
+import { apiDocumentationContainer } from '@/src/composition/api-documentation-container.ts'
+import type { OpenApiSpecification } from '@/src/core/domain/api-documentation/openapi-specification.ts'
 
 const ApiDocsViewer = dynamic(() => import('@/src/components/api-documentation-viewer'), {
     ssr: false,
@@ -14,7 +14,7 @@ const ApiDocsViewer = dynamic(() => import('@/src/components/api-documentation-v
 type ApiDocsProps = { spec: OpenApiSpecification }
 
 export const getStaticProps: GetStaticProps<ApiDocsProps> = () => ({
-    props: { spec: apiDocsContainer.readApiDocumentation() }
+    props: { spec: apiDocumentationContainer.readApiDocumentation() }
 })
 
 export default function ApiDocumentation({ spec }: ApiDocsProps) {

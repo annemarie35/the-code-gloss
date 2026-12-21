@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { parse } from 'yaml'
-import type { OpenApiSpecification } from '@/src/core/domain/api-docs/openapi-specification.ts'
+import type { OpenApiSpecification } from '@/src/core/domain/api-documentation/openapi-specification.ts'
 import type { OpenApiSpecificationReader } from '@/src/core/ports/openapi-specification-reader'
 
 const isOpenApiSpecification = (value: unknown): value is OpenApiSpecification =>

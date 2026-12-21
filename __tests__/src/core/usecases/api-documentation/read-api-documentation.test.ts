@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { fakeOpenApiSpecificationReader } from '@/__tests__/fakes/fake-openapi-specification-reader'
-import { readApiDocumentation } from '@/src/core/usecases/api-docs/read-api-documentation'
+import { readApiDocumentation } from '@/src/core/usecases/api-documentation/read-api-documentation'
 
 describe('readApiDocumentation', () => {
     it('should return the specification of the reader', () => {
