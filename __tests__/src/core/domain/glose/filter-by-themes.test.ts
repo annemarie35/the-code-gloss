@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { filterByThemes } from '@/src/core/domain/glose/filter-by-themes'
+import { filterByThemes, toggleTheme } from '@/src/core/domain/glose/filter-by-themes'
 import { GloseComplete, Theme } from '@/src/core/domain/models/Glose'
 
 const gloses: GloseComplete[] = [
@@ -88,5 +88,27 @@ describe('filterByThemes', () => {
         const ops: { createdAt: string; themes: Theme[] } = { createdAt: '2024-01-02', themes: ['OPS'] }
 
         expect(filterByThemes([craft, ops], ['OPS']).map(({ createdAt }) => createdAt)).toEqual(['2024-01-02'])
+    })
+})
+
+describe('toggleTheme', () => {
+    it('devrait ajouter un thème qui n’est pas encore sélectionné, à la fin', () => {
+        expect(toggleTheme(['CRAFT'], 'DDD')).toEqual(['CRAFT', 'DDD'])
+    })
+
+    it('devrait retirer un thème déjà sélectionné', () => {
+        expect(toggleTheme(['CRAFT', 'DDD', 'OPS'], 'DDD')).toEqual(['CRAFT', 'OPS'])
+    })
+
+    it('devrait sélectionner un premier thème quand aucun ne l’est', () => {
+        expect(toggleTheme([], 'OPS')).toEqual(['OPS'])
+    })
+
+    it('ne devrait pas modifier la sélection qu’il reçoit', () => {
+        const selected: Theme[] = ['CRAFT']
+
+        toggleTheme(selected, 'DDD')
+
+        expect(selected).toEqual(['CRAFT'])
     })
 })

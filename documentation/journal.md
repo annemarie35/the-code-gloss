@@ -27,6 +27,49 @@
 - clean/reset mocks in tests with before each
 - do not import types from db ?
 
+## 18/12/2026
+
+- Frise chronologique des gloses (issue #224, PR #231, [plan](../plans/frise-chronologique.md)) : une page `/frise` range les gloses par année d'introduction, sur une bande horizontale où chaque année prend la même largeur. On voit le vide entre 1936 et 1968, et l'élan des années 2000
+    - Piste D choisie parmi des maquettes. Lecture seule : la page réutilise `GET /api/gloses`, sans route ni port nouveaux
+    - `toTimeline` et `layoutTimeline`, fonctions pures du domaine : chaque étiquette va sur la première ligne libre à partir de son année, sa largeur estimée d'après son titre
+    - Liste ordonnée pour le lecteur d'écran, dans l'ordre des années, quelle que soit la ligne où l'étiquette est dessinée. Les gloses sans année vont dans une section « Date inconnue », jamais à la date d'ajout dans l'app
+    - Filtre par thème dès la v1 : `toggleTheme` est maintenant partagé entre l'accueil et la frise. Lien « Timeline » dans la navbar ; la page courante dans la navbar attend l'issue #230
+    - :clown_face: macOS masque la barre de défilement tant qu'on ne défile pas, et le plan comptait sur elle à la place du fondu. Barre toujours visible avec `::-webkit-scrollbar`, `scrollbar-color` gardé pour Firefox seulement : avec lui, Chrome ignore `::-webkit-scrollbar` et garde la barre flottante
+    - Corrections après `/code-review` : traits sous les étiquettes, majuscules comptées plus larges, nom de la région d'après les années des gloses, arrêt au Tab seulement quand la frise déborde (`ResizeObserver`)
+    - Le vide au-dessus des premières décennies recule sans disparaître : 40 px par an et des lignes plus basses, soit 10 lignes au lieu de 12 et une bande 25 % moins haute
+- Fiche de révision : trois améliorations des logs des appels à Claude
+    - Le statut n'apparaît plus deux fois (`401 401 {"type":"error",…}` devient `AuthenticationError: 401 invalid x-api-key`), et le `request-id` à donner au support d'Anthropic est ajouté
+    - Chaque fiche logge ses tokens : environ 598 en entrée et 1 271 en sortie, soit 0,03 $ la fiche, 91 % pour la sortie ([analyse](analyses/fiche-révision-tokens-consommés-intérêt-cache.md))
+    - :clown_face: Le `cache_control` du prompt système n'a aucun effet : environ 355 tokens, sous le minimum de 512 de `claude-opus-5-5`
+    - :clown_face: La mise à jour du SDK Anthropic (1.16 → 1.22) ajoute déjà `(request_id: …)` au message d'une erreur sans corps : il apparaissait deux fois, corrigé
+- Ajout de gloses (PR #228) : anti-corruption layer, broken windows, coding dojo, POLA, Gherkin, loi de Brooks, ubiquitous language, EventStorming, continuous delivery et deployment, SRE, manifeste du software craftsmanship, property-based testing, manifeste Agile, test de Turing, machine de Turing, LSP. Deux thèmes de plus : `AI` et `COMPUTER_SCIENCE`. Les sources sont dans `ressources.md`
+
+## 17/12/2026
+
+- La carte d'une glose sort de la grille (PR #222) : `GlossCard`, puis ses pastilles de tag et de thèmes. Le titre de la grille affiche le nombre de gloses, filtre compris
+- Fiche de révision d'entretien (issue #223, PR #225, [plan](../plans/fiche-revision.md)) : un bouton de la carte ouvre un dialogue où Claude écrit une fiche sur le concept de la glose, en français ou en anglais
+    - Plus simple que la boîte à question : pas de MCP ni d'outil, le serveur lit la glose par son id et appelle Claude une seule fois. Le navigateur n'envoie que la langue
+    - Le prompt vit dans l'adaptateur Claude, la glose y entre entre balises `<glose>`, comme donnée. Le cœur ne sait pas qu'il y a un LLM
+    - Le use case vérifie la langue et lit la glose avant d'appeler Claude : un 400 ou un 404 ne dépense aucun token
+    - Garde-fous : `max_tokens` 4000 (la réflexion compte dedans, 2000 risquait de couper la fiche), 3 fiches par minute et par IP, origine, `READ_ONLY`. Rien n'est stocké
+    - Info-bulle en CSS maison plutôt que `popover="hint"` et `interestfor`, qui demanderaient trois polyfills pour Safari 16
+    - E2E contre un faux serveur de l'API Claude (port 4200), désigné par `ANTHROPIC_BASE_URL` dans le `webServer` de Playwright seulement : l'adaptateur reste le vrai, l'API réelle n'est jamais appelée
+    - L'API est maintenant décrite en OpenAPI 3.1 (`documentation/api/openapi.yaml`), à la place de la collection Postman
+
+## 14/12/2026
+
+- Ajout de gloses sur les styles de TDD, ATDD, BDD et TCR (PR #221), avec leurs sources
+
+## 11/12/2026
+
+- Ajout de gloses sur le couplage et la structure du code, et sur l'injection de dépendances (article de Fowler)
+- Année d'introduction d'un concept sur les gloses (issue #218, PR #219, [plan](../plans/glose-introduction-year.md))
+    - Colonne `introduction_year` facultative : beaucoup de concepts n'ont pas d'année sûre. Le domaine refuse une année future, la base seulement une année ≤ 0, `now()` n'ayant pas sa place dans un `CHECK`
+    - Règle des seeds : une année seulement quand le concept a été introduit, nommé ou énoncé cette année-là, pas « popularisé » ni une décennie. 25 gloses sur 56 en ont une
+    - Les gloses déjà en base reçoivent leur année par un script de rattrapage à part, rejouable : `migrations.sql` garde le schéma seul
+    - La carte affiche « Introduit en » dans un `<dl>` avec `<time dateTime="1974">`, le formulaire prend un champ facultatif en `inputmode="numeric"` plutôt que `type="number"`
+    - Reste à faire : le déploiement sur Fly et le rattrapage de sa base
+
 ## 10/12/2026
 
 - Relecture de la PR #216 : si la suppression levait une exception, la modale restait bloquée, sans « Annuler » ni Échap, et la page derrière restait inerte jusqu'au rechargement. Le cas n'arrive qu'avec un bug, puisque le client renvoie ses erreurs en valeurs, mais le piège était total. La modale affiche maintenant une erreur et laisse le visiteur réessayer ou annuler
