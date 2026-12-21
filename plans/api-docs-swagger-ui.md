@@ -1,0 +1,63 @@
+# Plan — Documentation de l'API avec Swagger UI
+
+> Issue [#211](https://github.com/annemarie35/the-code-gloss/issues/211) · branche `feat/api-docs-swagger-ui`
+
+## Contexte
+
+La spec existe : `documentation/api/openapi.yaml` (OpenAPI 3.1) décrit chaque route de `src/pages/api/` et s'importe dans Bruno. Il reste à la rendre lisible et testable depuis le navigateur, sans outil à installer.
+
+Décisions prises sur les questions ouvertes de l'issue :
+
+- La page est **publique**, en local comme en production. Quand `READ_ONLY=true`, l'application fait répondre 403 `read-only` aux écritures et aux appels à Claude ; la page le laisse voir.
+- Elle est liée depuis la **page About** seulement. La navbar ne change pas.
+
+**Périmètre** : une page `/api-docs`, sa lecture de la spec, le lien depuis About, la documentation. Aucune route d'API ne change, donc `openapi.yaml` non plus.
+
+Pas de tranche hexagonale : la page ne passe par aucun use case. Elle lit un fichier du dépôt au build et affiche une bibliothèque côté navigateur.
+
+## Cible
+
+```
+build : getStaticProps(api-docs.tsx) ─▶ documentation/api/openapi.yaml ─▶ parse (yaml) ─▶ props { spec }
+navigateur : /api-docs ─▶ next/dynamic(ssr: false) ─▶ src/components/api-docs-viewer.tsx ─▶ swagger-ui-react
+« Try it out » ─▶ /api/* du site qui sert la page (servers remplacé par l'origine de la page)
+```
+
+## Choix techniques
+
+- **`swagger-ui-react`** (5.36.0, peer `react >=16.8 <20`), installé par npm et servi par le site, jamais depuis un CDN. Sa feuille `swagger-ui.css` est importée par le composant de la page seulement.
+- **La spec est lue au build** par `getStaticProps`, avec le paquet `yaml` (déjà présent en transitif, 2.9.1, ajouté en dépendance directe). La page embarque la spec dans ses props : pas de route qui sert un fichier, rien d'autre de `documentation/` n'est exposé, et `openapi.yaml` reste la seule source.
+- **`.dockerignore` exclut `documentation/`** : l'image de production (`Dockerfile.app`) ne trouverait pas la spec au build. Ajouter l'exception `!documentation/api/openapi.yaml`, sans rouvrir le reste du dossier.
+- **`servers`** : la spec liste `http://localhost:3000` puis l'adresse de production. Une fois la page déployée, « Try it out » appellerait localhost, que `connect-src 'self'` bloque. Le composant remplace `servers` par l'origine de la page, en mémoire, sans toucher au fichier : Bruno garde les deux serveurs.
+- **CSP** : `next.config.ts` ne change pas. La page ne fait aucune requête hors du site : vérifié par l'e2e (requêtes sortantes et violations CSP dans la console).
+- **Télémétrie Scarf** : `swagger-ui-react` dépend de `@scarf/scarf`, qui envoie des statistiques d'installation à scarf.sh au `npm install`. Proposition : la couper pour tout le monde avec `"scarfSettings": { "enabled": false }` dans `package.json`, avant l'installation. **À valider.**
+- **Les garde-fous de `/api/ask` et de `/api/gloses/[id]/revision-sheet`** ne changent pas : « Try it out » passe par la même route, la même limite par IP et la même vérification d'origine.
+
+## Modern Web Guidance
+
+Skill consulté (CLI `1.0.4`, `--telemetry=false`). Guides retenus : `performance`, `security`, `accessibility`. `restrict-outbound-connections` est écarté : il porte sur une fonctionnalité expérimentale, et Safari 16 ne l'a pas.
+
+Les points marqués sont des propositions, appliquées une fois acceptées :
+
+- Charger Swagger UI par un import dynamique, sur cette page seulement (Modern Web Guidance : performance). C'est déjà ce que demande l'issue ; `next/dynamic` avec `ssr: false` le fait dans le Pages Router.
+- Servir la bibliothèque depuis le site (Modern Web Guidance : performance). C'est déjà ce que demande l'issue, pour la CSP.
+- Vérifier la page dans la console du navigateur pour toute violation CSP, en exerçant « Try it out » (Modern Web Guidance : security). L'e2e le fait.
+- Donner à la page un `<title>` propre, « API · The Code Gloss » (Modern Web Guidance : accessibility). Aucune page n'en a aujourd'hui ; les autres restent hors périmètre.
+- Un seul `<h1>` sur la page, et Swagger UI dans le `<main>` (Modern Web Guidance : accessibility). Swagger UI pose son propre titre (le `title` de la spec) : vérifier le niveau qu'il prend.
+- Écart au guide `accessibility` (langue des parties) : l'interface de Swagger UI est en anglais (« Try it out », « Responses »), les descriptions de la spec en français. Un `lang="en"` sur le conteneur serait faux pour les descriptions ; on laisse la langue de la page.
+
+## Étapes
+
+- [ ] **1. Installer Swagger UI** : `scarfSettings` dans `package.json` si validé, puis `swagger-ui-react` et `yaml` en dépendances directes. Vérifier qu'il s'affiche avec React 19 dans un test de rendu (jsdom) ; s'il ne s'affiche pas, s'arrêter et en reparler.
+- [ ] **2. Lire la spec** : `src/helpers/openapi-spec.ts`, `loadOpenApiSpec()` (lit et parse `openapi.yaml`) et `withServer(spec, origin)` (fonction pure qui remplace `servers`), avec leurs tests : la spec lue a les chemins de `src/pages/api/`, et `withServer` ne modifie pas l'objet reçu.
+- [ ] **3. Composant** : `src/components/api-docs-viewer.tsx`, qui rend `SwaggerUI` avec la spec et l'origine de la page, et importe `swagger-ui.css`. Test : la spec s'affiche, les routes sont listées.
+- [ ] **4. Page** : `src/pages/api-docs.tsx`, `PageLayout` avec le titre « API », `<title>`, `getStaticProps` qui appelle `loadOpenApiSpec`, et le composant chargé par `next/dynamic` (`ssr: false`) avec un texte de chargement. Test : le titre et le texte de chargement.
+- [ ] **5. Lien depuis About** : un lien « Documentation de l'API » vers `/api-docs`. Test de la page About.
+- [ ] **6. Image de production** : l'exception `!documentation/api/openapi.yaml` dans `.dockerignore`. Vérifier avec un `docker build -f Dockerfile.app` local que le build passe.
+- [ ] **7. E2E** (`integration-tests/api-docs.spec.ts`) :
+    - la page liste les routes de la spec ;
+    - « Try it out » sur `GET /api/gloses` répond 200 avec les gloses insérées ;
+    - une écriture qui reçoit 403 `read-only` l'affiche (réponse simulée avec `page.route`, puisque l'e2e n'est pas en `READ_ONLY`) ;
+    - aucune requête ne sort du site et la console n'a aucune violation CSP ;
+    - les scripts chargés par `/api-docs` en plus de `/` ne sont pas chargés par `/` ni `/about`.
+- [ ] **8. Documentation** : `CLAUDE.md` (la page, la lecture de la spec au build, l'exception de `.dockerignore`). Cocher les critères de l'issue.
