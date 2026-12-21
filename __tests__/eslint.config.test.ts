@@ -248,6 +248,17 @@ export const values: [unknown, unknown, GloseDto?] = [THEMES, ok]
             }
         )
 
+        it.each([
+            ['a template literal', 'import(`@/src/infrastructure/http/rate-limiter`)'],
+            ['a variable', 'import(source)']
+        ])('should refuse a dynamic import of %s, whose source ESLint cannot read', async (_, call) => {
+            const code = `const source = '@/src/infrastructure/http/rate-limiter'\nexport const load = () => ${call}\n`
+
+            for (const file of [...browserFiles, 'src/pages/api-documentation.tsx']) {
+                expect(await messagesAbout('Dependency rule', code, file)).toHaveLength(1)
+            }
+        })
+
         describe('the page whose getStaticProps calls a container', () => {
             const page = 'src/pages/api-documentation.tsx'
 

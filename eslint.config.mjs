@@ -69,6 +69,12 @@ const forbiddenSourceRegex = [
     relativeOuterLayersRegex
 ].join('|')
 
+const unreadableDynamicImport = {
+    selector: "ImportExpression[source.type!='Literal']",
+    message:
+        'Dependency rule (ARCHITECTURE.md): write the source of import() as a plain string, so that ESLint can check it.'
+}
+
 // esquery ends a regex at the first slash, so slashes are written \x2F
 // A template literal or a variable has no source.value to check: the core writes its import() with a plain string
 const dynamicImportRestrictions = [
@@ -77,11 +83,7 @@ const dynamicImportRestrictions = [
         message:
             'Dependency rule (ARCHITECTURE.md): the core imports no outer layer, framework, Node module nor SDK, not even with import().'
     },
-    {
-        selector: "ImportExpression[source.type!='Literal']",
-        message:
-            'Dependency rule (ARCHITECTURE.md): write the source of import() as a plain string in the core, so that ESLint can check it.'
-    }
+    unreadableDynamicImport
 ]
 
 const serverLayers = ['infrastructure', 'mcp', 'core/usecases', 'core/ports', 'adapters/(?!presenters/)']
@@ -105,7 +107,8 @@ const browserRules = (layers) => {
         'no-restricted-imports': ['error', { patterns: [{ regex, message }] }],
         'no-restricted-syntax': [
             'error',
-            { selector: `ImportExpression[source.value=/${regex.replaceAll('/', '\\x2F')}/]`, message }
+            { selector: `ImportExpression[source.value=/${regex.replaceAll('/', '\\x2F')}/]`, message },
+            unreadableDynamicImport
         ]
     }
 }
