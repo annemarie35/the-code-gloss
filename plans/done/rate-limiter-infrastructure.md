@@ -8,7 +8,7 @@
 
 **Périmètre** : un déplacement, sans changement de comportement. `getIp` reste dans le même fichier.
 
-`src/lib` reste dans les couches extérieures de la règle de dépendance (`eslint.config.mjs`), comme `src/actions` : le dossier ne peut pas revenir dans le cœur.
+`src/lib` sort des couches extérieures de la règle de dépendance (`eslint.config.mjs`) : le dossier n’existe plus, ses cas de test passent sur `src/infrastructure/http/rate-limiter`.
 
 Les documents datés (`audit-claude.md`, `plan.md`, les ADR, les autres plans) gardent l'ancien chemin : ils décrivent le code de leur date.
 

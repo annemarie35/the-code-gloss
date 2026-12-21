@@ -101,7 +101,8 @@ export const values = [ok, feedNotFound]
 
             it.each([
                 '../../../infrastructure/postgres/pg-glose-repository',
-                '../../../../infra/database/connectionPool'
+                '../../../../infra/database/connectionPool',
+                './../../../infrastructure/postgres/pg-glose-repository'
             ])('should refuse a relative import of %s that leaves the core', async (source) => {
                 const code = `import { something } from '${source}'\nexport const value = something\n`
 
@@ -116,24 +117,26 @@ export const values = [ok, feedNotFound]
                 expect(await dependencyRuleMessages(code, 'src/core/domain/feed/FeedSubscription.ts')).toEqual([])
             })
 
-            it.each(['@/infra/database/connectionPool', 'pg'])(
-                'should refuse a dynamic import of %s from the core',
-                async (source) => {
-                    const code = `export const load = () => import('${source}')\n`
+            it.each([
+                '@/infra/database/connectionPool',
+                'pg',
+                '../../../infrastructure/http/rate-limiter',
+                './../../../infrastructure/http/rate-limiter'
+            ])('should refuse a dynamic import of %s from the core', async (source) => {
+                const code = `export const load = () => import('${source}')\n`
 
-                    const messages = await dependencyRuleMessages(code, 'src/core/usecases/gloses/new-use-case.ts')
+                const messages = await dependencyRuleMessages(code, 'src/core/usecases/gloses/new-use-case.ts')
 
-                    expect(messages).toHaveLength(1)
-                }
-            )
+                expect(messages).toHaveLength(1)
+            })
 
             it.each([
-                ['a template literal', 'import(`@/src/lib/rate-limiter`)'],
+                ['a template literal', 'import(`@/src/infrastructure/http/rate-limiter`)'],
                 ['a variable', 'import(source)']
             ])(
                 'should refuse a dynamic import of %s from the core, whose source ESLint cannot read',
                 async (_, call) => {
-                    const code = `const source = '@/src/lib/rate-limiter'\nexport const load = () => ${call}\n`
+                    const code = `const source = '@/src/infrastructure/http/rate-limiter'\nexport const load = () => ${call}\n`
 
                     const messages = await dependencyRuleMessages(code, 'src/core/usecases/gloses/new-use-case.ts')
 
