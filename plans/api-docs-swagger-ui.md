@@ -44,7 +44,7 @@ Les points marqués sont des propositions, appliquées une fois acceptées :
 - Servir la bibliothèque depuis le site (Modern Web Guidance : performance). C'est déjà ce que demande l'issue, pour la CSP.
 - Vérifier la page dans la console du navigateur pour toute violation CSP, en exerçant « Try it out » (Modern Web Guidance : security). L'e2e le fait.
 - Donner à la page un `<title>` propre, « API · The Code Gloss » (Modern Web Guidance : accessibility). Aucune page n'en a aujourd'hui ; les autres restent hors périmètre.
-- Un seul `<h1>` sur la page, et Swagger UI dans le `<main>` (Modern Web Guidance : accessibility). Swagger UI pose son propre titre (le `title` de la spec) : vérifier le niveau qu'il prend.
+- Un seul `<h1>` sur la page, et Swagger UI dans le `<main>` (Modern Web Guidance : accessibility). Swagger UI pose le `title` de la spec en `<h1>` : c'est le seul de la page.
 - Écart au guide `accessibility` (langue des parties) : l'interface de Swagger UI est en anglais (« Try it out », « Responses »), les descriptions de la spec en français. Un `lang="en"` sur le conteneur serait faux pour les descriptions ; on laisse la langue de la page.
 
 ## Étapes
@@ -52,7 +52,7 @@ Les points marqués sont des propositions, appliquées une fois acceptées :
 - [x] **1. Installer Swagger UI** : `scarfSettings` dans `package.json` si validé, puis `yaml` et Swagger UI en dépendances directes. D'abord `swagger-ui-react`, remplacé par `swagger-ui-dist` à l'étape 4 (voir « Pourquoi pas `swagger-ui-react` »).
 - [x] **2. Lire la spec** : `src/helpers/load-openapi-spec.ts`, `loadOpenApiSpec()` (lit et parse `openapi.yaml`, au build seulement, avec `node:fs`), et `src/helpers/openapi-spec.ts`, `withServer(spec, origin)` (fonction pure qui remplace `servers`, chargée par le navigateur : séparée pour que `node:fs` reste hors du bundle), avec leurs tests : la spec lue a les chemins de `src/pages/api/`, et `withServer` ne modifie pas l'objet reçu.
 - [x] **3. Composant** : `src/components/api-docs-viewer.tsx`, qui monte Swagger UI avec la spec et l'origine de la page (prop `origin`, `window.location.origin` par défaut), et importe `swagger-ui.css`. Test : les routes sont listées, et l'origine est le seul serveur proposé.
-- [ ] **4. Page** : `src/pages/api-docs.tsx`, `PageLayout` avec le titre « API », `<title>`, `getStaticProps` qui appelle `loadOpenApiSpec`, et le composant chargé par `next/dynamic` (`ssr: false`) avec un texte de chargement. Test : le titre et le texte de chargement.
+- [x] **4. Page** : `src/pages/api-docs.tsx`, `PageLayout` avec le titre « API », `<title>`, `getStaticProps` qui appelle `loadOpenApiSpec`, et le composant chargé par `next/dynamic` (`ssr: false`) dans un `<main>`, avec un texte de chargement. Tests : la spec passée par `getStaticProps`, le titre, les routes dans le `<main>`, et un seul `<h1>`, celui que Swagger UI pose pour le titre de la spec (aucune page du site n'a de `<h1>`). Le build a révélé deux problèmes, corrigés : le chemin en paramètre de `loadOpenApiSpec` faisait tracer tout le projet dans la sortie `standalone`, et `swagger-ui-react` plantait sous Turbopack (voir « Pourquoi pas `swagger-ui-react` »).
 - [ ] **5. Lien depuis About** : un lien « Documentation de l'API » vers `/api-docs`. Test de la page About.
 - [ ] **6. Image de production** : l'exception `!documentation/api/openapi.yaml` dans `.dockerignore`. Vérifier avec un `docker build -f Dockerfile.app` local que le build passe.
 - [ ] **7. E2E** (`integration-tests/api-docs.spec.ts`) :
