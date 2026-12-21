@@ -55,10 +55,10 @@ Les points marqués sont des propositions, appliquées une fois acceptées :
 - [x] **4. Page** : `src/pages/api-docs.tsx`, `PageLayout` avec le titre « API », `<title>`, `getStaticProps` qui appelle `loadOpenApiSpec`, et le composant chargé par `next/dynamic` (`ssr: false`) dans un `<main>`, avec un texte de chargement. Tests : la spec passée par `getStaticProps`, le titre, les routes dans le `<main>`, et un seul `<h1>`, celui que Swagger UI pose pour le titre de la spec (aucune page du site n'a de `<h1>`). Le build a révélé deux problèmes, corrigés : le chemin en paramètre de `loadOpenApiSpec` faisait tracer tout le projet dans la sortie `standalone`, et `swagger-ui-react` plantait sous Turbopack (voir « Pourquoi pas `swagger-ui-react` »).
 - [x] **5. Lien depuis About** : un lien « Documentation de l'API » vers `/api-docs`, souligné (le reset de Tailwind retire le soulignement, et un lien dans un texte doit se distinguer). Test de la page About.
 - [x] **6. Image de production** : l'exception `!documentation/api/openapi.yaml` dans `.dockerignore`. Le `docker build -f Dockerfile.app` local passe et génère `/api-docs` ; l'image ne contient que `openapi.yaml` de `documentation/`, tracé par `getStaticProps`.
-- [ ] **7. E2E** (`integration-tests/api-docs.spec.ts`) :
+- [x] **7. E2E** (`integration-tests/api-docs.spec.ts`) :
     - la page liste les routes de la spec ;
     - « Try it out » sur `GET /api/gloses` répond 200 avec les gloses insérées ;
-    - une écriture qui reçoit 403 `read-only` l'affiche (réponse simulée avec `page.route`, puisque l'e2e n'est pas en `READ_ONLY`) ;
+    - une écriture qui reçoit 403 `read-only` l'affiche (réponse simulée avec `page.route`, puisque l'e2e n'est pas en `READ_ONLY`). La spec déclare l'en-tête `Origin` obligatoire : Swagger UI n'exécute pas une écriture tant que le champ est vide, même si le navigateur envoie sa propre origine ;
     - aucune requête ne sort du site et la console n'a aucune violation CSP ;
-    - les scripts chargés par `/api-docs` en plus de `/` ne sont pas chargés par `/` ni `/about`.
+    - les scripts qui contiennent Swagger UI sont chargés par `/api-docs`, et ni par `/` ni par `/about`.
 - [ ] **8. Documentation** : `CLAUDE.md` (la page, la lecture de la spec au build, l'exception de `.dockerignore`). Cocher les critères de l'issue.
