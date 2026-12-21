@@ -15,6 +15,13 @@ describe('About', () => {
         expect(screen.getAllByTestId('paragraph').length).toBe(7)
     })
 
+    it('should link to the documentation of the API', () => {
+        expect(screen.getByRole('link', { name: "Documentation de l'API" })).toHaveAttribute(
+            'href',
+            '/api-documentation'
+        )
+    })
+
     it('should not render any empty paragraph', () => {
         screen.getAllByTestId('paragraph').forEach((paragraph) => {
             expect(paragraph.textContent?.trim()).not.toBe('')

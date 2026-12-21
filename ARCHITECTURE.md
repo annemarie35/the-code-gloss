@@ -14,9 +14,9 @@ mcp/stdio.ts ──────▶ adapters/mcp/ ─┘   (domain/feed)      └
 
 **Dependency rule.** Dependencies point inwards only.
 
-- `src/core/` imports nothing from `next`, `react`, `pg`, `infra/`, `src/adapters/`, `src/infrastructure/` or `src/composition/`. It speaks to the outside world only through its ports. Calls no I/O (fetch, process.env). There is no exception. ESLint enforces the rule (`no-restricted-imports` on `src/core/**` in `eslint.config.mjs`, cases in `__tests__/eslint.config.test.ts`), for `@/` aliases, package names, relative paths that climb out of the core (`../../../infrastructure/…`) and dynamic `import()`, the last through `no-restricted-syntax`.
+- `src/core/` imports nothing from `next`, `react`, `pg`, the Node modules (`node:fs`, `path`…), `infra/`, `src/adapters/`, `src/infrastructure/` or `src/composition/`. It speaks to the outside world only through its ports. Calls no I/O (fetch, process.env). There is no exception. ESLint enforces the rule (`no-restricted-imports` on `src/core/**` in `eslint.config.mjs`, cases in `__tests__/eslint.config.test.ts`), for `@/` aliases, package names, relative paths that climb out of the core (`../../../infrastructure/…`) and dynamic `import()`, the last through `no-restricted-syntax`.
 - Adapters import the core, never the other way round. A driving adapter never imports a driven one: the container connects them.
-- `src/client/api/`, `src/components/` and the pages (`src/pages/`, `api/` aside) run in the browser: they call the API over HTTP. From the core, they import only `src/core/domain/` (types, constants and pure functions, such as `THEMES`, `themeLabel` or `filterByThemes`) and `Result` from `src/core/shared/`; from the adapters, only the DTO types of the presenters, with `import type`. Never a use case, a port, its implementation or a container.
+- `src/client/api/`, `src/components/` and the pages (`src/pages/`, `api/` aside) run in the browser: they call the API over HTTP. From the core, they import only `src/core/domain/` (types, constants and pure functions, such as `THEMES`, `themeLabel` or `filterByThemes`) and `Result` from `src/core/shared/`; from the adapters, only the DTO types of the presenters, with `import type`. Never a use case, a port, its implementation or a container. One exception: `getStaticProps` runs on the server at build time and Next strips it from the browser bundle, so it may call a container (`src/pages/api-documentation.tsx`), never an adapter. ESLint enforces the rule in these folders and in `src/helpers/`, cases in `__tests__/eslint.config.test.ts`; a new page that calls a container from `getStaticProps` is added to the exception in `eslint.config.mjs`.
 
 **What goes where.**
 
@@ -50,7 +50,7 @@ mcp/stdio.ts ──────▶ adapters/mcp/ ─┘   (domain/feed)      └
 **Composition.**
 
 - Adapters are instantiated only in `src/composition/` (`container.ts`, plus a dedicated container per heavy SDK). Routes and pages never build an adapter themselves; the only exception is the `src/mcp/stdio.ts` entry point, which builds the MCP server from `createMcpDeps`.
-- A route that needs a heavy SDK gets its own container loaded only by that route (`ask-container.ts`), so that `container.ts` keeps the MCP and Claude SDKs out of the other routes.
+- A route that needs a heavy SDK gets its own container loaded only by that route (`ask-container.ts`), so that `container.ts` keeps the MCP and Claude SDKs out of the other routes. `api-documentation-container.ts` does the same for `yaml`.
 
 **Tests per layer.** Mirror paths under `__tests__/`, as below.
 

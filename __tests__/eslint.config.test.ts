@@ -29,7 +29,9 @@ describe('ESLint config', () => {
             'src/core/usecases/gloses/list-gloses.ts',
             'src/core/usecases/people/list-people.ts',
             'src/core/domain/person/Person.ts',
-            'src/core/domain/revision-sheet/revision-sheet-language.ts'
+            'src/core/domain/revision-sheet/revision-sheet-language.ts',
+            'src/core/domain/api-documentation/openapi-specification.ts',
+            'src/core/usecases/api-documentation/read-api-documentation.ts'
         ])('should refuse a throw in %s and point to ADR 003', async (filePath) => {
             const messages = await restrictedSyntaxMessages(throwingCode, filePath)
 
@@ -149,6 +151,135 @@ export const values = [ok, feedNotFound]
             const code = `import { query } from '@/infra/database/connectionPool'\nexport const value = query\n`
 
             expect(await restrictedImportMessages(code, 'src/composition/container.ts')).toEqual([])
+        })
+    })
+
+    const messagesAbout = async (rule: string, code: string, filePath: string) => {
+        const [result] = await eslint.lintText(code, { filePath })
+        return result.messages.map((m) => m.message).filter((message) => message.includes(rule))
+    }
+
+    const staticImport = (source: string) => `import { something } from '${source}'\nexport const value = something\n`
+    const dynamicImport = (source: string) => `export const load = () => import('${source}')\n`
+
+    describe('the core imports no Node module (dependency rule)', () => {
+        const nodeModules = ['node:fs', 'fs', 'node:fs/promises', 'fs/promises', 'path', 'node:test']
+
+        it.each(nodeModules)('should refuse an import of %s', async (source) => {
+            const messages = await messagesAbout(
+                'no Node module',
+                staticImport(source),
+                'src/core/domain/api-documentation/openapi-specification.ts'
+            )
+
+            expect(messages).toHaveLength(1)
+        })
+
+        it.each(nodeModules)('should refuse a dynamic import of %s', async (source) => {
+            const messages = await messagesAbout(
+                'Dependency rule',
+                dynamicImport(source),
+                'src/core/domain/api-documentation/openapi-specification.ts'
+            )
+
+            expect(messages).toHaveLength(1)
+        })
+
+        it('should accept a relative import that bears the name of a Node module', async () => {
+            expect(
+                await messagesAbout('Dependency rule', staticImport('./path'), 'src/core/domain/feed/parse-feed.ts')
+            ).toEqual([])
+        })
+
+        it('should leave the driven adapters alone', async () => {
+            expect(
+                await messagesAbout(
+                    'Dependency rule',
+                    staticImport('node:fs'),
+                    'src/infrastructure/open-api-file/file-openapi-specification-reader.ts'
+                )
+            ).toEqual([])
+        })
+    })
+
+    describe('the code of the browser never imports server code (dependency rule)', () => {
+        const browserFiles = [
+            'src/components/api-documentation-viewer.tsx',
+            'src/client/api/gloses-api.ts',
+            'src/helpers/date-formatter.ts',
+            'src/pages/index.tsx'
+        ]
+        const sources = [
+            '@/src/infrastructure/http/rate-limiter',
+            '../../infrastructure/http/rate-limiter',
+            '@/src/composition/container',
+            '../composition/container',
+            '@/src/core/usecases/gloses/list-gloses',
+            '../core/usecases/gloses/list-gloses',
+            '@/src/core/ports/glose-repository',
+            '@/src/adapters/api/feeds-controller',
+            '@/src/mcp/stdio',
+            '@/infra/database/connectionPool',
+            '../../infra/database/connectionPool',
+            'pg',
+            '@anthropic-ai/sdk',
+            'node:fs',
+            'fs/promises'
+        ]
+        const cases = browserFiles.flatMap((file) => sources.map((source) => [file, source]))
+
+        it.each(cases)('should refuse in %s an import of %s', async (file, source) => {
+            expect(await messagesAbout('Dependency rule', staticImport(source), file)).toHaveLength(1)
+        })
+
+        it.each(cases)('should refuse in %s a dynamic import of %s', async (file, source) => {
+            expect(await messagesAbout('Dependency rule', dynamicImport(source), file)).toHaveLength(1)
+        })
+
+        it.each(browserFiles)(
+            'should accept in %s the domain, Result and the types of the presenters',
+            async (file) => {
+                const code = `import { THEMES } from '@/src/core/domain/models/Glose'
+import { ok } from '@/src/core/shared/result'
+import type { GloseDto } from '@/src/adapters/presenters/glose-presenter'
+export const values: [unknown, unknown, GloseDto?] = [THEMES, ok]
+`
+                expect(await messagesAbout('Dependency rule', code, file)).toEqual([])
+            }
+        )
+
+        it.each([
+            ['a template literal', 'import(`@/src/infrastructure/http/rate-limiter`)'],
+            ['a variable', 'import(source)']
+        ])('should refuse a dynamic import of %s, whose source ESLint cannot read', async (_, call) => {
+            const code = `const source = '@/src/infrastructure/http/rate-limiter'\nexport const load = () => ${call}\n`
+
+            for (const file of [...browserFiles, 'src/pages/api-documentation.tsx']) {
+                expect(await messagesAbout('Dependency rule', code, file)).toHaveLength(1)
+            }
+        })
+
+        describe('the page whose getStaticProps calls a container', () => {
+            const page = 'src/pages/api-documentation.tsx'
+
+            it('should accept its container', async () => {
+                const code = staticImport('@/src/composition/api-documentation-container')
+
+                expect(await messagesAbout('Dependency rule', code, page)).toEqual([])
+            })
+
+            it.each(sources.filter((source) => !source.includes('composition')))(
+                'should refuse an import of %s',
+                async (source) => {
+                    expect(await messagesAbout('Dependency rule', staticImport(source), page)).toHaveLength(1)
+                }
+            )
+        })
+
+        it('should leave the API routes alone, which run on the server', async () => {
+            const code = staticImport('@/src/infrastructure/http/rate-limiter')
+
+            expect(await messagesAbout('Dependency rule', code, 'src/pages/api/gloses.ts')).toEqual([])
         })
     })
 
