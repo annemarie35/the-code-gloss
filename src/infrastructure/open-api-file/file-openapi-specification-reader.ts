@@ -9,7 +9,8 @@ const isOpenApiSpecification = (value: unknown): value is OpenApiSpecification =
     value !== null &&
     typeof (value as OpenApiSpecification).openapi === 'string' &&
     typeof (value as OpenApiSpecification).paths === 'object' &&
-    (value as OpenApiSpecification).paths !== null
+    (value as OpenApiSpecification).paths !== null &&
+    !Array.isArray((value as OpenApiSpecification).paths)
 
 export const parseOpenApiSpecification = (yaml: string, source: string): OpenApiSpecification => {
     const spec: unknown = parse(yaml)

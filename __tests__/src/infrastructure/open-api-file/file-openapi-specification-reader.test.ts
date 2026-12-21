@@ -29,7 +29,8 @@ describe('parseOpenApiSpecification', () => {
     it.each([
         ['a list', '- a\n- list\n'],
         ['a document without paths', 'openapi: 3.1.0\n'],
-        ['a document without openapi version', 'paths: {}\n']
+        ['a document without openapi version', 'paths: {}\n'],
+        ['a document whose paths are a list', 'openapi: 3.1.0\npaths:\n  - /api/x: {}\n']
     ])('should refuse %s', (_, yaml) => {
         expect(() => parseOpenApiSpecification(yaml, 'spec.yaml')).toThrow('spec.yaml is not an OpenAPI document')
     })
