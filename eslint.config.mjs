@@ -16,7 +16,6 @@ const sdkPattern = {
 
 const outerLayers = [
     'infra',
-    'src/lib',
     'src/adapters',
     'src/infrastructure',
     'src/composition',

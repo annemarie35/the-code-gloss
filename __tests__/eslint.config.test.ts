@@ -64,7 +64,6 @@ describe('ESLint config', () => {
             '@anthropic-ai/sdk',
             '@modelcontextprotocol/server',
             '@/infra/repositories/person_repository.ts',
-            '@/src/lib/rate-limiter',
             '@/src/adapters/api/feeds-controller',
             '@/src/infrastructure/postgres/pg-glose-repository',
             '@/src/composition/container',
@@ -101,10 +100,8 @@ export const values = [ok, feedNotFound]
             }
 
             it.each([
-                '../../../lib/rate-limiter',
                 '../../../infrastructure/postgres/pg-glose-repository',
-                '../../../../infra/database/connectionPool',
-                './../../../lib/rate-limiter'
+                '../../../../infra/database/connectionPool'
             ])('should refuse a relative import of %s that leaves the core', async (source) => {
                 const code = `import { something } from '${source}'\nexport const value = something\n`
 
@@ -119,7 +116,7 @@ export const values = [ok, feedNotFound]
                 expect(await dependencyRuleMessages(code, 'src/core/domain/feed/FeedSubscription.ts')).toEqual([])
             })
 
-            it.each(['@/src/lib/rate-limiter', '@/infra/database/connectionPool', 'pg', './../../../lib/rate-limiter'])(
+            it.each(['@/infra/database/connectionPool', 'pg'])(
                 'should refuse a dynamic import of %s from the core',
                 async (source) => {
                     const code = `export const load = () => import('${source}')\n`
