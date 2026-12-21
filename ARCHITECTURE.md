@@ -14,7 +14,7 @@ mcp/stdio.ts ──────▶ adapters/mcp/ ─┘   (domain/feed)      └
 
 **Dependency rule.** Dependencies point inwards only.
 
-- `src/core/` imports nothing from `next`, `react`, `pg`, `infra/`, `src/lib/`, `src/adapters/`, `src/infrastructure/` or `src/composition/`. It speaks to the outside world only through its ports. Calls no I/O (fetch, process.env). There is no exception. ESLint enforces the rule (`no-restricted-imports` on `src/core/**` in `eslint.config.mjs`, cases in `__tests__/eslint.config.test.ts`), for `@/` aliases, package names, relative paths that climb out of the core (`../../../lib/…`) and dynamic `import()`, the last through `no-restricted-syntax`.
+- `src/core/` imports nothing from `next`, `react`, `pg`, `infra/`, `src/adapters/`, `src/infrastructure/` or `src/composition/`. It speaks to the outside world only through its ports. Calls no I/O (fetch, process.env). There is no exception. ESLint enforces the rule (`no-restricted-imports` on `src/core/**` in `eslint.config.mjs`, cases in `__tests__/eslint.config.test.ts`), for `@/` aliases, package names, relative paths that climb out of the core (`../../../infrastructure/…`) and dynamic `import()`, the last through `no-restricted-syntax`.
 - Adapters import the core, never the other way round. A driving adapter never imports a driven one: the container connects them.
 - `src/client/api/`, `src/components/` and the pages (`src/pages/`, `api/` aside) run in the browser: they call the API over HTTP. From the core, they import only `src/core/domain/` (types, constants and pure functions, such as `THEMES`, `themeLabel` or `filterByThemes`) and `Result` from `src/core/shared/`; from the adapters, only the DTO types of the presenters, with `import type`. Never a use case, a port, its implementation or a container.
 
@@ -91,14 +91,14 @@ Every new file must have a corresponding test file created at the same time. The
 
 Test files mirror the source path under `__tests__/`:
 
-| Source file                       | Test file                                        |
-| --------------------------------- | ------------------------------------------------ |
-| `src/pages/about.tsx`             | `__tests__/src/pages/about.test.tsx`             |
-| `src/pages/api/gloses.ts`         | `__tests__/src/api/gloses.test.ts`               |
-| `src/lib/rate-limiter.ts`         | `__tests__/src/lib/rate-limiter.test.ts`         |
-| `src/client/api/gloses-api.ts`    | `__tests__/src/client/api/gloses-api.test.ts`    |
-| `src/components/navbar.tsx`       | `__tests__/src/components/navbar.test.tsx`       |
-| `src/core/domain/models/Glose.ts` | `__tests__/src/core/domain/models/Glose.test.ts` |
+| Source file                               | Test file                                                |
+| ----------------------------------------- | -------------------------------------------------------- |
+| `src/pages/about.tsx`                     | `__tests__/src/pages/about.test.tsx`                     |
+| `src/pages/api/gloses.ts`                 | `__tests__/src/api/gloses.test.ts`                       |
+| `src/infrastructure/http/rate-limiter.ts` | `__tests__/src/infrastructure/http/rate-limiter.test.ts` |
+| `src/client/api/gloses-api.ts`            | `__tests__/src/client/api/gloses-api.test.ts`            |
+| `src/components/navbar.tsx`               | `__tests__/src/components/navbar.test.tsx`               |
+| `src/core/domain/models/Glose.ts`         | `__tests__/src/core/domain/models/Glose.test.ts`         |
 
 Note: API routes map to `__tests__/src/api/` (not `__tests__/src/pages/api/`).
 
@@ -108,5 +108,5 @@ Note: API routes map to `__tests__/src/api/` (not `__tests__/src/pages/api/`).
 - Put parsing or business logic inside an API route
 - Call `fetch()` directly from a page — use a client of `src/client/api/`
 - Import from `src/pages/api/` in pages or components
-- Import an adapter, `next`, `pg` or `src/lib/` from `src/core/`, instantiate an adapter outside `src/composition/`, or `throw` an expected error instead of returning a `Result`
+- Import an adapter, `next` or `pg` from `src/core/`, instantiate an adapter outside `src/composition/`, or `throw` an expected error instead of returning a `Result`
 - Create a source file without its test file, unless it declares only types (see above)

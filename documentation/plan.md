@@ -11,23 +11,23 @@ Les modifications sont classées de la plus critique à la moins critique :
 
 ## Synthèse
 
-| #   | Priorité | Modification                                                   | Fichiers principaux              | Fait  |
-| --- | -------- | -------------------------------------------------------------- | -------------------------------- | ----- |
-| 1   | Critique | Persister les thèmes des gloses                                | `src/actions/gloses-actions.ts`… | [ x ] |
-| 2   | Critique | Protéger `/api/feeds` contre le SSRF                           | `src/pages/api/feeds.ts`…        | [ x ] |
-| 3   | Critique | Valider les entrées et gérer les erreurs dans les routes API   | `src/pages/api/gloses.ts`…       | [ ]   |
-| 4   | Élevée   | Retirer les routes parasites de `src/pages/`                   | `src/pages/layout.tsx`…          | [ ]   |
-| 5   | Élevée   | Supprimer les URLs `http://localhost:3000` codées en dur       | `src/actions/*.ts`…              | [ ]   |
-| 6   | Élevée   | Sortir les identifiants de base des fichiers versionnés        | `package.json`…                  | [ ]   |
-| 7   | Moyenne  | Fiabiliser le rate limiter                                     | `src/lib/rate-limiter.ts`        | [ ]   |
-| 8   | Moyenne  | Durcir la Content Security Policy                              | `next.config.ts`                 | [ ]   |
-| 9   | Moyenne  | Corriger les comportements UI incohérents                      | `src/pages/index.tsx`…           | [ ]   |
-| 10  | Moyenne  | Unifier le pattern métier et les repositories                  | `src/lib/service/`…              | [ ]   |
-| 11  | Faible   | Ranger les types dans le domaine et supprimer les duplications | `src/lib/service/add-glose.ts`…  | [ ]   |
-| 12  | Faible   | Retirer les directives `'use server'` sans effet               | `src/actions/*.ts`…              | [ x ] |
-| 13  | Faible   | Mettre à jour la documentation                                 | `CLAUDE.md`…                     | [ x ] |
-| 14  | Faible   | Écrire de vrais tests e2e                                      | `integration-tests/`…            | [ ]   |
-| 15  | Faible   | Nettoyer les dépendances et fichiers inutiles                  | `package.json`…                  | [ x ] |
+| #   | Priorité | Modification                                                   | Fichiers principaux                       | Fait  |
+| --- | -------- | -------------------------------------------------------------- | ----------------------------------------- | ----- |
+| 1   | Critique | Persister les thèmes des gloses                                | `src/actions/gloses-actions.ts`…          | [ x ] |
+| 2   | Critique | Protéger `/api/feeds` contre le SSRF                           | `src/pages/api/feeds.ts`…                 | [ x ] |
+| 3   | Critique | Valider les entrées et gérer les erreurs dans les routes API   | `src/pages/api/gloses.ts`…                | [ ]   |
+| 4   | Élevée   | Retirer les routes parasites de `src/pages/`                   | `src/pages/layout.tsx`…                   | [ ]   |
+| 5   | Élevée   | Supprimer les URLs `http://localhost:3000` codées en dur       | `src/actions/*.ts`…                       | [ ]   |
+| 6   | Élevée   | Sortir les identifiants de base des fichiers versionnés        | `package.json`…                           | [ ]   |
+| 7   | Moyenne  | Fiabiliser le rate limiter                                     | `src/infrastructure/http/rate-limiter.ts` | [ ]   |
+| 8   | Moyenne  | Durcir la Content Security Policy                              | `next.config.ts`                          | [ ]   |
+| 9   | Moyenne  | Corriger les comportements UI incohérents                      | `src/pages/index.tsx`…                    | [ ]   |
+| 10  | Moyenne  | Unifier le pattern métier et les repositories                  | `src/lib/service/`…                       | [ ]   |
+| 11  | Faible   | Ranger les types dans le domaine et supprimer les duplications | `src/lib/service/add-glose.ts`…           | [ ]   |
+| 12  | Faible   | Retirer les directives `'use server'` sans effet               | `src/actions/*.ts`…                       | [ x ] |
+| 13  | Faible   | Mettre à jour la documentation                                 | `CLAUDE.md`…                              | [ x ] |
+| 14  | Faible   | Écrire de vrais tests e2e                                      | `integration-tests/`…                     | [ ]   |
+| 15  | Faible   | Nettoyer les dépendances et fichiers inutiles                  | `package.json`…                           | [ x ] |
 
 ## Détail des modifications
 
@@ -89,7 +89,7 @@ Les modifications sont classées de la plus critique à la moins critique :
 
 **Problème :** Le `Map` en mémoire n'est jamais purgé (croissance illimitée) et l'IP vient de `x-forwarded-for`, falsifiable sans proxy de confiance.
 
-**Fichiers :** `src/lib/rate-limiter.ts`
+**Fichiers :** `src/infrastructure/http/rate-limiter.ts`
 
 **Modification :** Purger les entrées expirées, n'utiliser `x-forwarded-for` que derrière un proxy configuré, envisager un stockage partagé si plusieurs instances.
 

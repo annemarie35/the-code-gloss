@@ -1,5 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
-import { rateLimit, getIp } from '@/src/lib/rate-limiter'
+import { rateLimit, getIp } from '@/src/infrastructure/http/rate-limiter'
 import { isSameOrigin } from '@/src/infrastructure/http/origin-check'
 import { isReadOnly, READ_ONLY_RESPONSE } from '@/src/infrastructure/http/read-only'
 import { revisionSheetContainer } from '@/src/composition/revision-sheet-container'
