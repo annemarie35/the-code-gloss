@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { parse } from 'yaml'
-import { OpenApiSpecification } from '@/src/infrastructure/open-api-file/openapi-specification.ts'
+import { OpenApiSpecification } from '@/src/core/domain/api-docs/openapi-specification.ts'
 
 const isOpenApiSpecification = (value: unknown): value is OpenApiSpecification =>
     typeof value === 'object' &&

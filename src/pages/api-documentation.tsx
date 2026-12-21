@@ -4,7 +4,7 @@ import dynamic from 'next/dynamic'
 import Head from 'next/head'
 import PageLayout from '@/src/pages/pageLayout'
 import { loadOpenapiSpecification } from '@/src/infrastructure/open-api-file/load-openapi-specification.ts'
-import type { OpenApiSpecification } from '@/src/infrastructure/open-api-file/openapi-specification.ts'
+import type { OpenApiSpecification } from '@/src/core/domain/api-docs/openapi-specification.ts'
 
 const ApiDocsViewer = dynamic(() => import('@/src/components/api-documentation-viewer'), {
     ssr: false,

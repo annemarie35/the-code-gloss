@@ -115,7 +115,8 @@ const eslintConfig = [
             'src/core/domain/glose/**',
             'src/core/usecases/people/**',
             'src/core/domain/person/**',
-            'src/core/domain/revision-sheet/**'
+            'src/core/domain/revision-sheet/**',
+            'src/core/domain/api-docs/**'
         ],
         rules: { 'no-restricted-syntax': ['error', throwRestriction, ...dynamicImportRestrictions] }
     },
