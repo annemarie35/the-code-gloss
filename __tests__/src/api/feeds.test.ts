@@ -1,10 +1,10 @@
 import handler from '@/src/pages/api/feeds'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import * as rateLimiterMod from '@/src/lib/rate-limiter'
+import * as rateLimiterMod from '@/src/infrastructure/http/rate-limiter'
 import { container } from '@/src/composition/container'
 import { createMockApiResponse } from '@/__tests__/test-helpers.ts'
 
-vi.mock('@/src/lib/rate-limiter', () => ({
+vi.mock('@/src/infrastructure/http/rate-limiter', () => ({
     rateLimit: vi.fn().mockReturnValue(true),
     getIp: vi.fn().mockReturnValue('127.0.0.1')
 }))

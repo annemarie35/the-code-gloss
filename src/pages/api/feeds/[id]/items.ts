@@ -1,5 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
-import { rateLimit, getIp } from '@/src/lib/rate-limiter'
+import { rateLimit, getIp } from '@/src/infrastructure/http/rate-limiter'
 import { container } from '@/src/composition/container'
 
 const GET_LIMIT = 30

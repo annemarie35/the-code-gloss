@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { rateLimit, getIp } from '@/src/lib/rate-limiter'
+import { rateLimit, getIp } from '@/src/infrastructure/http/rate-limiter'
 
 afterEach(() => {
     vi.useRealTimers()

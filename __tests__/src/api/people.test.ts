@@ -3,9 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { container } from '@/src/composition/container'
 import { createMockApiResponse } from '@/__tests__/test-helpers.ts'
 import { isSameOrigin } from '@/src/infrastructure/http/origin-check'
-import { rateLimit } from '@/src/lib/rate-limiter'
+import { rateLimit } from '@/src/infrastructure/http/rate-limiter'
 
-vi.mock('@/src/lib/rate-limiter', () => ({
+vi.mock('@/src/infrastructure/http/rate-limiter', () => ({
     rateLimit: vi.fn().mockReturnValue(true),
     getIp: vi.fn().mockReturnValue('127.0.0.1')
 }))
