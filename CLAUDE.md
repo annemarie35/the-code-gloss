@@ -110,6 +110,7 @@ The page renders `documentation/api/openapi.yaml` with Swagger UI, linked from A
 - `getStaticProps` reads the spec at build time through `src/composition/api-documentation-container.ts` (reader: `src/infrastructure/open-api-file/file-openapi-specification-reader.ts`; plan: `plans/done/api-docs-hexagonale.md`): no route serves the file. An invalid spec throws and stops the build. Keep its path static: a path given as a parameter makes Turbopack trace the whole project into `.next/standalone`
 - Swagger UI comes from `swagger-ui-dist`, mounted in a `useEffect` and loaded by `next/dynamic` on that page only. Not `swagger-ui-react`: under the Turbopack build, it crashes when a route of an OpenAPI 3.1 spec is opened (`refract is not a function`)
 - The page replaces the `servers` of the spec with its own origin, in memory, so Try it out calls the site that serves it; the file keeps its servers for Bruno
+- The page also removes the `Origin` header from the operations, in memory: the browser sends its own origin and ignores a typed one, but Swagger UI would refuse to execute a write while the required field is empty. The file keeps it for Bruno
 - The CSP of `next.config.ts` is unchanged: the page sends nothing outside the site (`integration-tests/api-documentation.spec.ts`)
 - `"scarfSettings": { "enabled": false }` in `package.json` turns off the install statistics that `@scarf/scarf`, a dependency of `swagger-ui-dist`, sends to scarf.sh
 

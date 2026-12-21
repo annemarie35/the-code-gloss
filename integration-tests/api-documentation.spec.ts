@@ -13,11 +13,10 @@ const READ_ONLY_BODY = { error: 'Le site est en lecture seule', code: 'read-only
 
 const operation = (page: Page, id: string) => page.locator(`#operations-${id}`)
 
-const tryItOut = async (page: Page, id: string, origin?: string) => {
+const tryItOut = async (page: Page, id: string) => {
     const block = operation(page, id)
     await block.locator('.opblock-summary-control').click()
     await block.getByRole('button', { name: 'Try it out' }).click()
-    if (origin) await block.locator('tr[data-param-name="Origin"] input').fill(origin)
     await block.getByRole('button', { name: 'Execute' }).click()
     return block.locator('.live-responses-table tbody .response-col_status')
 }
@@ -72,7 +71,7 @@ test('should call the API of the site that serves the page', async ({ page, base
     )
 })
 
-test('should show the 403 read-only answer of a write', async ({ page, baseURL }) => {
+test('should show the 403 read-only answer of a write', async ({ page }) => {
     await page.route('**/api/gloses', (route) =>
         route.request().method() === 'POST'
             ? route.fulfill({ status: 403, contentType: 'application/json', body: JSON.stringify(READ_ONLY_BODY) })
@@ -80,7 +79,7 @@ test('should show the 403 read-only answer of a write', async ({ page, baseURL }
     )
     await page.goto('/api-documentation')
 
-    const status = await tryItOut(page, 'gloses-addGlose', baseURL)
+    const status = await tryItOut(page, 'gloses-addGlose')
 
     await expect(status).toHaveText('403')
     await expect(operation(page, 'gloses-addGlose').locator('.live-responses-table')).toContainText('read-only')
