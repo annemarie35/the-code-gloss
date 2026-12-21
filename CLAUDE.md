@@ -23,7 +23,7 @@ src/
   composition/    # wiring: the only place that instantiates adapters
   client/api/     # browser-side HTTP client of the API
   mcp/            # MCP server entry point (stdio)
-  pages/          # Next.js Pages Router (index, about, api/*)
+  pages/          # Next.js Pages Router (index, about, api-docs, api/*)
   components/     # React components (card-grid, footer, header, navbar, theme-filter, gloss-terms-*)
   helpers/        # Helper functions
   styles/         # Global styles
@@ -103,6 +103,16 @@ The Fiche de révision button of each glose card opens a dialog where Claude (`c
 - Errors are values (ADR 003): `invalid-request` and `invalid-language` 400, `glose-not-found` 404, `too-many-revision-sheets` 429, `assistant-unavailable` 502 (its `reason` stays in the logs)
 - The sheet renders as plain text, never as HTML
 
+### API documentation (`/api-docs`)
+
+The page renders `documentation/api/openapi.yaml` with Swagger UI, linked from About (plan: `plans/api-docs-swagger-ui.md`).
+
+- `getStaticProps` reads the spec at build time (`src/helpers/load-openapi-spec.ts`): no route serves the file. Keep its path static: a path given as a parameter makes Turbopack trace the whole project into `.next/standalone`
+- Swagger UI comes from `swagger-ui-dist`, mounted in a `useEffect` and loaded by `next/dynamic` on that page only. Not `swagger-ui-react`: under the Turbopack build, it crashes when a route of an OpenAPI 3.1 spec is opened (`refract is not a function`)
+- The page replaces the `servers` of the spec with its own origin, in memory, so Try it out calls the site that serves it; the file keeps its servers for Bruno
+- The CSP of `next.config.ts` is unchanged: the page sends nothing outside the site (`integration-tests/api-docs.spec.ts`)
+- `"scarfSettings": { "enabled": false }` in `package.json` turns off the install statistics that `@scarf/scarf`, a dependency of `swagger-ui-dist`, sends to scarf.sh
+
 ## Testing
 
 ```bash
@@ -154,7 +164,7 @@ The app runs on Fly.io at https://the-code-gloss.fly.dev (plan: `plans/done/depl
 
 - `fly.toml`: app `the-code-gloss`, region `fra`, one machine of 256 MB stopped when idle and started on the next request (about 4 s), health check on `/`
 - Image: `Dockerfile.app`, never the root `Dockerfile`, which builds the local Postgres (ADR 001). `npm ci` and `next build` in a first stage, then only `.next/standalone` (`output: 'standalone'` in `next.config.ts`), `.next/static` and the migration script, run as `node`
-- `.dockerignore` keeps every `.env*`, `.envrc` and `.git` out of the build context: the standalone build copies a local `.env` into `.next/standalone`, so never copy a `.next` built on the host into the image
+- `.dockerignore` keeps every `.env*`, `.envrc` and `.git` out of the build context: the standalone build copies a local `.env` into `.next/standalone`, so never copy a `.next` built on the host into the image. It keeps `documentation/` out too, except `documentation/api/openapi.yaml`, which `/api-docs` reads at build time
 - Database: Fly Managed Postgres, Developer plan, in `fra`. `fly mpg attach` sets the `DATABASE_URL` secret, which `infra/database/connectionPool.ts` uses instead of the `POSTGRESQL_*` variables when it is set, its `sslmode` included
 - Migrations: `[deploy] release_command` runs `migrate.ts` in a temporary machine before each deploy; a failure stops the deploy and keeps the running version
 - Secrets (`fly secrets set … -a the-code-gloss`): `DATABASE_URL` (set by `fly mpg attach`), `ANTHROPIC_API_KEY`. Never in the `[env]` of `fly.toml`, which is committed
@@ -169,7 +179,7 @@ The app runs on Fly.io at https://the-code-gloss.fly.dev (plan: `plans/done/depl
 - **Domain logic** lives in `src/core/domain` (hexagonal architecture below)
 - **Tests** mirror source paths under `__tests__/`
 - **API routes** are in `src/pages/api/` with CSRF protection
-- **API reference**: `documentation/api/openapi.yaml` (OpenAPI 3.1) describes every route of `src/pages/api/`, with its statuses and `code`s: update it with each route change
+- **API reference**: `documentation/api/openapi.yaml` (OpenAPI 3.1) describes every route of `src/pages/api/`, with its statuses and `code`s: update it with each route change. `/api-docs` renders it
 - **CSP headers** are configured in `next.config.ts` — do not remove them
 - No `.env` files should be committed; use `.envrc` with direnv
 - **Browser support**: Safari 16 and Chrome 110 at least. Anything more recent needs a fallback, even when it is Baseline Widely available

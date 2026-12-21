@@ -61,4 +61,4 @@ Les points marqués sont des propositions, appliquées une fois acceptées :
     - une écriture qui reçoit 403 `read-only` l'affiche (réponse simulée avec `page.route`, puisque l'e2e n'est pas en `READ_ONLY`). La spec déclare l'en-tête `Origin` obligatoire : Swagger UI n'exécute pas une écriture tant que le champ est vide, même si le navigateur envoie sa propre origine ;
     - aucune requête ne sort du site et la console n'a aucune violation CSP ;
     - les scripts qui contiennent Swagger UI sont chargés par `/api-docs`, et ni par `/` ni par `/about`.
-- [ ] **8. Documentation** : `CLAUDE.md` (la page, la lecture de la spec au build, l'exception de `.dockerignore`). Cocher les critères de l'issue.
+- [x] **8. Documentation** : `CLAUDE.md` (la page, la lecture de la spec au build, `swagger-ui-dist`, Scarf, l'exception de `.dockerignore`). Les critères de l'issue se cochent à l'ouverture de la pull request.
