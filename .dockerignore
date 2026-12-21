@@ -76,6 +76,7 @@ vitest.config*.mts
 stryker*.json
 vice.config.mjs
 documentation/
+!documentation/api/openapi.yaml
 plans/
 reports/
 *.md
