@@ -1,21 +1,12 @@
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
-import { fileURLToPath } from 'node:url'
 
 const UNREACHABLE_DATABASE_URL = 'postgresql://unit-tests@127.0.0.1:1/no-database-in-unit-tests'
 
 export default defineConfig({
     plugins: [react()],
     resolve: {
-        tsconfigPaths: true,
-        alias: [
-            {
-                find: '#swagger-ui',
-                replacement: fileURLToPath(
-                    new URL('./node_modules/swagger-ui-react/swagger-ui-es-bundle-core.js', import.meta.url)
-                )
-            }
-        ]
+        tsconfigPaths: true
     },
     test: {
         exclude: [
@@ -33,7 +24,6 @@ export default defineConfig({
         ],
         environment: 'jsdom',
         env: { DATABASE_URL: UNREACHABLE_DATABASE_URL },
-        setupFiles: ['setup-tests.ts'],
-        server: { deps: { inline: ['swagger-ui-react'] } }
+        setupFiles: ['setup-tests.ts']
     }
 })
