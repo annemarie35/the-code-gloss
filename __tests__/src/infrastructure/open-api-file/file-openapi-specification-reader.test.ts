@@ -10,7 +10,7 @@ describe('fileOpenApiSpecificationReader', () => {
 
         expect(spec.openapi).toBe('3.1.0')
         expect(Object.keys(spec.paths)).toEqual(
-            expect.arrayContaining(['/api/gloses', '/api/people', '/api/feeds', '/api/ask', '/api/rss'])
+            expect.arrayContaining(['/api/gloses', '/api/people', '/api/quotes', '/api/feeds', '/api/ask', '/api/rss'])
         )
     })
 })
