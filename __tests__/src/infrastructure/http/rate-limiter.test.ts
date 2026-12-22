@@ -40,6 +40,50 @@ describe('rateLimit', () => {
     })
 })
 
+describe('rateLimit memory', () => {
+    const freshRateLimiter = async () => {
+        vi.resetModules()
+        return import('@/src/infrastructure/http/rate-limiter')
+    }
+
+    it('should forget the expired entries on a later call', async () => {
+        vi.useFakeTimers()
+        const limiter = await freshRateLimiter()
+        limiter.rateLimit('ip-old-1', 5, 1_000)
+        limiter.rateLimit('ip-old-2', 5, 1_000)
+
+        vi.advanceTimersByTime(60_001)
+        limiter.rateLimit('ip-new', 5, 1_000)
+
+        expect(limiter.trackedKeyCountForTests()).toBe(1)
+    })
+
+    it('should keep the entries whose window is still open', async () => {
+        vi.useFakeTimers()
+        const limiter = await freshRateLimiter()
+        limiter.rateLimit('ip-short', 1, 1_000)
+        limiter.rateLimit('ip-long', 1, 120_000)
+
+        vi.advanceTimersByTime(60_001)
+        limiter.rateLimit('ip-new', 1, 1_000)
+
+        expect(limiter.trackedKeyCountForTests()).toBe(2)
+        expect(limiter.rateLimit('ip-long', 1, 120_000)).toBe(false)
+    })
+
+    it('should not scan the entries again before the sweep interval', async () => {
+        vi.useFakeTimers()
+        const limiter = await freshRateLimiter()
+        limiter.rateLimit('ip-first', 5, 1_000)
+        limiter.rateLimit('ip-old', 5, 1_000)
+
+        vi.advanceTimersByTime(30_000)
+        limiter.rateLimit('ip-new', 5, 1_000)
+
+        expect(limiter.trackedKeyCountForTests()).toBe(3)
+    })
+})
+
 describe('getIp', () => {
     const forged = { 'x-forwarded-for': '1.2.3.4', 'fly-client-ip': '5.6.7.8' }
 
