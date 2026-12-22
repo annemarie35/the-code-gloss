@@ -1,0 +1,165 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { act, render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import QuotesPage from '@/src/pages/quotes'
+import { addQuote, deleteQuote, listQuotes } from '@/src/client/api/quotes-api'
+import { toQuoteDto } from '@/src/adapters/presenters/quote-presenter'
+import { aQuote } from '@/__tests__/fakes/in-memory-quote-repository'
+import { deletionName } from '@/src/components/quotes-list'
+
+vi.mock('@/src/client/api/quotes-api', () => ({ listQuotes: vi.fn(), addQuote: vi.fn(), deleteQuote: vi.fn() }))
+
+const ritchie = toQuoteDto(aQuote())
+const torvalds = toQuoteDto(aQuote({ id: 2, text: 'Talk is cheap. Show me the code.', author: 'Linus Torvalds' }))
+const knuth = toQuoteDto(
+    aQuote({ id: 3, text: 'Premature optimization is the root of all evil.', author: 'Donald Knuth' })
+)
+const READ_ONLY = 'Le site est en lecture seule pour le moment'
+const TOO_MANY_READS = 'Trop de lectures des citations, réessaie dans une minute'
+
+type QuotesRead = Awaited<ReturnType<typeof listQuotes>>
+
+const pendingRead = () => {
+    let answer: (read: QuotesRead) => void = () => {}
+    vi.mocked(listQuotes).mockReturnValueOnce(new Promise((resolve) => (answer = resolve)))
+    return (quotes: QuotesRead['quotes']) => act(async () => answer({ quotes, error: null }))
+}
+
+const shown = (quote: typeof ritchie) => screen.queryByText(`« ${quote.text} »`)
+
+const clickDelete = async (quote: typeof ritchie) => {
+    await userEvent.click(screen.getByRole('button', { name: `Supprimer ${deletionName(quote)}` }))
+    await userEvent.click(screen.getByRole('button', { name: `Supprimer définitivement ${deletionName(quote)}` }))
+}
+
+const addTorvalds = async () => {
+    await userEvent.type(screen.getByRole('textbox', { name: 'Texte' }), torvalds.text)
+    await userEvent.type(screen.getByRole('textbox', { name: 'Auteur' }), torvalds.author)
+    await userEvent.click(screen.getByRole('button', { name: 'Ajouter' }))
+}
+
+describe('Quotes page', () => {
+    beforeEach(() => {
+        vi.resetAllMocks()
+        vi.mocked(listQuotes).mockResolvedValue({ quotes: [], error: null })
+        vi.mocked(addQuote).mockResolvedValue({ quote: torvalds, error: null })
+        vi.mocked(deleteQuote).mockResolvedValue({ error: null })
+    })
+
+    it('should name the page Quotes', () => {
+        render(<QuotesPage />)
+
+        expect(screen.getByRole('heading', { level: 2, name: 'Quotes' })).toBeInTheDocument()
+    })
+
+    it('should display a loading message while reading the quotes', () => {
+        render(<QuotesPage />)
+
+        expect(screen.getByText('Chargement des données en cours')).toBeInTheDocument()
+    })
+
+    it('should display the quotes', async () => {
+        vi.mocked(listQuotes).mockResolvedValue({ quotes: [ritchie], error: null })
+        render(<QuotesPage />)
+
+        expect(await screen.findByText(`« ${ritchie.text} »`)).toBeInTheDocument()
+    })
+
+    it('should display the error received when the quotes cannot be read', async () => {
+        vi.mocked(listQuotes).mockResolvedValue({ quotes: [], error: TOO_MANY_READS })
+        render(<QuotesPage />)
+
+        expect(await screen.findByText(TOO_MANY_READS)).toBeInTheDocument()
+        expect(screen.queryByText('Chargement des données en cours')).not.toBeInTheDocument()
+    })
+
+    it('should read the quotes again after each addition', async () => {
+        render(<QuotesPage />)
+
+        await addTorvalds()
+        await waitFor(() => expect(listQuotes).toHaveBeenCalledTimes(2))
+        await addTorvalds()
+
+        await waitFor(() => expect(listQuotes).toHaveBeenCalledTimes(3))
+    })
+
+    it('should drop the error once the quotes can be read again', async () => {
+        vi.mocked(listQuotes).mockResolvedValueOnce({ quotes: [], error: TOO_MANY_READS })
+        render(<QuotesPage />)
+        await screen.findByText(TOO_MANY_READS)
+        vi.mocked(listQuotes).mockResolvedValueOnce({ quotes: [torvalds], error: null })
+
+        await addTorvalds()
+
+        expect(await screen.findByText(`« ${torvalds.text} »`)).toBeInTheDocument()
+        expect(screen.queryByText(TOO_MANY_READS)).not.toBeInTheDocument()
+    })
+
+    it('should keep the quotes on screen when they cannot be read again', async () => {
+        vi.mocked(listQuotes).mockResolvedValueOnce({ quotes: [ritchie], error: null })
+        render(<QuotesPage />)
+        await screen.findByText(`« ${ritchie.text} »`)
+        vi.mocked(listQuotes).mockResolvedValueOnce({ quotes: [], error: TOO_MANY_READS })
+
+        await addTorvalds()
+
+        expect(await screen.findByText(TOO_MANY_READS)).toBeInTheDocument()
+        expect(shown(ritchie)).toBeInTheDocument()
+    })
+
+    it('should ignore the answer of a read when a later one was sent', async () => {
+        const answerFirstRead = pendingRead()
+        render(<QuotesPage />)
+        vi.mocked(listQuotes).mockResolvedValueOnce({ quotes: [ritchie, torvalds], error: null })
+        await addTorvalds()
+        await screen.findByText(`« ${torvalds.text} »`)
+
+        await answerFirstRead([ritchie])
+
+        expect(shown(torvalds)).toBeInTheDocument()
+    })
+
+    describe('deletion', () => {
+        beforeEach(() => {
+            vi.mocked(listQuotes).mockResolvedValueOnce({ quotes: [ritchie, torvalds], error: null })
+        })
+
+        it('should remove the deleted quote only, and give the focus to the title of the list', async () => {
+            render(<QuotesPage />)
+            await screen.findByText(`« ${ritchie.text} »`)
+
+            await clickDelete(ritchie)
+
+            expect(deleteQuote).toHaveBeenCalledExactlyOnceWith(ritchie.id)
+            expect(shown(ritchie)).not.toBeInTheDocument()
+            expect(shown(torvalds)).toBeInTheDocument()
+            expect(screen.getByRole('heading', { level: 1, name: 'Quotes' })).toHaveFocus()
+        })
+
+        it('should keep the quote and tell why when the deletion fails', async () => {
+            vi.mocked(deleteQuote).mockResolvedValueOnce({ error: READ_ONLY })
+            render(<QuotesPage />)
+            await screen.findByText(`« ${ritchie.text} »`)
+
+            await clickDelete(ritchie)
+
+            expect(screen.getByRole('alert')).toHaveTextContent(READ_ONLY)
+            expect(shown(ritchie)).toBeInTheDocument()
+        })
+
+        it('should not bring a deleted quote back with a late answer, nor lose an added one', async () => {
+            render(<QuotesPage />)
+            await screen.findByText(`« ${ritchie.text} »`)
+            const answerLateRead = pendingRead()
+            await addTorvalds()
+            await waitFor(() => expect(listQuotes).toHaveBeenCalledTimes(2))
+
+            await clickDelete(ritchie)
+            await answerLateRead([knuth, ritchie, torvalds])
+
+            expect(shown(knuth)).toBeInTheDocument()
+            expect(shown(torvalds)).toBeInTheDocument()
+            expect(shown(ritchie)).not.toBeInTheDocument()
+        })
+    })
+})

@@ -19,6 +19,13 @@ describe('Navbar', () => {
         expect(screen.getByRole('link', { name: 'Add a person' })).toHaveAttribute('href', '/people')
     })
 
+    it('should have a link to quotes page, right after the people one', async () => {
+        const names = screen.getAllByRole('link').map((link) => link.textContent)
+
+        expect(screen.getByRole('link', { name: 'Quotes' })).toHaveAttribute('href', '/quotes')
+        expect(names.indexOf('Quotes')).toBe(names.indexOf('Add a person') + 1)
+    })
+
     it('should have a link to feeds page', async () => {
         expect(screen.getByRole('link', { name: 'Feeds' })).toHaveAttribute('href', '/feeds')
     })
