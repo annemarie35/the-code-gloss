@@ -1,0 +1,109 @@
+'use client'
+import { useActionState, useEffect, type FormEvent } from 'react'
+import { addQuoteAction, QuotesFormState } from '@/src/components/quotes-form-action'
+
+const initialState: QuotesFormState = { message: null, error: null, refused: null }
+
+const fieldClassName = 'py-2 px-3 rounded-sm'
+
+export default function QuotesForm({ onSuccess }: { onSuccess?: () => void }) {
+    const [state, formAction, isPending] = useActionState(addQuoteAction, initialState)
+    const { message, error, refused } = state
+
+    useEffect(() => {
+        if (state.message) onSuccess?.()
+    }, [state])
+
+    const ignoreWhileSending = (event: FormEvent<HTMLFormElement>) => {
+        if (isPending) event.preventDefault()
+    }
+
+    return (
+        <>
+            <h3 className="py-4 text-lg">Add a new quote</h3>
+            <form
+                action={formAction}
+                onSubmit={ignoreWhileSending}
+                data-testid="quotes-form"
+                className="flex flex-col gap-2 py-2 rounded-lg shadow-md p-4 bg-red-100"
+            >
+                <p className="text-sm text-gray-600">Les champs marqués * sont obligatoires</p>
+                <div className="flex flex-col">
+                    <label htmlFor="quote-text">
+                        Texte <span aria-hidden="true">*</span>
+                    </label>
+                    <textarea
+                        id="quote-text"
+                        name="quote-text"
+                        required
+                        maxLength={1000}
+                        rows={3}
+                        placeholder="Talk is cheap. Show me the code."
+                        className={fieldClassName}
+                        defaultValue={refused?.text ?? ''}
+                    />
+                </div>
+                <div className="flex flex-col">
+                    <label htmlFor="quote-author">
+                        Auteur <span aria-hidden="true">*</span>
+                    </label>
+                    <input
+                        type="text"
+                        id="quote-author"
+                        name="quote-author"
+                        required
+                        maxLength={200}
+                        placeholder="Linus Torvalds"
+                        className={fieldClassName}
+                        defaultValue={refused?.author ?? ''}
+                    />
+                </div>
+                <div className="flex flex-col">
+                    <label htmlFor="quote-source">Source</label>
+                    <input
+                        type="text"
+                        id="quote-source"
+                        name="quote-source"
+                        maxLength={500}
+                        placeholder="The C Programming Language"
+                        className={fieldClassName}
+                        defaultValue={refused?.source ?? ''}
+                    />
+                </div>
+                <div className="flex flex-col">
+                    <label htmlFor="quote-year">Année</label>
+                    <input
+                        type="text"
+                        id="quote-year"
+                        name="quote-year"
+                        inputMode="numeric"
+                        pattern="\d{1,4}"
+                        maxLength={4}
+                        placeholder="1978"
+                        aria-describedby="quote-year-help"
+                        className={fieldClassName}
+                        defaultValue={refused?.year ?? ''}
+                    />
+                    <p id="quote-year-help" className="text-sm text-gray-600">
+                        Facultatif, par exemple 1978
+                    </p>
+                </div>
+                <div>
+                    <button
+                        type="submit"
+                        aria-disabled={isPending}
+                        className="bg-[#C4338E] text-white mt-4 py-2 px-4 rounded aria-disabled:opacity-50 aria-disabled:cursor-not-allowed"
+                    >
+                        Ajouter
+                    </button>
+                </div>
+                {error && (
+                    <p role="alert" className="text-red-700">
+                        {error}
+                    </p>
+                )}
+                <p role="status">{message}</p>
+            </form>
+        </>
+    )
+}
