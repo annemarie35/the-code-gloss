@@ -77,7 +77,7 @@ Le refus `invalid-quote` reste visible dans l'e2e malgré `required` : un texte 
 ## Étapes (TDD, un commit par étape)
 
 - [x] 0. **Plan** : ce fichier, validé.
-- [ ] 1. **Migration** : table `quotes` dans `migrations.sql`. `migrate.test.ts` (testcontainers) : la table existe après deux passages, et la base refuse une année < 1.
+- [x] 1. **Migration** : table `quotes` dans `migrations.sql`. `migrate.test.ts` (testcontainers) : la table existe après deux passages, et la base refuse une année < 1.
 - [ ] 2. **Entité et erreurs** : `src/core/domain/quote/Quote.ts`, `NewQuote.ts` (`createQuote`, `QuoteInput`), `quote-errors.ts`. Tests de toutes les règles de la décision 2. Règle ESLint `throw` étendue à `src/core/domain/quote/**` et `src/core/usecases/quotes/**`, avec un cas dans `__tests__/eslint.config.test.ts`.
 - [ ] 3. **Port et use cases** : `src/core/ports/quote-repository.ts`, `list-quotes.ts`, `add-quote.ts`, `delete-quote.ts`. Fake `__tests__/fakes/in-memory-quote-repository.ts`, typé avec le port ; tests par l'état du fake.
 - [ ] 4. **Adaptateur Postgres** : `INSERT_QUOTE`, `SELECT_ALL_QUOTES`, `DELETE_QUOTE` dans `sql_queries.ts`, `pg-quote-repository.ts`. Tests testcontainers (`npm run test:db`) : enregistrer avec et sans source et année, lister dans l'ordre, supprimer.
