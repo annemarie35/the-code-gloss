@@ -86,7 +86,7 @@ Le refus `invalid-quote` reste visible dans l'e2e malgré `required` : un texte 
 - [x] 7. **OpenAPI** : `/api/quotes` dans `documentation/api/openapi.yaml`, ses statuts et ses `code`s ; le test de la spec reste vert.
 - [x] 8. **Client** : `src/client/api/quotes-api.ts` (`listQuotes`, `addQuote`, `deleteQuote`). Tests.
 - [x] 9. **Dialogue de suppression générique** : extraire `deletion-dialog.tsx` de `person-deletion.tsx` (décision 6). Tests du nouveau composant ; ceux de `PersonDeletion` inchangés et verts.
-- [ ] 10. **Liste** : `quotes-list.tsx` (chargement, erreur, liste vide, affichage avec et sans source ni année, suppression). Tests de composant.
+- [x] 10. **Liste** : `quotes-list.tsx` (chargement, erreur, liste vide, affichage avec et sans source ni année, suppression). Tests de composant. Un seul composant, sans grille à part. Nom de la suppression : « la citation de <auteur> « <40 premiers caractères du texte>… » », pour distinguer deux citations du même auteur. Une année de moins de quatre chiffres reçoit un `datetime` complété de zéros (`0042`), seul format d'année valide en HTML.
 - [ ] 11. **Formulaire** : `quotes-form-action.ts` (vide → `null`, année saisie → `Number`, le `pattern` du champ refusant les lettres avant l'envoi) et `quotes-form.tsx`. Tests.
 - [ ] 12. **Page et navbar** : `src/pages/quotes.tsx`, lien « Quotes » dans `navbar.tsx`. Tests.
 - [ ] 13. **E2E** : `clearQuotes`, `insertQuotes` dans `prepare-database.ts` (et leurs tests sous `__tests__/integration-tests/`), `integration-tests/quotes.spec.ts` : ajout texte + auteur, refus d'un texte fait d'espaces avec son message, source et année affichées ou absentes, suppression.
