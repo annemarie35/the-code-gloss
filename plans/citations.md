@@ -85,7 +85,7 @@ Le refus `invalid-quote` reste visible dans l'e2e malgré `required` : un texte 
 - [x] 6. **Container et route** : `quotesController` dans `container.ts`, `src/pages/api/quotes.ts`. Tests de la route (`__tests__/src/api/quotes.test.ts`) : méthodes, 405, `read-only`, origine étrangère, rate limits.
 - [x] 7. **OpenAPI** : `/api/quotes` dans `documentation/api/openapi.yaml`, ses statuts et ses `code`s ; le test de la spec reste vert.
 - [x] 8. **Client** : `src/client/api/quotes-api.ts` (`listQuotes`, `addQuote`, `deleteQuote`). Tests.
-- [ ] 9. **Dialogue de suppression générique** : extraire `deletion-dialog.tsx` de `person-deletion.tsx` (décision 6). Tests du nouveau composant ; ceux de `PersonDeletion` inchangés et verts.
+- [x] 9. **Dialogue de suppression générique** : extraire `deletion-dialog.tsx` de `person-deletion.tsx` (décision 6). Tests du nouveau composant ; ceux de `PersonDeletion` inchangés et verts.
 - [ ] 10. **Liste** : `quotes-list.tsx` (chargement, erreur, liste vide, affichage avec et sans source ni année, suppression). Tests de composant.
 - [ ] 11. **Formulaire** : `quotes-form-action.ts` (vide → `null`, année saisie → `Number`, le `pattern` du champ refusant les lettres avant l'envoi) et `quotes-form.tsx`. Tests.
 - [ ] 12. **Page et navbar** : `src/pages/quotes.tsx`, lien « Quotes » dans `navbar.tsx`. Tests.
