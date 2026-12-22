@@ -82,7 +82,7 @@ Le refus `invalid-quote` reste visible dans l'e2e malgré `required` : un texte 
 - [x] 3. **Port et use cases** : `src/core/ports/quote-repository.ts`, `list-quotes.ts`, `add-quote.ts`, `delete-quote.ts`. Fake `__tests__/fakes/in-memory-quote-repository.ts`, typé avec le port ; tests par l'état du fake.
 - [x] 4. **Adaptateur Postgres** : `INSERT_QUOTE`, `SELECT_ALL_QUOTES`, `DELETE_QUOTE` dans `sql_queries.ts`, `pg-quote-repository.ts`. Tests testcontainers (`npm run test:db`) : enregistrer avec et sans source et année, lister dans l'ordre, supprimer.
 - [x] 5. **Presenter, contrôleur et statuts** : `quote-presenter.ts` (`QuoteDto`), `quote-error-status.ts`, `quotes-controller.ts` (zod via `parseBody`, `parseId`). Tests : 200, 201, 400 `invalid-request` et `invalid-quote`, 500 générique.
-- [ ] 6. **Container et route** : `quotesController` dans `container.ts`, `src/pages/api/quotes.ts`. Tests de la route (`__tests__/src/api/quotes.test.ts`) : méthodes, 405, `read-only`, origine étrangère, rate limits.
+- [x] 6. **Container et route** : `quotesController` dans `container.ts`, `src/pages/api/quotes.ts`. Tests de la route (`__tests__/src/api/quotes.test.ts`) : méthodes, 405, `read-only`, origine étrangère, rate limits.
 - [ ] 7. **OpenAPI** : `/api/quotes` dans `documentation/api/openapi.yaml`, ses statuts et ses `code`s ; le test de la spec reste vert.
 - [ ] 8. **Client** : `src/client/api/quotes-api.ts` (`listQuotes`, `addQuote`, `deleteQuote`). Tests.
 - [ ] 9. **Dialogue de suppression générique** : extraire `deletion-dialog.tsx` de `person-deletion.tsx` (décision 6). Tests du nouveau composant ; ceux de `PersonDeletion` inchangés et verts.
