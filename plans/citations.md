@@ -78,7 +78,7 @@ Le refus `invalid-quote` reste visible dans l'e2e malgré `required` : un texte 
 
 - [x] 0. **Plan** : ce fichier, validé.
 - [x] 1. **Migration** : table `quotes` dans `migrations.sql`. `migrate.test.ts` (testcontainers) : la table existe après deux passages, et la base refuse une année < 1.
-- [ ] 2. **Entité et erreurs** : `src/core/domain/quote/Quote.ts`, `NewQuote.ts` (`createQuote`, `QuoteInput`), `quote-errors.ts`. Tests de toutes les règles de la décision 2. Règle ESLint `throw` étendue à `src/core/domain/quote/**` et `src/core/usecases/quotes/**`, avec un cas dans `__tests__/eslint.config.test.ts`.
+- [x] 2. **Entité et erreurs** : `src/core/domain/quote/Quote.ts`, `NewQuote.ts` (`createQuote`, `QuoteInput`), `quote-errors.ts`. Tests de toutes les règles de la décision 2. Règle ESLint `throw` étendue à `src/core/domain/quote/**` et `src/core/usecases/quotes/**`, avec un cas dans `__tests__/eslint.config.test.ts`. `latestYearOnEarth` passe de `NewPerson.ts` à `src/core/shared/year.ts` (avec son test), partagé par les deux slices. Trois messages pour l'année, comme les gloses : nombre entier, positive, pas dans le futur.
 - [ ] 3. **Port et use cases** : `src/core/ports/quote-repository.ts`, `list-quotes.ts`, `add-quote.ts`, `delete-quote.ts`. Fake `__tests__/fakes/in-memory-quote-repository.ts`, typé avec le port ; tests par l'état du fake.
 - [ ] 4. **Adaptateur Postgres** : `INSERT_QUOTE`, `SELECT_ALL_QUOTES`, `DELETE_QUOTE` dans `sql_queries.ts`, `pg-quote-repository.ts`. Tests testcontainers (`npm run test:db`) : enregistrer avec et sans source et année, lister dans l'ordre, supprimer.
 - [ ] 5. **Presenter, contrôleur et statuts** : `quote-presenter.ts` (`QuoteDto`), `quote-error-status.ts`, `quotes-controller.ts` (zod via `parseBody`, `parseId`). Tests : 200, 201, 400 `invalid-request` et `invalid-quote`, 500 générique.
@@ -87,7 +87,7 @@ Le refus `invalid-quote` reste visible dans l'e2e malgré `required` : un texte 
 - [ ] 8. **Client** : `src/client/api/quotes-api.ts` (`listQuotes`, `addQuote`, `deleteQuote`). Tests.
 - [ ] 9. **Dialogue de suppression générique** : extraire `deletion-dialog.tsx` de `person-deletion.tsx` (décision 6). Tests du nouveau composant ; ceux de `PersonDeletion` inchangés et verts.
 - [ ] 10. **Liste** : `quotes-list.tsx` (chargement, erreur, liste vide, affichage avec et sans source ni année, suppression). Tests de composant.
-- [ ] 11. **Formulaire** : `quotes-form-action.ts` (vide → `null`, année en texte non numérique transmise telle quelle pour que le domaine la refuse) et `quotes-form.tsx`. Tests.
+- [ ] 11. **Formulaire** : `quotes-form-action.ts` (vide → `null`, année saisie → `Number`, le `pattern` du champ refusant les lettres avant l'envoi) et `quotes-form.tsx`. Tests.
 - [ ] 12. **Page et navbar** : `src/pages/quotes.tsx`, lien « Quotes » dans `navbar.tsx`. Tests.
 - [ ] 13. **E2E** : `clearQuotes`, `insertQuotes` dans `prepare-database.ts` (et leurs tests sous `__tests__/integration-tests/`), `integration-tests/quotes.spec.ts` : ajout texte + auteur, refus d'un texte fait d'espaces avec son message, source et année affichées ou absentes, suppression.
 - [ ] 14. **Documentation** : `CLAUDE.md` (pages de la structure, si besoin), collection Bruno si elle décrit les routes.

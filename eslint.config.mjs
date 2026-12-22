@@ -157,6 +157,8 @@ const eslintConfig = [
             'src/core/domain/glose/**',
             'src/core/usecases/people/**',
             'src/core/domain/person/**',
+            'src/core/usecases/quotes/**',
+            'src/core/domain/quote/**',
             'src/core/domain/revision-sheet/**',
             'src/core/domain/api-documentation/**',
             'src/core/usecases/api-documentation/**'
