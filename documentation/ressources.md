@@ -109,6 +109,7 @@
 - [x] Alan J. Perlis
 - [x] Tim Berners-Lee
 - [x] Peter Naur
+- [x] Alan Kay
 
 ## BOOKS
 
