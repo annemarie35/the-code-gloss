@@ -112,6 +112,8 @@
 - [x] Alan Kay
 - [x] Edward A. Feigenbaum
 - [x] John E. Hopcroft
+- [x] Jim Gray
+- [x] Frances E. Allen
 
 ## BOOKS
 
