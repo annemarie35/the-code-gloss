@@ -1524,6 +1524,36 @@
             "biography": "Founded Site Reliability Engineering at Google in 2003, as what happens when a software engineer is asked to design an operations team. Author of the introduction of the book Site Reliability Engineering (2016).",
             "year_of_birth": null,
             "tags": "SRE, Operations, Reliability"
+        },
+        {
+            "first_name": "Laurent",
+            "last_name": "Bossavit",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Proposed the coding dojo and started it with Emmanuel Gaillot. Author of The Leprechauns of Software Engineering, which traces popular claims of the field back to their weak sources.",
+            "year_of_birth": null,
+            "tags": "Coding Dojo, Craft, Evidence"
+        },
+        {
+            "first_name": "Eric S.",
+            "last_name": "Raymond",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Author of The Cathedral and the Bazaar (1997) and The Art of Unix Programming (2003), which lists the Rule of Least Surprise. Co-founder of the Open Source Initiative in 1998.",
+            "year_of_birth": 1957,
+            "tags": "Open Source, Unix, Design"
+        },
+        {
+            "first_name": "Alberto",
+            "last_name": "Brandolini",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Came up with EventStorming in 2013 and wrote Introducing EventStorming. Stated Brandolini's law: refuting nonsense takes an order of magnitude more energy than producing it.",
+            "year_of_birth": null,
+            "tags": "EventStorming, Domain-Driven Design, Collaboration"
         }
     ],
     "feeds": [
