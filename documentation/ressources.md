@@ -94,8 +94,8 @@
 - [ ] Eric S. Raymond
 - [ ] Alberto Brandolini
 - [ ] Timothy Fitz
-- [ ] David Farley
-- [ ] Benjamin Treynor Sloss
+- [x] David Farley
+- [x] Benjamin Treynor Sloss
 - [x] Koen Claessen
 - [x] John Hughes
 - [ ] Alan Turing
