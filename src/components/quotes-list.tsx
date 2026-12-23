@@ -51,7 +51,7 @@ export default function QuotesList({ loading, quotes, error, onDelete }: QuotesL
                                 <li key={quote.id}>
                                     <article className="bg-white rounded-lg shadow-md p-6">
                                         <figure>
-                                            <blockquote className="text-lg text-gray-800">
+                                            <blockquote className="text-lg text-gray-800 whitespace-pre-line">
                                                 <p>« {quote.text} »</p>
                                             </blockquote>
                                             <figcaption className="mt-2 text-gray-600">

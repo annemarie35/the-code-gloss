@@ -59,6 +59,17 @@ test('should display the source and the year of a quote, and nothing for the mis
     await expect(torvalds.getByText(/null|undefined|NaN/)).toHaveCount(0)
 })
 
+test('should keep the line breaks of a quote on screen', async ({ page }) => {
+    await givenQuotes({ ...TORVALDS, text: 'First line.\nSecond line.' })
+
+    await page.goto('/quotes')
+
+    await expect(quote(page, 'Linus Torvalds').locator('blockquote')).toHaveJSProperty(
+        'innerText',
+        '« First line.\nSecond line. »'
+    )
+})
+
 test('should display every quote, the last created first', async ({ page }) => {
     await givenQuotes(KNUTH, TORVALDS, RITCHIE)
 
