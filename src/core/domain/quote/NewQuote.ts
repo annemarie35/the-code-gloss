@@ -22,7 +22,7 @@ const textField = (label: string, max: number): TextField => ({
     invalidCharacter: `${label} contient un caractère interdit`
 })
 
-const TEXT: RequiredField = { ...textField('Le texte', 1000), required: 'Le texte est obligatoire' }
+const TEXT: RequiredField = { ...textField('Le texte', 2000), required: 'Le texte est obligatoire' }
 const AUTHOR: RequiredField = { ...textField("L'auteur", 200), required: "L'auteur est obligatoire" }
 const SOURCE = textField('La source', 500)
 

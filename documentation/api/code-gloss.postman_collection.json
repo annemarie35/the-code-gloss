@@ -189,7 +189,7 @@
                                 }
                             }
                         },
-                        "description": "201 { message, quote }, 400 invalid-request ou invalid-quote, 429 too-many-quotes (10 par minute). Texte (≤ 1000 caractères) et auteur (≤ 200) obligatoires, source facultative (≤ 500, texte libre). Année facultative, entière, de 1 à l'année déjà commencée quelque part (UTC+14). Écriture : en-tête Origin égal à baseUrl exigé (403 Forbidden sinon). Répond 403 { code: \"read-only\" } quand READ_ONLY=true (Fly)."
+                        "description": "201 { message, quote }, 400 invalid-request ou invalid-quote, 429 too-many-quotes (10 par minute). Texte (≤ 2000 caractères) et auteur (≤ 200) obligatoires, source facultative (≤ 500, texte libre). Année facultative, entière, de 1 à l'année déjà commencée quelque part (UTC+14). Écriture : en-tête Origin égal à baseUrl exigé (403 Forbidden sinon). Répond 403 { code: \"read-only\" } quand READ_ONLY=true (Fly)."
                     }
                 },
                 {

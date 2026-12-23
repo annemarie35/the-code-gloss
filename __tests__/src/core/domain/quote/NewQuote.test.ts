@@ -51,7 +51,7 @@ describe('createQuote', () => {
     })
 
     describe.each([
-        ['text', 1000, 'Le texte ne doit pas dépasser 1000 caractères'],
+        ['text', 2000, 'Le texte ne doit pas dépasser 2000 caractères'],
         ['author', 200, "L'auteur ne doit pas dépasser 200 caractères"],
         ['source', 500, 'La source ne doit pas dépasser 500 caractères']
     ])('length of %s', (field, max, message) => {
