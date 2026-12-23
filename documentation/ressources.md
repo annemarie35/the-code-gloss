@@ -117,6 +117,7 @@
 - [x] Stephen C. Kleene
 - [x] Judea Pearl
 - [x] Leslie Lamport
+- [x] Felienne Hermans
 
 ## BOOKS
 
