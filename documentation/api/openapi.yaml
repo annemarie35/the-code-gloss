@@ -18,6 +18,7 @@ servers:
 tags:
   - name: gloses
   - name: people
+  - name: quotes
   - name: feeds
   - name: ask
   - name: rss
@@ -255,6 +256,106 @@ paths:
               example: { error: Trop de suppressions, réessaie dans une minute, code: too-many-deletions }
         '500': { $ref: '#/components/responses/InternalError' }
 
+  /api/quotes:
+    get:
+      tags: [quotes]
+      summary: Lister les citations
+      description: Les plus récentes d'abord. 60 lectures par minute et par IP, comptées avec celles des autres routes.
+      operationId: listQuotes
+      responses:
+        '200':
+          description: Les citations
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message, quotes]
+                properties:
+                  message: { type: string, const: Voici vos citations }
+                  quotes:
+                    type: array
+                    items: { $ref: '#/components/schemas/Quote' }
+        '429':
+          description: Plus de 60 lectures dans la minute
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+              example: { error: Trop de lectures des citations, réessaie dans une minute, code: too-many-reads }
+        '500': { $ref: '#/components/responses/InternalError' }
+    post:
+      tags: [quotes]
+      summary: Ajouter une citation
+      description: 10 ajouts par minute et par IP.
+      operationId: addQuote
+      parameters:
+        - $ref: '#/components/parameters/Origin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/QuoteInput' }
+            example:
+              text: "Le seul moyen d'apprendre un nouveau langage de programmation est d'écrire des programmes avec."
+              author: Dennis Ritchie, créateur du langage C
+              source: The C Programming Language
+              year: 1978
+      responses:
+        '201':
+          description: La citation ajoutée
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message, quote]
+                properties:
+                  message: { type: string, const: Citation ajoutée avec succès }
+                  quote: { $ref: '#/components/schemas/Quote' }
+        '400':
+          description: Corps mal formé (`invalid-request`), ou citation refusée par le domaine (`invalid-quote`)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+              examples:
+                invalid-request:
+                  value: { error: 'Champ invalide : year', code: invalid-request }
+                invalid-quote:
+                  value: { error: Le texte est obligatoire, code: invalid-quote }
+        '403': { $ref: '#/components/responses/ForbiddenOrReadOnly' }
+        '429':
+          description: Plus de 10 ajouts dans la minute
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+              example: { error: Trop de citations ajoutées, réessaie dans une minute, code: too-many-quotes }
+        '500': { $ref: '#/components/responses/InternalError' }
+    delete:
+      tags: [quotes]
+      summary: Supprimer une citation
+      description: Répond 200 même pour une citation qui n'existe pas. 30 suppressions par minute et par IP.
+      operationId: deleteQuote
+      parameters:
+        - $ref: '#/components/parameters/QueryId'
+        - $ref: '#/components/parameters/Origin'
+      responses:
+        '200':
+          description: La citation n'existe plus
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message]
+                properties:
+                  message: { type: string, const: Citation supprimée avec succès }
+        '400': { $ref: '#/components/responses/InvalidId' }
+        '403': { $ref: '#/components/responses/ForbiddenOrReadOnly' }
+        '429':
+          description: Plus de 30 suppressions dans la minute
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+              example: { error: Trop de suppressions, réessaie dans une minute, code: too-many-deletions }
+        '500': { $ref: '#/components/responses/InternalError' }
+
   /api/feeds:
     get:
       tags: [feeds]
@@ -474,6 +575,8 @@ components:
           examples:
             people:
               value: { error: Identifiant de personne invalide, code: invalid-request }
+            quotes:
+              value: { error: Identifiant de citation invalide, code: invalid-request }
             feeds:
               value: { error: Identifiant de flux invalide, code: invalid-request }
     TooManyReads:
@@ -570,6 +673,28 @@ components:
           minimum: -32768
           description: Au plus l'année déjà commencée quelque part (UTC+14)
         tags: { type: [string, 'null'], maxLength: 200, description: Obligatoire }
+
+    Quote:
+      type: object
+      required: [id, text, author, source, year, createdAt]
+      properties:
+        id: { type: integer }
+        text: { type: string }
+        author: { type: string }
+        source: { type: [string, 'null'], description: Livre, talk, URL… en texte libre }
+        year: { type: [integer, 'null'], description: Année où la citation a été dite ou écrite }
+        createdAt: { type: string, description: Date ISO 8601 }
+
+    QuoteInput:
+      type: object
+      properties:
+        text: { type: [string, 'null'], maxLength: 1000, description: Obligatoire }
+        author: { type: [string, 'null'], maxLength: 200, description: Obligatoire }
+        source: { type: [string, 'null'], maxLength: 500 }
+        year:
+          type: [integer, 'null']
+          minimum: 1
+          description: Au plus l'année déjà commencée quelque part (UTC+14)
 
     FeedSubscription:
       type: object

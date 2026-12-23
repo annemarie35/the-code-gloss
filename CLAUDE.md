@@ -23,7 +23,7 @@ src/
   composition/    # wiring: the only place that instantiates adapters
   client/api/     # browser-side HTTP client of the API
   mcp/            # MCP server entry point (stdio)
-  pages/          # Next.js Pages Router (index, about, api-documentation, api/*)
+  pages/          # Next.js Pages Router (index, about, api-documentation, people, quotes, feeds, rss, frise, api/*)
   components/     # React components (card-grid, footer, header, navbar, theme-filter, gloss-terms-*)
   helpers/        # Helper functions
   styles/         # Global styles
@@ -135,6 +135,7 @@ Tests use `jsdom` environment. Setup file: `setup-tests.ts`.
 - Playwright's `webServer` builds the app and runs `next start` on port 3100, next to `npm run dev`, never reusing a running server: Next 16 forbids a second `next dev` on the project, and the dev server's data must stay untouched
 - The app reads its own `code_gloss_e2e` database (`integration-tests/support/prepare-database.ts`, run before each launch); `clearFeedSubscriptions`, `clearGloses` and `clearPeople` empty their table before each test, `insertGloses` and `insertPeople` fill it without going through the form, and they all always connect to that database
 - The specs run one at a time (`fullyParallel: false`, `workers: 1` in `playwright.config.ts`): they all share `code_gloss_e2e`, and a spec running in another worker would empty a table in the middle of a test. Keep it so as long as the specs share one database
+- The specs import `test` and `expect` from `integration-tests/support/test.ts`, never from `@playwright/test`: its fixture sends a client address of its own in each test (`x-e2e-client-ip`), and `CLIENT_IP_HEADER=x-e2e-client-ip`, set by the `webServer` only, makes the rate limiter count each test apart. Without it, every spec reads from 127.0.0.1 on the one GET counter of 60 a minute, and the specs that run last get 429. `integration-tests/client-ip.spec.ts` checks both. Never set it in `.envrc`
 - A local `node:http` server on port 4100 (`integration-tests/support/feed-server.ts`) serves the RSS fixtures of `integration-tests/fixtures/`; `FEED_READER_ALLOWED_ADDRESSES=127.0.0.1`, set by the `webServer` only, lets the SSRF guard of the feeds routes accept it, and the container logs a warning when it is set. The MCP server never reads it: its `read_feed` keeps the public address rule. Never set it in `.envrc`
 - A fake Claude API on port 4200 (`integration-tests/support/claude-server.ts`) answers `POST /v1/messages` with a fixed sheet naming the glose and the language read from the prompt, and refuses for a glose whose title contains `[refusal]`. `ANTHROPIC_BASE_URL` and a fake `ANTHROPIC_API_KEY`, set by the `webServer` only, point the app at it, so the e2e never reaches the real API even when direnv loads a real key. Never set `ANTHROPIC_BASE_URL` in `.envrc`
 - The support modules have their tests under `__tests__/integration-tests/` (feed server and Claude server in `npm run test`, database in `npm run test:db`)

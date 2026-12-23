@@ -3,6 +3,7 @@ import { Person } from './Person'
 import { invalidPerson, InvalidPerson } from './person-errors'
 import { err, ok, Result } from '@/src/core/shared/result'
 import { characterCount, hasNul } from '@/src/core/shared/text'
+import { latestYearOnEarth } from '@/src/core/shared/year'
 
 export type NewPerson = Omit<Person, 'id' | 'lastName' | 'tags' | 'createdAt'> & {
     lastName: string
@@ -43,10 +44,6 @@ const TAGS: RequiredField = {
 
 const MAX_URL_LENGTH = 500
 const SMALLEST_YEAR = -32768
-const EASTERNMOST_UTC_OFFSET_MS = 14 * 60 * 60 * 1000
-
-const latestYearOnEarth = (now: Date) => new Date(now.getTime() + EASTERNMOST_UTC_OFFSET_MS).getUTCFullYear()
-
 const checkOptionalText = (
     value: string | null | undefined,
     field: TextField

@@ -41,8 +41,41 @@ describe('node infra/database/scripts/migrate.ts', () => {
                 `SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' ORDER BY table_name`
             )
             expect(rows.map((row) => row.table_name)).toEqual(
-                expect.arrayContaining(['feed_subscriptions', 'gloses', 'people'])
+                expect.arrayContaining(['feed_subscriptions', 'gloses', 'people', 'quotes'])
             )
+        } finally {
+            await pool.end()
+        }
+    }, 60_000)
+
+    it('should create the quotes with an optional source and year, and refuse a quote without text, author or creation date, or a year below 1', async () => {
+        const migrated = await runMigrate(container.getConnectionUri())
+        expect(migrated.code, migrated.output).toBe(0)
+        const pool = new Pool({ connectionString: container.getConnectionUri() })
+        try {
+            await pool.query(
+                `INSERT INTO quotes (text, author, created_at) VALUES ('Talk is cheap', 'Linus Torvalds', now())`
+            )
+            await pool.query(
+                `INSERT INTO quotes (text, author, source, year, created_at) VALUES ('Le seul moyen…', 'Dennis Ritchie', 'The C Programming Language', 1978, now())`
+            )
+            const { rows } = await pool.query('SELECT text, author, source, year FROM quotes ORDER BY id')
+            expect(rows).toEqual([
+                { text: 'Talk is cheap', author: 'Linus Torvalds', source: null, year: null },
+                { text: 'Le seul moyen…', author: 'Dennis Ritchie', source: 'The C Programming Language', year: 1978 }
+            ])
+            await expect(
+                pool.query(`INSERT INTO quotes (author, created_at) VALUES ('Linus Torvalds', now())`)
+            ).rejects.toThrow('null value in column "text"')
+            await expect(
+                pool.query(`INSERT INTO quotes (text, created_at) VALUES ('Talk is cheap', now())`)
+            ).rejects.toThrow('null value in column "author"')
+            await expect(
+                pool.query(`INSERT INTO quotes (text, author) VALUES ('Talk is cheap', 'Linus Torvalds')`)
+            ).rejects.toThrow('null value in column "created_at"')
+            await expect(
+                pool.query(`INSERT INTO quotes (text, author, year, created_at) VALUES ('Nothing', 'Nobody', 0, now())`)
+            ).rejects.toThrow('quotes_year_check')
         } finally {
             await pool.end()
         }

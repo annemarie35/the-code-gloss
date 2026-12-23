@@ -71,3 +71,13 @@ CREATE TABLE IF NOT EXISTS feed_subscriptions
     url         VARCHAR(500)             NOT NULL UNIQUE,
     created_at  TIMESTAMP WITH TIME ZONE NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS quotes
+(
+    id          SERIAL                   NOT NULL PRIMARY KEY,
+    text        VARCHAR(1000)            NOT NULL,
+    author      VARCHAR(200)             NOT NULL,
+    source      VARCHAR(500),
+    year        SMALLINT                 CONSTRAINT quotes_year_check CHECK (year > 0),
+    created_at  TIMESTAMP WITH TIME ZONE NOT NULL
+);

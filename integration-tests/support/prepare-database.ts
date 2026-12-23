@@ -30,6 +30,14 @@ export type E2ePerson = {
     createdAt: string
 }
 
+export type E2eQuote = {
+    text: string
+    author: string
+    source?: string
+    year?: number
+    createdAt: string
+}
+
 const MIGRATIONS = resolve(import.meta.dirname, '../../infra/database/scripts/migrations.sql')
 
 const withClient = async (connection: Connection, run: (client: pkg.Client) => Promise<unknown>) => {
@@ -91,6 +99,19 @@ export const insertPeople = (connection: Connection, people: E2ePerson[]) =>
                     person.tags,
                     person.createdAt
                 ]
+            )
+        }
+    })
+
+export const clearQuotes = (connection: Connection) =>
+    withClient({ ...connection, database: E2E_DATABASE }, (client) => client.query('TRUNCATE quotes RESTART IDENTITY'))
+
+export const insertQuotes = (connection: Connection, quotes: E2eQuote[]) =>
+    withClient({ ...connection, database: E2E_DATABASE }, async (client) => {
+        for (const { text, author, source, year, createdAt } of quotes) {
+            await client.query(
+                'INSERT INTO quotes (text, author, source, year, created_at) VALUES ($1, $2, $3, $4, $5)',
+                [text, author, source ?? null, year ?? null, createdAt]
             )
         }
     })

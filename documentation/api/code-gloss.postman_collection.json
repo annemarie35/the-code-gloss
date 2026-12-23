@@ -16,6 +16,10 @@
         {
             "key": "personId",
             "value": "1"
+        },
+        {
+            "key": "quoteId",
+            "value": "1"
         }
     ],
     "item": [
@@ -137,6 +141,79 @@
                             ]
                         },
                         "description": "200 { message }, même pour une personne inexistante, 400 invalid-request, 429 too-many-deletions (30 par minute). Écriture : en-tête Origin égal à baseUrl exigé (403 Forbidden sinon). Répond 403 { code: \"read-only\" } quand READ_ONLY=true (Fly)."
+                    }
+                }
+            ]
+        },
+        {
+            "name": "quotes",
+            "item": [
+                {
+                    "name": "Lister les citations",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/quotes",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "quotes"]
+                        },
+                        "description": "200 { message, quotes }, de la plus récente à la plus ancienne, champs en camelCase (createdAt), source et year à null quand elles manquent, 429 too-many-reads (60 par minute)."
+                    }
+                },
+                {
+                    "name": "Ajouter une citation",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Origin",
+                                "value": "{{baseUrl}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/quotes",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "quotes"]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"text\": \"The only way to learn a new programming language is by writing programs in it.\",\n  \"author\": \"Dennis Ritchie\",\n  \"source\": \"The C Programming Language\",\n  \"year\": 1978\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "201 { message, quote }, 400 invalid-request ou invalid-quote, 429 too-many-quotes (10 par minute). Texte (≤ 1000 caractères) et auteur (≤ 200) obligatoires, source facultative (≤ 500, texte libre). Année facultative, entière, de 1 à l'année déjà commencée quelque part (UTC+14). Écriture : en-tête Origin égal à baseUrl exigé (403 Forbidden sinon). Répond 403 { code: \"read-only\" } quand READ_ONLY=true (Fly)."
+                    }
+                },
+                {
+                    "name": "Supprimer une citation",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Origin",
+                                "value": "{{baseUrl}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/quotes?id={{quoteId}}",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "quotes"],
+                            "query": [
+                                {
+                                    "key": "id",
+                                    "value": "{{quoteId}}"
+                                }
+                            ]
+                        },
+                        "description": "200 { message }, même pour une citation inexistante, 400 invalid-request, 429 too-many-deletions (30 par minute). Écriture : en-tête Origin égal à baseUrl exigé (403 Forbidden sinon). Répond 403 { code: \"read-only\" } quand READ_ONLY=true (Fly)."
                     }
                 }
             ]

@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test'
+import { expect, type Page, test } from './support/test'
 import { clearGloses, connectionFromEnvironment, type E2eGlose, insertGloses } from './support/prepare-database'
 
 const CONWAYS_LAW: E2eGlose = {

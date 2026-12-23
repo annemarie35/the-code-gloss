@@ -35,6 +35,14 @@ describe('container', () => {
             delete: expect.any(Function)
         })
     })
+
+    it('should expose a quotes controller wired with its use cases', () => {
+        expect(container.quotesController).toEqual({
+            list: expect.any(Function),
+            add: expect.any(Function),
+            delete: expect.any(Function)
+        })
+    })
 })
 
 describe('gloseRepository', () => {

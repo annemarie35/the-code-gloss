@@ -18,6 +18,11 @@ import { listPeople } from '@/src/core/usecases/people/list-people'
 import { addPerson } from '@/src/core/usecases/people/add-person'
 import { deletePerson } from '@/src/core/usecases/people/delete-person'
 import { peopleController } from '@/src/adapters/api/people-controller'
+import { pgQuoteRepository } from '@/src/infrastructure/postgres/pg-quote-repository'
+import { listQuotes } from '@/src/core/usecases/quotes/list-quotes'
+import { addQuote } from '@/src/core/usecases/quotes/add-quote'
+import { deleteQuote } from '@/src/core/usecases/quotes/delete-quote'
+import { quotesController } from '@/src/adapters/api/quotes-controller'
 // Type only: the Next routes import this module and must not load the MCP SDK
 import type { McpDeps } from '@/src/adapters/mcp/create-mcp-server'
 
@@ -33,6 +38,7 @@ const routesFeedReader = httpFeedReader({ isAllowedAddress: allowingAddresses(al
 const mcpFeedReader = httpFeedReader()
 export const gloseRepository = pgGloseRepository(query)
 const personRepository = pgPersonRepository(query)
+const quoteRepository = pgQuoteRepository(query)
 
 export const container = {
     feedsController: feedsController({
@@ -49,6 +55,11 @@ export const container = {
         listPeople: listPeople({ personRepository }),
         addPerson: addPerson({ personRepository, clock: systemClock }),
         deletePerson: deletePerson({ personRepository })
+    }),
+    quotesController: quotesController({
+        listQuotes: listQuotes({ quoteRepository }),
+        addQuote: addQuote({ quoteRepository, clock: systemClock }),
+        deleteQuote: deleteQuote({ quoteRepository })
     })
 }
 

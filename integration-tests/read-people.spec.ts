@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test'
+import { expect, type Page, test } from './support/test'
 import { clearPeople, connectionFromEnvironment, type E2ePerson, insertPeople } from './support/prepare-database'
 
 const ADA: E2ePerson = {

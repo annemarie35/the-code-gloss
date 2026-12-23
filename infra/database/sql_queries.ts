@@ -21,6 +21,17 @@ export const SELECT_ALL_PEOPLE = (schema: string) => `SELECT
 
 export const DELETE_PERSON = (schema: string) => `DELETE FROM ${schema}.people WHERE id = $1`
 
+export const INSERT_QUOTE = (schema: string) => `INSERT INTO ${schema}.quotes
+    (text, author, source, year, created_at)
+    VALUES ($1, $2, $3, $4, $5)
+    RETURNING id, text, author, source, year, created_at`
+
+export const SELECT_ALL_QUOTES = (schema: string) => `SELECT
+    id, text, author, source, year, created_at
+    FROM ${schema}.quotes ORDER BY created_at DESC, id DESC`
+
+export const DELETE_QUOTE = (schema: string) => `DELETE FROM ${schema}.quotes WHERE id = $1`
+
 export const INSERT_FEED_SUBSCRIPTION = (schema: string) => `INSERT INTO ${schema}.feed_subscriptions
     (url, created_at)
     VALUES ($1, $2)
