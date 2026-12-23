@@ -109,6 +109,43 @@ describe('node infra/database/scripts/migrate.ts', () => {
         }
     }, 60_000)
 
+    it('should widen the text of the existing quotes to 2000 characters', async () => {
+        const admin = new Pool({ connectionString: container.getConnectionUri() })
+        await admin.query('CREATE DATABASE before_longer_quotes')
+        await admin.end()
+        const databaseUrl = container.getConnectionUri().replace(/\/[^/]+$/, '/before_longer_quotes')
+        const pool = new Pool({ connectionString: databaseUrl })
+        try {
+            await pool.query(
+                `CREATE TABLE quotes (id SERIAL PRIMARY KEY, text VARCHAR(1000) NOT NULL, author VARCHAR(200) NOT NULL, source VARCHAR(500), year SMALLINT, created_at TIMESTAMP WITH TIME ZONE NOT NULL)`
+            )
+            await pool.query(
+                `INSERT INTO quotes (text, author, created_at) VALUES ('Talk is cheap', 'Linus Torvalds', now())`
+            )
+
+            const first = await runMigrate(databaseUrl)
+            const second = await runMigrate(databaseUrl)
+
+            expect(first.code, first.output).toBe(0)
+            expect(second.code, second.output).toBe(0)
+            await pool.query(`INSERT INTO quotes (text, author, created_at) VALUES ($1, 'John Dewey', now())`, [
+                'a'.repeat(2000)
+            ])
+            await expect(
+                pool.query(`INSERT INTO quotes (text, author, created_at) VALUES ($1, 'John Dewey', now())`, [
+                    'a'.repeat(2001)
+                ])
+            ).rejects.toThrow('value too long')
+            const { rows } = await pool.query('SELECT author, length(text) AS length FROM quotes ORDER BY id')
+            expect(rows).toEqual([
+                { author: 'Linus Torvalds', length: 13 },
+                { author: 'John Dewey', length: 2000 }
+            ])
+        } finally {
+            await pool.end()
+        }
+    }, 60_000)
+
     it('should exit with an error when the database cannot be reached', async () => {
         const { code, output } = await runMigrate('postgres://127.0.0.1:1/none')
 

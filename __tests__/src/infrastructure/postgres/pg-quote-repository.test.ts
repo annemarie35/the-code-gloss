@@ -69,7 +69,7 @@ describe('pgQuoteRepository', () => {
 
         it('should store the longest quote that the domain accepts', async () => {
             const longest = createQuote(
-                { text: '😀'.repeat(1000), author: '😀'.repeat(200), source: '😀'.repeat(500), year: 2026 },
+                { text: '😀'.repeat(2000), author: '😀'.repeat(200), source: '😀'.repeat(500), year: 2026 },
                 ritchie.createdAt
             )
             if (!longest.ok) expect.fail(longest.error.message)

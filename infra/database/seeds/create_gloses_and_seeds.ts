@@ -2,8 +2,9 @@ import { importJsonFile } from '../../import_json_file.ts'
 import type { Seeds } from '../../import_json_file.ts'
 import { pgConnectionPool, query } from '../connectionPool.ts'
 import type { PgPoolQuery } from '../connectionPool.ts'
-import INSERT_GLOSE, { INSERT_PERSON, SEED_FEED_SUBSCRIPTION } from '../sql_queries.ts'
+import INSERT_GLOSE, { INSERT_PERSON, INSERT_QUOTE, SEED_FEED_SUBSCRIPTION } from '../sql_queries.ts'
 import { createFeedSubscription } from '@/src/core/domain/feed/FeedSubscription.ts'
+import { createQuote } from '@/src/core/domain/quote/NewQuote.ts'
 
 export async function createAndSeedDatabase({
     dataFilePath,
@@ -12,7 +13,7 @@ export async function createAndSeedDatabase({
     closePool
 }: CreateAndSeedDatabaseDependencies): Promise<void> {
     try {
-        const { gloses, people, feeds }: Seeds = importingFileFunction(dataFilePath)
+        const { gloses, people, feeds, quotes }: Seeds = importingFileFunction(dataFilePath)
         const created_at = new Date().toISOString()
 
         for (const glose of gloses) {
@@ -44,6 +45,14 @@ export async function createAndSeedDatabase({
                 throw new Error(`Flux de seed invalide (${feed.url}) : ${subscription.error.message}`)
             }
             await poolDb(SEED_FEED_SUBSCRIPTION('public'), [subscription.value.url, created_at])
+        }
+        for (const quote of quotes) {
+            const created = createQuote(quote, new Date(created_at))
+            if (!created.ok) {
+                throw new Error(`Citation de seed invalide (${quote.author}) : ${created.error.message}`)
+            }
+            const { text, author, source, year } = created.value
+            await poolDb(INSERT_QUOTE('public'), [text, author, source, year, created_at])
         }
     } catch (error: unknown) {
         const message = error instanceof Error ? error.message : 'unknown error'

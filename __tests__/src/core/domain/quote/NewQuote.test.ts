@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { createQuote, QuoteInput } from '@/src/core/domain/quote/NewQuote'
 import { invalidQuote } from '@/src/core/domain/quote/quote-errors'
 import { err, ok } from '@/src/core/shared/result'
+import { quotes } from '@/infra/database/seeds/seeds.json'
 
 const NOW = new Date('2026-12-22T10:00:00.000Z')
 const REQUIRED = {
@@ -50,7 +51,7 @@ describe('createQuote', () => {
     })
 
     describe.each([
-        ['text', 1000, 'Le texte ne doit pas dépasser 1000 caractères'],
+        ['text', 2000, 'Le texte ne doit pas dépasser 2000 caractères'],
         ['author', 200, "L'auteur ne doit pas dépasser 200 caractères"],
         ['source', 500, 'La source ne doit pas dépasser 500 caractères']
     ])('length of %s', (field, max, message) => {
@@ -103,5 +104,12 @@ describe('createQuote', () => {
                 )
             })
         })
+    })
+
+    it('should accept every quote of the seeds', () => {
+        const refused = quotes.filter((quote) => !createQuote(quote, new Date('2026-12-23T10:00:00.000Z')).ok)
+
+        expect(quotes.length).toBeGreaterThan(0)
+        expect(refused).toEqual([])
     })
 })

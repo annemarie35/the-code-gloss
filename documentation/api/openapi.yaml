@@ -688,7 +688,7 @@ components:
     QuoteInput:
       type: object
       properties:
-        text: { type: [string, 'null'], maxLength: 1000, description: Obligatoire }
+        text: { type: [string, 'null'], maxLength: 2000, description: Obligatoire }
         author: { type: [string, 'null'], maxLength: 200, description: Obligatoire }
         source: { type: [string, 'null'], maxLength: 500 }
         year:

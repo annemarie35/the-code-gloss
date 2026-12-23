@@ -101,6 +101,11 @@
 - [ ] Alan Turing
 - [ ] Barbara Liskov
 - [ ] Jeannette Wing
+- [ ] Harold Abelson
+- [ ] Gerald Jay Sussman
+- [ ] George Box
+- [ ] William Gibson
+- [ ] John Dewey
 
 ## BOOKS
 
@@ -134,6 +139,10 @@
 - [ ] Designing Data-Intensive Applications: The Big Ideas Behind Reliable, Scalable, and Maintainable Systems, Martin Kleppmann (2017), ISBN 978-1449373320 — les fondements des systèmes de données : réplication, partitionnement, transactions, cohérence et traitement de flux
 - [ ] Pattern Languages of Program Design 4, Neil Harrison, Brian Foote et Hans Rohnert (dir.) (2000) — actes des conférences PLoP, dont le chapitre 29 publie Big Ball of Mud
 - [ ] ATDD by Example: A Practical Guide to Acceptance Test-Driven Development, Markus Gärtner (2012), ISBN 978-0321784155 — guide pratique de l'ATDD, de la discussion des exemples aux tests d'acceptation automatisés (https://www.oreilly.com/library/view/atdd-by-example/9780132763219/, https://www.informit.com/store/atdd-by-example-a-practical-guide-to-acceptance-test-9780321784155)
+- [ ] The Secrets of Consulting: A Guide to Giving and Getting Advice Successfully, Gerald Weinberg (1985) — les lois du conseil en formules à retenir, dont « une fois le problème numéro un éliminé, le numéro deux reçoit une promotion » (https://www.goodreads.com/book/show/566213.The_Secrets_of_Consulting)
+- [ ] Structure and Interpretation of Computer Programs, Harold Abelson et Gerald Jay Sussman (1985) — le cours d'introduction du MIT en Scheme, dont la préface affirme qu'un programme s'écrit d'abord pour être lu
+- [ ] An Introduction to General Systems Thinking, Gerald Weinberg (1975) — initiation à la pensée systémique, qui énonce le Count-to-Three Principle
+- [ ] Democracy and Education: An Introduction to the Philosophy of Education, John Dewey (1916) — philosophie de l'éducation, qui définit le groupe social par des significations partagées et l'activité commune, et non par la seule juxtaposition des tâches
 
 ## PAPERS
 
@@ -173,6 +182,7 @@
 - [ ] Testing the boundaries of collaboration, Kent Beck (2019) — Increment n° 10 (Testing), août 2019 : Beck raconte comment le TCR est né d'un code camp à Oslo en 2018 et pourquoi il pousse aux tout petits pas (https://increment.com/testing/testing-the-boundaries-of-collaboration/)
 - [ ] (test && commit || revert) Questions Answered, Thomas Deniffel (date non vérifiée) — réponses aux questions fréquentes sur le TCR (article non relu : Medium refuse la lecture automatique) (https://medium.com/@tdeniffel/test-commit-revert-questions-answered-ddf012a1af97)
 - [ ] Broken Windows, James Q. Wilson et George L. Kelling (1982) — article de The Atlantic qui énonce la théorie des vitres brisées : un désordre visible laissé en l'état appelle d'autres désordres
+- [ ] Robustness in the Strategy of Scientific Model Building, George E. P. Box (1979) — article de statistique qui donne sa forme connue à l'aphorisme « All models are wrong but some are useful »
 
 ## STANDARDS
 

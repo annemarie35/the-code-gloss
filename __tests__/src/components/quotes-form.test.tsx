@@ -48,7 +48,7 @@ describe('QuotesForm', () => {
     })
 
     it.each([
-        [textField, 1000],
+        [textField, 2000],
         [authorField, 200],
         [sourceField, 500]
     ])('should limit the length of a field to that of the domain', (field, max) => {

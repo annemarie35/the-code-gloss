@@ -15,12 +15,12 @@ pages/quotes.tsx ─▶ client/api/quotes-api.ts ─▶ pages/api/quotes.ts ─�
 
 1. **Date : une année seule**, facultative, comme `introduction_year` des gloses et `year_of_birth` des personnes. Une citation est souvent datée à l'année près (« 1978 »), et une date complète obligerait à inventer un jour et un mois. Champ `year` dans le domaine, le DTO et l'API (au lieu de `date` dans l'issue, puisque ce n'est pas une date), colonne `year SMALLINT`.
 2. **Règles du domaine** (`createQuote(input, now)` renvoie un `Result`, erreur `invalid-quote`) :
-    - `text` obligatoire après `trim`, au plus 1000 caractères
+    - `text` obligatoire après `trim`, au plus 2000 caractères (1000 au départ, relevé pour l'extrait de Dewey des seeds)
     - `author` obligatoire après `trim`, au plus 200 caractères
     - `source` facultative, au plus 500 caractères, texte libre (une URL y reste du texte : pas de lien cliquable)
     - `year` facultative : entier, au moins 1, au plus l'année de `now` sur le fuseau le plus à l'est (`latestYearOnEarth`, comme `checkYearOfBirth`)
     - caractère NUL refusé dans chaque texte (`hasNul`), longueurs comptées avec `characterCount`
-3. **Table `quotes`** : `id SERIAL`, `text VARCHAR(1000) NOT NULL`, `author VARCHAR(200) NOT NULL`, `source VARCHAR(500)`, `year SMALLINT CHECK (year > 0)`, `created_at TIMESTAMP WITH TIME ZONE NOT NULL`, dans un `CREATE TABLE IF NOT EXISTS`. Comme pour les gloses, la limite haute de l'année reste au domaine : `now()` n'a pas sa place dans un `CHECK`.
+3. **Table `quotes`** : `id SERIAL`, `text VARCHAR(2000) NOT NULL`, `author VARCHAR(200) NOT NULL`, `source VARCHAR(500)`, `year SMALLINT CHECK (year > 0)`, `created_at TIMESTAMP WITH TIME ZONE NOT NULL`, dans un `CREATE TABLE IF NOT EXISTS`. Comme pour les gloses, la limite haute de l'année reste au domaine : `now()` n'a pas sa place dans un `CHECK`.
 4. **Liste** : de la plus récente à la plus ancienne (`ORDER BY created_at DESC, id DESC`).
 5. **Route** `src/pages/api/quotes.ts` : GET (60/min, `too-many-reads`), POST (10/min, `${ip}:quote-add`, `too-many-quotes`), DELETE `?id=` (30/min, `${ip}:quote-delete`, `too-many-deletions`). Écritures : `READ_ONLY` puis même origine, comme `people.ts`.
 6. **Suppression** : on extrait de `person-deletion.tsx` un composant générique `deletion-dialog.tsx` (nom affiché, message d'échec), que `PersonDeletion` et la carte de citation utilisent. Écarté : copier `person-deletion.tsx` (deux dialogues à tenir à jour, déjà passés par le guide `dialog` en #207). Le comportement de `PersonDeletion` ne change pas : ses tests restent verts sans modification.

@@ -3,7 +3,7 @@ import { describe, it, expect, vi, afterEach, beforeEach, Mock, MockedObject } f
 import { createAndSeedDatabase } from '@/infra/database/seeds/create_gloses_and_seeds.ts'
 import { query } from '@/infra/database/connectionPool.ts'
 import { importJsonFile } from '@/infra/import_json_file.ts'
-import INSERT_GLOSE, { INSERT_PERSON, SEED_FEED_SUBSCRIPTION } from '@/infra/database/sql_queries.ts'
+import INSERT_GLOSE, { INSERT_PERSON, INSERT_QUOTE, SEED_FEED_SUBSCRIPTION } from '@/infra/database/sql_queries.ts'
 
 vi.mock('pg')
 
@@ -41,7 +41,15 @@ describe('CreateAndSeedDatabase', () => {
                         tags: 'Craft, Architecture'
                     }
                 ],
-                feeds: [{ url: 'https://martinfowler.com/feed.atom' }]
+                feeds: [{ url: 'https://martinfowler.com/feed.atom' }],
+                quotes: [
+                    {
+                        text: ' Once you eliminate your number one problem, number two gets a promotion. ',
+                        author: 'Gerald M. Weinberg',
+                        source: 'The Secrets of Consulting',
+                        year: 1985
+                    }
+                ]
             }
             importingFileFunctionMock = vi.fn().mockReturnValue(seeds)
             queryMock = vi.fn().mockResolvedValue({ rowCount: 1 })
@@ -144,7 +152,7 @@ describe('CreateAndSeedDatabase', () => {
         })
 
         describe('Insert entries', () => {
-            it('should insert gloses, people and feeds in database', async () => {
+            it('should insert gloses, people, feeds and quotes in database', async () => {
                 await createAndSeedDatabase({
                     dataFilePath: 'path-to/file-to-import',
                     importingFileFunction: importingFileFunctionMock,
@@ -152,7 +160,7 @@ describe('CreateAndSeedDatabase', () => {
                     closePool: closePoolMock
                 })
 
-                expect(queryMock).toHaveBeenCalledTimes(4)
+                expect(queryMock).toHaveBeenCalledTimes(5)
             })
 
             it('should insert each glose with its properties', async () => {
@@ -222,7 +230,8 @@ describe('CreateAndSeedDatabase', () => {
                 const invalidFeedMock = vi.fn().mockReturnValue({
                     gloses: [],
                     people: [],
-                    feeds: [{ url: 'ftp://example.com/feed.xml' }]
+                    feeds: [{ url: 'ftp://example.com/feed.xml' }],
+                    quotes: []
                 })
 
                 await expect(
@@ -239,11 +248,50 @@ describe('CreateAndSeedDatabase', () => {
                 expect(closePoolMock).toHaveBeenCalledTimes(1)
             })
 
+            it('should insert each quote with INSERT_QUOTE, as the domain creates it', async () => {
+                await createAndSeedDatabase({
+                    dataFilePath: 'path-to/file-to-import',
+                    importingFileFunction: importingFileFunctionMock,
+                    poolDb: queryMock,
+                    closePool: closePoolMock
+                })
+
+                expect(queryMock).toHaveBeenNthCalledWith(5, INSERT_QUOTE('public'), [
+                    'Once you eliminate your number one problem, number two gets a promotion.',
+                    'Gerald M. Weinberg',
+                    'The Secrets of Consulting',
+                    1985,
+                    expect.any(String)
+                ])
+            })
+
+            it('should fail on an invalid quote, naming its author, before inserting it', async () => {
+                vi.spyOn(console, 'error').mockImplementation(() => {})
+                const invalidQuoteMock = vi.fn().mockReturnValue({
+                    gloses: [],
+                    people: [],
+                    feeds: [],
+                    quotes: [{ text: '   ', author: 'Gerald M. Weinberg', source: null, year: null }]
+                })
+
+                await expect(
+                    createAndSeedDatabase({
+                        dataFilePath: 'path-to/file-to-import',
+                        importingFileFunction: invalidQuoteMock,
+                        poolDb: queryMock,
+                        closePool: closePoolMock
+                    })
+                ).rejects.toThrow('Citation de seed invalide (Gerald M. Weinberg) : Le texte est obligatoire')
+                expect(queryMock).not.toHaveBeenCalled()
+                expect(closePoolMock).toHaveBeenCalledTimes(1)
+            })
+
             it('should only insert gloses when there is no people and no feeds', async () => {
                 const glosesOnlyMock = vi.fn().mockReturnValue({
                     gloses: [{ description: 'Invented by Eric Evans in 2003', tags: 'DDD', title: 'DDD', themes: [] }],
                     people: [],
-                    feeds: []
+                    feeds: [],
+                    quotes: []
                 })
 
                 await createAndSeedDatabase({

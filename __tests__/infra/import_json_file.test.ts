@@ -40,7 +40,8 @@ describe('importFile with data to seed db with', () => {
                 { title: 'SOLID', description: 'Robert C. Martin', tags: 'Design', themes: ['DESIGN'] }
             ],
             people: [{ first_name: 'Eric', last_name: 'Evans' }],
-            feeds: [{ url: 'https://martinfowler.com/feed.atom' }]
+            feeds: [{ url: 'https://martinfowler.com/feed.atom' }],
+            quotes: [{ text: 'Talk is cheap. Show me the code.', author: 'Linus Torvalds', source: null, year: null }]
         }
         mockedPath.resolve.mockReturnValue('/fake/path/data.json')
         mockedFs.existsSync.mockReturnValue(true)
@@ -58,7 +59,7 @@ describe('importFile with data to seed db with', () => {
         expect(console.log).toHaveBeenNthCalledWith(1, 'Search for the data file at: /fake/path/data.json')
         expect(console.log).toHaveBeenNthCalledWith(
             2,
-            'File with 2 gloses, 1 people and 1 feeds successfully imported!'
+            'File with 2 gloses, 1 people, 1 feeds and 1 quotes successfully imported!'
         )
     })
 
@@ -73,12 +74,14 @@ describe('importFile with data to seed db with', () => {
 
     it.each([
         ['an array', [{ title: 'DDD' }]],
-        ['an object without gloses', { people: [], feeds: [] }],
-        ['an object without people', { gloses: [], feeds: [] }],
-        ['an object without feeds', { gloses: [], people: [] }],
-        ['an object with gloses not being an array', { gloses: {}, people: [], feeds: [] }],
-        ['an object with people not being an array', { gloses: [], people: 'nope', feeds: [] }],
-        ['an object with feeds not being an array', { gloses: [], people: [], feeds: {} }],
+        ['an object without gloses', { people: [], feeds: [], quotes: [] }],
+        ['an object without people', { gloses: [], feeds: [], quotes: [] }],
+        ['an object without feeds', { gloses: [], people: [], quotes: [] }],
+        ['an object without quotes', { gloses: [], people: [], feeds: [] }],
+        ['an object with gloses not being an array', { gloses: {}, people: [], feeds: [], quotes: [] }],
+        ['an object with people not being an array', { gloses: [], people: 'nope', feeds: [], quotes: [] }],
+        ['an object with feeds not being an array', { gloses: [], people: [], feeds: {}, quotes: [] }],
+        ['an object with quotes not being an array', { gloses: [], people: [], feeds: [], quotes: {} }],
         ['null', null]
     ])('throws error if file data is %s', (_label, testData) => {
         mockedPath.resolve.mockReturnValue('/fake/path/invalid.json')
@@ -86,7 +89,7 @@ describe('importFile with data to seed db with', () => {
         mockedFs.readFileSync.mockReturnValue(JSON.stringify(testData))
 
         expect(() => importJsonFile('invalid.json')).toThrow(
-            'The JSON file must contain an object with "gloses", "people" and "feeds" arrays'
+            'The JSON file must contain an object with "gloses", "people", "feeds" and "quotes" arrays'
         )
     })
 })

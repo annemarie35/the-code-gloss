@@ -14,11 +14,11 @@ export const importJsonFile = (filePath: string): Seeds => {
     const dataEntries = JSON.parse(fs.readFileSync(dataFilePath, 'utf8'))
 
     if (!isSeeds(dataEntries)) {
-        throw new Error('The JSON file must contain an object with "gloses", "people" and "feeds" arrays')
+        throw new Error('The JSON file must contain an object with "gloses", "people", "feeds" and "quotes" arrays')
     }
 
     console.log(
-        `File with ${dataEntries.gloses.length} gloses, ${dataEntries.people.length} people and ${dataEntries.feeds.length} feeds successfully imported!`
+        `File with ${dataEntries.gloses.length} gloses, ${dataEntries.people.length} people, ${dataEntries.feeds.length} feeds and ${dataEntries.quotes.length} quotes successfully imported!`
     )
     return dataEntries
 }
@@ -29,7 +29,8 @@ const isSeeds = (data: unknown): data is Seeds =>
     !Array.isArray(data) &&
     Array.isArray((data as Seeds).gloses) &&
     Array.isArray((data as Seeds).people) &&
-    Array.isArray((data as Seeds).feeds)
+    Array.isArray((data as Seeds).feeds) &&
+    Array.isArray((data as Seeds).quotes)
 
 export type GloseSeed = Omit<GloseComplete, 'id' | 'created_at'>
 export type PersonSeed = {
@@ -43,4 +44,5 @@ export type PersonSeed = {
     tags: string | null
 }
 export type FeedSeed = { url: string }
-export type Seeds = { gloses: GloseSeed[]; people: PersonSeed[]; feeds: FeedSeed[] }
+export type QuoteSeed = { text: string; author: string; source: string | null; year: number | null }
+export type Seeds = { gloses: GloseSeed[]; people: PersonSeed[]; feeds: FeedSeed[]; quotes: QuoteSeed[] }

@@ -36,7 +36,7 @@ export default function QuotesForm({ onSuccess }: { onSuccess?: () => void }) {
                         id="quote-text"
                         name="quote-text"
                         required
-                        maxLength={1000}
+                        maxLength={2000}
                         rows={3}
                         placeholder="Talk is cheap. Show me the code."
                         className={fieldClassName}
