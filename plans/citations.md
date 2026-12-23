@@ -90,6 +90,6 @@ Le refus `invalid-quote` reste visible dans l'e2e malgré `required` : un texte 
 - [x] 11. **Formulaire** : `quotes-form-action.ts` (vide → `null`, année saisie → `Number`, le `pattern` du champ refusant les lettres avant l'envoi) et `quotes-form.tsx`. Tests. Pendant l'envoi, le bouton reste focusable avec `aria-disabled`, et le formulaire ignore un nouvel envoi : sans cette garde, `useActionState` met le second clic en file et la citation part deux fois (test à l'appui). Les champs gardent leur valeur après un refus (`defaultValue` depuis `refused`, comme `people-form.tsx`).
 - [x] 12. **Page et navbar** : `src/pages/quotes.tsx`, lien « Quotes » dans `navbar.tsx`. Tests.
 - [x] 13. **E2E** : `clearQuotes`, `insertQuotes` dans `prepare-database.ts` (et leurs tests sous `__tests__/integration-tests/`), `integration-tests/quotes.spec.ts` : ajout texte + auteur, refus d'un texte fait d'espaces avec son message, source et année affichées ou absentes, suppression.
-- [ ] 14. **Documentation** : `CLAUDE.md` (pages de la structure, si besoin), collection Bruno si elle décrit les routes.
+- [x] 14. **Documentation** : `CLAUDE.md` (pages de la structure, si besoin), collection Bruno si elle décrit les routes.
 - [ ] 15. **Vérifications** : `npm run type-check`, `npm run lint`, `npm run test`, `npm run test:db`, `npm run test:integration`, puis la skill `verify` sur `/quotes`.
 - [ ] 16. **Déploiement** : après le merge, `fly deploy` (la `release_command` crée la table), puis `GET /api/quotes` sur https://the-code-gloss.fly.dev.

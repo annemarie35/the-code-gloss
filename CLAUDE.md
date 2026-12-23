@@ -23,7 +23,7 @@ src/
   composition/    # wiring: the only place that instantiates adapters
   client/api/     # browser-side HTTP client of the API
   mcp/            # MCP server entry point (stdio)
-  pages/          # Next.js Pages Router (index, about, api-documentation, api/*)
+  pages/          # Next.js Pages Router (index, about, api-documentation, people, quotes, feeds, rss, frise, api/*)
   components/     # React components (card-grid, footer, header, navbar, theme-filter, gloss-terms-*)
   helpers/        # Helper functions
   styles/         # Global styles
