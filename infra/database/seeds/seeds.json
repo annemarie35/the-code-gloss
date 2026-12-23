@@ -1274,6 +1274,16 @@
             "biography": "Editor of the ALGOL 60 report, whose grammar notation became the Backus–Naur form (BNF). Author of the essay Programming as Theory Building (1985), co-editor of the 1968 NATO Software Engineering report, Turing Award 2005.",
             "year_of_birth": 1928,
             "tags": "Programming Languages, ALGOL, Theory Building"
+        },
+        {
+            "first_name": "Alan",
+            "last_name": "Kay",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Led the design of Smalltalk at Xerox PARC in the 1970s and coined the term object-oriented programming. Imagined the Dynabook, a personal computer for children (1972), Turing Award 2003.",
+            "year_of_birth": 1940,
+            "tags": "Object-Oriented, Smalltalk, Personal Computing"
         }
     ],
     "feeds": [
