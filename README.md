@@ -59,6 +59,8 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+The app refuses every write, and every call to Claude, with 403 `read-only` unless `READ_ONLY=false`, which `.envrc.sample` sets for local development. Restart `npm run dev` after changing it. Never set it to `false` on a public deployment until the passkey authentication lands.
+
 ## Ask your gloses
 
 The home page has a question box under the menu: ask, for example, `What do my gloses say about refactoring legacy code? Quote the ones you use.` Claude searches your gloses with the `search_gloses` tool of the [local MCP server](#local-mcp-server) and answers from them only, quoting the gloses it uses.
@@ -77,22 +79,6 @@ Then run `direnv allow` and restart `npm run dev`. Every question spends API tok
 The feeds page reads RSS and Atom feeds from the server. To protect the internal network, the server refuses a feed whose host is or resolves to a loopback, private or link-local address.
 
 `FEED_READER_ALLOWED_ADDRESSES` (exact IP addresses, comma separated, such as `127.0.0.1`), written as the reader sees them (`::1`, not `0:0:0:0:0:0:0:1`), lifts this rule for the listed addresses only. It exists for the end to end tests, which serve a feed on `127.0.0.1`: never set it in `.envrc` nor in production.
-
-## Deployment
-
-The app runs on [Fly.io](https://fly.io) at https://the-code-gloss.fly.dev, with a Fly Managed Postgres database, both in Frankfurt (`fra`).
-
-Install [flyctl](https://fly.io/docs/flyctl/install/) (`brew install flyctl`), then `fly auth login`.
-
-- `fly deploy`: builds `Dockerfile.app`, runs the migrations, then starts the new version
-- `fly status -a the-code-gloss`: the machines and their state
-- `fly logs -a the-code-gloss`: the server logs
-- `fly secrets set ANTHROPIC_API_KEY=… -a the-code-gloss`: a secret, never in `fly.toml`
-
-- The image is built from `Dockerfile.app`; the root `Dockerfile` is the local Postgres
-- `fly mpg attach` gave the app its `DATABASE_URL` secret, used instead of the `POSTGRESQL_*` variables
-- Before each deploy, Fly runs `node infra/database/scripts/migrate.ts`: a failed migration stops the deploy
-- The machine stops when idle: the first visitor waits a few seconds
 
 ## Local MCP server
 

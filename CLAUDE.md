@@ -107,7 +107,7 @@ The Fiche de révision button of each glose card opens a dialog where Claude (`c
 
 The page renders `documentation/api/openapi.yaml` with Swagger UI, linked from About (plan: `plans/done/api-docs-swagger-ui.md`).
 
-- `getStaticProps` reads the spec at build time through `src/composition/api-documentation-container.ts` (reader: `src/infrastructure/open-api-file/file-openapi-specification-reader.ts`; plan: `plans/done/api-docs-hexagonale.md`): no route serves the file. An invalid spec throws and stops the build. Keep its path static: a path given as a parameter makes Turbopack trace the whole project into `.next/standalone`
+- `getStaticProps` reads the spec at build time through `src/composition/api-documentation-container.ts` (reader: `src/infrastructure/open-api-file/file-openapi-specification-reader.ts`; plan: `plans/done/api-docs-hexagonale.md`): no route serves the file. An invalid spec throws and stops the build. Keep its path static: a path given as a parameter makes Turbopack trace the whole project
 - Swagger UI comes from `swagger-ui-dist`, mounted in a `useEffect` and loaded by `next/dynamic` on that page only. Not `swagger-ui-react`: under the Turbopack build, it crashes when a route of an OpenAPI 3.1 spec is opened (`refract is not a function`)
 - `swagger-ui-dist` never unmounts the React root it creates, and emptying its DOM node leaked about 3 MB per visit. `src/components/unmountable-swagger-ui.ts` wraps its `App` component in a plugin, so that the cleanup of the effect unmounts the whole tree. Each run of the effect mounts in its own node: two roots never share one
 - The page replaces the `servers` of the spec with its own origin, in memory, so Try it out calls the site that serves it; the file keeps its servers for Bruno
@@ -158,24 +158,19 @@ No migration tool: the whole schema lives in `infra/database/scripts/migrations.
 - Change the schema by editing `migrations.sql`, keeping each statement safe to run twice
 - Apply it to an existing database with `npm run database:migrations`. A brand-new container runs it on its first start (see ADR 001); `docker compose up -d --build` alone does not re-run it on a database that already has data
 - Seeds live in `infra/database/seeds/` (`seeds.json` for `seed:database:ts`, `gloses_seeds.sql` for `seed:database:pg`)
-- Data fixes stay out of `migrations.sql`, which keeps the schema only. `infra/database/scripts/backfill-introduction-year.sql` gives the gloses already in a database the `introduction_year` of `seeds.json` (#218); it only fills a `NULL` year, so it runs again safely. Run it once by hand: `docker exec -i postgresql psql -v ON_ERROR_STOP=1 "host=localhost user=username password=password123 dbname=postgres" < infra/database/scripts/backfill-introduction-year.sql` in dev, `fly mpg connect <CLUSTER_ID> -f infra/database/scripts/backfill-introduction-year.sql` on Fly (`fly mpg list` gives the id), after the deploy that adds the column. Its test checks it against `seeds.json`: give a new seeded glose its year there too
-- `infra/database/scripts/migrate.ts` applies `migrations.sql` with `pg`, without `psql`: `node infra/database/scripts/migrate.ts`. It is the Fly release command, so it imports nothing through the `@/` alias and nothing from the dev dependencies (Node strips the types itself)
+- Data fixes stay out of `migrations.sql`, which keeps the schema only. `infra/database/scripts/backfill-introduction-year.sql` gives the gloses already in a database the `introduction_year` of `seeds.json` (#218); it only fills a `NULL` year, so it runs again safely. Run it once by hand: `docker exec -i postgresql psql -v ON_ERROR_STOP=1 "host=localhost user=username password=password123 dbname=postgres" < infra/database/scripts/backfill-introduction-year.sql` in dev, and with `psql` on any other database, after the column exists. Its test checks it against `seeds.json`: give a new seeded glose its year there too
+- `__tests__/infra/database/scripts/migrations.test.ts` (`npm run test:db`) applies `migrations.sql` twice to a testcontainers database, and checks the tables and the columns added or widened by its `ALTER TABLE`
 
-## Deployment (Fly.io)
+## Production settings
 
-The app runs on Fly.io at https://the-code-gloss.fly.dev (plan: `plans/done/deploiement-fly.md`).
+The app has no deployment target (the Fly.io one is gone, plan: `plans/done/deploiement-fly.md`). These settings stay for any host:
 
-- `fly.toml`: app `the-code-gloss`, region `fra`, one machine of 256 MB stopped when idle and started on the next request (about 4 s), health check on `/`
-- Image: `Dockerfile.app`, never the root `Dockerfile`, which builds the local Postgres (ADR 001). `npm ci` and `next build` in a first stage, then only `.next/standalone` (`output: 'standalone'` in `next.config.ts`), `.next/static` and the migration script, run as `node`
-- `.dockerignore` keeps every `.env*`, `.envrc` and `.git` out of the build context: the standalone build copies a local `.env` into `.next/standalone`, so never copy a `.next` built on the host into the image. It keeps `documentation/` out too, except `documentation/api/openapi.yaml`, which `/api-documentation` reads at build time
-- Database: Fly Managed Postgres, Developer plan, in `fra`. `fly mpg attach` sets the `DATABASE_URL` secret, which `infra/database/connectionPool.ts` uses instead of the `POSTGRESQL_*` variables when it is set, its `sslmode` included
-- Migrations: `[deploy] release_command` runs `migrate.ts` in a temporary machine before each deploy; a failure stops the deploy and keeps the running version
-- Secrets (`fly secrets set … -a the-code-gloss`): `DATABASE_URL` (set by `fly mpg attach`), `ANTHROPIC_API_KEY`. Never in the `[env]` of `fly.toml`, which is committed
-- `CLIENT_IP_HEADER=fly-client-ip` (`[env]`): `getIp` reads the client address from that header, set by the Fly proxy, and from the socket otherwise. `X-Forwarded-For` is never read: a client chooses it. Leave `CLIENT_IP_HEADER` unset anywhere a client can send the header itself
-- The rate limiter keeps its counters in memory: keep one machine (`fly deploy --ha=false` on a new app) as long as it does
-- Deploy: `fly deploy` from the repository. Check with `fly status`, `fly logs`
-- Never set `FEED_READER_ALLOWED_ADDRESSES` on Fly
-- `READ_ONLY=true` (`[env]` of `fly.toml`) makes every write, `/api/ask` and `/api/gloses/[id]/revision-sheet` answer 403 `read-only` until the passkey authentication lands (`plans/authentification-passkey.md`). Never set it in `.envrc`: the local app and the e2e write
+- `DATABASE_URL`: `infra/database/connectionPool.ts` uses it instead of the `POSTGRESQL_*` variables when it is set, its `sslmode` included. `vitest.config.mts` sets it to an unreachable address for the unit tests
+- `CLIENT_IP_HEADER`: `getIp` reads the client address from that header, set by a trusted proxy, and from the socket otherwise. `X-Forwarded-For` is never read: a client chooses it. Leave `CLIENT_IP_HEADER` unset anywhere a client can send the header itself
+- The rate limiter keeps its counters in memory: run one instance as long as it does
+- `READ_ONLY` makes every write, `/api/ask` and `/api/gloses/[id]/revision-sheet` answer 403 `read-only` unless it is exactly `false` (`src/infrastructure/http/read-only.ts`): a missing or mistyped value keeps the site read-only. `.envrc.sample`, `vitest.config.mts` and the `webServer` of `playwright.config.ts` set `READ_ONLY=false`, so the local app, the unit tests and the e2e write. Never set it to `false` on a public deployment until the passkey authentication lands (`plans/authentification-passkey.md`)
+- Never set `FEED_READER_ALLOWED_ADDRESSES` in production
+- Secrets (`DATABASE_URL`, `ANTHROPIC_API_KEY`) are never committed
 
 ## Key Conventions
 

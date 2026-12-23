@@ -1,11 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import nextConfig, { parseAllowedDevOrigins } from '@/next.config'
+import { parseAllowedDevOrigins } from '@/next.config'
 
 describe('Next config', () => {
-    it('should build a standalone server for the deployment image', () => {
-        expect(nextConfig.output).toBe('standalone')
-    })
-
     describe('parseAllowedDevOrigins', () => {
         it('should return no origin when the variable is unset', () => {
             expect(parseAllowedDevOrigins(undefined)).toEqual([])

@@ -4,7 +4,7 @@ Suivi dans #193.
 
 ## Contexte
 
-En production (https://the-code-gloss.fly.dev), aucune écriture n'est protégée : n'importe qui peut ajouter une glose, ajouter ou supprimer une personne, s'abonner à un flux ou le supprimer. La seule garde est `isSameOrigin`, qu'un client hors navigateur passe en envoyant `Origin` et `Host` identiques. `/api/ask` est ouvert à tous et chaque question dépense des tokens Anthropic.
+L'application n'a plus d'hébergement depuis le retrait de Fly.io (PR #246). Avant de la remettre en ligne, il faut savoir qu'aucune écriture n'est protégée : n'importe qui peut ajouter une glose, ajouter ou supprimer une personne, s'abonner à un flux ou le supprimer. La seule garde est `isSameOrigin`, qu'un client hors navigateur passe en envoyant `Origin` et `Host` identiques. `/api/ask` est ouvert à tous et chaque question dépense des tokens Anthropic.
 
 ## Décisions
 
@@ -13,30 +13,32 @@ En production (https://the-code-gloss.fly.dev), aucune écriture n'est protégé
 - **Demandent la connexion** : POST et DELETE de `/api/gloses`, `/api/people`, `/api/feeds`, et POST `/api/ask`.
 - **Connexion par passkey (WebAuthn)** : rien à retenir ni à voler côté serveur (seule la clé publique est stockée), résiste au phishing (la passkey est liée au domaine), sans service tiers.
 - **Bibliothèque** : `@simplewebauthn/server` et `@simplewebauthn/browser`, la référence en TypeScript. Écrire soi-même la vérification WebAuthn (CBOR, attestation, signature) serait la source d'erreurs la plus probable.
-- **Session** : un cookie chiffré et signé (`iron-session`), `HttpOnly`, `Secure`, `SameSite=Strict`, durée 7 jours, sans table en base. Le secret `SESSION_SECRET` (32 caractères au moins) est un secret Fly. Le défi WebAuthn de la cérémonie en cours vit dans le même cookie, 5 minutes, effacé dès qu'il est vérifié.
+- **Session** : un cookie chiffré et signé (`iron-session`), `HttpOnly`, `Secure`, `SameSite=Strict`, durée 7 jours, sans table en base. Le secret `SESSION_SECRET` (32 caractères au moins) est un secret de l'hébergeur, jamais commité. Le défi WebAuthn de la cérémonie en cours vit dans le même cookie, 5 minutes, effacé dès qu'il est vérifié.
 - **CSRF** : `SameSite=Strict` plus le contrôle d'origine existant, gardé sur toutes les écritures.
 - **Côté serveur seulement** : masquer les formulaires quand on n'est pas connectée est du confort. La seule protection est la vérification dans chaque route.
 
 ### Premier enregistrement : la question du bootstrap
 
-Une passkey s'enregistre depuis le navigateur. Sans précaution, la première personne qui appelle la route d'enregistrement après le déploiement devient propriétaire.
+Une passkey s'enregistre depuis le navigateur. Sans précaution, la première personne qui appelle la route d'enregistrement après la mise en ligne devient propriétaire.
 
-- L'enregistrement demande un **jeton d'installation** `PASSKEY_SETUP_TOKEN` (secret Fly, aléatoire, 32 octets au moins), comparé en temps constant.
+- L'enregistrement demande un **jeton d'installation** `PASSKEY_SETUP_TOKEN` (secret de l'hébergeur, aléatoire, 32 octets au moins), comparé en temps constant.
 - Une fois connectée, la propriétaire peut ajouter d'autres passkeys sans jeton (téléphone, ordinateur, clé de sécurité). Enregistrer au moins deux passkeys évite de perdre l'accès.
-- Après la première passkey, retirer `PASSKEY_SETUP_TOKEN` des secrets Fly : l'enregistrement sans session devient alors impossible.
-- **Perte de toutes les passkeys** : supprimer les lignes de `passkey_credentials` (`fly mpg connect`), poser un nouveau `PASSKEY_SETUP_TOKEN`, réenregistrer.
+- Après la première passkey, retirer `PASSKEY_SETUP_TOKEN` des secrets de l'hébergeur : l'enregistrement sans session devient alors impossible.
+- **Perte de toutes les passkeys** : supprimer les lignes de `passkey_credentials` (avec `psql` sur la base de production), poser un nouveau `PASSKEY_SETUP_TOKEN`, réenregistrer.
 
 ## Contraintes trouvées dans le code et la plateforme
 
-- **Le domaine est lié à la passkey** (RP ID) : `the-code-gloss.fly.dev` en production, `localhost` en local. Un futur nom de domaine personnalisé obligera à réenregistrer les passkeys. Le RP ID et l'origine attendue viennent de l'environnement (`WEBAUTHN_RP_ID`, `WEBAUTHN_ORIGIN`), jamais de l'en-tête `Host` de la requête.
+- **Le domaine est lié à la passkey** (RP ID) : le domaine de production, `localhost` en local. Changer de domaine oblige à réenregistrer les passkeys : choisir le domaine définitif avant le premier enregistrement. Le RP ID et l'origine attendue viennent de l'environnement (`WEBAUTHN_RP_ID`, `WEBAUTHN_ORIGIN`), jamais de l'en-tête `Host` de la requête.
 - **Les sessions sont sans état** : on ne peut pas en révoquer une seule. Pour toutes les couper, changer `SESSION_SECRET`. Suffisant pour une seule utilisatrice.
 - **Le compteur de signature** des passkeys synchronisées (iCloud, Google) reste souvent à 0 : le stocker et le vérifier quand il augmente, sans refuser un 0.
-- **Une seule machine** (rate limiter en mémoire) : les routes d'authentification ont leur propre compteur, sur le modèle de `${ip}:ask`.
+- **Une seule instance** (rate limiter en mémoire) : les routes d'authentification ont leur propre compteur, sur le modèle de `${ip}:ask`.
 - **Architecture** : nouvelle tranche `auth` en hexagonal, sur le modèle des flux. `throw` interdit dans `src/core/domain/auth` et `src/core/usecases/auth` (règle ESLint à étendre, avec un cas dans `__tests__/eslint.config.test.ts`). Une table `auth-error-status.ts`.
 - **Le serveur MCP local** (stdio) appelle les use cases directement : il n'est pas concerné. Le MCP distant a son propre plan OAuth ([mcp-server-remote](mcp-server-remote.md)).
 - **Versions** : vérifier les versions et l'API actuelles de `@simplewebauthn/*` et `iron-session` à l'installation, et leur compatibilité avec Next 16 (Pages Router).
 
 ## Avant de commencer
+
+- [ ] **Choisir l'hébergeur et le domaine de production** : ils fixent le RP ID, l'origine attendue et l'endroit des secrets (étapes 10 et 12). L'hébergeur doit garder une seule instance tant que le rate limiter compte en mémoire, et poser un en-tête d'adresse client de confiance pour `CLIENT_IP_HEADER` (voir « Production settings » dans `CLAUDE.md`).
 
 Ce plan a été écrit avant la règle « Modern Web Guidance » de `CLAUDE.md` : la lecture des guides se fait donc avant l'étape 1, pas seulement avant le code du navigateur, puisqu'elle peut remettre en cause une décision.
 
@@ -47,9 +49,10 @@ Ce plan a été écrit avant la règle « Modern Web Guidance » de `CLAUDE.md` 
 
 ## Étapes (TDD : test rouge → code → vert)
 
-- [x] 0. **Garde provisoire** : `READ_ONLY=true` (`[env]` de `fly.toml` seulement) fait répondre 403 `{ code: 'read-only' }` aux POST et DELETE de `gloses`, `people`, `feeds` et au POST de `ask`, avant tout autre traitement (`src/infrastructure/http/read-only.ts`). Les GET restent ouverts, le local et les e2e écrivent comme avant.
+- [x] 0. **Garde provisoire** : `READ_ONLY=true` (à l'origine dans la configuration de production seulement) fait répondre 403 `{ code: 'read-only' }` aux POST et DELETE de `gloses`, `people`, `feeds` et au POST de `ask`, avant tout autre traitement (`src/infrastructure/http/read-only.ts`). Les GET restent ouverts, le local et les e2e écrivent comme avant.
     - Vérifié avec `next dev` et `READ_ONLY=true` : les six écritures répondent 403, aucune ligne écrite en base, les GET répondent 200.
-    - À retirer de `fly.toml` (avec `read-only.ts` et ses appels) une fois `requireOwner` en place (étape 7) et la première passkey enregistrée (étape 12).
+    - Posé dans le `[env]` de `fly.toml`, parti avec Fly (PR #246). Depuis, le site est en lecture seule par défaut : seul `READ_ONLY=false` ouvre les écritures, en local et dans les tests. Le futur hébergeur n'a rien à poser tant que ce plan n'est pas fini.
+    - À retirer de la configuration de production (avec `read-only.ts` et ses appels) une fois `requireOwner` en place (étape 7) et la première passkey enregistrée (étape 12).
 - [ ] 1. **Table** `passkey_credentials` dans `migrations.sql`, rejouable : `id` (identifiant de la credential, texte base64url, unique), `public_key` (bytea), `counter` (bigint), `transports` (text[]), `created_at`.
     - Test (`npm run test:db`) : migrations jouées deux fois.
 - [ ] 2. **Domaine** `src/core/domain/auth/` : les erreurs en valeurs (`unauthenticated`, `invalid-setup-token`, `registration-failed`, `authentication-failed`, `unknown-credential`) et leurs fabriques.
@@ -73,10 +76,10 @@ Ce plan a été écrit avant la règle « Modern Web Guidance » de `CLAUDE.md` 
     - un bouton de déconnexion, et les formulaires d'écriture et la question box masqués hors session.
 - [ ] 10. **Secrets et documentation** :
     - `.envrc.sample` : `SESSION_SECRET`, `PASSKEY_SETUP_TOKEN`, `WEBAUTHN_RP_ID=localhost`, `WEBAUTHN_ORIGIN=http://localhost:3000` ;
-    - Fly : `fly secrets set SESSION_SECRET=… PASSKEY_SETUP_TOKEN=…`, et `WEBAUTHN_RP_ID`, `WEBAUTHN_ORIGIN` dans le `[env]` de `fly.toml` (ce ne sont pas des secrets) ;
+    - l'hébergeur : `SESSION_SECRET` et `PASSKEY_SETUP_TOKEN` en secrets, `WEBAUTHN_RP_ID` et `WEBAUTHN_ORIGIN` en variables ordinaires (ce ne sont pas des secrets) ;
     - `CLAUDE.md` et le README.
 - [ ] 11. **Test e2e** : un authentificateur virtuel de Chromium (CDP `WebAuthn.addVirtualAuthenticator`) enregistre une passkey, se connecte, ajoute une glose, se déconnecte, et l'ajout est alors refusé.
-- [ ] 12. **Déploiement et vérifications en ligne** :
+- [ ] 12. **Déploiement et vérifications en ligne**, sur l'hébergeur choisi :
     - enregistrer deux passkeys, puis retirer `PASSKEY_SETUP_TOKEN` ;
     - sans session, chaque écriture et `/api/ask` répondent 401, avec un `Origin` forgé compris ;
     - l'enregistrement sans session ni jeton répond 403 ;

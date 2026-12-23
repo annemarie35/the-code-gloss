@@ -23,7 +23,7 @@ export default defineConfig({
             '.stryker-tmp/**'
         ],
         environment: 'jsdom',
-        env: { DATABASE_URL: UNREACHABLE_DATABASE_URL },
+        env: { DATABASE_URL: UNREACHABLE_DATABASE_URL, READ_ONLY: 'false' },
         setupFiles: ['setup-tests.ts']
     }
 })

@@ -27,6 +27,13 @@
 - clean/reset mocks in tests with before each
 - do not import types from db ?
 
+## 23/12/2026
+
+- Retrait du déploiement sur Fly.io ([plan d'origine](../plans/done/deploiement-fly.md)) : `fly.toml`, `Dockerfile.app`, `migrate.ts` (la `release_command`) et `output: 'standalone'` sont supprimés, et la section Deployment quitte le README
+    - Restent, valables pour tout hébergeur : `DATABASE_URL`, `CLIENT_IP_HEADER`, `READ_ONLY` et le compteur en mémoire du rate limiter, décrits dans la section « Production settings » de `CLAUDE.md`
+    - Les cas de schéma de `migrate.test.ts` passent dans `migrations.test.ts`, qui applique `migrations.sql` directement avec `pg`
+    - `.dockerignore` reste : `docker compose` s'en sert pour construire la base locale
+
 ## 18/12/2026
 
 - Frise chronologique des gloses (issue #224, PR #231, [plan](../plans/done/frise-chronologique.md)) : une page `/frise` range les gloses par année d'introduction, sur une bande horizontale où chaque année prend la même largeur. On voit le vide entre 1936 et 1968, et l'élan des années 2000
