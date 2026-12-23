@@ -1,6 +1,6 @@
 ---
 type: source
-title: "Défense et illustration des tests isolés #1"
+title: 'Défense et illustration des tests isolés #1'
 date: 2026-12-01
 tags: [testing, leadership]
 status: lu

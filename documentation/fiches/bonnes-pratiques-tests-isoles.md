@@ -32,10 +32,10 @@ Le code legacy, c'est du code sans tests, que l'on a donc du mal, de la peine et
 
 - **Pourquoi** : quand écrire un test isolé est trop dur, un réseau de mocks complexes coûte plus qu'il ne protège. L'approval test tient le code comme un étau pendant qu'on le transforme.
 - **Comment**, en quatre étapes :
-  1. **Approval tests** : capturer une sortie (même grosse), approuver la première, puis à chaque diff soit corriger la régression, soit approuver la nouvelle sortie. Rendre les entrées déterministes (dans l'exemple du poker, un paquet fixe passé en paramètre remplace le mélange).
-  2. **Refactoring** vers la séparation des responsabilités, protégé par ces approval tests.
-  3. **Tests isolés** sur chaque module ainsi dégagé.
-  4. **Retrait** de la plupart des approval tests : c'est un contournement assumé, pas une cible.
+    1. **Approval tests** : capturer une sortie (même grosse), approuver la première, puis à chaque diff soit corriger la régression, soit approuver la nouvelle sortie. Rendre les entrées déterministes (dans l'exemple du poker, un paquet fixe passé en paramètre remplace le mélange).
+    2. **Refactoring** vers la séparation des responsabilités, protégé par ces approval tests.
+    3. **Tests isolés** sur chaque module ainsi dégagé.
+    4. **Retrait** de la plupart des approval tests : c'est un contournement assumé, pas une cible.
 
 ### 6. Avant tout changement sur du legacy, s'assurer d'avoir des tests exécutables
 

@@ -11,7 +11,7 @@ format: article
 
 # Sandi Metz advice for writing tests
 
-Gist GitHub (« Rules for good testing ») qui résume les règles de test de Sandi Metz, tirées d'un talk et du livre *Practical Object-Oriented Design in Ruby*. Il complète la série OCTO [[tests-isoles-1-octo]], [[tests-isoles-2-octo]] et [[tests-isoles-3-octo]] : celle-ci explique pourquoi écrire des tests isolés, ce gist dit quoi y tester.
+Gist GitHub (« Rules for good testing ») qui résume les règles de test de Sandi Metz, tirées d'un talk et du livre _Practical Object-Oriented Design in Ruby_. Il complète la série OCTO [[tests-isoles-1-octo]], [[tests-isoles-2-octo]] et [[tests-isoles-3-octo]] : celle-ci explique pourquoi écrire des tests isolés, ce gist dit quoi y tester.
 
 ## Résumé en 3 lignes
 

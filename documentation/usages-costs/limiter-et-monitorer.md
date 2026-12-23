@@ -40,15 +40,15 @@ Chaque appel relit tout le contexte. Le 21 décembre, la session de 10:44 a ench
 
 ## Monitorer
 
-| Outil | Ce qu'il montre | Quand |
-| --- | --- | --- |
-| Ligne d'état (`~/.claude/statusline-command.sh`) | Contexte de la session en jetons, coût de la session (`cost.total_cost_usd`) | En permanence |
-| `/context` | Répartition du contexte de la session | Quand la ligne d'état passe à l'orange |
-| `/cost` | Coût et durée de la session en cours | Fin de session |
-| `/status` | Méthode d'authentification : abonnement ou clé API | Début de session |
-| `documentation/usages-costs/usage.py` | Jetons par session et par jour, à partir des transcripts locaux | Chaque semaine, ou devant une facture |
-| Console Anthropic, pages Usage et Cost | Ce qui est réellement facturé sur la clé API, par jour et par clé | Chaque semaine |
-| Console Anthropic, limites de workspace | Plafond de dépense mensuel | À régler une fois |
+| Outil                                            | Ce qu'il montre                                                              | Quand                                  |
+| ------------------------------------------------ | ---------------------------------------------------------------------------- | -------------------------------------- |
+| Ligne d'état (`~/.claude/statusline-command.sh`) | Contexte de la session en jetons, coût de la session (`cost.total_cost_usd`) | En permanence                          |
+| `/context`                                       | Répartition du contexte de la session                                        | Quand la ligne d'état passe à l'orange |
+| `/cost`                                          | Coût et durée de la session en cours                                         | Fin de session                         |
+| `/status`                                        | Méthode d'authentification : abonnement ou clé API                           | Début de session                       |
+| `documentation/usages-costs/usage.py`            | Jetons par session et par jour, à partir des transcripts locaux              | Chaque semaine, ou devant une facture  |
+| Console Anthropic, pages Usage et Cost           | Ce qui est réellement facturé sur la clé API, par jour et par clé            | Chaque semaine                         |
+| Console Anthropic, limites de workspace          | Plafond de dépense mensuel                                                   | À régler une fois                      |
 
 ### Ligne d'état
 

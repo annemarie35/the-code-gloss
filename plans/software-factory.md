@@ -1,0 +1,40 @@
+# Plan — Software factory
+
+## Contexte
+
+Faire de la chaîne issue → plan → code de l'agent → contrôles → revue → merge un circuit où chaque étape bloque ce qui ne passe pas. Une bonne partie existe déjà (guides pour l'agent, revue Claude des PR, `@claude`, Dependabot, VICE), mais la CI ne lance qu'une partie des contrôles et rien ne les rend obligatoires.
+
+Pas de partie navigateur : aucun guide Modern Web Guidance ne s'applique.
+
+## Étapes
+
+### 1. Contrôles : une CI qui bloque
+
+- [x] 1.1 `validate-pull-requests.yml` : lint, format et build bloquants, à côté des tests unitaires et du type-check
+- [ ] 1.2 Job `test:db` (testcontainers sur `ubuntu-latest`)
+- [ ] 1.3 Job e2e Playwright avec un service Postgres
+- [ ] 1.4 Seuil de couverture dans `vitest.config.mts`, au niveau actuel
+- [ ] 1.5 Actions épinglées par SHA dans tous les workflows, permissions minimales (`vice-security.yml` n'a pas besoin de `contents: write` sur `pull_request`)
+
+### 2. Merge
+
+- [ ] 2.1 Protéger `main` : checks de l'étape 1 obligatoires, une revue humaine (réglage GitHub, fait à la main)
+
+### 3. Entrée
+
+- [ ] 3.1 Modèles d'issue dans `.github/ISSUE_TEMPLATE/` avec une definition of ready : objectif, critères d'acceptation, couches touchées, route OpenAPI concernée
+- [ ] 3.2 Adapter ou retirer les skills venus d'un autre projet (`backlog`, `just`, `onboard` parlent de CineMatch)
+
+### 4. Production
+
+- [ ] 4.1 `claude.yml` : droits d'écriture (`contents`, `pull-requests`, `issues`) pour qu'une issue donne une PR, déclenchement réservé aux collaborateurs avec droit d'écriture
+- [ ] 4.2 L'agent commence par écrire le plan dans `plans/` et attend sa validation avant le code
+
+### 5. Boucle de retour
+
+- [ ] 5.1 Stryker en workflow planifié hebdomadaire
+- [ ] 5.2 Tâches planifiées : tri des PR Dependabot, revue hebdomadaire
+
+## Ordre conseillé
+
+1 → 2 → 3 → 4 → 5 : l'agent n'obtient le droit d'écrire qu'une fois les contrôles bloquants en place.
