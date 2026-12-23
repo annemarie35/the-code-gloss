@@ -36,25 +36,29 @@ Points relevés pendant la mise en base des abonnements aux flux (`plans/done/fe
         - [x] j. Client `getFeedItems(id)` à la place de `getFeed(url)`, et la page charge les flux par id.
         - [x] k. Vérifications : type-check, lint, tests, tests DB, `/verify` (flux réel chargé, `?url=` ne sert plus rien, `/api/feeds/<id>/items` d'un id inconnu → 404).
 
-- [ ] **2. Séparer les compteurs du rate limiter**
+- [x] **2. Séparer les compteurs du rate limiter**
     - **Problème** : `src/infrastructure/http/rate-limiter.ts` garde un seul compteur par IP pour toutes les routes et toutes les méthodes, donc les GET comptent dans la limite de 10 écritures par minute. En dev, React StrictMode double les appels du montage : ouvrir `/feeds` deux ou trois fois suffit pour que le `POST` ou le `DELETE` suivant reçoive un 429. Le problème touche aussi `people` et `gloses`.
     - **Mise à jour** : les écritures ne sont plus limitées sur aucune route (voir le point 16). Le compteur partagé ne mélange plus que les GET des trois routes ; le point redevient utile si on remet une limite d'écriture.
     - **Préconisation** : préfixer la clé par le type de limite (`${ip}:read` et `${ip}:write`), via un paramètre `bucket` ou deux fonctions. Le fichier est déjà dans `src/infrastructure/http/` (fait dans #232).
     - **Tests** : 30 GET n'empêchent pas un POST ; 10 POST bloquent le 11ᵉ sans bloquer les GET ; chaque compteur se réinitialise à la fin de sa fenêtre.
+    - **Fait** : chaque écriture a son propre compteur (`${ip}:glose-write`, `${ip}:person-add`, `${ip}:person-delete`, `${ip}:quote-add`, `${ip}:quote-delete`), et les GET ne comptent plus dans les limites d'écriture. Les lectures de toutes les routes partagent encore le compteur `ip` : la suite est dans le point 15 de #245.
 
 ## Priorité moyenne
 
-- [ ] **3. Faire remonter le code HTTP par `httpClient`**
+- [x] **3. Faire remonter le code HTTP par `httpClient`**
     - **Problème** : `src/lib/http.ts` lève toujours la même erreur. Le client ne distingue donc pas un 400, un 409 ou un 429, et la page détecte les doublons elle-même.
     - **Préconisation** : lever une `HttpError` qui porte le `status` et le message `error` du corps JSON. Dans `src/client/api/feeds-api.ts`, retourner un résultat typé (`'duplicate' | 'invalid' | 'rate-limited' | 'unknown'`) et afficher le message renvoyé par l'API. Mettre à jour les tests existants de `http.ts`, qui vérifient le message actuel.
+    - **Fait** : `src/client/api/http-client.ts` renvoie un `Result` avec une `HttpError` (`status`, `code` et `message` du corps `{ error, code }`, ADR 003). `feeds-api.ts` affiche le message de l'API et transmet son `code` à la page. `src/lib/http.ts` n'existe plus.
 
-- [ ] **4. Rendre l'URL de l'API configurable**
+- [x] **4. Rendre l'URL de l'API configurable**
     - **Problème** : `http://localhost:3000` est écrit en dur dans `src/client/api/feeds-api.ts` et dans les autres clients ; en dehors du local, ça ne marche pas.
     - **Préconisation** : utiliser des URLs relatives (`/api/feeds`), puisque ces appels se font dans le navigateur depuis la même origine. Sinon, une variable `NEXT_PUBLIC_API_BASE_URL`.
+    - **Fait** : tous les clients de `src/client/api/` appellent `/api/...` en relatif. Reste le `<link>http://localhost:3000</link>` du flux RSS (`gloses-rss-presenter.ts`), suivi dans #245.
 
-- [ ] **5. Appliquer la migration `feed_subscriptions` partout**
+- [x] **5. Appliquer la migration `feed_subscriptions` partout**
     - **Problème** : la table n'existe que là où `migrations.sql` a été rejoué (la base de dev l'est).
     - **Préconisation** : rejouer `npm run database:migrations` sur chaque environnement, Scalingo compris, avant de déployer. À terme, passer à des migrations versionnées (knex, déjà cité dans `CLAUDE.md`).
+    - **Fait** : Scalingo n'est plus utilisé. Sur Fly, la `release_command` applique `migrations.sql` (`migrate.ts`) avant chaque déploiement. Les migrations versionnées ne sont pas prévues, et knex a été retiré.
 
 ## Priorité basse
 
@@ -108,6 +112,10 @@ Points relevés pendant la mise en base des abonnements aux flux (`plans/done/fe
 - [x] **19. Ajouter `setHeader` au mock de réponse** (priorité basse)
     - **Problème** : `createMockApiResponse` (`__tests__/test-helpers.ts`) ne fournit pas `setHeader`. Les tests de gloses ajoutent `{ ...res, setHeader }` à la main dans chaque test, et people en a maintenant besoin pour le 405.
     - **Préconisation** : renvoyer `setHeader: vi.fn()` dans le `res` du helper (et l'exposer), puis retirer les copies dans les tests de gloses et de people. Fait aussi pour feeds et `feeds/[id]/items`.
+
+## Reste à faire
+
+Les points ouverts (6 à 9, 12 à 15, 17 pour les flux, et le lien RSS vers localhost) sont suivis dans l'issue #245.
 
 ## Ordre conseillé
 
