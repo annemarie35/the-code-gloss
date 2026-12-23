@@ -89,10 +89,10 @@
 - [ ] Ole Johannessen
 - [ ] James Q. Wilson
 - [ ] George L. Kelling
-- [ ] Laurent Bossavit
+- [x] Laurent Bossavit
 - [ ] Emmanuel Gaillot
-- [ ] Eric S. Raymond
-- [ ] Alberto Brandolini
+- [x] Eric S. Raymond
+- [x] Alberto Brandolini
 - [ ] Timothy Fitz
 - [x] David Farley
 - [x] Benjamin Treynor Sloss
