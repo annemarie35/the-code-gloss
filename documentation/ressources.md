@@ -69,11 +69,11 @@
 - [x] Daniel Brolund
 - [x] Harrison Owen
 - [x] James O. Coplien
-- [ ] Meilir Page-Jones
+- [x] Meilir Page-Jones
 - [ ] Joseph P. Overton
-- [ ] Larry Constantine
-- [ ] Wayne Stevens
-- [ ] Glenford Myers
+- [x] Larry Constantine
+- [x] Wayne Stevens
+- [x] Glenford Myers
 - [ ] Mark Richards
 - [ ] Neal Ford
 - [ ] Martin Kleppmann

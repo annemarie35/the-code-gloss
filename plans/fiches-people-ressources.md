@@ -31,7 +31,7 @@ Pas de côté navigateur : on ne change que des données de seed et de la docume
 ## Étapes
 
 - [x] 0. **Plan** : ce fichier, validé.
-- [ ] 1. **Conception structurée et couplage** : Larry Constantine, Wayne Stevens, Glenford Myers, Meilir Page-Jones (gloses Coupling, Connascence).
+- [x] 1. **Conception structurée et couplage** : Larry Constantine, Wayne Stevens, Glenford Myers, Meilir Page-Jones (gloses Coupling, Connascence).
 - [ ] 2. **Architecture** : Mark Richards, Neal Ford, Martin Kleppmann, Brian Foote, Joseph Yoder (Big ball of mud, et les livres de BOOKS).
 - [ ] 3. **Tests** : Thomas Pierrain, Bruno Boucard, Markus Gärtner, Koen Claessen, John Hughes (Outside-in Diamond TDD, ATDD, Property-based testing).
 - [ ] 4. **BDD et TCR** : Dan North, Chris Matts, Oddmund Strømme, Lars Barlindhaug, Ole Johannessen (BDD, TCR).
