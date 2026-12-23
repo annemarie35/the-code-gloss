@@ -45,5 +45,5 @@ Pas de côté navigateur : on ne change que des données de seed et de la docume
 - [x] 5. **Livraison et exploitation** : Timothy Fitz, David Farley, Benjamin Treynor Sloss (Continuous deployment, Continuous delivery, SRE). Timothy Fitz laissé de côté (décision 2).
 - [x] 6. **Communauté et conception collaborative** : Laurent Bossavit, Emmanuel Gaillot, Alberto Brandolini, Eric S. Raymond (Coding dojo, EventStorming, POLA). Emmanuel Gaillot laissé de côté (décision 2).
 - [x] 7. **Fondations** : Alan Turing, Jeannette Wing, Harold Abelson, Gerald Jay Sussman (Turing test, Turing machine, LSP, la citation de SICP).
-- [ ] 8. **Hors software engineering** : Joseph P. Overton, James Q. Wilson, George L. Kelling, George Box, John Dewey, William Gibson (Overton window, Broken windows theory, citations). Décisions 3 et 4.
+- [x] 8. **Hors software engineering** : Joseph P. Overton, James Q. Wilson, George L. Kelling, George Box, John Dewey, William Gibson (Overton window, Broken windows theory, citations). Décisions 3 et 4.
 - [ ] 9. **Fin** : plus aucune case vide dans `PEOPLE` (ou seulement les fiches laissées de côté par la décision 2, listées ici), seed complet rejoué dans une base jetable, puis PR de `feat/add-people` vers `main`.

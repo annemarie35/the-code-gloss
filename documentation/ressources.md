@@ -70,7 +70,7 @@
 - [x] Harrison Owen
 - [x] James O. Coplien
 - [x] Meilir Page-Jones
-- [ ] Joseph P. Overton
+- [x] Joseph P. Overton
 - [x] Larry Constantine
 - [x] Wayne Stevens
 - [x] Glenford Myers
@@ -87,8 +87,8 @@
 - [ ] Oddmund Strømme
 - [ ] Lars Barlindhaug
 - [ ] Ole Johannessen
-- [ ] James Q. Wilson
-- [ ] George L. Kelling
+- [x] James Q. Wilson
+- [x] George L. Kelling
 - [x] Laurent Bossavit
 - [ ] Emmanuel Gaillot
 - [x] Eric S. Raymond
@@ -103,9 +103,9 @@
 - [x] Jeannette Wing
 - [x] Harold Abelson
 - [x] Gerald Jay Sussman
-- [ ] George Box
-- [ ] William Gibson
-- [ ] John Dewey
+- [x] George Box
+- [x] William Gibson
+- [x] John Dewey
 - [x] Alan J. Perlis
 - [x] Tim Berners-Lee
 - [x] Peter Naur
