@@ -1304,6 +1304,26 @@
             "biography": "Co-author with Jeffrey Ullman of Introduction to Automata Theory, Languages, and Computation (1979), and with Alfred Aho and Ullman of The Design and Analysis of Computer Algorithms (1974). Turing Award 1986 with Robert Tarjan.",
             "year_of_birth": 1939,
             "tags": "Algorithms, Automata Theory, Data Structures"
+        },
+        {
+            "first_name": "Jim",
+            "last_name": "Gray",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Described the transaction concept in The Transaction Concept: Virtues and Limitations (1981) and co-authored with Andreas Reuter Transaction Processing: Concepts and Techniques (1992). Worked on System R at IBM, Turing Award 1998.",
+            "year_of_birth": 1944,
+            "tags": "Databases, Transactions, Distributed Systems"
+        },
+        {
+            "first_name": "Frances E.",
+            "last_name": "Allen",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Laid the foundations of optimizing compilers at IBM, with the paper Control Flow Analysis (1970) and, with John Cocke, A Catalogue of Optimizing Transformations. First woman to receive the Turing Award (2006).",
+            "year_of_birth": 1932,
+            "tags": "Compilers, Optimization, Program Analysis"
         }
     ],
     "feeds": [
