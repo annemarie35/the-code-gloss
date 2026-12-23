@@ -1451,7 +1451,7 @@
             "nickname": null,
             "blog_url": "https://tpierrain.blogspot.com",
             "linkedin_url": null,
-            "biography": "Named Outside-in Diamond TDD with Bruno Boucard and presented it in a blog series and a talk at the Domain-Driven Design Africa meetup (2021). Creator of the NFluent assertion library for .NET.",
+            "biography": "Named Outside-in Diamond TDD with Bruno Boucard and presented it in a blog series (2021). Creator of the NFluent assertion library for .NET, and author of a blog on TDD and Domain-Driven Design.",
             "year_of_birth": null,
             "tags": "TDD, Testing, Domain-Driven Design"
         },
