@@ -1,6 +1,6 @@
 ---
 type: source
-title: "Défense et illustration des tests isolés #3"
+title: 'Défense et illustration des tests isolés #3'
 date: 2026-12-01
 tags: [testing, architecture, leadership]
 status: lu

@@ -1,6 +1,6 @@
 ---
 type: source
-title: "Défense et illustration des tests isolés #2"
+title: 'Défense et illustration des tests isolés #2'
 date: 2026-12-01
 tags: [testing, architecture]
 status: lu

@@ -31,7 +31,7 @@ migrations.sql ─▶ gloses (table)
     ```html
     <dl>
         <dt>Introduit en</dt>
-        <dd><time dateTime="1974">1974</time></dd>
+        <dd><time datetime="1974">1974</time></dd>
     </dl>
     ```
 

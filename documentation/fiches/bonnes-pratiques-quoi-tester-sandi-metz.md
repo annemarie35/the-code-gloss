@@ -15,11 +15,11 @@ Un objet ne communique que par messages :
 - une **query** renvoie une valeur et ne change rien ;
 - une **command** ne renvoie rien d'utile et change un état.
 
-| Message                         | Query                                             | Command                                       |
-| ------------------------------- | ------------------------------------------------- | --------------------------------------------- |
-| **Entrant** (reçu par l'objet)  | vérifier **ce qu'elle renvoie**                   | vérifier ses **effets de bord publics directs** |
-| **Envoyé à soi-même** (privé)   | ne pas tester                                     | ne pas tester                                 |
-| **Sortant** (envoyé à un autre) | ne pas tester : **stubber** la réponse            | vérifier qu'il est envoyé : **mocker**        |
+| Message                         | Query                                  | Command                                         |
+| ------------------------------- | -------------------------------------- | ----------------------------------------------- |
+| **Entrant** (reçu par l'objet)  | vérifier **ce qu'elle renvoie**        | vérifier ses **effets de bord publics directs** |
+| **Envoyé à soi-même** (privé)   | ne pas tester                          | ne pas tester                                   |
+| **Sortant** (envoyé à un autre) | ne pas tester : **stubber** la réponse | vérifier qu'il est envoyé : **mocker**          |
 
 « Command messages should be mocked, while query messages should be stubbed. »
 
@@ -61,12 +61,12 @@ Les commentaires du gist discutent la règle « ne pas tester les queries sortan
 
 ## Anti-patterns à repérer
 
-| Anti-pattern                                            | Ce qu'il cache                                         |
-| ------------------------------------------------------- | ------------------------------------------------------ |
-| Test qui vérifie l'appel d'une query (`toHaveBeenCalledWith` sur une lecture) | couplage à l'implémentation, cassé par un cache |
-| Test d'une méthode privée                               | une responsabilité à extraire, ou un test redondant    |
-| Test qui vérifie l'effet d'une command chez un autre objet | le test teste deux objets à la fois                 |
-| Interface testée seulement par ses types                | un contrat vérifié sur la forme, pas sur le comportement |
+| Anti-pattern                                                                  | Ce qu'il cache                                           |
+| ----------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Test qui vérifie l'appel d'une query (`toHaveBeenCalledWith` sur une lecture) | couplage à l'implémentation, cassé par un cache          |
+| Test d'une méthode privée                                                     | une responsabilité à extraire, ou un test redondant      |
+| Test qui vérifie l'effet d'une command chez un autre objet                    | le test teste deux objets à la fois                      |
+| Interface testée seulement par ses types                                      | un contrat vérifié sur la forme, pas sur le comportement |
 
 ## Checklist pour relire un test
 

@@ -134,5 +134,5 @@ Lu sur le commit [`bd8faa6`](https://github.com/1024pix/pix/blob/bd8faa6b4bf373a
     - distinguer « flux introuvable » (404) de « flux injoignable » (502).
 
     Mettre à jour `__tests__/src/pages/feeds.test.tsx`.
-- [x] 13. **Sensor** : une règle ESLint `no-restricted-syntax` interdit `throw` dans `src/core/usecases/feeds/**` et `src/core/domain/feed/**`, avec un message qui renvoie à l'ADR 003. On l'étendra aux autres tranches quand elles migreront.
 
+- [x] 13. **Sensor** : une règle ESLint `no-restricted-syntax` interdit `throw` dans `src/core/usecases/feeds/**` et `src/core/domain/feed/**`, avec un message qui renvoie à l'ADR 003. On l'étendra aux autres tranches quand elles migreront.

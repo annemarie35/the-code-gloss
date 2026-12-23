@@ -16,15 +16,15 @@ La ligne mesurée le 18 décembre 2026, pour la glose 1 en français, sur `next 
 [code-gloss claude-revision-sheet-writer] glose 1 (fr), claude-opus-5-5, end_turn : 598 tokens en entrée, 0 lus du cache, 0 écrits dans le cache, 1271 en sortie
 ```
 
-| Partie de la ligne | Champ de l’API | Valeur mesurée | Ce qu’il dit |
-| --- | --- | --- | --- |
-| glose 1 (fr) | id de la glose, langue demandée | 1, fr | Quelle fiche a coûté quoi |
-| claude-opus-5-5 | `message.model` | claude-opus-5-5 | Le modèle qui a vraiment répondu : avec `fallbacks`, un refus peut passer la main à un autre modèle |
-| end\_turn | `message.stop_reason` | end\_turn | Fiche finie. `max_tokens` = fiche coupée, `refusal` = refus ; les deux finissent en 502, mais leurs tokens sont facturés |
-| tokens en entrée | `usage.input_tokens` | 598 | Prompt système + demande + glose, facturés plein tarif |
-| lus du cache | `usage.cache_read_input_tokens` | 0 | Tokens d’entrée servis depuis le cache, facturés 20 fois moins cher |
-| écrits dans le cache | `usage.cache_creation_input_tokens` | 0 | Tokens mis en cache par cet appel, facturés un peu plus cher |
-| en sortie | `usage.output_tokens` | 1271 | La fiche et la réflexion de Claude, toujours active sur ce modèle : on la paie même si on ne la voit pas |
+| Partie de la ligne   | Champ de l’API                      | Valeur mesurée  | Ce qu’il dit                                                                                                             |
+| -------------------- | ----------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| glose 1 (fr)         | id de la glose, langue demandée     | 1, fr           | Quelle fiche a coûté quoi                                                                                                |
+| claude-opus-5-5      | `message.model`                     | claude-opus-5-5 | Le modèle qui a vraiment répondu : avec `fallbacks`, un refus peut passer la main à un autre modèle                      |
+| end\_turn            | `message.stop_reason`               | end\_turn       | Fiche finie. `max_tokens` = fiche coupée, `refusal` = refus ; les deux finissent en 502, mais leurs tokens sont facturés |
+| tokens en entrée     | `usage.input_tokens`                | 598             | Prompt système + demande + glose, facturés plein tarif                                                                   |
+| lus du cache         | `usage.cache_read_input_tokens`     | 0               | Tokens d’entrée servis depuis le cache, facturés 20 fois moins cher                                                      |
+| écrits dans le cache | `usage.cache_creation_input_tokens` | 0               | Tokens mis en cache par cet appel, facturés un peu plus cher                                                             |
+| en sortie            | `usage.output_tokens`               | 1271            | La fiche et la réflexion de Claude, toujours active sur ce modèle : on la paie même si on ne la voit pas                 |
 
 Le serveur a répondu en 12,2 s, dont 12,0 s d’attente de Claude.
 
@@ -32,11 +32,11 @@ Le serveur a répondu en 12,2 s, dont 12,0 s d’attente de Claude.
 
 La fiche mesurée a coûté 0,028 $, dont 91 % pour la sortie. Tarif de `claude-opus-5-5` : 4 $ par million de tokens en entrée, 20 $ en sortie.
 
-| Poste | Tokens | Tarif ($ / million) | Coût ($) | Part |
-| --- | --- | --- | --- | --- |
-| Entrée | 598 | 4 | 0,0024 | 9 % |
-| Sortie | 1271 | 20 | 0,0254 | 91 % |
-| Total | 1869 |  | 0,0278 | 100 % |
+| Poste  | Tokens | Tarif ($ / million) | Coût ($) | Part  |
+| ------ | ------ | ------------------- | -------- | ----- |
+| Entrée | 598    | 4                   | 0,0024   | 9 %   |
+| Sortie | 1271   | 20                  | 0,0254   | 91 %  |
+| Total  | 1869   |                     | 0,0278   | 100 % |
 
 Le pire cas est une fiche coupée par `max_tokens` : 4000 tokens en sortie, soit environ 0,08 $ pour un 502 et aucune fiche. Le rate limit de 3 fiches par minute et par IP borne la dépense à environ 0,25 $ par minute et par IP.
 
@@ -50,11 +50,11 @@ Le cache fait payer 20 fois moins cher le début d’un prompt déjà envoyé, �
 - **Une durée de vie** : 5 minutes par défaut, prolongée à chaque lecture. Une heure en option, plus chère à l’écriture.
 - **Un minimum** : 512 tokens pour `claude-opus-5-5`. En dessous, l’API ignore le marqueur sans erreur, et la ligne de log montre 0 écrit et 0 lu.
 
-| Opération | Tarif ($ / million de tokens) | Rapport au plein tarif |
-| --- | --- | --- |
-| Entrée sans cache | 4 | 1 |
-| Écriture dans le cache (5 min) | 5 | 1,25 |
-| Lecture depuis le cache | 0,20 | 0,05 |
+| Opération                      | Tarif ($ / million de tokens) | Rapport au plein tarif |
+| ------------------------------ | ----------------------------- | ---------------------- |
+| Entrée sans cache              | 4                             | 1                      |
+| Écriture dans le cache (5 min) | 5                             | 1,25                   |
+| Lecture depuis le cache        | 0,20                          | 0,05                   |
 
 La première requête paie donc un peu plus, et chaque requête suivante dans les 5 minutes paie le préfixe 20 fois moins cher. Le cache ne touche jamais aux tokens de sortie.
 
