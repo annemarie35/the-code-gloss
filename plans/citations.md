@@ -91,5 +91,5 @@ Le refus `invalid-quote` reste visible dans l'e2e malgré `required` : un texte 
 - [x] 12. **Page et navbar** : `src/pages/quotes.tsx`, lien « Quotes » dans `navbar.tsx`. Tests.
 - [x] 13. **E2E** : `clearQuotes`, `insertQuotes` dans `prepare-database.ts` (et leurs tests sous `__tests__/integration-tests/`), `integration-tests/quotes.spec.ts` : ajout texte + auteur, refus d'un texte fait d'espaces avec son message, source et année affichées ou absentes, suppression.
 - [x] 14. **Documentation** : `CLAUDE.md` (pages de la structure, si besoin), collection Bruno si elle décrit les routes.
-- [ ] 15. **Vérifications** : `npm run type-check`, `npm run lint`, `npm run test`, `npm run test:db`, `npm run test:integration`, puis la skill `verify` sur `/quotes`.
+- [x] 15. **Vérifications** : `npm run type-check`, `npm run lint`, `npm run test`, `npm run test:db`, `npm run test:integration`, puis la skill `verify` sur `/quotes`.
 - [ ] 16. **Déploiement** : après le merge, `fly deploy` (la `release_command` crée la table), puis `GET /api/quotes` sur https://the-code-gloss.fly.dev.
