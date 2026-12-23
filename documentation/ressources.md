@@ -74,11 +74,11 @@
 - [x] Larry Constantine
 - [x] Wayne Stevens
 - [x] Glenford Myers
-- [ ] Mark Richards
-- [ ] Neal Ford
-- [ ] Martin Kleppmann
-- [ ] Brian Foote
-- [ ] Joseph Yoder
+- [x] Mark Richards
+- [x] Neal Ford
+- [x] Martin Kleppmann
+- [x] Brian Foote
+- [x] Joseph Yoder
 - [ ] Thomas Pierrain
 - [ ] Bruno Boucard
 - [ ] Markus Gärtner
