@@ -1444,6 +1444,46 @@
             "biography": "Co-author with Brian Foote of Big Ball of Mud, presented at PLoP 1997, and with Ralph Johnson of work on the Adaptive Object-Model architectural style.",
             "year_of_birth": null,
             "tags": "Patterns, Architecture, Adaptive Object-Model"
+        },
+        {
+            "first_name": "Thomas",
+            "last_name": "Pierrain",
+            "nickname": null,
+            "blog_url": "https://tpierrain.blogspot.com",
+            "linkedin_url": null,
+            "biography": "Named Outside-in Diamond TDD with Bruno Boucard and presented it in a blog series and a talk at the Domain-Driven Design Africa meetup (2021). Creator of the NFluent assertion library for .NET.",
+            "year_of_birth": null,
+            "tags": "TDD, Testing, Domain-Driven Design"
+        },
+        {
+            "first_name": "Markus",
+            "last_name": "Gärtner",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Author of ATDD by Example: A Practical Guide to Acceptance Test-Driven Development (2012), which goes from the discussion of examples to automated acceptance tests.",
+            "year_of_birth": null,
+            "tags": "ATDD, Testing, Agile"
+        },
+        {
+            "first_name": "Koen",
+            "last_name": "Claessen",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Co-author with John Hughes of QuickCheck: A Lightweight Tool for Random Testing of Haskell Programs (ICFP 2000), the origin of property-based testing. Researcher at Chalmers University of Technology.",
+            "year_of_birth": null,
+            "tags": "Property-Based Testing, Haskell, Functional Programming"
+        },
+        {
+            "first_name": "John",
+            "last_name": "Hughes",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Co-author with Koen Claessen of QuickCheck (ICFP 2000), the origin of property-based testing, and co-founder of Quviq. Author of the paper Why Functional Programming Matters (1989).",
+            "year_of_birth": null,
+            "tags": "Property-Based Testing, Functional Programming, Haskell"
         }
     ],
     "feeds": [
