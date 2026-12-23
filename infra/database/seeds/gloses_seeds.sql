@@ -564,3 +564,10 @@ VALUES
     ('https://www.craftletter.fr/feeds/all.rss.xml', NOW())
 ON CONFLICT (url) DO NOTHING
 ;
+
+
+INSERT INTO quotes
+(text, author, source, year, created_at)
+VALUES
+    ('Once you eliminate your number one problem, number two gets a promotion.', 'Gerald M. Weinberg', 'The Secrets of Consulting: A Guide to Giving and Getting Advice Successfully', 1985, NOW())
+;

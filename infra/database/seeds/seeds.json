@@ -1261,5 +1261,13 @@
         {
             "url": "https://www.craftletter.fr/feeds/all.rss.xml"
         }
+    ],
+    "quotes": [
+        {
+            "text": "Once you eliminate your number one problem, number two gets a promotion.",
+            "author": "Gerald M. Weinberg",
+            "source": "The Secrets of Consulting: A Guide to Giving and Getting Advice Successfully",
+            "year": 1985
+        }
     ]
 }
