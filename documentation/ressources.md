@@ -197,6 +197,7 @@
 - [ ] (test && commit || revert) Questions Answered, Thomas Deniffel (date non vérifiée) — réponses aux questions fréquentes sur le TCR (article non relu : Medium refuse la lecture automatique) (https://medium.com/@tdeniffel/test-commit-revert-questions-answered-ddf012a1af97)
 - [ ] Broken Windows, James Q. Wilson et George L. Kelling (1982) — article de The Atlantic qui énonce la théorie des vitres brisées : un désordre visible laissé en l'état appelle d'autres désordres
 - [ ] Robustness in the Strategy of Scientific Model Building, George E. P. Box (1979) — article de statistique qui donne sa forme connue à l'aphorisme « All models are wrong but some are useful »
+- [ ] Programming as Theory Building, Peter Naur (1985) — paru dans Microprocessing and Microprogramming : programmer, c'est construire une théorie du problème et de sa solution, que le code seul ne transmet pas et qui vit dans la tête de l'équipe
 
 ## STANDARDS
 
