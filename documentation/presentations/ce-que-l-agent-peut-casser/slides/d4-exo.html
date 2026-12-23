@@ -1,0 +1,40 @@
+<section id="d4-exo" class="alt">
+    <div style="display: flex; justify-content: space-between; align-items: center">
+        <span class="tag">Exercice · 5 min · sur votre projet</span><span class="body">Inventaire</span>
+    </div>
+    <h2>Ce que votre agent lance sans vous demander</h2>
+    <table class="grid">
+        <tr>
+            <th>À lister</th>
+            <th>Les questions</th>
+        </tr>
+        <tr>
+            <td class="k">Serveurs MCP</td>
+            <td>Qui les a écrits ? Quelle version ? Quels identifiants reçoivent-ils ?</td>
+        </tr>
+        <tr>
+            <td class="k">Skills et plugins</td>
+            <td>Les avez-vous lus ? Depuis leur dernière mise à jour ?</td>
+        </tr>
+        <tr>
+            <td class="k">Commandes autorisées</td>
+            <td>Lesquelles acceptent n’importe quel argument : <code>npx *</code>, <code>npm run *</code> ?</td>
+        </tr>
+        <tr>
+            <td class="k">Dépendances</td>
+            <td>Lesquelles envoient quelque chose à l’installation ?</td>
+        </tr>
+    </table>
+    <div class="spacer"></div>
+    <div class="answer fragment">
+        La règle écrite ici : autoriser <code>npx -y modern-web-guidance@1.0.4 search</code> et <code>retrieve</code>,
+        avec <code>--telemetry=false</code>. <b>Jamais</b> <code>@latest</code>, <b>jamais</b> <code>@1.0.4 *</code>.
+    </div>
+    <aside>
+        Cet exercice-là se fait sur son propre poste : ouvrir .mcp.json, la liste des plugins, les permissions de Claude
+        Code, et répondre ligne par ligne. Mise en commun : combien de lignes sans réponse ? En général, la colonne
+        « les avez-vous lus » reste vide. Afficher ensuite la règle du projet : l’allowlist nomme la version et le
+        drapeau, une commande sans --telemetry=false part en approbation, et legacy-scan, install, update ou
+        set-baseline s’approuvent une par une.
+    </aside>
+</section>

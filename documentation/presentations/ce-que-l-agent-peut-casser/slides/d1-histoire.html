@@ -1,0 +1,36 @@
+<section id="d1-histoire" class="footed">
+    <p class="eyebrow">Histoire vraie · 7 décembre</p>
+    <h2>Un test a supprimé une personne de la base de dev</h2>
+    <div class="cards three">
+        <div class="card" style="--i: 0">
+            <h3>1 · Phase rouge</h3>
+            <p class="body">
+                Le test de la route <code>DELETE /api/people</code> est écrit avant le changement de code.
+            </p>
+        </div>
+        <div class="card" style="--i: 1">
+            <h3>2 · Mock retiré</h3>
+            <p class="body">Il est déjà privé de son mock : plus rien ne le sépare de la vraie base.</p>
+        </div>
+        <div class="card" style="--i: 2">
+            <h3>3 · Ligne supprimée</h3>
+            <p class="body">Le test appelle le vrai repository, avec les <code>POSTGRESQL_*</code> de direnv.</p>
+        </div>
+    </div>
+    <div class="spacer"></div>
+    <p class="punch">
+        Restaurée depuis les seeds. Rien de grave, cette fois. Le test, lui, ne savait pas qu’il touchait la base de
+        dev.
+    </p>
+    <p class="source">
+        Source : documentation/journal.md, 07/12/2026 · suppression d’une personne en architecture hexagonale (issue
+        #205)
+    </p>
+    <aside>
+        Le détail qui compte : ce n’est pas l’agent qui a « décidé » de toucher la base. Le TDD lui demandait un test
+        rouge ; il l’a écrit. Le test a tourné dans un shell où direnv avait chargé les identifiants de la base de dev,
+        et rien ne l’empêchait d’y arriver. Une erreur de méthode, pas de modèle. Ajouter, si le temps le permet : le
+        sandbox lui-même surprend. Un git switch interrompu par le sandbox a laissé HEAD sur la branche et les fichiers
+        de main ; git status montrait l’inverse de tous les commits. Rien n’était perdu.
+    </aside>
+</section>

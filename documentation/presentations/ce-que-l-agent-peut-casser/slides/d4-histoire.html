@@ -1,0 +1,37 @@
+<section id="d4-histoire" class="footed">
+    <p class="eyebrow">Histoire vraie · 30 novembre</p>
+    <h2>L’approbation couvre un nom, pas un code</h2>
+    <div style="display: flex; gap: 48px; margin-top: 56px; align-items: flex-start">
+        <div class="codebox" style="width: 720px; flex: none">
+            <span class="dim">// .mcp.json</span> { "mcpServers": { "<span class="hl">code-gloss</span>": { "command":
+            "npm", "args": ["run", "--silent", "<span class="hl">mcp</span>"] } } }
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 28px; flex: 1">
+            <div class="card" style="--i: 0">
+                <h3>Approuvé une fois, par son nom</h3>
+                <p class="body">
+                    Claude Code lance ensuite le script <code>mcp</code> de la branche courante, avec les identifiants
+                    de direnv.
+                </p>
+            </div>
+            <div class="card" style="--i: 1">
+                <h3>Sur la branche d’une PR externe</h3>
+                <p class="body">
+                    Le code d’un inconnu, vos identifiants. Et pas que <code>package.json</code> :
+                    <code>.claude/settings.json</code>, les paths de <code>tsconfig.json</code>, un <code>.npmrc</code>.
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="spacer"></div>
+    <p class="punch">
+        Sur une PR externe, la seule option sûre : la relire sans lancer <code>claude</code> depuis le dépôt.
+    </p>
+    <p class="source">Source : CLAUDE.md, section MCP server · documentation/journal.md, 30/11/2026</p>
+    <aside>
+        Le cas d’école de la confiance par le nom. On approuve « code-gloss » une fois ; ce que ce nom exécute change à
+        chaque git switch. Une PR externe qui modifie le script mcp, l’alias @/* de tsconfig.json ou un .npmrc de projet
+        fait tourner son code dès que claude démarre dans le dépôt, avec les POSTGRESQL_* et la clé API du shell. Lire
+        le diff réduit le risque sans le supprimer : c’est écrit tel quel dans CLAUDE.md.
+    </aside>
+</section>

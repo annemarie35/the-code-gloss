@@ -1,0 +1,60 @@
+{
+    "v": 5,
+    "createdOnFiles": { "v": 1, "at": "2026-12-23T10:57:47Z" },
+    "lists": "css",
+    "format": { "v": 1, "shared": ["project/deck.css"] },
+    "title": "code-gloss : ce que l'agent peut casser",
+    "order": [
+        "cover",
+        "provoc",
+        "surface",
+        "deroule",
+        "d1",
+        "d1-histoire",
+        "d1-exo",
+        "d1-parade",
+        "d2",
+        "d2-facture",
+        "d2-prod",
+        "d2-exo",
+        "d2-parade",
+        "d3",
+        "d3-histoire",
+        "d3-filtres",
+        "d3-exo",
+        "d3-parade",
+        "d4",
+        "d4-histoire",
+        "d4-latest",
+        "d4-exo",
+        "d4-parade",
+        "confiance",
+        "maximes",
+        "lundi",
+        "fin"
+    ],
+    "cover": "cover",
+    "sections": {
+        "s1": { "description": "Le cadre : un agent avec un shell, une base, une clé et Internet", "start": "cover" },
+        "s2": { "description": "Vos données : un test qui écrit dans la base de dev", "start": "d1" },
+        "s3": { "description": "Votre argent : la clé de l’app et une production ouverte", "start": "d2" },
+        "s4": { "description": "L’injection : un flux RSS qui parle à un agent qui a un shell", "start": "d3" },
+        "s5": { "description": "La chaîne d’approvisionnement : le code que personne n’a lu", "start": "d4" },
+        "s6": { "description": "Le piège commun et ce qu’on fait lundi", "start": "confiance" }
+    },
+    "faces": {
+        "oswald": {
+            "family": "Oswald",
+            "href": "https://fonts.googleapis.com/css2?family=Oswald:wght@400..700&display=swap"
+        },
+        "public-sans": {
+            "family": "Public Sans",
+            "href": "https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap"
+        },
+        "jetbrains-mono": {
+            "family": "JetBrains Mono",
+            "href": "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap"
+        }
+    },
+    "designSystems": []
+}

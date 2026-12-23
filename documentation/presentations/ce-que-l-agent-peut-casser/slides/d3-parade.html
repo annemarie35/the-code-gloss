@@ -1,0 +1,41 @@
+<section id="d3-parade">
+    <p class="eyebrow">La parade</p>
+    <h2>Limiter les capacités, pas les mots</h2>
+    <div class="cards three" style="margin-top: 48px">
+        <div class="card" style="--i: 0">
+            <h3>Moins d’outils</h3>
+            <p class="body">
+                La question box n’a que <code>search_gloses</code>, jamais <code>read_feed</code> : ses visiteurs sont
+                anonymes.
+            </p>
+        </div>
+        <div class="card" style="--i: 1">
+            <h3>La donnée reste une donnée</h3>
+            <p class="body">
+                La glose entre dans un bloc <code>&lt;glose&gt;</code>. La réponse s’affiche en texte, jamais en HTML.
+            </p>
+        </div>
+        <div class="card" style="--i: 2">
+            <h3>Une garde SSRF qui résout</h3>
+            <p class="body">IP privées refusées après DNS et redirections. 5 s, 2 Mo, flux enregistrés seulement.</p>
+        </div>
+        <div class="card" style="--i: 3">
+            <h3>Texte brut, tronqué</h3>
+            <p class="body">HTML retiré, titres à 200 caractères, descriptions à 500, liens http(s) seulement.</p>
+        </div>
+        <div class="card" style="--i: 4">
+            <h3>L’avertissement dans les données</h3>
+            <p class="body">
+                Un champ <code>notice</code> en tête de <code>structuredContent</code>, là où le modèle le lit.
+            </p>
+        </div>
+    </div>
+    <div class="spacer"></div>
+    <p class="punch">Aucun filtre ne rend un texte inoffensif. Seules les capacités se limitent.</p>
+    <aside>
+        Les cartes sont rangées de la plus forte à la plus faible. Les trois premières limitent des capacités ou des
+        canaux : elles tiennent même si le modèle est convaincu. Les deux dernières réduisent la surface et préviennent
+        le modèle : utiles, mais un texte en clair les traverse. Le vrai remède côté flux reste un parseur XML qui
+        sépare la couche XML du HTML, toujours au plan.
+    </aside>
+</section>

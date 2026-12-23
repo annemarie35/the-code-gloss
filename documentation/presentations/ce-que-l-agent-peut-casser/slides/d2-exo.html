@@ -1,0 +1,27 @@
+<section id="d2-exo" class="alt">
+    <div style="display: flex; justify-content: space-between; align-items: center">
+        <span class="tag">Exercice · 5 min · à deux</span><span class="body">Route fictive</span>
+    </div>
+    <h2>Trouvez les quatre failles</h2>
+    <div style="display: flex; gap: 40px; margin-top: 40px">
+        <div class="codebox" style="width: 860px; flex: none">
+            export default async function handler(req, res) { if (req.headers.origin !== SITE_URL) return
+            res.status(403).end() const ip = req.headers['x-forwarded-for'] if (!rateLimit(ip)) return
+            res.status(429).end() const answer = await claude.messages.create({ model: 'claude-opus-5-5', max_tokens:
+            64000, messages: [{ role: 'user', content: req.body.question }], }) res.status(200).json(answer) }
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 20px; flex: 1">
+            <div class="answer fragment"><b>1.</b> <code>Origin</code> se forge hors navigateur.</div>
+            <div class="answer fragment"><b>2.</b> <code>X-Forwarded-For</code> est choisi par le client.</div>
+            <div class="answer fragment"><b>3.</b> Aucune limite de taille sur la question.</div>
+            <div class="answer fragment"><b>4.</b> 64 000 jetons de sortie par appel, ouverts à tous.</div>
+        </div>
+    </div>
+    <aside>
+        Route inventée pour l’exercice, qui rassemble les erreurs rencontrées ou évitées sur /api/ask. Laisser chercher,
+        puis afficher les réponses une par une. Ce que fait la vraie route : contrôle d’origine, READ_ONLY, 500
+        caractères, max_tokens 4 000, 5 tours d’outil au plus, 5 questions par minute et par IP sur un compteur à part,
+        adresse lue sur la socket ou sur un en-tête posé par un proxy de confiance. Question bonus pour la salle : qui,
+        dans votre équipe, saurait dire combien coûte au pire une minute d’abus de votre endpoint ?
+    </aside>
+</section>

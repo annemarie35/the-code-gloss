@@ -1,0 +1,31 @@
+<section id="d2-facture" class="dark footed">
+    <p class="eyebrow">Histoire vraie · 21 décembre</p>
+    <h2>Une session de deux heures, payée avec la clé de l’app</h2>
+    <div class="cards three">
+        <div class="card" style="--i: 0">
+            <p class="bignum">33,5 M</p>
+            <p class="body" style="margin-top: 16px">jetons pour une seule session de deux heures</p>
+        </div>
+        <div class="card" style="--i: 1">
+            <p class="bignum">96 %</p>
+            <p class="body" style="margin-top: 16px">de lectures de cache : chaque appel relit tout le contexte</p>
+        </div>
+        <div class="card" style="--i: 2">
+            <p class="bignum">163 k</p>
+            <p class="body" style="margin-top: 16px">jetons de contexte en moyenne, relus 200 fois</p>
+        </div>
+    </div>
+    <div class="spacer"></div>
+    <p class="punch">
+        <code>ANTHROPIC_API_KEY</code> était dans le shell où Claude Code démarrait. Le secret n’a pas fui : il a été
+        utilisé, par le mauvais programme.
+    </p>
+    <p class="source">Source : documentation/usages-costs/limiter-et-monitorer.md</p>
+    <aside>
+        Le mécanisme : .envrc exporte ANTHROPIC_API_KEY pour /api/ask et la fiche de révision. direnv la charge dans le
+        shell, et Claude Code l’utilise alors à la place de l’abonnement. La session a enchaîné cinq sujets sans
+        /clear : un refactor, une PR, une issue, un débogage, des questions sur npm. Et la recharge automatique de la
+        Console masquait la dérive. Le point provocant : on protège les secrets contre les fuites, rarement contre un
+        usage légitime par le mauvais programme.
+    </aside>
+</section>

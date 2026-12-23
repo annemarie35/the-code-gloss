@@ -1,0 +1,37 @@
+<section id="d3-filtres" class="dark">
+    <p class="eyebrow">Et ensuite</p>
+    <h2>Chaque filtre a eu son contournement</h2>
+    <div class="cards three">
+        <div class="card" style="--i: 0">
+            <h3>Le HTML échappé</h3>
+            <p class="body">
+                Hors CDATA, les balises n’apparaissaient qu’après le décodage des entités,
+                <code>&lt;script&gt;</code> compris.
+            </p>
+            <p class="fix">Retirer, décoder, retirer encore.</p>
+        </div>
+        <div class="card" style="--i: 1">
+            <h3>La variable des e2e</h3>
+            <p class="body">
+                <code>FEED_READER_ALLOWED_ADDRESSES</code> était lue aussi par le serveur MCP :
+                <code>read_feed</code> atteignait tout port local.
+            </p>
+            <p class="fix">Seules les routes des flux la lisent.</p>
+        </div>
+        <div class="card" style="--i: 2">
+            <h3>Le test SSRF disparu</h3>
+            <p class="body">
+                Un diff de refactoring supprimait au passage le test de <code>?url=http://169.254.169.254/…</code>
+            </p>
+            <p class="fix">Remis en place après relecture.</p>
+        </div>
+    </div>
+    <div class="spacer"></div>
+    <p class="punch">L’agent n’a rien attaqué. Il a juste enlevé la serrure en rangeant.</p>
+    <aside>
+        Trois contournements, trois dates : le HTML échappé le 30/11, la variable des e2e le 04/12, le test SSRF
+        supprimé le 26/11. Le dernier est le plus inquiétant : un test de sécurité retiré dans un diff de refactoring,
+        sans intention, au milieu de changements légitimes. 169.254.169.254, c’est l’adresse des métadonnées cloud,
+        celle qui donne des identifiants à qui la lit depuis un serveur. Il est revenu parce que le diff a été relu.
+    </aside>
+</section>

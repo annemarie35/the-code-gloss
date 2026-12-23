@@ -1,0 +1,32 @@
+<section id="d2-prod" class="footed">
+    <p class="eyebrow">Histoire vraie · 4 décembre</p>
+    <h2>En ligne, n’importe qui pouvait écrire et dépenser</h2>
+    <div class="cards two">
+        <div class="card" style="--i: 0">
+            <h3>Le contrôle d’origine ne protège que des navigateurs</h3>
+            <p class="body">
+                Un <code>curl</code> écrit l’en-tête <code>Origin</code> qu’il veut : ajouter, supprimer, et poser des
+                questions à <code>/api/ask</code> sur la facture de la propriétaire.
+            </p>
+            <p class="fix">PR #192 : <code>READ_ONLY</code>, 403 sur toute écriture.</p>
+        </div>
+        <div class="card" style="--i: 1">
+            <h3>La limite de débit lisait <code>X-Forwarded-For</code></h3>
+            <p class="body">
+                Le client choisit cet en-tête : un nouvel en-tête à chaque requête, un nouveau compteur,
+                <code>/api/ask</code> compris.
+            </p>
+            <p class="fix">Plus lu. Vérifié en ligne : 70 requêtes forgées, la limite tient.</p>
+        </div>
+    </div>
+    <div class="spacer"></div>
+    <p class="punch">Les deux gardes existaient et passaient leurs tests. Aucun test ne jouait l’attaquant.</p>
+    <p class="source">Source : documentation/journal.md, 04/12/2026 · plans/done/deploiement-fly.md</p>
+    <aside>
+        Le jour de la mise en ligne sur Fly.io, deux gardes qui semblaient solides se sont révélées décoratives. Le
+        contrôle d’origine bloque un site tiers dans un navigateur, pas un script. La limite de débit comptait par une
+        adresse que le client choisit. Dans les deux cas, les tests vérifiaient le comportement voulu, jamais le
+        contournement. La vérification en ligne avec des en-têtes forgés est ce qui a prouvé la correction. Nuance : la
+        règle « ne jamais lire X-Forwarded-For » était déjà dans le plan de correctifs, signalée par une revue.
+    </aside>
+</section>

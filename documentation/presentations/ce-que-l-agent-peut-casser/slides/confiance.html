@@ -1,0 +1,37 @@
+<section id="confiance" class="footed">
+    <p class="eyebrow">Le piège commun aux quatre familles</p>
+    <h2>« No issues found » ne prouve rien</h2>
+    <div class="cards three">
+        <div class="card" style="--i: 0">
+            <p class="bignum">19 s</p>
+            <h3 style="margin-top: 20px">La revue de la GitHub Action</h3>
+            <p class="body">
+                5 tours et 0,11 $ pour ~1 500 lignes (PR #120). Rien trouvé : elle n’avait presque rien lu.
+            </p>
+        </div>
+        <div class="card" style="--i: 1">
+            <p class="bignum">0</p>
+            <h3 style="margin-top: 20px"><code>/security-review</code></h3>
+            <p class="body">
+                Rien sur <code>read_feed</code> : l’outil écarte par conception le contenu utilisateur des prompts d’IA.
+            </p>
+        </div>
+        <div class="card" style="--i: 2">
+            <p class="bignum">vert</p>
+            <h3 style="margin-top: 20px">Un test e2e</h3>
+            <p class="body">
+                Il passait sans le <code>trim</code> du domaine : <code>toHaveText</code> normalise les espaces (PR
+                #244).
+            </p>
+        </div>
+    </div>
+    <div class="spacer"></div>
+    <p class="punch">Un « rien trouvé » ne vaut que pour ce qui a été lu. Demandez à l’agent ce qu’il a lu.</p>
+    <p class="source">Source : documentation/journal.md, 26/11, 30/11 et 23/12/2026</p>
+    <aside>
+        Le piège qui traverse les quatre familles : prendre un silence pour une preuve. La revue automatique n’avait
+        presque rien lu. L’outil de sécurité excluait la classe de risque en jeu. Le test était vert sans le code qu’il
+        devait protéger. Les parades : le prompt de revue du dépôt exige une synthèse de ce qui a été lu et signale les
+        régressions de sécurité même voulues ; chaque test se voit rouge avant d’être cru, en cassant le code exprès.
+    </aside>
+</section>

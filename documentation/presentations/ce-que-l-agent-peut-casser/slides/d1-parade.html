@@ -1,0 +1,37 @@
+<section id="d1-parade">
+    <p class="eyebrow">La parade</p>
+    <h2>Des murs, pas de la vigilance</h2>
+    <div class="cards two" style="margin-top: 48px">
+        <div class="card" style="--i: 0">
+            <h3>Une base où rien n’écoute</h3>
+            <p class="body"><code>vitest.config.mts</code> pointe <code>DATABASE_URL</code> vers une adresse morte.</p>
+            <p class="fix">Un mock oublié fait échouer le test.</p>
+        </div>
+        <div class="card" style="--i: 1">
+            <h3>Des bases à part</h3>
+            <p class="body">
+                Seeds rejoués dans <code>verify_seed</code>, créée puis supprimée. E2e sur <code>code_gloss_e2e</code>,
+                port 3100.
+            </p>
+            <p class="fix">Le serveur et la base de dev restent intacts.</p>
+        </div>
+        <div class="card" style="--i: 2">
+            <h3>Fermé par défaut</h3>
+            <p class="body">Seul <code>READ_ONLY=false</code> ouvre les écritures (PR #246).</p>
+            <p class="fix">Une faute de frappe laisse le site fermé.</p>
+        </div>
+        <div class="card" style="--i: 3">
+            <h3>Un sandbox</h3>
+            <p class="body">Écritures limitées au dépôt, réseau filtré.</p>
+            <p class="fix">Déploiement et secrets demandent confirmation.</p>
+        </div>
+    </div>
+    <div class="spacer"></div>
+    <p class="punch">Si la sécurité dépend de votre attention, elle tombera un vendredi soir.</p>
+    <aside>
+        Chaque carte est une réponse à un incident ou à un quasi-incident. La règle commune : l’oubli doit protéger. Un
+        mock oublié échoue, une variable mal tapée ferme le site, une commande hors du dépôt est refusée. Insister sur
+        READ_ONLY : sans fly.toml, plus rien ne posait READ_ONLY=true, et un nouveau déploiement aurait accepté toutes
+        les écritures. La valeur par défaut a été inversée le 23/12.
+    </aside>
+</section>

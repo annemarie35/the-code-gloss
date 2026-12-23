@@ -1,0 +1,32 @@
+<section id="d1-exo" class="alt">
+    <div style="display: flex; justify-content: space-between; align-items: center">
+        <span class="tag">Exercice · 5 min · à deux</span><span class="body">Exemple reconstitué</span>
+    </div>
+    <h2>Quelle base touche ce test ?</h2>
+    <div style="display: flex; gap: 48px; margin-top: 48px; align-items: flex-start">
+        <div class="codebox" style="width: 860px; flex: none">
+            import handler from '@/pages/api/people' it('supprime une personne', async () =&gt; { const { req, res } =
+            createMocks({ method: 'DELETE', query: { id: '12' }, }) await handler(req, res)
+            expect(res.statusCode).toBe(204) })
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 28px; flex: 1">
+            <p class="statement" style="font-size: 32px; line-height: 1.35">
+                Rien n’est mocké. Où part le <code>DELETE</code> ? Qu’est-ce qui, dans <i>votre</i> projet, l’en
+                empêcherait ?
+            </p>
+            <div class="answer fragment">
+                <b>Ici :</b> dans la base de dev, avec les identifiants que direnv a chargés. Et le test passe vert, ce
+                qui est le pire résultat possible.
+            </div>
+            <div class="answer fragment">
+                <b>Question bonus :</b> l’agent qui a lancé ce test, l’aurait-il signalé ? Il a vu un test vert.
+            </div>
+        </div>
+    </div>
+    <aside>
+        Laisser cinq minutes. Questions à relancer : votre configuration de test peut-elle joindre une vraie base ?
+        Votre shell d’agent a-t-il les identifiants de dev, voire de prod ? Les réponses s’affichent au clic. Point de
+        mise en commun : la plupart des projets découvrent que oui, leurs tests unitaires peuvent atteindre la base de
+        dev dès qu’un mock disparaît.
+    </aside>
+</section>

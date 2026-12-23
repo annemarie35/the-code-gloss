@@ -1,0 +1,35 @@
+<section id="d2-parade">
+    <p class="eyebrow">La parade</p>
+    <h2>Un budget, pas une promesse</h2>
+    <div class="cards two" style="margin-top: 48px">
+        <div class="card" style="--i: 0">
+            <h3>Pour l’agent</h3>
+            <ul class="body" style="margin: 8px 0 0; padding-left: 28px">
+                <li><code>/status</code> en début de session : abonnement ou clé ?</li>
+                <li><code>ANTHROPIC_API_KEY= claude</code> pour démarrer sans la clé</li>
+                <li>Une clé dédiée à l’app, un workspace à part, une limite mensuelle</li>
+                <li><code>/clear</code> entre deux sujets</li>
+                <li>Ligne d’état : contexte et coût de la session</li>
+            </ul>
+        </div>
+        <div class="card" style="--i: 1">
+            <h3>Pour l’app</h3>
+            <ul class="body" style="margin: 8px 0 0; padding-left: 28px">
+                <li>500 caractères, <code>max_tokens</code> 4 000, 5 tours d’outil</li>
+                <li>5 questions par minute et par IP, sur un compteur à part</li>
+                <li><code>READ_ONLY</code> sauf valeur exacte <code>false</code></li>
+                <li><code>CLIENT_IP_HEADER</code> posé par un proxy de confiance</li>
+                <li>En e2e, un faux serveur de l’API Claude</li>
+            </ul>
+        </div>
+    </div>
+    <div class="spacer"></div>
+    <p class="punch">Une limite qu’on n’a jamais vue se déclencher n’est pas une limite. C’est un souhait.</p>
+    <aside>
+        Côté app, tout est en place et testé, y compris en e2e contre un faux serveur de l’API Claude sur le port 4200,
+        désigné par ANTHROPIC_BASE_URL dans le webServer de Playwright seulement : l’e2e n’atteint jamais la vraie API,
+        même si direnv charge une vraie clé. Côté agent, c’est un plan d’action écrit après le 21 décembre
+        (documentation/usages-costs/limiter-et-monitorer.md) : [préciser en séance lesquelles de ces mesures sont déjà
+        appliquées].
+    </aside>
+</section>

@@ -1,0 +1,35 @@
+<section id="d4-parade">
+    <p class="eyebrow">La parade</p>
+    <h2>Lire avant de lancer</h2>
+    <div class="cards two" style="margin-top: 48px">
+        <div class="card" style="--i: 0">
+            <h3>Épingler</h3>
+            <p class="body">
+                Une version lue, jamais <code>@latest</code>. Monter de version est une décision, écrite dans
+                <code>CLAUDE.md</code>.
+            </p>
+        </div>
+        <div class="card" style="--i: 1">
+            <h3>Couper ce qui téléphone</h3>
+            <p class="body">
+                Télémétrie refusée dans le dépôt et répétée sur chaque commande : un lancement d’ailleurs ne lit pas
+                <code>.mwgrc</code>.
+            </p>
+        </div>
+        <div class="card" style="--i: 2">
+            <h3>Une allowlist étroite</h3>
+            <p class="body">La version et le drapeau dans la règle. Une commande qui en sort part en approbation.</p>
+        </div>
+        <div class="card" style="--i: 3">
+            <h3>PR externe : pas d’agent</h3>
+            <p class="body">Diff relu, configuration comprise, et <code>claude</code> jamais démarré sur la branche.</p>
+        </div>
+    </div>
+    <div class="spacer"></div>
+    <p class="punch">« Je l’ai installé » n’est pas « je l’ai lu ». L’agent, lui, ne fait pas la différence.</p>
+    <aside>
+        Le principe commun : traiter tout ce que l’agent peut lancer comme du code de production. Ça a un coût, et il
+        faut l’assumer : lire un CLI avant de l’autoriser, c’est une demi-heure. Les plugins s’installent aussi par
+        machine, en scope local : .claude/ n’est pas partagé, donc chaque développeur fait cette lecture lui-même.
+    </aside>
+</section>

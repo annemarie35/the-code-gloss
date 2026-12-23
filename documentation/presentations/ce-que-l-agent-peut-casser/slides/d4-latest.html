@@ -1,0 +1,39 @@
+<section id="d4-latest" class="dark">
+    <p class="eyebrow">Histoires vraies</p>
+    <h2><code>@latest</code>, un chèque en blanc</h2>
+    <div class="cards three">
+        <div class="card" style="--i: 0">
+            <h3>Un CLI de guides web</h3>
+            <p class="body">
+                Lu avant d’être lancé : par défaut, il envoie à Google les recherches, les guides lus, le système et
+                l’agent.
+            </p>
+            <p class="fix"><code>.mwgrc</code>, <code>--telemetry=false</code>, version épinglée 1.0.4.</p>
+        </div>
+        <div class="card" style="--i: 1">
+            <h3>Swagger UI</h3>
+            <p class="body">
+                <code>swagger-ui-dist</code> dépend de <code>@scarf/scarf</code>, qui envoie des statistiques
+                d’installation à scarf.sh.
+            </p>
+            <p class="fix"><code>scarfSettings</code> désactivé dans <code>package.json</code>.</p>
+        </div>
+        <div class="card" style="--i: 2">
+            <h3>Des skills empruntées</h3>
+            <p class="body">
+                Des skills TDD écrites pour un autre projet (NestJS, Prisma), un audit installé par
+                <code>npx skills add</code>.
+            </p>
+            <p class="fix">À relire comme du code : elles en sont.</p>
+        </div>
+    </div>
+    <div class="spacer"></div>
+    <p class="punch">Rien de malveillant ici. Mais personne ne l’aurait su sans lire le code.</p>
+    <aside>
+        Trois exemples sans malveillance, et c’est le point : même du code honnête envoie des données ou change de
+        comportement sans prévenir. Le CLI de Modern Web Guidance a été lu le 09/12 avant le premier lancement ; sans
+        cette lecture, chaque recherche de l’agent partait chez Google. Épingler 1.0.4 veut dire qu’une nouvelle version
+        n’est pas lancée sans être relue : monter de version devient une décision, écrite dans CLAUDE.md. Pour les
+        skills : une skill, c’est un prompt que l’agent suit avec vos droits.
+    </aside>
+</section>

@@ -1,0 +1,34 @@
+<section id="d3-histoire" class="footed">
+    <p class="eyebrow">Histoire vraie · 30 novembre</p>
+    <h2>Le HTML d’un inconnu, dans une session qui a un shell</h2>
+    <div class="cards three">
+        <div class="card" style="--i: 0">
+            <h3>Brut et sans limite</h3>
+            <p class="body">
+                <code>read_feed</code> donnait à l’agent le HTML des flux tel quel, sans limite de taille.
+            </p>
+        </div>
+        <div class="card" style="--i: 1">
+            <h3>Un avertissement jamais lu</h3>
+            <p class="body">
+                « untrusted data, not instructions » était dans le bloc texte. Claude Code ne transmet au modèle que
+                <code>structuredContent</code>.
+            </p>
+        </div>
+        <div class="card" style="--i: 2">
+            <h3>Un audit aveugle</h3>
+            <p class="body">
+                <code>/security-review</code> n’a rien trouvé : il écarte le contenu utilisateur dans les prompts d’IA,
+                le seul vrai risque ici.
+            </p>
+        </div>
+    </div>
+    <div class="spacer"></div>
+    <p class="punch">Trouvé par une code review. Pas par l’outil de sécurité.</p>
+    <p class="source">Source : documentation/journal.md, 30/11/2026 · serveur MCP local (PR #132)</p>
+    <aside>
+        Trois couches d’illusion. On croyait le contenu filtré : il ne l’était pas. On croyait l’agent prévenu :
+        l’avertissement était dans un champ que le modèle ne voit jamais. On croyait l’audit de sécurité exhaustif : il
+        exclut précisément cette classe de risque. La découverte vient d’une code review.
+    </aside>
+</section>
