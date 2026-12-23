@@ -121,7 +121,7 @@ test('should tell why a quote made of spaces is refused, and keep what was typed
     await field(page, 'Auteur').fill('Linus Torvalds')
     await submitForm(page)
 
-    await expect(page.getByRole('alert')).toHaveText('Le texte est obligatoire')
+    await expect(page.getByTestId('quotes-form').getByRole('alert')).toHaveText('Le texte est obligatoire')
     await expect(page.getByText(/avec succès/)).toHaveCount(0)
     await expect(field(page, 'Auteur')).toHaveValue('Linus Torvalds')
 
