@@ -59,6 +59,8 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+The app refuses every write, and every call to Claude, with 403 `read-only` unless `READ_ONLY=false`, which `.envrc.sample` sets for local development. Restart `npm run dev` after changing it. Never set it to `false` on a public deployment until the passkey authentication lands.
+
 ## Ask your gloses
 
 The home page has a question box under the menu: ask, for example, `What do my gloses say about refactoring legacy code? Quote the ones you use.` Claude searches your gloses with the `search_gloses` tool of the [local MCP server](#local-mcp-server) and answers from them only, quoting the gloses it uses.

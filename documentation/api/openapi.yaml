@@ -7,7 +7,7 @@ info:
 
     - Les lectures (`GET`) sont publiques et limitées en débit par IP.
     - Les écritures (`POST`, `DELETE`) exigent un en-tête `Origin` égal à l'adresse du site, sinon 403 `{ "error": "Forbidden" }`, sans `code`.
-    - Quand `READ_ONLY=true`, chaque écriture et chaque appel à Claude répondent 403 `{ "error": "...", "code": "read-only" }`.
+    - Sauf si `READ_ONLY=false`, chaque écriture et chaque appel à Claude répondent 403 `{ "error": "...", "code": "read-only" }`.
     - Une erreur attendue répond `{ error, code }` (ADR 003) : `code` est ce sur quoi le client décide, jamais le texte. Une erreur inattendue répond 500 `{ "error": "Erreur interne" }`.
     - Une méthode non prise en charge répond 405 avec l'en-tête `Allow`.
 servers:
@@ -556,7 +556,7 @@ components:
 
   responses:
     ForbiddenOrReadOnly:
-      description: Origine refusée (sans `code`), ou site en lecture seule (`read-only`, quand `READ_ONLY=true`)
+      description: Origine refusée (sans `code`), ou site en lecture seule (`read-only`, sauf si `READ_ONLY=false`)
       content:
         application/json:
           schema: { $ref: '#/components/schemas/ApiError' }

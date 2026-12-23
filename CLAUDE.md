@@ -168,7 +168,7 @@ The app has no deployment target (the Fly.io one is gone, plan: `plans/done/depl
 - `DATABASE_URL`: `infra/database/connectionPool.ts` uses it instead of the `POSTGRESQL_*` variables when it is set, its `sslmode` included. `vitest.config.mts` sets it to an unreachable address for the unit tests
 - `CLIENT_IP_HEADER`: `getIp` reads the client address from that header, set by a trusted proxy, and from the socket otherwise. `X-Forwarded-For` is never read: a client chooses it. Leave `CLIENT_IP_HEADER` unset anywhere a client can send the header itself
 - The rate limiter keeps its counters in memory: run one instance as long as it does
-- `READ_ONLY=true` makes every write, `/api/ask` and `/api/gloses/[id]/revision-sheet` answer 403 `read-only` until the passkey authentication lands (`plans/authentification-passkey.md`). Set it on a public deployment, never in `.envrc`: the local app and the e2e write
+- `READ_ONLY` makes every write, `/api/ask` and `/api/gloses/[id]/revision-sheet` answer 403 `read-only` unless it is exactly `false` (`src/infrastructure/http/read-only.ts`): a missing or mistyped value keeps the site read-only. `.envrc.sample`, `vitest.config.mts` and the `webServer` of `playwright.config.ts` set `READ_ONLY=false`, so the local app, the unit tests and the e2e write. Never set it to `false` on a public deployment until the passkey authentication lands (`plans/authentification-passkey.md`)
 - Never set `FEED_READER_ALLOWED_ADDRESSES` in production
 - Secrets (`DATABASE_URL`, `ANTHROPIC_API_KEY`) are never committed
 

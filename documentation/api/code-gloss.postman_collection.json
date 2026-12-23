@@ -1,7 +1,7 @@
 {
     "info": {
         "name": "code-gloss",
-        "description": "Routes de src/pages/api. Les GET sont publics et limités en débit par IP. Écriture : en-tête Origin égal à baseUrl exigé (403 Forbidden sinon). Répond 403 { code: \"read-only\" } quand READ_ONLY=true.",
+        "description": "Routes de src/pages/api. Les GET sont publics et limités en débit par IP. Écriture : en-tête Origin égal à baseUrl exigé (403 Forbidden sinon). Répond 403 { code: \"read-only\" } sauf si READ_ONLY=false.",
         "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
     },
     "variable": [
@@ -67,7 +67,7 @@
                                 }
                             }
                         },
-                        "description": "201 { message, glose }, 400 invalid-request ou invalid-glose, 429 too-many-gloses (10 par minute). Titre ≤ 100, description ≤ 500, tags ≤ 200 caractères. Thèmes : OPS, CRAFT, DATABASE, DDD, AGILE, DESIGN, TEST, WEB, ARCHITECTURE, SOFTWARE_ENGINEERING. introductionYear facultatif : entier de 1 à l'année en cours. Écriture : en-tête Origin égal à baseUrl exigé (403 Forbidden sinon). Répond 403 { code: \"read-only\" } quand READ_ONLY=true."
+                        "description": "201 { message, glose }, 400 invalid-request ou invalid-glose, 429 too-many-gloses (10 par minute). Titre ≤ 100, description ≤ 500, tags ≤ 200 caractères. Thèmes : OPS, CRAFT, DATABASE, DDD, AGILE, DESIGN, TEST, WEB, ARCHITECTURE, SOFTWARE_ENGINEERING. introductionYear facultatif : entier de 1 à l'année en cours. Écriture : en-tête Origin égal à baseUrl exigé (403 Forbidden sinon). Répond 403 { code: \"read-only\" } sauf si READ_ONLY=false."
                     }
                 }
             ]
@@ -116,7 +116,7 @@
                                 }
                             }
                         },
-                        "description": "201 { message, person }, 400 invalid-request ou invalid-person, 429 too-many-people (10 par minute). Prénom, nom et tags obligatoires. Prénom, nom et pseudo ≤ 100, tags ≤ 200, biographie ≤ 2000 caractères. URL complètes, commençant par http:// ou https://, ≤ 500 caractères. Année de naissance entière, de -32768 à l'année déjà commencée quelque part (UTC+14). Écriture : en-tête Origin égal à baseUrl exigé (403 Forbidden sinon). Répond 403 { code: \"read-only\" } quand READ_ONLY=true."
+                        "description": "201 { message, person }, 400 invalid-request ou invalid-person, 429 too-many-people (10 par minute). Prénom, nom et tags obligatoires. Prénom, nom et pseudo ≤ 100, tags ≤ 200, biographie ≤ 2000 caractères. URL complètes, commençant par http:// ou https://, ≤ 500 caractères. Année de naissance entière, de -32768 à l'année déjà commencée quelque part (UTC+14). Écriture : en-tête Origin égal à baseUrl exigé (403 Forbidden sinon). Répond 403 { code: \"read-only\" } sauf si READ_ONLY=false."
                     }
                 },
                 {
@@ -140,7 +140,7 @@
                                 }
                             ]
                         },
-                        "description": "200 { message }, même pour une personne inexistante, 400 invalid-request, 429 too-many-deletions (30 par minute). Écriture : en-tête Origin égal à baseUrl exigé (403 Forbidden sinon). Répond 403 { code: \"read-only\" } quand READ_ONLY=true."
+                        "description": "200 { message }, même pour une personne inexistante, 400 invalid-request, 429 too-many-deletions (30 par minute). Écriture : en-tête Origin égal à baseUrl exigé (403 Forbidden sinon). Répond 403 { code: \"read-only\" } sauf si READ_ONLY=false."
                     }
                 }
             ]
@@ -189,7 +189,7 @@
                                 }
                             }
                         },
-                        "description": "201 { message, quote }, 400 invalid-request ou invalid-quote, 429 too-many-quotes (10 par minute). Texte (≤ 2000 caractères) et auteur (≤ 200) obligatoires, source facultative (≤ 500, texte libre). Année facultative, entière, de 1 à l'année déjà commencée quelque part (UTC+14). Écriture : en-tête Origin égal à baseUrl exigé (403 Forbidden sinon). Répond 403 { code: \"read-only\" } quand READ_ONLY=true."
+                        "description": "201 { message, quote }, 400 invalid-request ou invalid-quote, 429 too-many-quotes (10 par minute). Texte (≤ 2000 caractères) et auteur (≤ 200) obligatoires, source facultative (≤ 500, texte libre). Année facultative, entière, de 1 à l'année déjà commencée quelque part (UTC+14). Écriture : en-tête Origin égal à baseUrl exigé (403 Forbidden sinon). Répond 403 { code: \"read-only\" } sauf si READ_ONLY=false."
                     }
                 },
                 {
@@ -213,7 +213,7 @@
                                 }
                             ]
                         },
-                        "description": "200 { message }, même pour une citation inexistante, 400 invalid-request, 429 too-many-deletions (30 par minute). Écriture : en-tête Origin égal à baseUrl exigé (403 Forbidden sinon). Répond 403 { code: \"read-only\" } quand READ_ONLY=true."
+                        "description": "200 { message }, même pour une citation inexistante, 400 invalid-request, 429 too-many-deletions (30 par minute). Écriture : en-tête Origin égal à baseUrl exigé (403 Forbidden sinon). Répond 403 { code: \"read-only\" } sauf si READ_ONLY=false."
                     }
                 }
             ]
@@ -262,7 +262,7 @@
                                 }
                             }
                         },
-                        "description": "201 { message, subscription }, 400 invalid-request ou invalid-url, 409 already-subscribed. Écriture : en-tête Origin égal à baseUrl exigé (403 Forbidden sinon). Répond 403 { code: \"read-only\" } quand READ_ONLY=true."
+                        "description": "201 { message, subscription }, 400 invalid-request ou invalid-url, 409 already-subscribed. Écriture : en-tête Origin égal à baseUrl exigé (403 Forbidden sinon). Répond 403 { code: \"read-only\" } sauf si READ_ONLY=false."
                     }
                 },
                 {
@@ -286,7 +286,7 @@
                                 }
                             ]
                         },
-                        "description": "200 { message }, idempotent ; 400 invalid-request si id invalide. Écriture : en-tête Origin égal à baseUrl exigé (403 Forbidden sinon). Répond 403 { code: \"read-only\" } quand READ_ONLY=true."
+                        "description": "200 { message }, idempotent ; 400 invalid-request si id invalide. Écriture : en-tête Origin égal à baseUrl exigé (403 Forbidden sinon). Répond 403 { code: \"read-only\" } sauf si READ_ONLY=false."
                     }
                 },
                 {
@@ -335,7 +335,7 @@
                                 }
                             }
                         },
-                        "description": "200 { answer }, 400 invalid-request ou invalid-question (500 caractères max), 429 too-many-questions (5 par minute), 502 assistant-unavailable. Dépense des tokens Anthropic. Écriture : en-tête Origin égal à baseUrl exigé (403 Forbidden sinon). Répond 403 { code: \"read-only\" } quand READ_ONLY=true."
+                        "description": "200 { answer }, 400 invalid-request ou invalid-question (500 caractères max), 429 too-many-questions (5 par minute), 502 assistant-unavailable. Dépense des tokens Anthropic. Écriture : en-tête Origin égal à baseUrl exigé (403 Forbidden sinon). Répond 403 { code: \"read-only\" } sauf si READ_ONLY=false."
                     }
                 }
             ]

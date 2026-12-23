@@ -49,9 +49,9 @@ Ce plan a été écrit avant la règle « Modern Web Guidance » de `CLAUDE.md` 
 
 ## Étapes (TDD : test rouge → code → vert)
 
-- [x] 0. **Garde provisoire** : `READ_ONLY=true` (configuration de production seulement) fait répondre 403 `{ code: 'read-only' }` aux POST et DELETE de `gloses`, `people`, `feeds` et au POST de `ask`, avant tout autre traitement (`src/infrastructure/http/read-only.ts`). Les GET restent ouverts, le local et les e2e écrivent comme avant.
+- [x] 0. **Garde provisoire** : `READ_ONLY=true` (à l'origine dans la configuration de production seulement) fait répondre 403 `{ code: 'read-only' }` aux POST et DELETE de `gloses`, `people`, `feeds` et au POST de `ask`, avant tout autre traitement (`src/infrastructure/http/read-only.ts`). Les GET restent ouverts, le local et les e2e écrivent comme avant.
     - Vérifié avec `next dev` et `READ_ONLY=true` : les six écritures répondent 403, aucune ligne écrite en base, les GET répondent 200.
-    - Posé dans le `[env]` de `fly.toml`, parti avec Fly (PR #246) : à poser dans la configuration du futur hébergeur tant que ce plan n'est pas fini.
+    - Posé dans le `[env]` de `fly.toml`, parti avec Fly (PR #246). Depuis, le site est en lecture seule par défaut : seul `READ_ONLY=false` ouvre les écritures, en local et dans les tests. Le futur hébergeur n'a rien à poser tant que ce plan n'est pas fini.
     - À retirer de la configuration de production (avec `read-only.ts` et ses appels) une fois `requireOwner` en place (étape 7) et la première passkey enregistrée (étape 12).
 - [ ] 1. **Table** `passkey_credentials` dans `migrations.sql`, rejouable : `id` (identifiant de la credential, texte base64url, unique), `public_key` (bytea), `counter` (bigint), `transports` (text[]), `created_at`.
     - Test (`npm run test:db`) : migrations jouées deux fois.
