@@ -118,6 +118,8 @@
 - [x] Judea Pearl
 - [x] Leslie Lamport
 - [x] Felienne Hermans
+- [x] Emily Bache
+- [x] Sandi Metz
 
 ## BOOKS
 
