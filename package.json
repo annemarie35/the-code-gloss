@@ -36,7 +36,7 @@
             "prettier --write",
             "eslint --fix --cache"
         ],
-        "*.{json,html,yml}": [
+        "*.{json,html,yml,yaml,md}": [
             "prettier --write"
         ]
     },
