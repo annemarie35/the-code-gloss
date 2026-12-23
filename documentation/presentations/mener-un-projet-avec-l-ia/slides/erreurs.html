@@ -1,0 +1,42 @@
+<section id="erreurs" lang="fr">
+    <p class="eyebrow">Les erreurs</p>
+    <h2>Chaque erreur a laissé une règle derrière elle</h2>
+    <table class="sheet">
+        <tr>
+            <th style="width: 55%">Ce qui s’est passé</th>
+            <th style="width: 45%">Ce qui a changé</th>
+        </tr>
+        <tr>
+            <td>Un test lancé sans son mock a supprimé une personne de la base de dev</td>
+            <td>npm run test vise une base où rien n’écoute</td>
+        </tr>
+        <tr>
+            <td>Consigne complète, skill non citée : l’agent ne l’a jamais appelée</td>
+            <td>La skill est nommée dans CLAUDE.md, au début de chaque issue</td>
+        </tr>
+        <tr>
+            <td>
+                L’avertissement « untrusted data » de read_feed était dans le bloc texte, que Claude Code ne transmet
+                pas au modèle
+            </td>
+            <td>L’avertissement est dans les données elles-mêmes</td>
+        </tr>
+        <tr>
+            <td>
+                Une variable des e2e, exportée dans un shell, laissait read_feed du serveur MCP atteindre tout port
+                local
+            </td>
+            <td>Seules les routes des flux la lisent, jamais dans .envrc</td>
+        </tr>
+        <tr>
+            <td>Des commentaires ajoutés partout dans le code</td>
+            <td>Aucun commentaire : l’explication va dans le commit</td>
+        </tr>
+    </table>
+    <aside>
+        Le schéma est toujours le même : l’erreur arrive, on la corrige, puis on écrit la règle là où l’agent la lira la
+        prochaine fois, ou mieux, dans un mécanisme qui la rend impossible. Le cas du serveur MCP est le plus sérieux :
+        FEED_READER_ALLOWED_ADDRESSES, prévue pour les tests, laissait read_feed atteindre n’importe quel port de la
+        machine si elle était exportée.
+    </aside>
+</section>

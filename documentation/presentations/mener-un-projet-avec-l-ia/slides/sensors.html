@@ -1,0 +1,52 @@
+<section id="sensors" lang="fr">
+    <p class="eyebrow">Les sensors</p>
+    <h2>Ce qui dit à l’agent qu’il s’est trompé</h2>
+    <table class="sheet">
+        <tr>
+            <th style="width: 32%">Sensor</th>
+            <th style="width: 44%">Ce qu’il attrape</th>
+            <th style="width: 24%">Quand</th>
+        </tr>
+        <tr>
+            <td><b>ESLint</b></td>
+            <td>un import de pg ou de next dans src/core, un throw dans le cœur</td>
+            <td>à chaque commit</td>
+        </tr>
+        <tr>
+            <td><b>tsc --build</b></td>
+            <td>un port sans implémentation, un type cassé</td>
+            <td>pre-commit</td>
+        </tr>
+        <tr>
+            <td><b>Vitest</b> · 1 467 tests</td>
+            <td>la logique, les routes, les composants</td>
+            <td>à chaque étape</td>
+        </tr>
+        <tr>
+            <td><b>Testcontainers</b> · 107 tests</td>
+            <td>le SQL, le schéma, les migrations</td>
+            <td>npm run test:db</td>
+        </tr>
+        <tr>
+            <td><b>Playwright</b> · 57 tests</td>
+            <td>le parcours réel, du navigateur à Postgres</td>
+            <td>avant une PR</td>
+        </tr>
+        <tr>
+            <td><b>Stryker</b></td>
+            <td>les tests qui ne vérifient rien</td>
+            <td>de temps en temps</td>
+        </tr>
+        <tr>
+            <td><b>/code-review</b></td>
+            <td>ce que les tests ne voient pas</td>
+            <td>avant le merge</td>
+        </tr>
+    </table>
+    <aside>
+        La règle d’architecture est passée d’un paragraphe de CLAUDE.md à une règle ESLint, testée elle-même dans
+        __tests__/eslint.config.test.ts. Un agent qui importe pg dans le domaine se fait arrêter au commit, sans que
+        j’aie à relire. Le premier passage de Stryker a donné 62,56 %, et a révélé un test qui vérifiait le message de
+        chargement au lieu de l’erreur.
+    </aside>
+</section>

@@ -1,0 +1,33 @@
+<section id="ia-app" lang="fr">
+    <p class="eyebrow">Ce qui a bien marché</p>
+    <h2>Mettre Claude dans l’app, avec un budget</h2>
+    <div class="grid2">
+        <div class="card bar rise" style="--i: 0">
+            <p class="tag">Question box · /api/ask</p>
+            <h3 class="card-title">Les gloses, rien d’autre</h3>
+            <p class="card-text">
+                Le même outil MCP search_gloses que Claude Code. Pas de read_feed : les visiteurs sont anonymes.
+            </p>
+            <p class="card-text"><b>500 caractères · 5 tours d’outil · 5 questions par minute</b></p>
+        </div>
+        <div class="card bar rise" style="--i: 1">
+            <p class="tag">Fiche de révision</p>
+            <h3 class="card-title">Un prompt construit côté serveur</h3>
+            <p class="card-text">
+                Le serveur lit la glose et la passe en donnée, dans un bloc &lt;glose&gt;. Le navigateur n’envoie que la
+                langue.
+            </p>
+            <p class="card-text"><b>Environ 0,03 $ la fiche, dont 91 % pour la sortie</b></p>
+        </div>
+    </div>
+    <div class="callout rise" style="--i: 2; margin-top: 32px">
+        <p class="callout-text">
+            En e2e, un faux serveur de l’API Claude : le vrai adaptateur tourne, l’API réelle n’est jamais appelée.
+        </p>
+    </div>
+    <aside>
+        Le cœur de l’app ne sait pas qu’il y a un LLM : le prompt vit dans l’adaptateur, derrière un port. Chaque erreur
+        est une valeur, avec son statut HTTP. Une leçon de coût : le cache_control du prompt système n’avait aucun
+        effet, le prompt faisait environ 355 jetons, sous le minimum de 512 du modèle.
+    </aside>
+</section>

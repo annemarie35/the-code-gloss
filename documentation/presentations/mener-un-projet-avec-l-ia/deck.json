@@ -1,0 +1,50 @@
+{
+    "v": 5,
+    "createdOnFiles": { "v": 1, "at": "2026-12-23T10:41:24Z" },
+    "lists": "css",
+    "format": { "v": 1, "shared": ["project/deck.css"] },
+    "title": "code-gloss : mener un projet avec un agent IA",
+    "order": [
+        "cover",
+        "projet",
+        "rythme",
+        "harness",
+        "guides",
+        "plans",
+        "sensors",
+        "rouge",
+        "gardefous",
+        "hexagonal",
+        "ia-app",
+        "revues",
+        "perdu",
+        "erreurs",
+        "couts",
+        "faits",
+        "lecons",
+        "fin"
+    ],
+    "cover": "cover",
+    "sections": {
+        "s1": { "description": "Le projet et le rythme que l’agent lui a donné", "start": "cover" },
+        "s2": { "description": "La méthode : guider l’agent avant, le vérifier après", "start": "harness" },
+        "s3": { "description": "Ce qui a bien marché", "start": "hexagonal" },
+        "s4": { "description": "Les erreurs et les règles qu’elles ont fait naître", "start": "perdu" },
+        "s5": { "description": "Les leçons", "start": "lecons" }
+    },
+    "faces": {
+        "space-grotesk": {
+            "family": "Space Grotesk",
+            "href": "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap"
+        },
+        "inter": {
+            "family": "Inter",
+            "href": "https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap"
+        },
+        "jetbrains-mono": {
+            "family": "JetBrains Mono",
+            "href": "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap"
+        }
+    },
+    "designSystems": []
+}

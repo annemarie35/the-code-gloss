@@ -1,0 +1,33 @@
+<section id="couts" class="dark" lang="fr">
+    <p class="eyebrow">Les erreurs</p>
+    <h2>Le coût : 33,5 millions de jetons en une session</h2>
+    <div class="grid3" style="margin-bottom: 48px">
+        <div class="col rise" style="--i: 0; gap: 10px">
+            <p class="big">33,5 M</p>
+            <p class="big-label">jetons pour une session de deux heures, le 21 décembre</p>
+        </div>
+        <div class="col rise" style="--i: 1; gap: 10px">
+            <p class="big">96 %</p>
+            <p class="big-label">de lectures de cache : chaque appel relit tout le contexte</p>
+        </div>
+        <div class="col rise" style="--i: 2; gap: 10px">
+            <p class="big">163 k</p>
+            <p class="big-label">jetons de contexte en moyenne, relus 200 fois</p>
+        </div>
+    </div>
+    <p class="lead" style="color: #f6f3ec; margin-bottom: 32px">
+        Et facturés sur la clé API de l’app : ANTHROPIC_API_KEY était dans le shell où Claude Code démarrait.
+    </p>
+    <div class="grid2" style="gap: 20px 48px">
+        <p>· /clear entre deux sujets indépendants</p>
+        <p>· Sonnet pour le mécanique, Opus pour concevoir</p>
+        <p>· CLAUDE.md court : il est relu à chaque appel</p>
+        <p>· Une clé dédiée à l’app, avec une limite</p>
+    </div>
+    <aside>
+        Chiffres de l’analyse du 21 décembre (documentation/usages-costs/limiter-et-monitorer.md). La session avait
+        enchaîné un refactor, une PR, une issue, un débogage et des questions sur npm. CLAUDE.md et ARCHITECTURE.md font
+        environ 8 000 jetons à eux deux, relus à chaque appel. Les quatre actions sont dans un plan, pas toutes faites :
+        c’est la partie la moins maîtrisée du projet.
+    </aside>
+</section>

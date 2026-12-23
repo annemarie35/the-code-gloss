@@ -1,0 +1,57 @@
+<section id="rouge" class="alt" lang="fr">
+    <p class="eyebrow">Vérifier</p>
+    <h2>Un test vert ne prouve rien tant qu’on ne l’a pas vu rouge</h2>
+    <p style="margin-bottom: 32px; max-width: 1500px">
+        Avant de croire un test, casser le code exprès et regarder si c’est le bon test qui échoue. Exemple de la PR
+        #244 :
+    </p>
+    <div class="row" style="gap: 48px; align-items: flex-start">
+        <div style="width: 960px">
+            <table class="sheet">
+                <tr>
+                    <th style="width: 52%">Code cassé exprès</th>
+                    <th style="width: 48%">Test qui échoue</th>
+                </tr>
+                <tr>
+                    <td>plus de trim dans le domaine</td>
+                    <td>titre entouré d’espaces</td>
+                </tr>
+                <tr>
+                    <td>limite du titre à 99</td>
+                    <td>titre de 100 emojis</td>
+                </tr>
+                <tr>
+                    <td>limite du titre à 101</td>
+                    <td>titre de 101 caractères</td>
+                </tr>
+                <tr>
+                    <td>text.length au lieu de characterCount</td>
+                    <td>titre de 100 emojis</td>
+                </tr>
+                <tr>
+                    <td>plus de contrôle d’origine</td>
+                    <td>autre origine : 201 au lieu de 403</td>
+                </tr>
+            </table>
+        </div>
+        <div class="col grow" style="gap: 24px">
+            <div class="callout rise" style="--i: 0">
+                <p class="callout-text">
+                    Le premier essai passait même sans le trim : toHaveText normalise les espaces.
+                </p>
+            </div>
+            <div class="callout rise" style="--i: 1">
+                <p class="callout-text">
+                    Refactoring des gloses : 6 parcours écrits sur l’ancien code, 7 pannes volontaires.
+                </p>
+            </div>
+        </div>
+    </div>
+    <aside>
+        C’est la pratique qui a le plus rapporté. L’agent écrit un test qui passe, et il est sincèrement convaincu qu’il
+        teste quelque chose. Trois fois, le test passait pour une mauvaise raison : la normalisation des espaces de
+        Playwright, le titre de la page compté comme une carte, un mock posé après le rendu. Pour les refactorings, les
+        tests Playwright ont été écrits sur l’ancien code, vérifiés avec des pannes volontaires, puis n’ont plus changé
+        d’une ligne pendant toute la migration.
+    </aside>
+</section>

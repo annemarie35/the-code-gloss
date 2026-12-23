@@ -1,0 +1,50 @@
+<section id="hexagonal" lang="fr" data-transition="fade">
+    <p class="eyebrow">2 · Ce qui a bien marché</p>
+    <h2>Migrer vers l’hexagonal, une tranche à la fois</h2>
+    <div class="row" style="gap: 20px; margin-top: 8px">
+        <div class="card tight grow rise" style="--i: 0">
+            <p class="tag">25/11</p>
+            <p class="card-text">Flux RSS en base : la tranche de référence</p>
+        </div>
+        <div class="card tight grow rise" style="--i: 1">
+            <p class="tag">30/11</p>
+            <p class="card-text">Serveur MCP local</p>
+        </div>
+        <div class="card tight grow rise" style="--i: 2">
+            <p class="tag">02/12</p>
+            <p class="card-text">Question box, avec Claude</p>
+        </div>
+        <div class="card tight grow rise" style="--i: 3">
+            <p class="tag">03/12</p>
+            <p class="card-text">Ajout d’une glose, règle ESLint</p>
+        </div>
+        <div class="card tight grow rise" style="--i: 4">
+            <p class="tag">07/12</p>
+            <p class="card-text">Lecture des gloses et des personnes</p>
+        </div>
+        <div class="card tight grow bar rise" style="--i: 5">
+            <p class="tag">08/12</p>
+            <p class="card-text">Ajout d’une personne : l’ancien code disparaît</p>
+        </div>
+    </div>
+    <div class="grid3" style="margin-top: 56px">
+        <div class="col">
+            <p class="big">6</p>
+            <p class="big-label">tranches, chacune une issue, sur le modèle de la première</p>
+        </div>
+        <div class="col">
+            <p class="big">0</p>
+            <p class="big-label">exception à la règle de dépendance du cœur, vérifiée par ESLint</p>
+        </div>
+        <div class="col">
+            <p class="big">14 j</p>
+            <p class="big-label">du premier morceau à la disparition de src/actions/</p>
+        </div>
+    </div>
+    <aside>
+        Le refactoring a été découpé en tranches d’une issue chacune, chaque tranche suivant l’ordre écrit dans
+        ARCHITECTURE.md : entité, port, use case avec un fake, adaptateur, contrôleur, container, route fine, client,
+        composant. La tranche des flux sert de modèle aux suivantes : l’agent la relit au lieu de réinventer. Les 14
+        jours vont du 25 novembre au 8 décembre.
+    </aside>
+</section>

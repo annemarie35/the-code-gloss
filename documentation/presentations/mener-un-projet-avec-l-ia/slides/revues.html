@@ -1,0 +1,34 @@
+<section id="revues" class="alt" lang="fr">
+    <p class="eyebrow">Ce qui a bien marché, après une surprise</p>
+    <h2>« No issues found » ne prouve rien</h2>
+    <div class="grid2" style="margin-bottom: 40px">
+        <div class="card rise" style="--i: 0">
+            <p class="tag">Revue de la GitHub Action · PR #120</p>
+            <p class="big" style="color: #1b1f2a; font-size: 64px">19 s · 5 tours</p>
+            <p class="card-text">
+                0,11 $ pour environ 1 500 lignes. Résultat : rien trouvé. Elle n’avait presque rien lu.
+            </p>
+        </div>
+        <div class="card bar rise" style="--i: 1">
+            <p class="tag">/code-review en local</p>
+            <p class="big" style="font-size: 64px">de vrais bugs</p>
+            <p class="card-text">
+                PR #120 : une course qui donne un 500, des articles qui réapparaissent après suppression. PR #125 : des
+                écritures sans limite.
+            </p>
+        </div>
+    </div>
+    <p class="lead" style="max-width: 1560px; color: #1b1f2a">
+        La leçon : savoir ce que l’agent a lu avant de croire qu’il n’a rien trouvé.
+    </p>
+    <p style="max-width: 1560px; margin-top: 16px">
+        Le prompt de revue a été réécrit : suivre le flux entre les couches, signaler les régressions de sécurité même
+        voulues, et toujours dire ce qui a été lu.
+    </p>
+    <aside>
+        Même passée sur Opus, l’Action a répondu « No issues found » sur la PR #125, alors que la revue locale signalait
+        les écritures sans limite. Le plugin de revue écarte par défaut ce dont il n’est pas sûr, ce qui existait avant
+        la PR et ce qui semble voulu. Autre exemple : /security-review n’avait rien vu, parce qu’il exclut le contenu
+        non fiable placé dans le contexte d’un agent, qui était justement le vrai risque de read_feed.
+    </aside>
+</section>

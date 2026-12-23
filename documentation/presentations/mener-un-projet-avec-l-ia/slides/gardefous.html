@@ -1,0 +1,40 @@
+<section id="gardefous" lang="fr">
+    <p class="eyebrow">Garde-fous</p>
+    <h2>Des protections qui ne dépendent pas de ma vigilance</h2>
+    <div class="grid3">
+        <div class="card tight rise" style="--i: 0">
+            <h3 class="card-title">Sandbox et auto mode</h3>
+            <p class="card-text">
+                Écritures limitées au dépôt, réseau filtré, déploiement et secrets soumis à confirmation.
+            </p>
+        </div>
+        <div class="card tight rise" style="--i: 1">
+            <h3 class="card-title">Une base jetable</h3>
+            <p class="card-text">
+                Les seeds se rejouent dans verify_seed, créée puis supprimée, jamais dans la base de dev.
+            </p>
+        </div>
+        <div class="card tight rise" style="--i: 2">
+            <h3 class="card-title">Mock oublié, test rouge</h3>
+            <p class="card-text">npm run test pointe vers une base où rien n’écoute.</p>
+        </div>
+        <div class="card tight rise" style="--i: 3">
+            <h3 class="card-title">Des e2e isolés</h3>
+            <p class="card-text">Build de prod sur le port 3100, base à part, faux serveurs RSS et Claude.</p>
+        </div>
+        <div class="card tight rise" style="--i: 4">
+            <h3 class="card-title">Lecture seule par défaut</h3>
+            <p class="card-text">Seul READ_ONLY=false ouvre les écritures : un oubli laisse le site fermé.</p>
+        </div>
+        <div class="card tight rise" style="--i: 5">
+            <h3 class="card-title">Rien sans relecture</h3>
+            <p class="card-text">Un outil externe est lu avant d’être lancé, puis épinglé à sa version.</p>
+        </div>
+    </div>
+    <aside>
+        Le principe : une erreur de l’agent doit se heurter à un mur, pas compter sur moi pour la voir. Exemple concret
+        : le CLI de Modern Web Guidance envoyait par défaut à Google les recherches et les guides lus. Il a été lu avant
+        d’être lancé, la télémétrie refusée dans un .mwgrc commité, et la version épinglée en 1.0.4 pour qu’une nouvelle
+        version ne tourne jamais sans relecture.
+    </aside>
+</section>
