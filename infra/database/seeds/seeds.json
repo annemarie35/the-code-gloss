@@ -1394,6 +1394,56 @@
             "biography": "Introduced connascence in Comparing Techniques by Means of Encapsulation and Connascence (Communications of the ACM, 1992). Author of The Practical Guide to Structured Systems Design.",
             "year_of_birth": null,
             "tags": "Design, Coupling, Connascence"
+        },
+        {
+            "first_name": "Mark",
+            "last_name": "Richards",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Co-author with Neal Ford of Fundamentals of Software Architecture (2020) and, with Ford, Pramod Sadalage and Zhamak Dehghani, of Software Architecture: The Hard Parts (2021).",
+            "year_of_birth": null,
+            "tags": "Architecture, Trade-offs, Microservices"
+        },
+        {
+            "first_name": "Neal",
+            "last_name": "Ford",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Co-author with Rebecca Parsons and Patrick Kua of Building Evolutionary Architectures (2017), which brought architectural fitness functions, and with Mark Richards of Fundamentals of Software Architecture (2020).",
+            "year_of_birth": null,
+            "tags": "Architecture, Evolutionary Architecture, Fitness Functions"
+        },
+        {
+            "first_name": "Martin",
+            "last_name": "Kleppmann",
+            "nickname": null,
+            "blog_url": "https://martin.kleppmann.com",
+            "linkedin_url": null,
+            "biography": "Author of Designing Data-Intensive Applications (2017), on replication, partitioning, transactions and stream processing. Researcher on CRDTs, co-author of the essay Local-first software (2019).",
+            "year_of_birth": null,
+            "tags": "Distributed Systems, Data, CRDT"
+        },
+        {
+            "first_name": "Brian",
+            "last_name": "Foote",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Co-author with Joseph Yoder of Big Ball of Mud, presented at PLoP 1997, which named the most widespread architecture as a pattern. Co-editor of Pattern Languages of Program Design 4 (2000).",
+            "year_of_birth": null,
+            "tags": "Patterns, Architecture, Legacy"
+        },
+        {
+            "first_name": "Joseph",
+            "last_name": "Yoder",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Co-author with Brian Foote of Big Ball of Mud, presented at PLoP 1997, and with Ralph Johnson of work on the Adaptive Object-Model architectural style.",
+            "year_of_birth": null,
+            "tags": "Patterns, Architecture, Adaptive Object-Model"
         }
     ],
     "feeds": [
