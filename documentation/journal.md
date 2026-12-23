@@ -44,6 +44,10 @@
 - Tests e2e de l'ajout d'une glose (PR #244, [plan](../plans/done/e2e-add-glose.md)) : titre débarrassé de ses espaces, limite de 100 caractères comptée comme PostgreSQL (100 emojis acceptés), `POST` d'une autre origine refusé
     - :clown_face: Le cas des espaces passait sans le `trim` du domaine : `toHaveText` et `getByText` normalisent les espaces. Il compare maintenant le `textContent`
 - Correctifs restants de la page Flux RSS regroupés dans l'issue #245, dont le lien `localhost:3000` du flux RSS servi en production
+- Atelier « Ce que l'agent peut casser » ([présentation](presentations/ce-que-l-agent-peut-casser/README.md)) : 50 à 60 minutes pour des collègues développeurs sur les risques d'un projet mené avec Claude Code, après la présentation sur la méthode de travail ([présentation](presentations/mener-un-projet-avec-l-ia/README.md))
+    - Quatre familles de risques, chacune avec un incident du journal, un exercice de 5 minutes et sa parade : les données (le test sans mock du 07/12), l'argent (les 33,5 M de jetons du 21/12, la production ouverte en écriture), l'injection (`read_feed` et le HTML des flux tiers), la chaîne d'approvisionnement (le serveur MCP approuvé par son nom, `npx @latest`, la télémétrie)
+    - Fil commun : un « No issues found » ne vaut que pour ce qui a été lu. Fin sur six murs à poser, chacun tiré du dépôt
+    - Les trois exemples de code des exercices sont inventés, et marqués comme tels sur les diapositives
 
 ## 18/12/2026
 
