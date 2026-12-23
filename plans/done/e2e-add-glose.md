@@ -53,21 +53,22 @@ Un cas d'API, court, par le `request` de Playwright : un `POST /api/gloses` avec
 
 ## Étapes
 
-- [ ] 1. **Décider** l'URL de `getAllGlosesTerms` (A ou B) et l'ordre des deux plans.
-- [ ] 2. **Infrastructure commune**, si `e2e-feeds.md` ne l'a pas encore posée :
+- [x] 1. **Décider** l'URL de `getAllGlosesTerms` (A ou B) et l'ordre des deux plans. Option A, appliquée sur `feat/fly-deploy` ; `e2e-feeds.md` a posé l'infrastructure en premier.
+- [x] 2. **Infrastructure commune**, si `e2e-feeds.md` ne l'a pas encore posée (fait par `e2e-feeds.md`) :
     - supprimer `example.spec.ts` et `demo-todo-app.spec.ts` ;
     - `playwright.config.ts` : `baseURL: 'http://localhost:3100'`, le seul projet `chromium`, le reporter `list` ;
     - `integration-tests/support/prepare-database.ts` crée `code_gloss_e2e` si besoin et applique `migrations.sql` (testé en le lançant deux fois de suite) ;
     - un `webServer` : `prepare-database` puis `next build && next start -p 3100`, avec `env: { POSTGRESQL_DATABASE: 'code_gloss_e2e' }`, `reuseExistingServer: false` et un `timeout` d'environ 180 s.
-- [ ] 3. **Nettoyage de la base** : `integration-tests/support/database.ts` exporte une fonction qui vide une table de `code_gloss_e2e`, et qui refuse toute autre base. `e2e-feeds.md` s'en servira pour `feed_subscriptions`.
-- [ ] 4. **URL de `getAllGlosesTerms`, si option A** : test d'abord, qui attend `/api/gloses` et le voit échouer, puis le changement d'URL.
-- [ ] 5. **Le test** `integration-tests/add-glose.spec.ts` :
+- [x] 3. **Nettoyage de la base** (fait par `e2e-feeds.md` : `clearGloses` dans `prepare-database.ts`, qui se connecte toujours à `code_gloss_e2e` au lieu de refuser une autre base) : `integration-tests/support/database.ts` exporte une fonction qui vide une table de `code_gloss_e2e`, et qui refuse toute autre base. `e2e-feeds.md` s'en servira pour `feed_subscriptions`.
+- [x] 4. **URL de `getAllGlosesTerms`, si option A** (fait sur `feat/fly-deploy`) : test d'abord, qui attend `/api/gloses` et le voit échouer, puis le changement d'URL.
+- [x] 5. **Le test** `integration-tests/add-glose.spec.ts` (le parcours d'ajout, le rechargement et le filtre étaient déjà dans `read-gloses.spec.ts` ; ce spec ajoute les quatre autres cas) :
     - `beforeEach` qui vide `gloses` ;
     - le parcours principal : ajout, message, rechargement, carte, filtre par thème ;
     - le titre trop long, puis le titre en emojis ;
     - le `POST` d'une autre origine, par `request.post('/api/gloses', { headers: { Origin: 'http://evil.example' }, data })`, puis aucune carte après rechargement.
     - Vérifier que chaque cas échoue pour la bonne raison avant de le croire. Par exemple, passer la limite du titre à 99 dans l'entité et voir le cas des 100 emojis casser, ou retirer le `trim` et voir le message de succès casser.
-- [ ] 6. **Script et documentation** : si `e2e-feeds.md` ne l'a pas encore fait, documenter `npm run test:integration` dans le README et `CLAUDE.md`, avec ses prérequis (conteneur Postgres démarré, direnv). Le test tourne à côté du serveur de dev, sur sa propre base.
+    - Fait : sans le `trim` du domaine, le message et la carte gardent les espaces (comparés par `textContent`, car `toHaveText` normalise les espaces) ; une limite à 99 refuse les 100 emojis ; une limite à 101 laisse passer le titre de 101 caractères ; compter `text.length` refuse les emojis ; sans le contrôle d'origine, la route répond 201.
+- [x] 6. **Script et documentation** (fait par `e2e-feeds.md`) : si `e2e-feeds.md` ne l'a pas encore fait, documenter `npm run test:integration` dans le README et `CLAUDE.md`, avec ses prérequis (conteneur Postgres démarré, direnv). Le test tourne à côté du serveur de dev, sur sa propre base.
 
 ## Risques
 
