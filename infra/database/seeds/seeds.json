@@ -1484,6 +1484,26 @@
             "biography": "Co-author with Koen Claessen of QuickCheck (ICFP 2000), the origin of property-based testing, and co-founder of Quviq. Author of the paper Why Functional Programming Matters (1989).",
             "year_of_birth": null,
             "tags": "Property-Based Testing, Functional Programming, Haskell"
+        },
+        {
+            "first_name": "Dan",
+            "last_name": "North",
+            "nickname": null,
+            "blog_url": "https://dannorth.net",
+            "linkedin_url": null,
+            "biography": "Introduced behaviour-driven development in Introducing BDD (Better Software, 2006), with the Given/When/Then template built with Chris Matts. Created JBehave and proposed the CUPID properties of code (2022).",
+            "year_of_birth": null,
+            "tags": "BDD, TDD, Agile"
+        },
+        {
+            "first_name": "Chris",
+            "last_name": "Matts",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Built the Given/When/Then template of BDD with Dan North. Developed Real Options and Feature Injection, and co-authored with Olav Maassen and Chris Geary the graphic novel Commitment (2013).",
+            "year_of_birth": null,
+            "tags": "BDD, Agile, Real Options"
         }
     ],
     "feeds": [
