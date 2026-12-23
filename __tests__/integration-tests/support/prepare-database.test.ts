@@ -8,8 +8,10 @@ import {
     clearFeedSubscriptions,
     clearGloses,
     clearPeople,
+    clearQuotes,
     insertGloses,
     insertPeople,
+    insertQuotes,
     E2E_DATABASE,
     prepareE2eDatabase
 } from '@/integration-tests/support/prepare-database'
@@ -68,7 +70,7 @@ describe('e2e database', () => {
             )
             return rows.map((row) => row.table_name)
         })
-        expect(tables).toEqual(expect.arrayContaining(['feed_subscriptions', 'gloses', 'people']))
+        expect(tables).toEqual(expect.arrayContaining(['feed_subscriptions', 'gloses', 'people', 'quotes']))
     })
 
     it('should clear the subscriptions of the e2e database only, whatever database the connection names', async () => {
@@ -226,6 +228,70 @@ describe('e2e database', () => {
                 year_of_birth: null,
                 tags: 'Compiler',
                 created_at: new Date(ada.createdAt)
+            }
+        ])
+    })
+
+    const authorsOf = (database: string) =>
+        inDatabase(database, async (client) => {
+            const { rows } = await client.query('SELECT author FROM quotes ORDER BY id')
+            return rows.map((row) => row.author)
+        })
+
+    const ritchie = {
+        text: 'The only way to learn a new programming language is by writing programs in it.',
+        author: 'Dennis Ritchie',
+        source: 'The C Programming Language',
+        year: 1978,
+        createdAt: '2026-11-24T12:00:00.000Z'
+    }
+
+    it('should insert quotes in the e2e database only, then clear them there only', async () => {
+        await prepareE2eDatabase(connection())
+        await inDatabase(connection().database, async (client) => {
+            await client.query(readFileSync(resolve('infra/database/scripts/migrations.sql'), 'utf-8'))
+            await client.query(
+                "INSERT INTO quotes (text, author, created_at) VALUES ('Dev quote', 'Dev author', now())"
+            )
+        })
+
+        await insertQuotes(connection(), [ritchie, { ...ritchie, author: 'Brian Kernighan' }])
+
+        expect(await authorsOf(E2E_DATABASE)).toEqual(['Dennis Ritchie', 'Brian Kernighan'])
+        expect(await authorsOf(connection().database)).toEqual(['Dev author'])
+
+        await clearQuotes(connection())
+
+        expect(await authorsOf(E2E_DATABASE)).toEqual([])
+        expect(await authorsOf(connection().database)).toEqual(['Dev author'])
+    })
+
+    it('should insert every field of a quote, and NULL for the missing ones', async () => {
+        await prepareE2eDatabase(connection())
+        await clearQuotes(connection())
+
+        await insertQuotes(connection(), [
+            ritchie,
+            { text: 'Talk is cheap. Show me the code.', author: 'Linus Torvalds', createdAt: ritchie.createdAt }
+        ])
+
+        const rows = await inDatabase(E2E_DATABASE, async (client) => (await client.query('SELECT * FROM quotes')).rows)
+        expect(rows).toEqual([
+            {
+                id: 1,
+                text: ritchie.text,
+                author: ritchie.author,
+                source: ritchie.source,
+                year: ritchie.year,
+                created_at: new Date(ritchie.createdAt)
+            },
+            {
+                id: 2,
+                text: 'Talk is cheap. Show me the code.',
+                author: 'Linus Torvalds',
+                source: null,
+                year: null,
+                created_at: new Date(ritchie.createdAt)
             }
         ])
     })
