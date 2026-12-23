@@ -98,11 +98,11 @@
 - [x] Benjamin Treynor Sloss
 - [x] Koen Claessen
 - [x] John Hughes
-- [ ] Alan Turing
+- [x] Alan Turing
 - [x] Barbara Liskov
-- [ ] Jeannette Wing
-- [ ] Harold Abelson
-- [ ] Gerald Jay Sussman
+- [x] Jeannette Wing
+- [x] Harold Abelson
+- [x] Gerald Jay Sussman
 - [ ] George Box
 - [ ] William Gibson
 - [ ] John Dewey
