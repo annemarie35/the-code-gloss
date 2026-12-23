@@ -148,7 +148,7 @@
     - :clown_face: Cette variable était lue aussi par le serveur MCP : exportée dans un shell, elle laissait `read_feed` atteindre n'importe quel port de la machine. Seules les routes des flux la lisent maintenant
     - :clown_face: Sur une machine neuve, le script se connectait à `code_gloss_e2e` pour la créer
     - Les specs tournent une par une : elles partagent une base, et chacune la vide avant ses tests
-    - Reste : le job de CI (#187), et les tests de bout en bout de l'ajout d'une glose ([plan](../plans/e2e-add-glose.md))
+    - Reste : le job de CI (#187), et les tests de bout en bout de l'ajout d'une glose ([plan](../plans/done/e2e-add-glose.md))
 - L'app est en ligne sur Fly.io (PR #190, [plan](../plans/done/deploiement-fly.md)) : https://the-code-gloss.fly.dev
     - Une machine de 256 Mo à Francfort, arrêtée quand personne ne s'en sert (environ 4 s de démarrage à froid), et une base Fly Managed Postgres dans la même région
     - `Dockerfile.app` pour l'app, puisque le `Dockerfile` à la racine construit le Postgres local. L'image ne contient que le build `standalone` de Next et le script de migration

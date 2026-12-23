@@ -37,7 +37,7 @@ pages/index.tsx, pages/rss.tsx ─▶ client/api/gloses-api.ts (listGloses, http
 ## Décisions
 
 1. **Les tests Playwright d'abord, sur le code actuel.** Ils décrivent ce que voit l'utilisateur et ne connaissent ni les actions, ni les services, ni la forme du JSON. Ils doivent passer avant le refactoring, puis à chaque étape sans être modifiés. Si l'un d'eux doit changer, ce n'est plus un refactoring.
-2. **Les gloses des tests sont insérées en SQL**, pas par le formulaire : la lecture est testée seule, sans consommer la limite de 10 `POST` par minute. Le parcours d'ajout reste dans [e2e-add-glose](../e2e-add-glose.md), qui réutilisera le nettoyage de la table.
+2. **Les gloses des tests sont insérées en SQL**, pas par le formulaire : la lecture est testée seule, sans consommer la limite de 10 `POST` par minute. Le parcours d'ajout reste dans [e2e-add-glose](e2e-add-glose.md), qui réutilisera le nettoyage de la table.
 3. **Un use case `listGloses`**, plutôt que `searchGloses({})` : une intention par fichier, comme `listFeedSubscriptions`. Il renvoie `Promise<GloseComplete[]>` sans `Result`, car aucune erreur n'est attendue.
 4. **`GET /api/gloses` renvoie le DTO, donc `createdAt` au lieu de `created_at`**, comme le `POST` et les flux. C'est le seul changement du contrat JSON. Les seuls consommateurs connus sont nos deux pages : la route et le navigateur basculent dans le même commit (étape 7). Le MCP garde `created_at`.
 5. **`filterByThemes` entre dans le domaine** (`src/core/domain/glose/filter-by-themes.ts`), générique sur `{ themes: Theme[] }` pour accepter l'entité (MCP) et le DTO (page d'accueil). C'est une fonction pure importée par le navigateur, comme `THEMES` et `themeLabel` aujourd'hui. La règle écrite ne parle que de types et de DTO : la préciser relève de #179.
@@ -108,7 +108,7 @@ pages/index.tsx, pages/rss.tsx ─▶ client/api/gloses-api.ts (listGloses, http
     - `npm run test`, `npm run test:db`, `npm run test:integration`, `npm run type-check`, `npm run lint`.
     - `/verify` : page d'accueil, filtre, page `/rss`, `/api/rss`, et `search_gloses` par le MCP.
     - Regarder si #14 (« Get /gloses returns the last glose saved, not the list ») peut être fermée : le test à deux gloses de l'étape 2 y répond.
-    - Vu : le bug venait de Knex, retiré depuis, et la lecture renvoie toutes les gloses. Le scénario exact de l'issue (ajouter, puis recharger) sera couvert par [e2e-add-glose](../e2e-add-glose.md).
+    - Vu : le bug venait de Knex, retiré depuis, et la lecture renvoie toutes les gloses. Le scénario exact de l'issue (ajouter, puis recharger) sera couvert par [e2e-add-glose](e2e-add-glose.md).
     - Déplacer ce plan dans `plans/done/`.
 
 ## Risques
