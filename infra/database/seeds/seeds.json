@@ -1354,6 +1354,46 @@
             "biography": "Author of Time, Clocks, and the Ordering of Events in a Distributed System (1978) and of the Paxos consensus algorithm. Created LaTeX and the TLA+ specification language, Turing Award 2013.",
             "year_of_birth": 1941,
             "tags": "Distributed Systems, Formal Methods, Concurrency"
+        },
+        {
+            "first_name": "Larry L.",
+            "last_name": "Constantine",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Introduced coupling and cohesion, published with Wayne Stevens and Glenford Myers in Structured Design (IBM Systems Journal, 1974). Co-author with Edward Yourdon of the book Structured Design.",
+            "year_of_birth": null,
+            "tags": "Design, Coupling, Structured Design"
+        },
+        {
+            "first_name": "Wayne P.",
+            "last_name": "Stevens",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Co-author with Glenford Myers and Larry Constantine of Structured Design (IBM Systems Journal, 1974), which introduced coupling and cohesion. Author of Using Structured Design (1981).",
+            "year_of_birth": null,
+            "tags": "Design, Coupling, Structured Design"
+        },
+        {
+            "first_name": "Glenford J.",
+            "last_name": "Myers",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Author of The Art of Software Testing (1979). Co-author with Wayne Stevens and Larry Constantine of Structured Design (IBM Systems Journal, 1974), which introduced coupling and cohesion.",
+            "year_of_birth": null,
+            "tags": "Testing, Design, Coupling"
+        },
+        {
+            "first_name": "Meilir",
+            "last_name": "Page-Jones",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Introduced connascence in Comparing Techniques by Means of Encapsulation and Connascence (Communications of the ACM, 1992). Author of The Practical Guide to Structured Systems Design.",
+            "year_of_birth": null,
+            "tags": "Design, Coupling, Connascence"
         }
     ],
     "feeds": [
