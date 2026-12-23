@@ -1654,6 +1654,16 @@
             "biography": "Novelist who coined the word cyberspace in the short story Burning Chrome (1982) and depicted it in Neuromancer (1984), a founding work of cyberpunk.",
             "year_of_birth": 1948,
             "tags": "Science Fiction, Cyberpunk, Cyberspace"
+        },
+        {
+            "first_name": "Felienne",
+            "last_name": "Hermans",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Author of The Programmer's Brain (2021), on how cognitive science explains reading, understanding and writing code. Creator of Hedy, a gradual programming language for teaching, and researcher on spreadsheets as code.",
+            "year_of_birth": null,
+            "tags": "Cognition, Education, Code Reading"
         }
     ],
     "feeds": [
