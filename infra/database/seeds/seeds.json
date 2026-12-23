@@ -1554,6 +1554,46 @@
             "biography": "Came up with EventStorming in 2013 and wrote Introducing EventStorming. Stated Brandolini's law: refuting nonsense takes an order of magnitude more energy than producing it.",
             "year_of_birth": null,
             "tags": "EventStorming, Domain-Driven Design, Collaboration"
+        },
+        {
+            "first_name": "Alan M.",
+            "last_name": "Turing",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Described the Turing machine in On Computable Numbers (1936) and proposed the imitation game, now the Turing test, in Computing Machinery and Intelligence (1950). The ACM Turing Award bears the name.",
+            "year_of_birth": 1912,
+            "tags": "Computability, Artificial Intelligence, Theory"
+        },
+        {
+            "first_name": "Jeannette M.",
+            "last_name": "Wing",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Co-author with Barbara Liskov of A Behavioral Notion of Subtyping (1994), which formalised the substitution principle. Author of the essay Computational Thinking (Communications of the ACM, 2006).",
+            "year_of_birth": null,
+            "tags": "Formal Methods, Subtyping, Computational Thinking"
+        },
+        {
+            "first_name": "Harold",
+            "last_name": "Abelson",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Co-author with Gerald Jay Sussman of Structure and Interpretation of Computer Programs (1985), the introductory MIT course in Scheme. A founding director of Creative Commons and of the Free Software Foundation.",
+            "year_of_birth": null,
+            "tags": "Scheme, Education, Free Software"
+        },
+        {
+            "first_name": "Gerald Jay",
+            "last_name": "Sussman",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Co-inventor with Guy L. Steele Jr. of the Scheme language (1975), and co-author with Harold Abelson of Structure and Interpretation of Computer Programs (1985).",
+            "year_of_birth": null,
+            "tags": "Scheme, Lisp, Education"
         }
     ],
     "feeds": [
