@@ -1594,6 +1594,66 @@
             "biography": "Co-inventor with Guy L. Steele Jr. of the Scheme language (1975), and co-author with Harold Abelson of Structure and Interpretation of Computer Programs (1985).",
             "year_of_birth": null,
             "tags": "Scheme, Lisp, Education"
+        },
+        {
+            "first_name": "Joseph P.",
+            "last_name": "Overton",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Described the range of ideas a public accepts, named the Overton window after his death in 2003. Senior vice president of the Mackinac Center for Public Policy, a think tank in Michigan.",
+            "year_of_birth": null,
+            "tags": "Public Policy, Persuasion, Change"
+        },
+        {
+            "first_name": "James Q.",
+            "last_name": "Wilson",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Co-author with George L. Kelling of Broken Windows (The Atlantic, 1982), the theory that visible neglect invites more of it. Political scientist, author of Bureaucracy (1989).",
+            "year_of_birth": 1931,
+            "tags": "Political Science, Criminology, Broken Windows"
+        },
+        {
+            "first_name": "George L.",
+            "last_name": "Kelling",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Co-author with James Q. Wilson of Broken Windows (The Atlantic, 1982), and with Catherine Coles of Fixing Broken Windows (1996). Criminologist, researcher on policing.",
+            "year_of_birth": null,
+            "tags": "Criminology, Policing, Broken Windows"
+        },
+        {
+            "first_name": "George E. P.",
+            "last_name": "Box",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Gave its known form to the aphorism all models are wrong but some are useful (1979). Statistician, co-author with Gwilym Jenkins of Time Series Analysis: Forecasting and Control (1970).",
+            "year_of_birth": 1919,
+            "tags": "Statistics, Modelling, Time Series"
+        },
+        {
+            "first_name": "John",
+            "last_name": "Dewey",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Author of Democracy and Education (1916), whose passage on shared activity describes what makes a team. Philosopher of pragmatism and of learning by experience.",
+            "year_of_birth": 1859,
+            "tags": "Philosophy, Education, Pragmatism"
+        },
+        {
+            "first_name": "William",
+            "last_name": "Gibson",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Novelist who coined the word cyberspace in the short story Burning Chrome (1982) and depicted it in Neuromancer (1984), a founding work of cyberpunk.",
+            "year_of_birth": 1948,
+            "tags": "Science Fiction, Cyberpunk, Cyberspace"
         }
     ],
     "feeds": [
