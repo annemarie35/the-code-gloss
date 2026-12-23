@@ -99,13 +99,16 @@
 - [ ] Koen Claessen
 - [ ] John Hughes
 - [ ] Alan Turing
-- [ ] Barbara Liskov
+- [x] Barbara Liskov
 - [ ] Jeannette Wing
 - [ ] Harold Abelson
 - [ ] Gerald Jay Sussman
 - [ ] George Box
 - [ ] William Gibson
 - [ ] John Dewey
+- [x] Alan J. Perlis
+- [x] Tim Berners-Lee
+- [x] Peter Naur
 
 ## BOOKS
 
