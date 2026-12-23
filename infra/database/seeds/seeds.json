@@ -1284,6 +1284,26 @@
             "biography": "Led the design of Smalltalk at Xerox PARC in the 1970s and coined the term object-oriented programming. Imagined the Dynabook, a personal computer for children (1972), Turing Award 2003.",
             "year_of_birth": 1940,
             "tags": "Object-Oriented, Smalltalk, Personal Computing"
+        },
+        {
+            "first_name": "Edward A.",
+            "last_name": "Feigenbaum",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Pioneer of expert systems with DENDRAL at Stanford from 1965, and coined the term knowledge engineering. Co-editor of Computers and Thought (1963), Turing Award 1994 with Raj Reddy.",
+            "year_of_birth": 1936,
+            "tags": "Artificial Intelligence, Expert Systems, Knowledge Engineering"
+        },
+        {
+            "first_name": "John E.",
+            "last_name": "Hopcroft",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Co-author with Jeffrey Ullman of Introduction to Automata Theory, Languages, and Computation (1979), and with Alfred Aho and Ullman of The Design and Analysis of Computer Algorithms (1974). Turing Award 1986 with Robert Tarjan.",
+            "year_of_birth": 1939,
+            "tags": "Algorithms, Automata Theory, Data Structures"
         }
     ],
     "feeds": [
