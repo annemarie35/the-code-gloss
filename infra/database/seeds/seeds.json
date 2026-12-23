@@ -1664,6 +1664,26 @@
             "biography": "Author of The Programmer's Brain (2021), on how cognitive science explains reading, understanding and writing code. Creator of Hedy, a gradual programming language for teaching, and researcher on spreadsheets as code.",
             "year_of_birth": null,
             "tags": "Cognition, Education, Code Reading"
+        },
+        {
+            "first_name": "Emily",
+            "last_name": "Bache",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Author of The Coding Dojo Handbook (2013) and of Technical Agile Coaching with the Samman Method (2021). Maintainer of the Gilded Rose refactoring kata in many languages.",
+            "year_of_birth": null,
+            "tags": "Coding Dojo, Technical Coaching, Refactoring"
+        },
+        {
+            "first_name": "Sandi",
+            "last_name": "Metz",
+            "nickname": null,
+            "blog_url": "https://sandimetz.com",
+            "linkedin_url": null,
+            "biography": "Author of Practical Object-Oriented Design in Ruby (2012) and co-author of 99 Bottles of OOP. Wrote the essay The Wrong Abstraction (2016): duplication is far cheaper than the wrong abstraction.",
+            "year_of_birth": null,
+            "tags": "Object-Oriented Design, Ruby, Refactoring"
         }
     ],
     "feeds": [
