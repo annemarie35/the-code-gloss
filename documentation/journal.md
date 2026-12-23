@@ -29,7 +29,7 @@
 
 ## 18/12/2026
 
-- Frise chronologique des gloses (issue #224, PR #231, [plan](../plans/frise-chronologique.md)) : une page `/frise` range les gloses par année d'introduction, sur une bande horizontale où chaque année prend la même largeur. On voit le vide entre 1936 et 1968, et l'élan des années 2000
+- Frise chronologique des gloses (issue #224, PR #231, [plan](../plans/done/frise-chronologique.md)) : une page `/frise` range les gloses par année d'introduction, sur une bande horizontale où chaque année prend la même largeur. On voit le vide entre 1936 et 1968, et l'élan des années 2000
     - Piste D choisie parmi des maquettes. Lecture seule : la page réutilise `GET /api/gloses`, sans route ni port nouveaux
     - `toTimeline` et `layoutTimeline`, fonctions pures du domaine : chaque étiquette va sur la première ligne libre à partir de son année, sa largeur estimée d'après son titre
     - Liste ordonnée pour le lecteur d'écran, dans l'ordre des années, quelle que soit la ligne où l'étiquette est dessinée. Les gloses sans année vont dans une section « Date inconnue », jamais à la date d'ajout dans l'app
@@ -47,7 +47,7 @@
 ## 17/12/2026
 
 - La carte d'une glose sort de la grille (PR #222) : `GlossCard`, puis ses pastilles de tag et de thèmes. Le titre de la grille affiche le nombre de gloses, filtre compris
-- Fiche de révision d'entretien (issue #223, PR #225, [plan](../plans/fiche-revision.md)) : un bouton de la carte ouvre un dialogue où Claude écrit une fiche sur le concept de la glose, en français ou en anglais
+- Fiche de révision d'entretien (issue #223, PR #225, [plan](../plans/done/fiche-revision.md)) : un bouton de la carte ouvre un dialogue où Claude écrit une fiche sur le concept de la glose, en français ou en anglais
     - Plus simple que la boîte à question : pas de MCP ni d'outil, le serveur lit la glose par son id et appelle Claude une seule fois. Le navigateur n'envoie que la langue
     - Le prompt vit dans l'adaptateur Claude, la glose y entre entre balises `<glose>`, comme donnée. Le cœur ne sait pas qu'il y a un LLM
     - Le use case vérifie la langue et lit la glose avant d'appeler Claude : un 400 ou un 404 ne dépense aucun token
@@ -63,7 +63,7 @@
 ## 11/12/2026
 
 - Ajout de gloses sur le couplage et la structure du code, et sur l'injection de dépendances (article de Fowler)
-- Année d'introduction d'un concept sur les gloses (issue #218, PR #219, [plan](../plans/glose-introduction-year.md))
+- Année d'introduction d'un concept sur les gloses (issue #218, PR #219, [plan](../plans/done/glose-introduction-year.md))
     - Colonne `introduction_year` facultative : beaucoup de concepts n'ont pas d'année sûre. Le domaine refuse une année future, la base seulement une année ≤ 0, `now()` n'ayant pas sa place dans un `CHECK`
     - Règle des seeds : une année seulement quand le concept a été introduit, nommé ou énoncé cette année-là, pas « popularisé » ni une décennie. 25 gloses sur 56 en ont une
     - Les gloses déjà en base reçoivent leur année par un script de rattrapage à part, rejouable : `migrations.sql` garde le schéma seul

@@ -95,7 +95,7 @@ The home page asks the gloses a question: Claude (`claude-opus-5-5`) answers thr
 
 ### Revision sheet (`POST /api/gloses/[id]/revision-sheet`)
 
-The Fiche de révision button of each glose card opens a dialog where Claude (`claude-opus-5-5`, effort `low`) writes an interview revision sheet on the concept of the glose, in French or English (plan: `plans/fiche-revision.md`).
+The Fiche de révision button of each glose card opens a dialog where Claude (`claude-opus-5-5`, effort `low`) writes an interview revision sheet on the concept of the glose, in French or English (plan: `plans/done/fiche-revision.md`).
 
 - The server builds the prompt from the glose it reads by id (`claude-revision-sheet-writer.ts`), the glose going in a `<glose>` block as data; the browser sends only the language
 - Wired in `src/composition/revision-sheet-container.ts`, loaded by that route only, for the same reason as `ask-container.ts`

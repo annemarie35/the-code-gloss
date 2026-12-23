@@ -6,7 +6,7 @@ Dec 18, 2026 · @Anne-Marie
 
 Une fiche de révision coûte environ 0,03 $, et le cache de prompt n’y change rien aujourd’hui : le prompt système est trop court pour être mis en cache.
 
-Le bouton Fiche de révision d’une carte appelle `POST /api/gloses/[id]/revision-sheet`. Le serveur fait un seul appel à l’API Claude (`claude-opus-5-5`, effort `low`, `max_tokens` 4000), sans outil. Depuis l’étape 16 du plan `plans/fiche-revision.md`, chaque réponse de l’API écrit une ligne de consommation dans les logs du serveur, sans le prompt ni la fiche.
+Le bouton Fiche de révision d’une carte appelle `POST /api/gloses/[id]/revision-sheet`. Le serveur fait un seul appel à l’API Claude (`claude-opus-5-5`, effort `low`, `max_tokens` 4000), sans outil. Depuis l’étape 16 du plan `plans/done/fiche-revision.md`, chaque réponse de l’API écrit une ligne de consommation dans les logs du serveur, sans le prompt ni la fiche.
 
 ## Lire la ligne de log
 
