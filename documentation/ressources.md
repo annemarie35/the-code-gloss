@@ -134,6 +134,7 @@
 - [ ] Designing Data-Intensive Applications: The Big Ideas Behind Reliable, Scalable, and Maintainable Systems, Martin Kleppmann (2017), ISBN 978-1449373320 — les fondements des systèmes de données : réplication, partitionnement, transactions, cohérence et traitement de flux
 - [ ] Pattern Languages of Program Design 4, Neil Harrison, Brian Foote et Hans Rohnert (dir.) (2000) — actes des conférences PLoP, dont le chapitre 29 publie Big Ball of Mud
 - [ ] ATDD by Example: A Practical Guide to Acceptance Test-Driven Development, Markus Gärtner (2012), ISBN 978-0321784155 — guide pratique de l'ATDD, de la discussion des exemples aux tests d'acceptation automatisés (https://www.oreilly.com/library/view/atdd-by-example/9780132763219/, https://www.informit.com/store/atdd-by-example-a-practical-guide-to-acceptance-test-9780321784155)
+- [ ] The Secrets of Consulting: A Guide to Giving and Getting Advice Successfully, Gerald Weinberg (1985) — les lois du conseil en formules à retenir, dont « une fois le problème numéro un éliminé, le numéro deux reçoit une promotion »
 
 ## PAPERS
 
