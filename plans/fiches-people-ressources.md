@@ -28,12 +28,16 @@ Pas de côté navigateur : on ne change que des données de seed et de la docume
 - Le seed TypeScript dans une base jetable `verify_seed`, jamais la base de dev : le nombre de lignes de `people` est égal au nombre de fiches, et chaque nouvelle fiche a tous ses champs
 - `git diff documentation/ressources.md` : seules les cases des personnes de l'étape ont changé
 
+## Fiches laissées de côté (décision 2)
+
+- Bruno Boucard : un seul fait sûr, avoir nommé l'Outside-in Diamond TDD avec Thomas Pierrain (glose).
+
 ## Étapes
 
 - [x] 0. **Plan** : ce fichier, validé.
 - [x] 1. **Conception structurée et couplage** : Larry Constantine, Wayne Stevens, Glenford Myers, Meilir Page-Jones (gloses Coupling, Connascence).
 - [x] 2. **Architecture** : Mark Richards, Neal Ford, Martin Kleppmann, Brian Foote, Joseph Yoder (Big ball of mud, et les livres de BOOKS).
-- [ ] 3. **Tests** : Thomas Pierrain, Bruno Boucard, Markus Gärtner, Koen Claessen, John Hughes (Outside-in Diamond TDD, ATDD, Property-based testing).
+- [x] 3. **Tests** : Thomas Pierrain, Bruno Boucard, Markus Gärtner, Koen Claessen, John Hughes (Outside-in Diamond TDD, ATDD, Property-based testing). Bruno Boucard laissé de côté (décision 2).
 - [ ] 4. **BDD et TCR** : Dan North, Chris Matts, Oddmund Strømme, Lars Barlindhaug, Ole Johannessen (BDD, TCR).
 - [ ] 5. **Livraison et exploitation** : Timothy Fitz, David Farley, Benjamin Treynor Sloss (Continuous deployment, Continuous delivery, SRE).
 - [ ] 6. **Communauté et conception collaborative** : Laurent Bossavit, Emmanuel Gaillot, Alberto Brandolini, Eric S. Raymond (Coding dojo, EventStorming, POLA).

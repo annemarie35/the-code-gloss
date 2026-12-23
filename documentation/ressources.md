@@ -79,9 +79,9 @@
 - [x] Martin Kleppmann
 - [x] Brian Foote
 - [x] Joseph Yoder
-- [ ] Thomas Pierrain
+- [x] Thomas Pierrain
 - [ ] Bruno Boucard
-- [ ] Markus Gärtner
+- [x] Markus Gärtner
 - [ ] Dan North
 - [ ] Chris Matts
 - [ ] Oddmund Strømme
@@ -96,8 +96,8 @@
 - [ ] Timothy Fitz
 - [ ] David Farley
 - [ ] Benjamin Treynor Sloss
-- [ ] Koen Claessen
-- [ ] John Hughes
+- [x] Koen Claessen
+- [x] John Hughes
 - [ ] Alan Turing
 - [x] Barbara Liskov
 - [ ] Jeannette Wing
