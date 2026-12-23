@@ -1234,6 +1234,46 @@
             "biography": "Author of Advanced C++ Programming Styles and Idioms (1991), co-author with Neil B. Harrison of Organizational Patterns of Agile Software Development (2004). Named the curiously recurring template pattern and developed DCI with Trygve Reenskaug.",
             "year_of_birth": null,
             "tags": "Patterns, C++, Agile"
+        },
+        {
+            "first_name": "Alan J.",
+            "last_name": "Perlis",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "First recipient of the Turing Award (1966), for advanced programming techniques and compiler construction. Co-designer of ALGOL 58 and ALGOL 60, author of Epigrams on Programming (1982) and of the foreword of SICP.",
+            "year_of_birth": 1922,
+            "tags": "Programming Languages, Compilers, ALGOL"
+        },
+        {
+            "first_name": "Tim",
+            "last_name": "Berners-Lee",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Proposed the World Wide Web at CERN in 1989 and designed its first browser, server, HTML, HTTP and URLs. Founder of the World Wide Web Consortium (W3C) in 1994, Turing Award 2016.",
+            "year_of_birth": 1955,
+            "tags": "Web, HTTP, Standards"
+        },
+        {
+            "first_name": "Barbara",
+            "last_name": "Liskov",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Stated the Liskov substitution principle in the keynote Data Abstraction and Hierarchy (1987), formalised with Jeannette Wing in 1994. Designer of the CLU language at MIT, Turing Award 2008.",
+            "year_of_birth": 1939,
+            "tags": "Design, Abstraction, Programming Languages"
+        },
+        {
+            "first_name": "Peter",
+            "last_name": "Naur",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Editor of the ALGOL 60 report, whose grammar notation became the Backus–Naur form (BNF). Author of the essay Programming as Theory Building (1985), co-editor of the 1968 NATO Software Engineering report, Turing Award 2005.",
+            "year_of_birth": 1928,
+            "tags": "Programming Languages, ALGOL, Theory Building"
         }
     ],
     "feeds": [
