@@ -69,43 +69,57 @@
 - [x] Daniel Brolund
 - [x] Harrison Owen
 - [x] James O. Coplien
-- [ ] Meilir Page-Jones
-- [ ] Joseph P. Overton
-- [ ] Larry Constantine
-- [ ] Wayne Stevens
-- [ ] Glenford Myers
-- [ ] Mark Richards
-- [ ] Neal Ford
-- [ ] Martin Kleppmann
-- [ ] Brian Foote
-- [ ] Joseph Yoder
-- [ ] Thomas Pierrain
+- [x] Meilir Page-Jones
+- [x] Joseph P. Overton
+- [x] Larry Constantine
+- [x] Wayne Stevens
+- [x] Glenford Myers
+- [x] Mark Richards
+- [x] Neal Ford
+- [x] Martin Kleppmann
+- [x] Brian Foote
+- [x] Joseph Yoder
+- [x] Thomas Pierrain
 - [ ] Bruno Boucard
-- [ ] Markus Gärtner
-- [ ] Dan North
-- [ ] Chris Matts
+- [x] Markus Gärtner
+- [x] Dan North
+- [x] Chris Matts
 - [ ] Oddmund Strømme
 - [ ] Lars Barlindhaug
 - [ ] Ole Johannessen
-- [ ] James Q. Wilson
-- [ ] George L. Kelling
-- [ ] Laurent Bossavit
+- [x] James Q. Wilson
+- [x] George L. Kelling
+- [x] Laurent Bossavit
 - [ ] Emmanuel Gaillot
-- [ ] Eric S. Raymond
-- [ ] Alberto Brandolini
+- [x] Eric S. Raymond
+- [x] Alberto Brandolini
 - [ ] Timothy Fitz
-- [ ] David Farley
-- [ ] Benjamin Treynor Sloss
-- [ ] Koen Claessen
-- [ ] John Hughes
-- [ ] Alan Turing
-- [ ] Barbara Liskov
-- [ ] Jeannette Wing
-- [ ] Harold Abelson
-- [ ] Gerald Jay Sussman
-- [ ] George Box
-- [ ] William Gibson
-- [ ] John Dewey
+- [x] David Farley
+- [x] Benjamin Treynor Sloss
+- [x] Koen Claessen
+- [x] John Hughes
+- [x] Alan Turing
+- [x] Barbara Liskov
+- [x] Jeannette Wing
+- [x] Harold Abelson
+- [x] Gerald Jay Sussman
+- [x] George Box
+- [x] William Gibson
+- [x] John Dewey
+- [x] Alan J. Perlis
+- [x] Tim Berners-Lee
+- [x] Peter Naur
+- [x] Alan Kay
+- [x] Edward A. Feigenbaum
+- [x] John E. Hopcroft
+- [x] Jim Gray
+- [x] Frances E. Allen
+- [x] Stephen C. Kleene
+- [x] Judea Pearl
+- [x] Leslie Lamport
+- [x] Felienne Hermans
+- [x] Emily Bache
+- [x] Sandi Metz
 
 ## BOOKS
 
@@ -183,6 +197,7 @@
 - [ ] (test && commit || revert) Questions Answered, Thomas Deniffel (date non vérifiée) — réponses aux questions fréquentes sur le TCR (article non relu : Medium refuse la lecture automatique) (https://medium.com/@tdeniffel/test-commit-revert-questions-answered-ddf012a1af97)
 - [ ] Broken Windows, James Q. Wilson et George L. Kelling (1982) — article de The Atlantic qui énonce la théorie des vitres brisées : un désordre visible laissé en l'état appelle d'autres désordres
 - [ ] Robustness in the Strategy of Scientific Model Building, George E. P. Box (1979) — article de statistique qui donne sa forme connue à l'aphorisme « All models are wrong but some are useful »
+- [ ] Programming as Theory Building, Peter Naur (1985) — paru dans Microprocessing and Microprogramming : programmer, c'est construire une théorie du problème et de sa solution, que le code seul ne transmet pas et qui vit dans la tête de l'équipe
 
 ## STANDARDS
 

@@ -1234,6 +1234,456 @@
             "biography": "Author of Advanced C++ Programming Styles and Idioms (1991), co-author with Neil B. Harrison of Organizational Patterns of Agile Software Development (2004). Named the curiously recurring template pattern and developed DCI with Trygve Reenskaug.",
             "year_of_birth": null,
             "tags": "Patterns, C++, Agile"
+        },
+        {
+            "first_name": "Alan J.",
+            "last_name": "Perlis",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "First recipient of the Turing Award (1966), for advanced programming techniques and compiler construction. Co-designer of ALGOL 58 and ALGOL 60, author of Epigrams on Programming (1982) and of the foreword of SICP.",
+            "year_of_birth": 1922,
+            "tags": "Programming Languages, Compilers, ALGOL"
+        },
+        {
+            "first_name": "Tim",
+            "last_name": "Berners-Lee",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Proposed the World Wide Web at CERN in 1989 and designed its first browser, server, HTML, HTTP and URLs. Founder of the World Wide Web Consortium (W3C) in 1994, Turing Award 2016.",
+            "year_of_birth": 1955,
+            "tags": "Web, HTTP, Standards"
+        },
+        {
+            "first_name": "Barbara",
+            "last_name": "Liskov",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Stated the Liskov substitution principle in the keynote Data Abstraction and Hierarchy (1987), formalised with Jeannette Wing in 1994. Designer of the CLU language at MIT, Turing Award 2008.",
+            "year_of_birth": 1939,
+            "tags": "Design, Abstraction, Programming Languages"
+        },
+        {
+            "first_name": "Peter",
+            "last_name": "Naur",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Editor of the ALGOL 60 report, whose grammar notation became the Backus–Naur form (BNF). Author of the essay Programming as Theory Building (1985), co-editor of the 1968 NATO Software Engineering report, Turing Award 2005.",
+            "year_of_birth": 1928,
+            "tags": "Programming Languages, ALGOL, Theory Building"
+        },
+        {
+            "first_name": "Alan",
+            "last_name": "Kay",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Led the design of Smalltalk at Xerox PARC in the 1970s and coined the term object-oriented programming. Imagined the Dynabook, a personal computer for children (1972), Turing Award 2003.",
+            "year_of_birth": 1940,
+            "tags": "Object-Oriented, Smalltalk, Personal Computing"
+        },
+        {
+            "first_name": "Edward A.",
+            "last_name": "Feigenbaum",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Pioneer of expert systems with DENDRAL at Stanford from 1965, and coined the term knowledge engineering. Co-editor of Computers and Thought (1963), Turing Award 1994 with Raj Reddy.",
+            "year_of_birth": 1936,
+            "tags": "Artificial Intelligence, Expert Systems, Knowledge Engineering"
+        },
+        {
+            "first_name": "John E.",
+            "last_name": "Hopcroft",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Co-author with Jeffrey Ullman of Introduction to Automata Theory, Languages, and Computation (1979), and with Alfred Aho and Ullman of The Design and Analysis of Computer Algorithms (1974). Turing Award 1986 with Robert Tarjan.",
+            "year_of_birth": 1939,
+            "tags": "Algorithms, Automata Theory, Data Structures"
+        },
+        {
+            "first_name": "Jim",
+            "last_name": "Gray",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Described the transaction concept in The Transaction Concept: Virtues and Limitations (1981) and co-authored with Andreas Reuter Transaction Processing: Concepts and Techniques (1992). Worked on System R at IBM, Turing Award 1998.",
+            "year_of_birth": 1944,
+            "tags": "Databases, Transactions, Distributed Systems"
+        },
+        {
+            "first_name": "Frances E.",
+            "last_name": "Allen",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Laid the foundations of optimizing compilers at IBM, with the paper Control Flow Analysis (1970) and, with John Cocke, A Catalogue of Optimizing Transformations. First woman to receive the Turing Award (2006).",
+            "year_of_birth": 1932,
+            "tags": "Compilers, Optimization, Program Analysis"
+        },
+        {
+            "first_name": "Stephen C.",
+            "last_name": "Kleene",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Introduced regular expressions and the Kleene star in Representation of Events in Nerve Nets and Finite Automata (1956). A founder of recursion theory, author of Introduction to Metamathematics (1952).",
+            "year_of_birth": 1909,
+            "tags": "Regular Expressions, Automata Theory, Logic"
+        },
+        {
+            "first_name": "Judea",
+            "last_name": "Pearl",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Developed Bayesian networks and a calculus of causal reasoning, in Probabilistic Reasoning in Intelligent Systems (1988) and Causality (2000). Co-author with Dana Mackenzie of The Book of Why (2018), Turing Award 2011.",
+            "year_of_birth": 1936,
+            "tags": "Artificial Intelligence, Causality, Probabilistic Reasoning"
+        },
+        {
+            "first_name": "Leslie",
+            "last_name": "Lamport",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Author of Time, Clocks, and the Ordering of Events in a Distributed System (1978) and of the Paxos consensus algorithm. Created LaTeX and the TLA+ specification language, Turing Award 2013.",
+            "year_of_birth": 1941,
+            "tags": "Distributed Systems, Formal Methods, Concurrency"
+        },
+        {
+            "first_name": "Larry L.",
+            "last_name": "Constantine",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Introduced coupling and cohesion, published with Wayne Stevens and Glenford Myers in Structured Design (IBM Systems Journal, 1974). Co-author with Edward Yourdon of the book Structured Design.",
+            "year_of_birth": null,
+            "tags": "Design, Coupling, Structured Design"
+        },
+        {
+            "first_name": "Wayne P.",
+            "last_name": "Stevens",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Co-author with Glenford Myers and Larry Constantine of Structured Design (IBM Systems Journal, 1974), which introduced coupling and cohesion. Author of Using Structured Design (1981).",
+            "year_of_birth": null,
+            "tags": "Design, Coupling, Structured Design"
+        },
+        {
+            "first_name": "Glenford J.",
+            "last_name": "Myers",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Author of The Art of Software Testing (1979). Co-author with Wayne Stevens and Larry Constantine of Structured Design (IBM Systems Journal, 1974), which introduced coupling and cohesion.",
+            "year_of_birth": null,
+            "tags": "Testing, Design, Coupling"
+        },
+        {
+            "first_name": "Meilir",
+            "last_name": "Page-Jones",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Introduced connascence in Comparing Techniques by Means of Encapsulation and Connascence (Communications of the ACM, 1992). Author of The Practical Guide to Structured Systems Design.",
+            "year_of_birth": null,
+            "tags": "Design, Coupling, Connascence"
+        },
+        {
+            "first_name": "Mark",
+            "last_name": "Richards",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Co-author with Neal Ford of Fundamentals of Software Architecture (2020) and, with Ford, Pramod Sadalage and Zhamak Dehghani, of Software Architecture: The Hard Parts (2021).",
+            "year_of_birth": null,
+            "tags": "Architecture, Trade-offs, Microservices"
+        },
+        {
+            "first_name": "Neal",
+            "last_name": "Ford",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Co-author with Rebecca Parsons and Patrick Kua of Building Evolutionary Architectures (2017), which brought architectural fitness functions, and with Mark Richards of Fundamentals of Software Architecture (2020).",
+            "year_of_birth": null,
+            "tags": "Architecture, Evolutionary Architecture, Fitness Functions"
+        },
+        {
+            "first_name": "Martin",
+            "last_name": "Kleppmann",
+            "nickname": null,
+            "blog_url": "https://martin.kleppmann.com",
+            "linkedin_url": null,
+            "biography": "Author of Designing Data-Intensive Applications (2017), on replication, partitioning, transactions and stream processing. Researcher on CRDTs, co-author of the essay Local-first software (2019).",
+            "year_of_birth": null,
+            "tags": "Distributed Systems, Data, CRDT"
+        },
+        {
+            "first_name": "Brian",
+            "last_name": "Foote",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Co-author with Joseph Yoder of Big Ball of Mud, presented at PLoP 1997, which named the most widespread architecture as a pattern. Co-editor of Pattern Languages of Program Design 4 (2000).",
+            "year_of_birth": null,
+            "tags": "Patterns, Architecture, Legacy"
+        },
+        {
+            "first_name": "Joseph",
+            "last_name": "Yoder",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Co-author with Brian Foote of Big Ball of Mud, presented at PLoP 1997, and with Ralph Johnson of work on the Adaptive Object-Model architectural style.",
+            "year_of_birth": null,
+            "tags": "Patterns, Architecture, Adaptive Object-Model"
+        },
+        {
+            "first_name": "Thomas",
+            "last_name": "Pierrain",
+            "nickname": null,
+            "blog_url": "https://tpierrain.blogspot.com",
+            "linkedin_url": null,
+            "biography": "Named Outside-in Diamond TDD with Bruno Boucard and presented it in a blog series (2021). Creator of the NFluent assertion library for .NET, and author of a blog on TDD and Domain-Driven Design.",
+            "year_of_birth": null,
+            "tags": "TDD, Testing, Domain-Driven Design"
+        },
+        {
+            "first_name": "Markus",
+            "last_name": "Gärtner",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Author of ATDD by Example: A Practical Guide to Acceptance Test-Driven Development (2012), which goes from the discussion of examples to automated acceptance tests.",
+            "year_of_birth": null,
+            "tags": "ATDD, Testing, Agile"
+        },
+        {
+            "first_name": "Koen",
+            "last_name": "Claessen",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Co-author with John Hughes of QuickCheck: A Lightweight Tool for Random Testing of Haskell Programs (ICFP 2000), the origin of property-based testing. Researcher at Chalmers University of Technology.",
+            "year_of_birth": null,
+            "tags": "Property-Based Testing, Haskell, Functional Programming"
+        },
+        {
+            "first_name": "John",
+            "last_name": "Hughes",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Co-author with Koen Claessen of QuickCheck (ICFP 2000), the origin of property-based testing, and co-founder of Quviq. Author of the paper Why Functional Programming Matters (1989).",
+            "year_of_birth": null,
+            "tags": "Property-Based Testing, Functional Programming, Haskell"
+        },
+        {
+            "first_name": "Dan",
+            "last_name": "North",
+            "nickname": null,
+            "blog_url": "https://dannorth.net",
+            "linkedin_url": null,
+            "biography": "Introduced behaviour-driven development in Introducing BDD (Better Software, 2006), with the Given/When/Then template built with Chris Matts. Created JBehave and proposed the CUPID properties of code (2022).",
+            "year_of_birth": null,
+            "tags": "BDD, TDD, Agile"
+        },
+        {
+            "first_name": "Chris",
+            "last_name": "Matts",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Built the Given/When/Then template of BDD with Dan North. Developed Real Options and Feature Injection, and co-authored with Olav Maassen and Chris Geary the graphic novel Commitment (2013).",
+            "year_of_birth": null,
+            "tags": "BDD, Agile, Real Options"
+        },
+        {
+            "first_name": "David",
+            "last_name": "Farley",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Co-author with Jez Humble of Continuous Delivery (2010), the reference book on deployment pipelines, and author of Modern Software Engineering (2021).",
+            "year_of_birth": null,
+            "tags": "Continuous Delivery, DevOps, Engineering"
+        },
+        {
+            "first_name": "Benjamin",
+            "last_name": "Treynor Sloss",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Founded Site Reliability Engineering at Google in 2003, as what happens when a software engineer is asked to design an operations team. Author of the introduction of the book Site Reliability Engineering (2016).",
+            "year_of_birth": null,
+            "tags": "SRE, Operations, Reliability"
+        },
+        {
+            "first_name": "Laurent",
+            "last_name": "Bossavit",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Proposed the coding dojo and started it with Emmanuel Gaillot. Author of The Leprechauns of Software Engineering, which traces popular claims of the field back to their weak sources.",
+            "year_of_birth": null,
+            "tags": "Coding Dojo, Craft, Evidence"
+        },
+        {
+            "first_name": "Eric S.",
+            "last_name": "Raymond",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Author of The Cathedral and the Bazaar (1997) and The Art of Unix Programming (2003), which lists the Rule of Least Surprise. Co-founder of the Open Source Initiative in 1998.",
+            "year_of_birth": 1957,
+            "tags": "Open Source, Unix, Design"
+        },
+        {
+            "first_name": "Alberto",
+            "last_name": "Brandolini",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Came up with EventStorming in 2013 and wrote Introducing EventStorming. Stated Brandolini's law: refuting nonsense takes an order of magnitude more energy than producing it.",
+            "year_of_birth": null,
+            "tags": "EventStorming, Domain-Driven Design, Collaboration"
+        },
+        {
+            "first_name": "Alan M.",
+            "last_name": "Turing",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Described the Turing machine in On Computable Numbers (1936) and proposed the imitation game, now the Turing test, in Computing Machinery and Intelligence (1950). The ACM Turing Award bears the name.",
+            "year_of_birth": 1912,
+            "tags": "Computability, Artificial Intelligence, Theory"
+        },
+        {
+            "first_name": "Jeannette M.",
+            "last_name": "Wing",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Co-author with Barbara Liskov of A Behavioral Notion of Subtyping (1994), which formalised the substitution principle. Author of the essay Computational Thinking (Communications of the ACM, 2006).",
+            "year_of_birth": null,
+            "tags": "Formal Methods, Subtyping, Computational Thinking"
+        },
+        {
+            "first_name": "Harold",
+            "last_name": "Abelson",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Co-author with Gerald Jay Sussman of Structure and Interpretation of Computer Programs (1985), the introductory MIT course in Scheme. A founding director of Creative Commons and of the Free Software Foundation.",
+            "year_of_birth": null,
+            "tags": "Scheme, Education, Free Software"
+        },
+        {
+            "first_name": "Gerald Jay",
+            "last_name": "Sussman",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Co-inventor with Guy L. Steele Jr. of the Scheme language (1975), and co-author with Harold Abelson of Structure and Interpretation of Computer Programs (1985).",
+            "year_of_birth": null,
+            "tags": "Scheme, Lisp, Education"
+        },
+        {
+            "first_name": "Joseph P.",
+            "last_name": "Overton",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Described the range of ideas a public accepts, a model named the Overton window after Overton died in 2003. Senior vice president of the Mackinac Center for Public Policy, a Michigan think tank.",
+            "year_of_birth": null,
+            "tags": "Public Policy, Persuasion, Change"
+        },
+        {
+            "first_name": "James Q.",
+            "last_name": "Wilson",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Co-author with George L. Kelling of Broken Windows (The Atlantic, 1982), the theory that visible neglect invites more of it. Political scientist, author of Bureaucracy (1989).",
+            "year_of_birth": 1931,
+            "tags": "Political Science, Criminology, Broken Windows"
+        },
+        {
+            "first_name": "George L.",
+            "last_name": "Kelling",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Co-author with James Q. Wilson of Broken Windows (The Atlantic, 1982), and with Catherine Coles of Fixing Broken Windows (1996). Criminologist, researcher on policing.",
+            "year_of_birth": null,
+            "tags": "Criminology, Policing, Broken Windows"
+        },
+        {
+            "first_name": "George E. P.",
+            "last_name": "Box",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Gave its known form to the aphorism all models are wrong but some are useful (1979). Statistician, co-author with Gwilym Jenkins of Time Series Analysis: Forecasting and Control (1970).",
+            "year_of_birth": 1919,
+            "tags": "Statistics, Modelling, Time Series"
+        },
+        {
+            "first_name": "John",
+            "last_name": "Dewey",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Author of Democracy and Education (1916), whose passage on shared activity describes what makes a team. Philosopher of pragmatism and of learning by experience.",
+            "year_of_birth": 1859,
+            "tags": "Philosophy, Education, Pragmatism"
+        },
+        {
+            "first_name": "William",
+            "last_name": "Gibson",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Novelist who coined the word cyberspace in the short story Burning Chrome (1982) and depicted it in Neuromancer (1984), a founding work of cyberpunk.",
+            "year_of_birth": 1948,
+            "tags": "Science Fiction, Cyberpunk, Cyberspace"
+        },
+        {
+            "first_name": "Felienne",
+            "last_name": "Hermans",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Author of The Programmer's Brain (2021), on how cognitive science explains reading, understanding and writing code. Creator of Hedy, a gradual programming language for teaching, and researcher on spreadsheets as code.",
+            "year_of_birth": null,
+            "tags": "Cognition, Education, Code Reading"
+        },
+        {
+            "first_name": "Emily",
+            "last_name": "Bache",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Author of The Coding Dojo Handbook (2013) and of Technical Agile Coaching with the Samman Method (2021). Maintainer of the Gilded Rose refactoring kata in many languages.",
+            "year_of_birth": null,
+            "tags": "Coding Dojo, Technical Coaching, Refactoring"
+        },
+        {
+            "first_name": "Sandi",
+            "last_name": "Metz",
+            "nickname": null,
+            "blog_url": "https://sandimetz.com",
+            "linkedin_url": null,
+            "biography": "Author of Practical Object-Oriented Design in Ruby (2012) and co-author of 99 Bottles of OOP. Wrote the essay The Wrong Abstraction (2016): duplication is far cheaper than the wrong abstraction.",
+            "year_of_birth": null,
+            "tags": "Object-Oriented Design, Ruby, Refactoring"
         }
     ],
     "feeds": [
