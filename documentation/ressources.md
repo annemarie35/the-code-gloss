@@ -110,6 +110,8 @@
 - [x] Tim Berners-Lee
 - [x] Peter Naur
 - [x] Alan Kay
+- [x] Edward A. Feigenbaum
+- [x] John E. Hopcroft
 
 ## BOOKS
 
