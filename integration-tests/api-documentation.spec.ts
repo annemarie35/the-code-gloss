@@ -1,4 +1,4 @@
-import { expect, type Page, type Response, test } from '@playwright/test'
+import { expect, type Page, type Response, test } from './support/test'
 import { clearGloses, connectionFromEnvironment, type E2eGlose, insertGloses } from './support/prepare-database'
 
 const TDD: E2eGlose = {

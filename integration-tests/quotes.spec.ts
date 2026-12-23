@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test'
+import { expect, type Page, test } from './support/test'
 import { clearQuotes, connectionFromEnvironment, type E2eQuote, insertQuotes } from './support/prepare-database'
 
 const RITCHIE: E2eQuote = {

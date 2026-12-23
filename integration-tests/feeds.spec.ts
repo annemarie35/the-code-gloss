@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test'
+import { expect, type Page, test } from './support/test'
 import { FEED_SERVER_PORT } from './support/feed-server'
 import { clearFeedSubscriptions, connectionFromEnvironment } from './support/prepare-database'
 
