@@ -114,6 +114,9 @@
 - [x] John E. Hopcroft
 - [x] Jim Gray
 - [x] Frances E. Allen
+- [x] Stephen C. Kleene
+- [x] Judea Pearl
+- [x] Leslie Lamport
 
 ## BOOKS
 
