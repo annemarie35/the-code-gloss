@@ -82,8 +82,8 @@
 - [x] Thomas Pierrain
 - [ ] Bruno Boucard
 - [x] Markus Gärtner
-- [ ] Dan North
-- [ ] Chris Matts
+- [x] Dan North
+- [x] Chris Matts
 - [ ] Oddmund Strømme
 - [ ] Lars Barlindhaug
 - [ ] Ole Johannessen

@@ -31,6 +31,7 @@ Pas de côté navigateur : on ne change que des données de seed et de la docume
 ## Fiches laissées de côté (décision 2)
 
 - Bruno Boucard : un seul fait sûr, avoir nommé l'Outside-in Diamond TDD avec Thomas Pierrain (glose).
+- Oddmund Strømme, Lars Barlindhaug, Ole Johannessen : un seul fait sûr, commun aux trois, avoir eu l'idée du TCR à un code camp à Oslo en 2018, selon Kent Beck (glose TCR).
 
 ## Étapes
 
@@ -38,7 +39,7 @@ Pas de côté navigateur : on ne change que des données de seed et de la docume
 - [x] 1. **Conception structurée et couplage** : Larry Constantine, Wayne Stevens, Glenford Myers, Meilir Page-Jones (gloses Coupling, Connascence).
 - [x] 2. **Architecture** : Mark Richards, Neal Ford, Martin Kleppmann, Brian Foote, Joseph Yoder (Big ball of mud, et les livres de BOOKS).
 - [x] 3. **Tests** : Thomas Pierrain, Bruno Boucard, Markus Gärtner, Koen Claessen, John Hughes (Outside-in Diamond TDD, ATDD, Property-based testing). Bruno Boucard laissé de côté (décision 2).
-- [ ] 4. **BDD et TCR** : Dan North, Chris Matts, Oddmund Strømme, Lars Barlindhaug, Ole Johannessen (BDD, TCR).
+- [x] 4. **BDD et TCR** : Dan North, Chris Matts, Oddmund Strømme, Lars Barlindhaug, Ole Johannessen (BDD, TCR). Strømme, Barlindhaug et Johannessen laissés de côté (décision 2).
 - [ ] 5. **Livraison et exploitation** : Timothy Fitz, David Farley, Benjamin Treynor Sloss (Continuous deployment, Continuous delivery, SRE).
 - [ ] 6. **Communauté et conception collaborative** : Laurent Bossavit, Emmanuel Gaillot, Alberto Brandolini, Eric S. Raymond (Coding dojo, EventStorming, POLA).
 - [ ] 7. **Fondations** : Alan Turing, Jeannette Wing, Harold Abelson, Gerald Jay Sussman (Turing test, Turing machine, LSP, la citation de SICP).
