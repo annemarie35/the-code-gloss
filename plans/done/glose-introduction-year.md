@@ -36,7 +36,7 @@ migrations.sql ─▶ gloses (table)
     ```
 
     - Un `<dl>` pour le contenu de type métadonnée (Modern Web Guidance : card). Proposition, à valider.
-    - `<time dateTime="1974">` : le HTML accepte une année seule dans `datetime`. Ce point ne vient pas d'un guide.
+    - `<time datetime="1974">` : le HTML accepte une année seule dans `datetime`. Ce point ne vient pas d'un guide.
     - Le guide `card` propose aussi `<article>`, un en-tête et une grille en `subgrid` : hors périmètre, la carte reste un `<div>` (Modern Web Guidance : card, dont on s'écarte ici).
 
 6. **Saisie dans le formulaire d'ajout** : un champ facultatif, sinon seules les seeds et le SQL rempliraient la colonne (étapes 9 et 10).
