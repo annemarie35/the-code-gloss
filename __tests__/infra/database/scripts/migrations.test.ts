@@ -1,24 +1,28 @@
 // @vitest-environment node
 import { PostgreSqlContainer, StartedPostgreSqlContainer } from '@testcontainers/postgresql'
 import pkg from 'pg'
-import { spawn } from 'child_process'
-import { once } from 'events'
+import { readFileSync } from 'fs'
+import { resolve } from 'path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-const { Pool } = pkg
+const { Client, Pool } = pkg
 
-const runMigrate = async (databaseUrl: string) => {
-    const child = spawn(process.execPath, ['infra/database/scripts/migrate.ts'], {
-        env: { PATH: process.env.PATH ?? '', NODE_ENV: 'test', DATABASE_URL: databaseUrl }
-    })
-    let output = ''
-    child.stdout.on('data', (chunk) => (output += chunk))
-    child.stderr.on('data', (chunk) => (output += chunk))
-    const [code] = await once(child, 'exit')
-    return { code, output }
+const MIGRATIONS = readFileSync(
+    resolve(import.meta.dirname, '../../../../infra/database/scripts/migrations.sql'),
+    'utf-8'
+)
+
+const runMigrations = async (databaseUrl: string) => {
+    const client = new Client({ connectionString: databaseUrl })
+    await client.connect()
+    try {
+        await client.query(MIGRATIONS)
+    } finally {
+        await client.end()
+    }
 }
 
-describe('node infra/database/scripts/migrate.ts', () => {
+describe('infra/database/scripts/migrations.sql', () => {
     let container: StartedPostgreSqlContainer
 
     beforeAll(async () => {
@@ -30,11 +34,9 @@ describe('node infra/database/scripts/migrate.ts', () => {
     })
 
     it('should create the tables, and run again on a migrated database without error', async () => {
-        const first = await runMigrate(container.getConnectionUri())
-        const second = await runMigrate(container.getConnectionUri())
+        await runMigrations(container.getConnectionUri())
+        await runMigrations(container.getConnectionUri())
 
-        expect(first.code, first.output).toBe(0)
-        expect(second.code, second.output).toBe(0)
         const pool = new Pool({ connectionString: container.getConnectionUri() })
         try {
             const { rows } = await pool.query(
@@ -49,8 +51,7 @@ describe('node infra/database/scripts/migrate.ts', () => {
     }, 60_000)
 
     it('should create the quotes with an optional source and year, and refuse a quote without text, author or creation date, or a year below 1', async () => {
-        const migrated = await runMigrate(container.getConnectionUri())
-        expect(migrated.code, migrated.output).toBe(0)
+        await runMigrations(container.getConnectionUri())
         const pool = new Pool({ connectionString: container.getConnectionUri() })
         try {
             await pool.query(
@@ -93,11 +94,9 @@ describe('node infra/database/scripts/migrate.ts', () => {
             )
             await pool.query(`INSERT INTO gloses (title) VALUES ('Coupling')`)
 
-            const first = await runMigrate(databaseUrl)
-            const second = await runMigrate(databaseUrl)
+            await runMigrations(databaseUrl)
+            await runMigrations(databaseUrl)
 
-            expect(first.code, first.output).toBe(0)
-            expect(second.code, second.output).toBe(0)
             const { rows } = await pool.query('SELECT title, introduction_year FROM gloses')
             expect(rows).toEqual([{ title: 'Coupling', introduction_year: null }])
             await pool.query(`INSERT INTO gloses (title, introduction_year) VALUES ('Connascence', 1992)`)
@@ -123,11 +122,9 @@ describe('node infra/database/scripts/migrate.ts', () => {
                 `INSERT INTO quotes (text, author, created_at) VALUES ('Talk is cheap', 'Linus Torvalds', now())`
             )
 
-            const first = await runMigrate(databaseUrl)
-            const second = await runMigrate(databaseUrl)
+            await runMigrations(databaseUrl)
+            await runMigrations(databaseUrl)
 
-            expect(first.code, first.output).toBe(0)
-            expect(second.code, second.output).toBe(0)
             await pool.query(`INSERT INTO quotes (text, author, created_at) VALUES ($1, 'John Dewey', now())`, [
                 'a'.repeat(2000)
             ])
@@ -145,11 +142,4 @@ describe('node infra/database/scripts/migrate.ts', () => {
             await pool.end()
         }
     }, 60_000)
-
-    it('should exit with an error when the database cannot be reached', async () => {
-        const { code, output } = await runMigrate('postgres://127.0.0.1:1/none')
-
-        expect(code).toBe(1)
-        expect(output).toContain('migrations failed')
-    }, 30_000)
 })

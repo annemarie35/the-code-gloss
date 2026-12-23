@@ -7,14 +7,12 @@ info:
 
     - Les lectures (`GET`) sont publiques et limitées en débit par IP.
     - Les écritures (`POST`, `DELETE`) exigent un en-tête `Origin` égal à l'adresse du site, sinon 403 `{ "error": "Forbidden" }`, sans `code`.
-    - Quand `READ_ONLY=true` (Fly), chaque écriture et chaque appel à Claude répondent 403 `{ "error": "...", "code": "read-only" }`.
+    - Quand `READ_ONLY=true`, chaque écriture et chaque appel à Claude répondent 403 `{ "error": "...", "code": "read-only" }`.
     - Une erreur attendue répond `{ error, code }` (ADR 003) : `code` est ce sur quoi le client décide, jamais le texte. Une erreur inattendue répond 500 `{ "error": "Erreur interne" }`.
     - Une méthode non prise en charge répond 405 avec l'en-tête `Allow`.
 servers:
   - url: http://localhost:3000
     description: npm run dev
-  - url: https://the-code-gloss.fly.dev
-    description: Fly.io, en lecture seule
 tags:
   - name: gloses
   - name: people
