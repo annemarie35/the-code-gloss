@@ -1504,6 +1504,26 @@
             "biography": "Built the Given/When/Then template of BDD with Dan North. Developed Real Options and Feature Injection, and co-authored with Olav Maassen and Chris Geary the graphic novel Commitment (2013).",
             "year_of_birth": null,
             "tags": "BDD, Agile, Real Options"
+        },
+        {
+            "first_name": "David",
+            "last_name": "Farley",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Co-author with Jez Humble of Continuous Delivery (2010), the reference book on deployment pipelines, and author of Modern Software Engineering (2021).",
+            "year_of_birth": null,
+            "tags": "Continuous Delivery, DevOps, Engineering"
+        },
+        {
+            "first_name": "Benjamin",
+            "last_name": "Treynor Sloss",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Founded Site Reliability Engineering at Google in 2003, as what happens when a software engineer is asked to design an operations team. Author of the introduction of the book Site Reliability Engineering (2016).",
+            "year_of_birth": null,
+            "tags": "SRE, Operations, Reliability"
         }
     ],
     "feeds": [
