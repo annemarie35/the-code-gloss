@@ -1324,6 +1324,36 @@
             "biography": "Laid the foundations of optimizing compilers at IBM, with the paper Control Flow Analysis (1970) and, with John Cocke, A Catalogue of Optimizing Transformations. First woman to receive the Turing Award (2006).",
             "year_of_birth": 1932,
             "tags": "Compilers, Optimization, Program Analysis"
+        },
+        {
+            "first_name": "Stephen C.",
+            "last_name": "Kleene",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Introduced regular expressions and the Kleene star in Representation of Events in Nerve Nets and Finite Automata (1956). A founder of recursion theory, author of Introduction to Metamathematics (1952).",
+            "year_of_birth": 1909,
+            "tags": "Regular Expressions, Automata Theory, Logic"
+        },
+        {
+            "first_name": "Judea",
+            "last_name": "Pearl",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Developed Bayesian networks and a calculus of causal reasoning, in Probabilistic Reasoning in Intelligent Systems (1988) and Causality (2000). Co-author with Dana Mackenzie of The Book of Why (2018), Turing Award 2011.",
+            "year_of_birth": 1936,
+            "tags": "Artificial Intelligence, Causality, Probabilistic Reasoning"
+        },
+        {
+            "first_name": "Leslie",
+            "last_name": "Lamport",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Author of Time, Clocks, and the Ordering of Events in a Distributed System (1978) and of the Paxos consensus algorithm. Created LaTeX and the TLA+ specification language, Turing Award 2013.",
+            "year_of_birth": 1941,
+            "tags": "Distributed Systems, Formal Methods, Concurrency"
         }
     ],
     "feeds": [
