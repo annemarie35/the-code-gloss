@@ -33,6 +33,17 @@
     - Restent, valables pour tout hébergeur : `DATABASE_URL`, `CLIENT_IP_HEADER`, `READ_ONLY` et le compteur en mémoire du rate limiter, décrits dans la section « Production settings » de `CLAUDE.md`
     - Les cas de schéma de `migrate.test.ts` passent dans `migrations.test.ts`, qui applique `migrations.sql` directement avec `pg`
     - `.dockerignore` reste : `docker compose` s'en sert pour construire la base locale
+- Site en lecture seule par défaut (PR #246) : sans `fly.toml`, plus rien ne posait `READ_ONLY=true`, et un nouveau déploiement aurait accepté toutes les écritures. Seul `READ_ONLY=false` les ouvre maintenant : une valeur absente ou mal tapée laisse le site fermé
+    - `.envrc.sample`, `vitest.config.mts` et le `webServer` de Playwright posent `READ_ONLY=false`. Sans lui, 36 tests de routes tombaient en 403
+    - Le plan des passkeys ne dépend plus de Fly : choisir l'hébergeur et le domaine vient en premier, puisqu'ils fixent le RP ID
+- Citations (issue #233, PR #241, [plan](../plans/done/citations.md)) : une page `/quotes` liste, ajoute et supprime des citations avec leur auteur, leur source et leur année
+    - :clown_face: En e2e complet, les specs lancées en dernier recevaient des 429 : toutes lisaient depuis 127.0.0.1 sur le même compteur de 60 GET par minute. Chaque test a maintenant sa propre adresse client (`x-e2e-client-ip`), que seul le `webServer` lit
+    - `getByRole('alert')` trouvait aussi l'annonceur de route de Next : le sélecteur est limité au formulaire
+- Seeds des citations (PR #242) : 11 citations, dont celles des notes TIL, et la skill `/add-quote`. Le texte passe à 2000 caractères pour garder le passage de Dewey ; la citation de Gibson garde « attribution incertaine »
+- Fiches people (PR #243, [plan](../plans/done/fiches-people-ressources.md)) : 113 personnes dans les seeds, dont toutes celles de `ressources.md` sauf six, gardées de côté faute d'un second fait sûr (Boucard, Strømme, Barlindhaug, Johannessen, Fitz, Gaillot)
+- Tests e2e de l'ajout d'une glose (PR #244, [plan](../plans/done/e2e-add-glose.md)) : titre débarrassé de ses espaces, limite de 100 caractères comptée comme PostgreSQL (100 emojis acceptés), `POST` d'une autre origine refusé
+    - :clown_face: Le cas des espaces passait sans le `trim` du domaine : `toHaveText` et `getByText` normalisent les espaces. Il compare maintenant le `textContent`
+- Correctifs restants de la page Flux RSS regroupés dans l'issue #245, dont le lien `localhost:3000` du flux RSS servi en production
 
 ## 18/12/2026
 
