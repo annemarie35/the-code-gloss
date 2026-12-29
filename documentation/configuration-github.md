@@ -29,7 +29,7 @@ Le circuit d'une modification : une pull request vers `main`, des contrôles qui
 
 ### L'agent `@claude` (`claude.yml`)
 
-Une mention `@claude` dans une issue, un commentaire ou une revue lance Claude, qui peut écrire : pousser une branche `claude/…`, ouvrir une pull request, commenter les issues et les PR (`contents`, `pull-requests` et `issues` en `write`).
+Une mention `@claude` dans une issue, un commentaire ou une revue lance Claude, qui peut écrire : pousser une branche `claude/…` et commenter les issues et les PR (`contents`, `pull-requests` et `issues` en `write`). Il n'ouvre pas la pull request lui-même : son commentaire donne le lien pour l'ouvrir.
 
 Qui peut le déclencher, en deux barrières :
 
@@ -42,6 +42,27 @@ Limites :
 
 - `timeout-minutes: 30` borne une exécution ; `concurrency` fait attendre une deuxième demande sur la même issue ou PR au lieu de la lancer en parallèle.
 - Claude lit tout le fil, commentaires d'inconnus compris : un texte écrit dans une issue publique peut tenter de lui donner des ordres. Relire la pull request qu'il ouvre comme celle d'une contributrice ou d'un contributeur externe.
+
+#### Le plan avant le code
+
+Claude écrit d'abord le plan, et le code seulement une fois le plan validé par le label `plan-validé` sur la pull request.
+
+1. `@claude` dans une issue : **phase plan**. Claude écrit `plans/<sujet>.md` sur une branche `claude/…` et s'arrête ; son commentaire donne le lien pour ouvrir la pull request.
+2. Ouvrir la pull request, relire le plan, puis lui ajouter le label `plan-validé` et y commenter `@claude`.
+3. **Phase code** : Claude suit le plan sur la branche de la pull request, coche chaque étape et la committe avant la suivante.
+
+L'étape `Choose the phase, plan or code` choisit la phase avant de lancer Claude. La phase code demande que la pull request porte le label et que le dernier à l'avoir ajouté soit une personne (`User`, pas un bot) avec le droit `write`, `maintain` ou `admin`, vérifié par l'API des événements de l'issue. Sinon, c'est la phase plan, qui tient Claude dans `plans/` par trois moyens :
+
+- les instructions ajoutées au prompt (`--append-system-prompt`) ;
+- des règles `deny` de Claude Code sur `Edit` (qui vaut aussi pour `Write`) dans `src/`, `__tests__/`, `integration-tests/`, `infra/`, `documentation/`, `.github/` et les fichiers de la racine ;
+- l'étape `Keep the plan phase inside plans/`, après Claude : si la branche touche un fichier hors de `plans/` depuis son point de départ, le job échoue et un commentaire le signale. C'est la seule barrière mécanique complète : Claude peut encore écrire un fichier par une commande Bash que le mode auto accepte, mais pas sans que le job échoue.
+
+Conséquences :
+
+- La phase code ne vit que sur une pull request : un label sur l'issue ne compte pas, et `@claude` dans une issue reste toujours en phase plan.
+- Sans le label, `@claude` sur n'importe quelle pull request, une PR Dependabot comprise, ne peut que répondre ou écrire dans `plans/`. Pour lui faire corriger du code, ajouter le label.
+- Retirer le label renvoie la pull request en phase plan à la prochaine demande.
+- Le label se crée une fois : `gh label create plan-validé --color 0E8A16`. Il existe sur le dépôt depuis le 29 décembre 2026.
 
 ### Secrets
 

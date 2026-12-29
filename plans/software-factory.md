@@ -28,7 +28,7 @@ Pas de partie navigateur : aucun guide Modern Web Guidance ne s'applique.
 ### 4. Production
 
 - [x] 4.1 `claude.yml` : droits d'écriture (`contents`, `pull-requests`, `issues`) pour qu'une issue donne une PR, déclenchement réservé aux collaborateurs avec droit d'écriture
-- [ ] 4.2 L'agent commence par écrire le plan dans `plans/` et attend sa validation avant le code
+- [x] 4.2 L'agent commence par écrire le plan dans `plans/` et attend sa validation avant le code : label `plan-validé` sur la pull request, posé par une personne avec le droit d'écriture
 
 ### 5. Boucle de retour
 

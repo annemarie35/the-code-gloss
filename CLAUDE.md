@@ -210,6 +210,7 @@ If the skill is not installed, say so in the plan and go on without it; do not r
 - Main branch: `main`
 - Feature branches are merged via PR
 - The ruleset of `main` requires the four jobs of `validate-pull-requests.yml` and one approval. It and the other GitHub settings are set by hand: `documentation/configuration-github.md` describes them. Renaming one of those jobs means updating the ruleset
+- `@claude` on GitHub (`claude.yml`) writes the plan in `plans/` first, and the code only on a pull request labelled `plan-validé` by a person with write access; a step fails the job when the plan phase touches a file outside `plans/`
 
 <!-- BEGIN:nextjs-agent-rules -->
 
