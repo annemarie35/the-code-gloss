@@ -23,7 +23,7 @@ Pas de partie navigateur : aucun guide Modern Web Guidance ne s'applique.
 ### 3. Entrée
 
 - [x] 3.1 Modèles d'issue dans `.github/ISSUE_TEMPLATE/` avec une definition of ready : objectif, critères d'acceptation, couches touchées, route OpenAPI concernée
-- [ ] 3.2 Adapter ou retirer les skills venus d'un autre projet (`backlog`, `just`, `onboard` parlent de CineMatch)
+- [x] 3.2 Adapter ou retirer les skills venus d'un autre projet (`backlog`, `just`, `onboard` parlent de CineMatch). Retirés : `backlog`, `just`, `onboard`, `check`, `commit`. Réécrits pour code-gloss : `accept-contributor` et `pr-merge` (merge commit, checks obligatoires, bypass admin seulement sur accord). `.claude/` n'est pas versionné : le changement reste local à la machine
 
 ### 4. Production
 
