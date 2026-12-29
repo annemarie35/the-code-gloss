@@ -122,7 +122,7 @@ npm run test                   # unit + component tests (Vitest, excludes the Pl
 npm run test:db                # Postgres adapters and e2e database support (testcontainers, Docker)
 npm run test:integration       # e2e tests (Playwright, Chromium)
 npm run test:integration:ui    # e2e tests in the Playwright UI
-npm run test:coverage          # Vitest with coverage report
+npm run test:coverage          # Vitest with coverage report, fails under the thresholds of vitest.config.mts
 ```
 
 Tests use `jsdom` environment. Setup file: `setup-tests.ts`.

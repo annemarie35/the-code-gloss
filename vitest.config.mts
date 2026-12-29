@@ -24,6 +24,14 @@ export default defineConfig({
         ],
         environment: 'jsdom',
         env: { DATABASE_URL: UNREACHABLE_DATABASE_URL, READ_ONLY: 'false' },
-        setupFiles: ['setup-tests.ts']
+        setupFiles: ['setup-tests.ts'],
+        coverage: {
+            thresholds: {
+                statements: 96,
+                branches: 94,
+                functions: 93,
+                lines: 97
+            }
+        }
     }
 })
