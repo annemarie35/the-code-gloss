@@ -1,0 +1,108 @@
+# Configuration GitHub — code-gloss
+
+> 29 décembre 2026 · ce que le dépôt `annemarie35/the-code-gloss` configure sur GitHub, dans les fichiers et dans les réglages · voir aussi [le plan software factory](../plans/software-factory.md)
+
+Le circuit d'une modification : une pull request vers `main`, des contrôles qui bloquent, une revue, puis le merge. Une partie vit dans `.github/` et se relit dans le diff. L'autre partie se règle à la main dans l'interface de GitHub : elle n'apparaît dans aucun commit, d'où ce document.
+
+## Les workflows (`.github/workflows/`)
+
+| Workflow                     | Déclencheur                                        | Jobs                                                                                        | Bloque le merge     |
+| ---------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------- |
+| `validate-pull-requests.yml` | pull request vers `main`                           | `Pass unit tests`, `Pass database tests`, `Pass end to end tests`, `Lint, format and build` | oui, par le ruleset |
+| `reviewdog.yml`              | pull request vers `main`                           | `ESLint` : commentaires de lint sur la PR                                                   | non                 |
+| `vice-security.yml`          | pull request, push sur `main`                      | `VICE Security Audit` (PR), `VICE Security Audit and badge` (push)                          | non                 |
+| `claude-code-review.yml`     | pull request (hors brouillon)                      | `claude-review` : revue par Claude, commentaires inline et synthèse                         | non                 |
+| `claude.yml`                 | `@claude` dans une issue, une PR ou un commentaire | `claude` : Claude répond à la demande                                                       | non                 |
+
+### Les contrôles de `validate-pull-requests.yml`
+
+- `Pass unit tests` : `npm run test:coverage`, qui échoue sous les seuils de couverture de `vitest.config.mts`, puis `npm run type-check`. Le job tourne dans l'environnement `dev`.
+- `Pass database tests` : `npm run test:db`. Testcontainers démarre ses conteneurs Postgres sur le Docker du runner `ubuntu-latest`, sans service à déclarer.
+- `Pass end to end tests` : un service `postgres:16-alpine` (utilisateur et mot de passe `e2e`, jetables) dont les identifiants vont dans `POSTGRESQL_*`, Chromium installé par `npx playwright install --with-deps chromium`, puis `npm run test:integration`. Le `webServer` de `playwright.config.ts` construit l'app et démarre les faux serveurs de flux et de Claude. Si le job échoue, les traces des tentatives sont publiées en artefact `playwright-traces` (7 jours).
+- `Lint, format and build` : `npm run lint`, `npm run format:check` et `npm run build`, télémétrie Next coupée. Le build échoue aussi sur une spec OpenAPI invalide, lue par `getStaticProps`.
+
+### Sécurité des workflows
+
+- **Actions épinglées par SHA.** Chaque `uses:` vise un commit, le tag en commentaire (`actions/checkout@d23441a… # v6.1.0`). Un tag comme `v6` peut être déplacé sur n'importe quel commit par qui contrôle l'action, et ce commit tourne avec le token du workflow. Dependabot met les SHA à jour (voir plus bas).
+- **Permissions minimales.** `validate-pull-requests.yml` a `contents: read` pour tout le workflow. `vice-security.yml` part de `permissions: {}` : le job de PR a `contents: read`, `pull-requests: write` et `security-events: write`, et seul le job de `main` a `contents: write`, pour son badge. Les autres workflows fixent leurs permissions par job.
+- **Pour retrouver le SHA d'un tag** : `gh api repos/<owner>/<action>/commits/<tag> --jq .sha`.
+
+### Secrets
+
+| Secret                    | Portée | Lu par                                 |
+| ------------------------- | ------ | -------------------------------------- |
+| `CLAUDE_CODE_OAUTH_TOKEN` | dépôt  | `claude-code-review.yml`, `claude.yml` |
+
+Les environnements `dev` et `production` existent, sans secret ni règle de protection. `production` date du déploiement Fly.io, retiré (`plans/done/deploiement-fly.md`).
+
+## Dependabot (`.github/dependabot.yml`)
+
+Deux écosystèmes, chaque semaine, chacun groupé en une seule PR :
+
+- `npm` : toutes les dépendances de `package.json` ;
+- `github-actions` : les SHA épinglés des workflows, pour qu'ils ne vieillissent pas.
+
+## Le ruleset de `main` (réglage manuel)
+
+Le ruleset « protect main branch » fait des contrôles une barrière : sans lui, un job rouge n'empêche pas le merge.
+
+### Réglage attendu
+
+| Règle                                 | Valeur                                                                                                                                    |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Enforcement status                    | Active                                                                                                                                    |
+| Target branches                       | Default branch (`main`)                                                                                                                   |
+| Bypass list                           | Repository admin, Always allow                                                                                                            |
+| Restrict deletions                    | oui                                                                                                                                       |
+| Block force pushes                    | oui                                                                                                                                       |
+| Require a pull request before merging | 1 approbation, Dismiss stale pull request approvals when new commits are pushed, merge commit seul                                        |
+| Require status checks to pass         | `Pass unit tests`, `Pass database tests`, `Pass end to end tests`, `Lint, format and build`, source GitHub Actions, branche à jour exigée |
+
+Ce qui reste hors des checks obligatoires, et pourquoi :
+
+- `claude-review` : sur une PR qui modifie un workflow Claude, l'action se saute elle-même (son fichier doit être identique à celui de `main`) et le check passe au vert sans revue ;
+- `ESLint` (reviewdog) et VICE : ils commentent, ils ne bloquent pas. Le lint bloquant est dans `Lint, format and build`.
+
+### Où le régler
+
+1. Ouvrir https://github.com/annemarie35/the-code-gloss/settings/rules/18432657 (onglet **Settings** du dépôt, puis **Rules → Rulesets → protect main branch**).
+2. **Bypass list** : **+ Add bypass → Repository admin**.
+3. **Branch rules → Require a pull request before merging** : **Required approvals** à `1`, cocher **Dismiss stale pull request approvals when new commits are pushed**.
+4. **Block force pushes** : cocher.
+5. **Require status checks to pass → + Add checks** : taper le nom du check, puis **cliquer sur la suggestion** marquée GitHub Actions (Entrée seule n'ajoute rien). Le check apparaît dans la liste sous le bouton. Recommencer pour les quatre.
+6. **Save changes**, tout en bas de la page : rien n'est gardé sans lui.
+
+GitHub ne propose en suggestion que les checks qui ont tourné récemment : un nouveau job doit passer une fois sur une PR avant d'être rendu obligatoire.
+
+### Pourquoi le bypass admin
+
+GitHub n'autorise jamais l'auteur d'une pull request à l'approuver. Avec une approbation obligatoire et une bypass list vide, la mainteneuse ne peut plus merger ses propres PR sans l'approbation d'une contributrice ou d'un contributeur. Le bypass admin garde la barrière pour les autres et laisse passer ses PR. Il permet aussi de passer outre un check rouge : à n'utiliser qu'en connaissance de cause.
+
+### Vérifier le réglage
+
+```bash
+gh api repos/annemarie35/the-code-gloss/rules/branches/main \
+    --jq '[.[] | {type, parameters}]'
+```
+
+La réponse doit contenir les types `deletion`, `non_fast_forward`, `pull_request` (avec `required_approving_review_count: 1`) et `required_status_checks` (avec les quatre `context`). La bypass list se lit avec `gh api repos/annemarie35/the-code-gloss/rulesets/18432657 --jq .bypass_actors`.
+
+## Réglages du dépôt
+
+| Réglage                                                  | Valeur                                  | Où                                 |
+| -------------------------------------------------------- | --------------------------------------- | ---------------------------------- |
+| Merge                                                    | merge commit seul (ni squash ni rebase) | Settings → General → Pull Requests |
+| Allow auto-merge                                         | oui                                     | Settings → General → Pull Requests |
+| Automatically delete head branches                       | oui                                     | Settings → General → Pull Requests |
+| Workflow permissions (token par défaut)                  | lecture seule                           | Settings → Actions → General       |
+| Allow GitHub Actions to create and approve pull requests | non                                     | Settings → Actions → General       |
+| Require actions to be pinned to a full-length commit SHA | non, à activer                          | Settings → Actions → General       |
+
+Le dernier réglage ferait refuser par GitHub tout workflow qui reprendrait un tag au lieu d'un SHA : aujourd'hui, seule la relecture du diff l'empêche.
+
+## Pièges connus
+
+- **Renommer un job casse le ruleset.** Un check obligatoire se reconnaît à son nom exact. Après un changement de `name:` dans `validate-pull-requests.yml`, mettre à jour le ruleset, sinon chaque PR attend un check qui ne viendra jamais.
+- **Le badge VICE et le ruleset.** Sur un push sur `main`, le job `VICE Security Audit and badge` écrit `.github/vice-badge.json` directement sur `main`, par l'API Contents, avec le `GITHUB_TOKEN`. Le ruleset exige une pull request et des checks pour toute écriture sur `main` : cette écriture sera refusée et le job échouera. À trancher : désactiver le badge (`update-badge: 'false'` dans `vice-security.yml`), ou publier le badge ailleurs que sur `main`.
+- **La revue Claude d'une PR qui modifie ses workflows.** `claude-code-review.yml` et `claude.yml` ne tournent que si leur fichier est identique à celui de `main`. Une PR qui les modifie n'a pas de revue Claude : il faut une revue humaine ou un `/code-review` local.
+- **Les forks.** Les secrets ne sont pas transmis aux workflows d'une PR venue d'un fork : la revue Claude n'y tourne pas, et l'envoi SARIF de VICE peut échouer.

@@ -209,6 +209,7 @@ If the skill is not installed, say so in the plan and go on without it; do not r
 
 - Main branch: `main`
 - Feature branches are merged via PR
+- The ruleset of `main` requires the four jobs of `validate-pull-requests.yml` and one approval. It and the other GitHub settings are set by hand: `documentation/configuration-github.md` describes them. Renaming one of those jobs means updating the ruleset
 
 <!-- BEGIN:nextjs-agent-rules -->
 
