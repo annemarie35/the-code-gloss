@@ -54,7 +54,7 @@ Le ruleset « protect main branch » fait des contrôles une barrière : sans lu
 | Target branches                       | Default branch (`main`)                                                                                                                   |
 | Bypass list                           | Repository admin, Always allow                                                                                                            |
 | Restrict deletions                    | oui                                                                                                                                       |
-| Block force pushes                    | oui                                                                                                                                       |
+| Block force pushes                    | non, choix de la mainteneuse : les force push restent permis sur `main`                                                                   |
 | Require a pull request before merging | 1 approbation, Dismiss stale pull request approvals when new commits are pushed, merge commit seul                                        |
 | Require status checks to pass         | `Pass unit tests`, `Pass database tests`, `Pass end to end tests`, `Lint, format and build`, source GitHub Actions, branche à jour exigée |
 
@@ -68,7 +68,7 @@ Ce qui reste hors des checks obligatoires, et pourquoi :
 1. Ouvrir https://github.com/annemarie35/the-code-gloss/settings/rules/18432657 (onglet **Settings** du dépôt, puis **Rules → Rulesets → protect main branch**).
 2. **Bypass list** : **+ Add bypass → Repository admin**.
 3. **Branch rules → Require a pull request before merging** : **Required approvals** à `1`, cocher **Dismiss stale pull request approvals when new commits are pushed**.
-4. **Block force pushes** : cocher.
+4. **Block force pushes** : laisser décoché, les force push restent permis (choix du 29 décembre 2026).
 5. **Require status checks to pass → + Add checks** : taper le nom du check, puis **cliquer sur la suggestion** marquée GitHub Actions (Entrée seule n'ajoute rien). Le check apparaît dans la liste sous le bouton. Recommencer pour les quatre.
 6. **Save changes**, tout en bas de la page : rien n'est gardé sans lui.
 
@@ -85,7 +85,7 @@ gh api repos/annemarie35/the-code-gloss/rules/branches/main \
     --jq '[.[] | {type, parameters}]'
 ```
 
-La réponse doit contenir les types `deletion`, `non_fast_forward`, `pull_request` (avec `required_approving_review_count: 1`) et `required_status_checks` (avec les quatre `context`). La bypass list se lit avec `gh api repos/annemarie35/the-code-gloss/rulesets/18432657 --jq .bypass_actors`.
+La réponse doit contenir les types `deletion`, `pull_request` (avec `required_approving_review_count: 1`) et `required_status_checks` (avec les quatre `context`). La bypass list se lit avec `gh api repos/annemarie35/the-code-gloss/rulesets/18432657 --jq .bypass_actors`.
 
 ## Réglages du dépôt
 

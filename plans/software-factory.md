@@ -18,7 +18,7 @@ Pas de partie navigateur : aucun guide Modern Web Guidance ne s'applique.
 
 ### 2. Merge
 
-- [ ] 2.1 Protéger `main` : checks de l'étape 1 obligatoires, une revue humaine (réglage GitHub, fait à la main)
+- [x] 2.1 Protéger `main` : checks de l'étape 1 obligatoires, une revue humaine (réglage GitHub, fait à la main, décrit dans `documentation/configuration-github.md`). Bypass pour le rôle admin ; les force push restent permis
 
 ### 3. Entrée
 
