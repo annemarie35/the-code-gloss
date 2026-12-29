@@ -38,7 +38,7 @@ jobs:
                   : > "$dir/todo"
                   for n in $(gh pr list --repo "$REPO" --author app/dependabot --state open --json number --jq '.[].number'); do
                       sha=$(gh pr view "$n" --repo "$REPO" --json headRefOid --jq .headRefOid)
-                      if gh api --paginate "repos/$REPO/issues/$n/comments" --jq '.[].body' | grep -qF "<!-- dependabot-triage:$sha -->"; then
+                      if gh api --paginate "repos/$REPO/issues/$n/comments" --jq '.[] | select(.user.login == "github-actions[bot]") | .body' | grep -qF "<!-- dependabot-triage:$sha -->"; then
                           echo "#$n already triaged at $sha"
                           continue
                       fi
