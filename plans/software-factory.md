@@ -11,7 +11,7 @@ Pas de partie navigateur : aucun guide Modern Web Guidance ne s'applique.
 ### 1. Contrôles : une CI qui bloque
 
 - [x] 1.1 `validate-pull-requests.yml` : lint, format et build bloquants, à côté des tests unitaires et du type-check
-- [ ] 1.2 Job `test:db` (testcontainers sur `ubuntu-latest`)
+- [x] 1.2 Job `test:db` (testcontainers sur `ubuntu-latest`)
 - [ ] 1.3 Job e2e Playwright avec un service Postgres
 - [ ] 1.4 Seuil de couverture dans `vitest.config.mts`, au niveau actuel
 - [ ] 1.5 Actions épinglées par SHA dans tous les workflows, permissions minimales (`vice-security.yml` n'a pas besoin de `contents: write` sur `pull_request`)
