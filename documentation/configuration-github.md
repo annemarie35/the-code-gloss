@@ -58,7 +58,7 @@ Claude écrit d'abord le plan, et le code seulement une fois le plan validé par
 L'étape `Choose the phase, plan or code` choisit la phase avant de lancer Claude. La phase code demande que la pull request porte le label et que le dernier à l'avoir ajouté soit une personne (`User`, pas un bot) avec le droit `write`, `maintain` ou `admin`, vérifié par l'API des événements de l'issue. Sinon, c'est la phase plan, qui tient Claude dans `plans/` par trois moyens :
 
 - les instructions ajoutées au prompt (`--append-system-prompt`) ;
-- des règles `deny` de Claude Code sur `Edit` (qui vaut aussi pour `Write`) dans `src/`, `__tests__/`, `integration-tests/`, `infra/`, `documentation/`, `.github/` et les fichiers de la racine ;
+- des règles `deny` de Claude Code sur `Edit` (qui vaut aussi pour `Write`) dans `src/`, `__tests__/`, `integration-tests/`, `infra/`, `documentation/`, `.github/` et les fichiers de la racine. L'action écrit ces réglages dans `~/.claude/settings.json`, où une règle `Edit(/src/**)` viserait `~/.claude/src/` : elles sont donc écrites en chemins absolus (`Edit(//<workspace>/src/**)`), construits depuis `$GITHUB_WORKSPACE`. Pour la racine, `*.*`, `Dockerfile` et `justfile`, pas `*`, qui couvrirait aussi le dossier `plans/` ;
 - l'étape `Keep the plan phase inside plans/`, après Claude : si la branche touche un fichier hors de `plans/` depuis son point de départ, le job échoue et un commentaire le signale. C'est la seule barrière mécanique complète : Claude peut encore écrire un fichier par une commande Bash que le mode auto accepte, mais pas sans que le job échoue.
 
 Conséquences :
@@ -116,7 +116,7 @@ Une partie des données vient de l'extérieur (notes de version des paquets, PR 
 
 - Chaque mardi à 6 h UTC, le lendemain des mises à jour hebdomadaires de Dependabot.
 - Pour chaque PR Dependabot ouverte, Claude lit la description (notes de version, coupée à 65 536 caractères par GitHub), les checks et le diff de `package.json` et des workflows, cherche où le dépôt se sert des paquets, et commente : l'état des checks, un tableau des mises à jour (patch, mineure, majeure, verdict) et une recommandation.
-- Le commentaire porte le commit de la PR (`<!-- dependabot-triage:<sha> -->`) : une PR déjà triée à ce commit n'est pas triée de nouveau.
+- Le commentaire porte le commit de la PR (`<!-- dependabot-triage:<sha> -->`) : une PR déjà triée à ce commit n'est pas triée de nouveau. Seuls les commentaires de `github-actions[bot]` comptent : un marqueur posté par quelqu'un d'autre ne bloque pas le tri.
 - Un workflow déclenché par Dependabot n'a pas les secrets du dépôt : c'est pourquoi le tri est planifié et non lancé à l'ouverture de la PR.
 - Permissions : `contents: read`, `pull-requests: write` (le commentaire), `checks: read`, `actions: read`.
 
@@ -124,7 +124,7 @@ Une partie des données vient de l'extérieur (notes de version des paquets, PR 
 
 - Chaque lundi à 10 h UTC, une issue « Revue hebdomadaire depuis le <date> » ; la revue précédente encore ouverte est fermée avec un lien vers la nouvelle.
 - Sections : en bref, CI (jobs en échec, tests e2e rejoués), mutation testing (score des deux derniers runs de `mutation-testing.yml` et évolution), pull requests, issues qui ne répondent pas à la definition of ready, plans en cours dans `plans/`, sécurité, actions proposées.
-- Sécurité : `npm audit --package-lock-only` et les alertes de code scanning (VICE). Les alertes Dependabot demandent une permission que le `GITHUB_TOKEN` ne peut pas recevoir : la revue le dit au lieu de les lire.
+- Sécurité : `npm audit --package-lock-only` et le nombre d'alertes de code scanning (VICE) par gravité, avec le lien de l'onglet Security. Le détail des alertes n'est visible que du droit d'écriture : Claude ne le reçoit pas, pour qu'il ne finisse pas dans l'issue publique. Les alertes Dependabot demandent une permission que le `GITHUB_TOKEN` ne peut pas recevoir : la revue le dit au lieu de les lire.
 - Permissions : `contents`, `actions`, `checks`, `pull-requests` et `security-events` en lecture, `issues: write` (l'issue de la revue).
 
 ## Dependabot (`.github/dependabot.yml`)
