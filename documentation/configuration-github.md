@@ -44,6 +44,7 @@ Ce que ce droit d'écriture ne permet pas : pousser sur `main`, que le ruleset r
 Limites :
 
 - `timeout-minutes: 30` borne une exécution ; `concurrency` fait attendre une deuxième demande sur la même issue ou PR au lieu de la lancer en parallèle.
+- `NEXT_TELEMETRY_DISABLED` est posé sur tout le job : un `npm run build` ou un `npm run test:integration` lancé par Claude n'envoie pas de télémétrie à Vercel, comme dans les jobs de `validate-pull-requests.yml`.
 - Claude lit tout le fil, commentaires d'inconnus compris : un texte écrit dans une issue publique peut tenter de lui donner des ordres. Relire la pull request qu'il ouvre comme celle d'une contributrice ou d'un contributeur externe.
 
 #### Le plan avant le code
