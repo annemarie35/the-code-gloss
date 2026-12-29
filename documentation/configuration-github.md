@@ -1,6 +1,6 @@
 # Configuration GitHub — code-gloss
 
-> 29 décembre 2026 · ce que le dépôt `annemarie35/the-code-gloss` configure sur GitHub, dans les fichiers et dans les réglages · voir aussi [le plan software factory](../plans/software-factory.md)
+> 29 décembre 2026 · ce que le dépôt `annemarie35/the-code-gloss` configure sur GitHub, dans les fichiers et dans les réglages · voir aussi [le plan software factory](../plans/done/software-factory.md)
 
 Le circuit d'une modification : une pull request vers `main`, des contrôles qui bloquent, une revue, puis le merge. Une partie vit dans `.github/` et se relit dans le diff. L'autre partie se règle à la main dans l'interface de GitHub : elle n'apparaît dans aucun commit, d'où ce document.
 
@@ -14,6 +14,8 @@ Le circuit d'une modification : une pull request vers `main`, des contrôles qui
 | `claude-code-review.yml`     | pull request (hors brouillon)                      | `claude-review` : revue par Claude, commentaires inline et synthèse                         | non                 |
 | `claude.yml`                 | `@claude` dans une issue, une PR ou un commentaire | `claude` : Claude répond, écrit le plan, puis le code une fois le plan validé               | non                 |
 | `mutation-testing.yml`       | chaque lundi à 3 h UTC, ou à la main               | `Mutation testing (code)`, `Mutation testing (postgres)` : Stryker                          | non                 |
+| `dependabot-triage.yml`      | chaque mardi à 6 h UTC, ou à la main               | `Triage the Dependabot pull requests` : Claude commente un tri de chaque PR Dependabot      | non                 |
+| `weekly-review.yml`          | chaque lundi à 10 h UTC, ou à la main              | `Write the weekly review` : Claude ouvre l'issue de la revue de la semaine                  | non                 |
 
 ### Les contrôles de `validate-pull-requests.yml`
 
@@ -98,6 +100,31 @@ Chaque lundi à 3 h UTC, Stryker mute le code et relance les tests : un mutant q
 - **Mode incrémental** : `--incremental` ne rejoue que les mutants du code ou des tests changés depuis le dernier run. Son fichier (`reports/stryker-incremental*.json`) passe d'un run à l'autre par le cache d'Actions. Le cache n'est sauvé que si le job réussit, et Stryker n'écrit ce fichier qu'à la fin : `timeout-minutes` est au maximum de GitHub (360) pour que le premier run complet aboutisse.
 - **À la main** : Actions → Mutation testing → Run workflow. La case `force` rejoue tous les mutants et reconstruit le fichier incrémental.
 - **En local** : `npm run test:mutation` et `npm run test:mutation:db`, avec `-- --incremental` pour le même mode.
+
+## Tâches planifiées avec Claude
+
+Deux workflows planifiés font écrire Claude sur des données rassemblées avant lui. Le même schéma pour les deux :
+
+1. Une étape shell rassemble les données avec `gh` et le `GITHUB_TOKEN` du workflow, dans un dossier du checkout (`.triage/`, `.review/`).
+2. Claude lit ces fichiers et le code, et écrit un seul fichier Markdown. Il n'a ni Bash (`--disallowedTools Bash`) ni accès au web, et `github_token` lui donne le jeton du workflow, en lecture seule sur le code : il ne peut ni pousser, ni approuver, ni merger.
+3. Une dernière étape publie ce fichier, après avoir neutralisé les mentions `@` (une espace de largeur nulle après l'`@`), pour qu'aucune personne ne soit notifiée et qu'aucun `@claude` ne relance un workflow.
+
+Une partie des données vient de l'extérieur (notes de version des paquets, PR et issues d'inconnus) : une injection de prompt ne peut changer que le texte publié, à relire comme tel.
+
+### Tri Dependabot (`dependabot-triage.yml`)
+
+- Chaque mardi à 6 h UTC, le lendemain des mises à jour hebdomadaires de Dependabot.
+- Pour chaque PR Dependabot ouverte, Claude lit la description (notes de version, coupée à 65 536 caractères par GitHub), les checks et le diff de `package.json` et des workflows, cherche où le dépôt se sert des paquets, et commente : l'état des checks, un tableau des mises à jour (patch, mineure, majeure, verdict) et une recommandation.
+- Le commentaire porte le commit de la PR (`<!-- dependabot-triage:<sha> -->`) : une PR déjà triée à ce commit n'est pas triée de nouveau.
+- Un workflow déclenché par Dependabot n'a pas les secrets du dépôt : c'est pourquoi le tri est planifié et non lancé à l'ouverture de la PR.
+- Permissions : `contents: read`, `pull-requests: write` (le commentaire), `checks: read`, `actions: read`.
+
+### Revue hebdomadaire (`weekly-review.yml`)
+
+- Chaque lundi à 10 h UTC, une issue « Revue hebdomadaire depuis le <date> » ; la revue précédente encore ouverte est fermée avec un lien vers la nouvelle.
+- Sections : en bref, CI (jobs en échec, tests e2e rejoués), mutation testing (score des deux derniers runs de `mutation-testing.yml` et évolution), pull requests, issues qui ne répondent pas à la definition of ready, plans en cours dans `plans/`, sécurité, actions proposées.
+- Sécurité : `npm audit --package-lock-only` et les alertes de code scanning (VICE). Les alertes Dependabot demandent une permission que le `GITHUB_TOKEN` ne peut pas recevoir : la revue le dit au lieu de les lire.
+- Permissions : `contents`, `actions`, `checks`, `pull-requests` et `security-events` en lecture, `issues: write` (l'issue de la revue).
 
 ## Dependabot (`.github/dependabot.yml`)
 

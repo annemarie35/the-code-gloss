@@ -33,7 +33,7 @@ Pas de partie navigateur : aucun guide Modern Web Guidance ne s'applique.
 ### 5. Boucle de retour
 
 - [x] 5.1 Stryker en workflow planifié hebdomadaire : `mutation-testing.yml`, lundi 3 h UTC, mode incrémental, score dans le résumé, rapports en artefacts
-- [ ] 5.2 Tâches planifiées : tri des PR Dependabot, revue hebdomadaire
+- [x] 5.2 Tâches planifiées : tri des PR Dependabot, revue hebdomadaire. Workflows `dependabot-triage.yml` (mardi) et `weekly-review.yml` (lundi) : les données rassemblées par `gh`, Claude sans Bash écrit un fichier, une étape le publie
 
 ## Ordre conseillé
 
