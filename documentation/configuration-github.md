@@ -12,7 +12,7 @@ Le circuit d'une modification : une pull request vers `main`, des contrôles qui
 | `reviewdog.yml`              | pull request vers `main`                           | `ESLint` : commentaires de lint sur la PR                                                   | non                 |
 | `vice-security.yml`          | pull request, push sur `main`                      | `VICE Security Audit` (PR), `VICE Security Audit and badge` (push)                          | non                 |
 | `claude-code-review.yml`     | pull request (hors brouillon)                      | `claude-review` : revue par Claude, commentaires inline et synthèse                         | non                 |
-| `claude.yml`                 | `@claude` dans une issue, une PR ou un commentaire | `claude` : Claude répond à la demande                                                       | non                 |
+| `claude.yml`                 | `@claude` dans une issue, une PR ou un commentaire | `claude` : Claude répond, pousse une branche `claude/…` et ouvre une PR                     | non                 |
 
 ### Les contrôles de `validate-pull-requests.yml`
 
@@ -26,6 +26,22 @@ Le circuit d'une modification : une pull request vers `main`, des contrôles qui
 - **Actions épinglées par SHA.** Chaque `uses:` vise un commit, le tag en commentaire (`actions/checkout@d23441a… # v6.1.0`). Un tag comme `v6` peut être déplacé sur n'importe quel commit par qui contrôle l'action, et ce commit tourne avec le token du workflow. Dependabot met les SHA à jour (voir plus bas).
 - **Permissions minimales.** `validate-pull-requests.yml` a `contents: read` pour tout le workflow. `vice-security.yml` part de `permissions: {}` : le job de PR a `contents: read`, `pull-requests: write` et `security-events: write`, et seul le job de `main` a `contents: write`, pour son badge. Les autres workflows fixent leurs permissions par job.
 - **Pour retrouver le SHA d'un tag** : `gh api repos/<owner>/<action>/commits/<tag> --jq .sha`.
+
+### L'agent `@claude` (`claude.yml`)
+
+Une mention `@claude` dans une issue, un commentaire ou une revue lance Claude, qui peut écrire : pousser une branche `claude/…`, ouvrir une pull request, commenter les issues et les PR (`contents`, `pull-requests` et `issues` en `write`).
+
+Qui peut le déclencher, en deux barrières :
+
+1. **Le workflow** : le job ne démarre que si l'auteur du texte qui contient `@claude` est `OWNER`, `MEMBER` ou `COLLABORATOR` (`author_association`). Un inconnu qui écrit `@claude` sur ce dépôt public ne consomme pas de runner. Une issue ouverte par un inconnu ne lance rien : il faut qu'une collaboratrice ou un collaborateur commente `@claude` dessous.
+2. **L'action** : `claude-code-action` vérifie que l'acteur a le droit d'écriture sur le dépôt (`COLLABORATOR` inclut aussi les accès en lecture seule) et refuse les bots. `allowed_non_write_users` et `allowed_bots` restent vides : ne pas les remplir.
+
+Ce que ce droit d'écriture ne permet pas : pousser sur `main`, que le ruleset refuse à tout autre que le rôle admin, ni merger la pull request ouverte, qui attend les quatre checks et une approbation humaine.
+
+Limites :
+
+- `timeout-minutes: 30` borne une exécution ; `concurrency` fait attendre une deuxième demande sur la même issue ou PR au lieu de la lancer en parallèle.
+- Claude lit tout le fil, commentaires d'inconnus compris : un texte écrit dans une issue publique peut tenter de lui donner des ordres. Relire la pull request qu'il ouvre comme celle d'une contributrice ou d'un contributeur externe.
 
 ### Secrets
 
