@@ -7,7 +7,9 @@
     "mutate": ["src/infrastructure/postgres/**/*.ts"],
     "coverageAnalysis": "perTest",
     "concurrency": 2,
-    "reporters": ["html", "clear-text", "progress"],
+    "reporters": ["html", "json", "clear-text", "progress"],
     "htmlReporter": { "fileName": "reports/mutation/db.html" },
+    "jsonReporter": { "fileName": "reports/mutation/db.json" },
+    "incrementalFile": "reports/stryker-incremental-db.json",
     "ignorePatterns": [".claude", ".agents"]
 }

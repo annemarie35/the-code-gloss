@@ -12,7 +12,8 @@ Le circuit d'une modification : une pull request vers `main`, des contrôles qui
 | `reviewdog.yml`              | pull request vers `main`                           | `ESLint` : commentaires de lint sur la PR                                                   | non                 |
 | `vice-security.yml`          | pull request, push sur `main`                      | `VICE Security Audit` (PR), `VICE Security Audit and badge` (push)                          | non                 |
 | `claude-code-review.yml`     | pull request (hors brouillon)                      | `claude-review` : revue par Claude, commentaires inline et synthèse                         | non                 |
-| `claude.yml`                 | `@claude` dans une issue, une PR ou un commentaire | `claude` : Claude répond, pousse une branche `claude/…` et ouvre une PR                     | non                 |
+| `claude.yml`                 | `@claude` dans une issue, une PR ou un commentaire | `claude` : Claude répond, écrit le plan, puis le code une fois le plan validé               | non                 |
+| `mutation-testing.yml`       | chaque lundi à 3 h UTC, ou à la main               | `Mutation testing (code)`, `Mutation testing (postgres)` : Stryker                          | non                 |
 
 ### Les contrôles de `validate-pull-requests.yml`
 
@@ -87,6 +88,16 @@ Trois formulaires portent la definition of ready : une issue est prête quand on
 - Les exemples des champs obligatoires sont des `placeholder`, jamais des `value` : un texte prérempli compterait comme une réponse.
 - `config.yml` désactive les issues vierges : toute issue passe par un formulaire.
 - GitHub ne lit les formulaires que sur la branche par défaut : ils n'apparaissent qu'une fois mergés sur `main`.
+
+## Mutation testing (`mutation-testing.yml`)
+
+Chaque lundi à 3 h UTC, Stryker mute le code et relance les tests : un mutant qui survit est un changement de comportement qu'aucun test ne remarque. Les deux configurations tournent en parallèle : `stryker.config.json` (tests unitaires, tout `src/` hors Postgres) et `stryker.db.config.json` (adaptateurs Postgres, testcontainers).
+
+- **Résultat** : le score de chaque job dans le résumé du run (Actions → Mutation testing → le run), et les rapports HTML et JSON en artefacts `mutation-report-code` et `mutation-report-postgres`, gardés 30 jours.
+- **Ne bloque rien** : aucun seuil `break` n'est fixé, le job n'échoue que si Stryker lui-même échoue. Le score se suit d'une semaine à l'autre.
+- **Mode incrémental** : `--incremental` ne rejoue que les mutants du code ou des tests changés depuis le dernier run. Son fichier (`reports/stryker-incremental*.json`) passe d'un run à l'autre par le cache d'Actions. Le cache n'est sauvé que si le job réussit, et Stryker n'écrit ce fichier qu'à la fin : `timeout-minutes` est au maximum de GitHub (360) pour que le premier run complet aboutisse.
+- **À la main** : Actions → Mutation testing → Run workflow. La case `force` rejoue tous les mutants et reconstruit le fichier incrémental.
+- **En local** : `npm run test:mutation` et `npm run test:mutation:db`, avec `-- --incremental` pour le même mode.
 
 ## Dependabot (`.github/dependabot.yml`)
 

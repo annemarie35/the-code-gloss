@@ -1,0 +1,87 @@
+name: Mutation testing
+
+on:
+    schedule:
+        - cron: '0 3 * * 1'
+    workflow_dispatch:
+        inputs:
+            force:
+                description: Run every mutant again, ignoring the results kept from the last run
+                type: boolean
+                default: false
+
+permissions:
+    contents: read
+
+concurrency:
+    group: mutation-testing
+    cancel-in-progress: false
+
+jobs:
+    mutation:
+        runs-on: ubuntu-latest
+        timeout-minutes: 360
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    - name: code
+                      script: test:mutation
+                      report: reports/mutation/mutation.json
+                      incremental: reports/stryker-incremental.json
+                    - name: postgres
+                      script: test:mutation:db
+                      report: reports/mutation/db.json
+                      incremental: reports/stryker-incremental-db.json
+        name: Mutation testing (${{ matrix.name }})
+        steps:
+            - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+              with:
+                  persist-credentials: false
+            - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+              with:
+                  node-version-file: '.nvmrc'
+                  cache: 'npm'
+                  check-latest: true
+            - name: Install dependencies
+              run: npm ci
+            - name: Restore the results of the last run
+              uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+              with:
+                  path: ${{ matrix.incremental }}
+                  key: stryker-${{ matrix.name }}-${{ github.run_id }}
+                  restore-keys: stryker-${{ matrix.name }}-
+            - name: Run Stryker
+              env:
+                  SCRIPT: ${{ matrix.script }}
+                  FORCE: ${{ inputs.force && '--force' || '' }}
+              run: npm run "$SCRIPT" -- --incremental $FORCE
+            - name: Write the score in the summary
+              if: always() && hashFiles(matrix.report) != ''
+              env:
+                  NAME: ${{ matrix.name }}
+                  REPORT: ${{ matrix.report }}
+              run: |
+                  node -e '
+                  const { calculateMetrics } = require("mutation-testing-metrics")
+                  const { metrics: m } = calculateMetrics(require(require("path").resolve(process.env.REPORT)).files)
+                  const lines = [
+                      `## Mutation testing (${process.env.NAME})`,
+                      "",
+                      `**Score : ${m.mutationScore.toFixed(2)} %** (${m.mutationScoreBasedOnCoveredCode.toFixed(2)} % sur le code couvert)`,
+                      "",
+                      "| Tués | Survivants | Sans couverture | Timeout | Total |",
+                      "| --- | --- | --- | --- | --- |",
+                      `| ${m.killed} | ${m.survived} | ${m.noCoverage} | ${m.timeout} | ${m.totalMutants} |`,
+                      "",
+                      "Le rapport HTML est dans les artefacts du run."
+                  ]
+                  require("fs").appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n")
+                  '
+            - name: Upload the reports
+              if: always() && hashFiles('reports/mutation/**') != ''
+              uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+              with:
+                  name: mutation-report-${{ matrix.name }}
+                  path: reports/mutation/
+                  retention-days: 30
