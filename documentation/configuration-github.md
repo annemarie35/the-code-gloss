@@ -35,6 +35,22 @@ Le circuit d'une modification : une pull request vers `main`, des contrôles qui
 
 Les environnements `dev` et `production` existent, sans secret ni règle de protection. `production` date du déploiement Fly.io, retiré (`plans/done/deploiement-fly.md`).
 
+## Modèles d'issue (`.github/ISSUE_TEMPLATE/`)
+
+Trois formulaires portent la definition of ready : une issue est prête quand on peut écrire son plan sans poser de question.
+
+| Formulaire            | Label         | Champs obligatoires                                                                                  |
+| --------------------- | ------------- | ---------------------------------------------------------------------------------------------------- |
+| `fonctionnalite.yml`  | `enhancement` | objectif, critères d'acceptation, route OpenAPI concernée, trois cases de la definition of ready     |
+| `bug.yml`             | `bug`         | observé, attendu, étapes pour reproduire, critères d'acceptation, route OpenAPI, deux cases de ready |
+| `tache-technique.yml` | aucun         | objectif, critères d'acceptation, route OpenAPI, deux cases de ready                                 |
+
+- Les couches touchées sont une liste de cases tirée d'`ARCHITECTURE.md`, facultative : une issue peut n'en toucher aucune.
+- La route OpenAPI est obligatoire et accepte « Aucune » : la réponse doit être donnée, même quand l'API ne change pas.
+- Les exemples des champs obligatoires sont des `placeholder`, jamais des `value` : un texte prérempli compterait comme une réponse.
+- `config.yml` désactive les issues vierges : toute issue passe par un formulaire.
+- GitHub ne lit les formulaires que sur la branche par défaut : ils n'apparaissent qu'une fois mergés sur `main`.
+
 ## Dependabot (`.github/dependabot.yml`)
 
 Deux écosystèmes, chaque semaine, chacun groupé en une seule PR :

@@ -1,0 +1,89 @@
+name: Bug
+description: Un comportement qui ne fait pas ce qu'il devrait
+labels: ['bug']
+body:
+    - type: markdown
+      attributes:
+          value: |
+              Un bug est prêt quand on peut le reproduire et écrire le test qui échoue avant de le corriger.
+
+    - type: textarea
+      id: observe
+      attributes:
+          label: Comportement observé
+          description: Ce qui se passe, avec le message, le statut HTTP ou la capture d'écran.
+      validations:
+          required: true
+
+    - type: textarea
+      id: attendu
+      attributes:
+          label: Comportement attendu
+      validations:
+          required: true
+
+    - type: textarea
+      id: reproduction
+      attributes:
+          label: Étapes pour reproduire
+          placeholder: |
+              1.
+              2.
+      validations:
+          required: true
+
+    - type: input
+      id: environnement
+      attributes:
+          label: Environnement
+          description: Navigateur et version, taille d'écran, ou client de l'API (Bruno, MCP).
+          placeholder: Safari 16 sur iPhone, 320 px
+      validations:
+          required: false
+
+    - type: textarea
+      id: criteres
+      attributes:
+          label: Critères d'acceptation
+          description: Le premier est le test qui reproduit le bug.
+          placeholder: |
+              - [ ] Un test reproduit le bug et échoue avant le correctif
+              - [ ]
+      validations:
+          required: true
+
+    - type: checkboxes
+      id: couches
+      attributes:
+          label: Couches touchées
+          description: Celles qu'on soupçonne, voir `ARCHITECTURE.md`.
+          options:
+              - label: Domaine (`src/core/domain/`)
+              - label: Ports et use cases (`src/core/ports/`, `src/core/usecases/`)
+              - label: 'Infrastructure (`src/infrastructure/` : Postgres, RSS, Claude, HTTP)'
+              - label: Schéma de la base (`infra/database/scripts/migrations.sql`) ou seeds
+              - label: Contrôleur API et table des statuts (`src/adapters/api/`)
+              - label: Route API (`src/pages/api/`)
+              - label: Serveur MCP (`src/adapters/mcp/`)
+              - label: Client navigateur (`src/client/api/`)
+              - label: Pages et composants (`src/pages/`, `src/components/`)
+              - label: Je ne sais pas
+
+    - type: input
+      id: route
+      attributes:
+          label: Route OpenAPI concernée
+          description: Méthode et chemin dans `documentation/api/openapi.yaml`. « Aucune » si le bug est hors de l'API.
+          placeholder: GET /api/feeds/{id}/items
+      validations:
+          required: true
+
+    - type: checkboxes
+      id: ready
+      attributes:
+          label: Definition of ready
+          options:
+              - label: Le bug se reproduit avec les étapes ci-dessus
+                required: true
+              - label: Les données personnelles et les secrets sont retirés des captures et des logs
+                required: true

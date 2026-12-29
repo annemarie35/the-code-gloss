@@ -22,7 +22,7 @@ Pas de partie navigateur : aucun guide Modern Web Guidance ne s'applique.
 
 ### 3. Entrée
 
-- [ ] 3.1 Modèles d'issue dans `.github/ISSUE_TEMPLATE/` avec une definition of ready : objectif, critères d'acceptation, couches touchées, route OpenAPI concernée
+- [x] 3.1 Modèles d'issue dans `.github/ISSUE_TEMPLATE/` avec une definition of ready : objectif, critères d'acceptation, couches touchées, route OpenAPI concernée
 - [ ] 3.2 Adapter ou retirer les skills venus d'un autre projet (`backlog`, `just`, `onboard` parlent de CineMatch)
 
 ### 4. Production

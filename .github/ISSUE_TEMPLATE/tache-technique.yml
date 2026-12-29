@@ -1,0 +1,50 @@
+name: Tâche technique
+description: CI, outillage, refactoring, dépendances ou documentation, sans comportement visible nouveau
+body:
+    - type: textarea
+      id: objectif
+      attributes:
+          label: Objectif
+          description: Ce qui ne va pas aujourd'hui, et ce que la tâche change.
+      validations:
+          required: true
+
+    - type: textarea
+      id: criteres
+      attributes:
+          label: Critères d'acceptation
+          description: Comment on vérifie que c'est fait (un check qui passe, une commande, un réglage relu avec `gh api`).
+          placeholder: |
+              - [ ]
+      validations:
+          required: true
+
+    - type: checkboxes
+      id: couches
+      attributes:
+          label: Ce qui est touché
+          options:
+              - label: Workflows ou configuration GitHub (`.github/`, `documentation/configuration-github.md`)
+              - label: Outillage (ESLint, Prettier, Vitest, Playwright, Stryker, Husky)
+              - label: Code de production (refactoring sans changement de comportement)
+              - label: Dépendances
+              - label: Documentation ou plans
+
+    - type: input
+      id: route
+      attributes:
+          label: Route OpenAPI concernée
+          description: « Aucune » si l'API ne change pas.
+          placeholder: Aucune
+      validations:
+          required: true
+
+    - type: checkboxes
+      id: ready
+      attributes:
+          label: Definition of ready
+          options:
+              - label: Le comportement de l'application ne change pas, ou la tâche devient une fonctionnalité
+                required: true
+              - label: Un réglage fait à la main sur GitHub est décrit dans `documentation/configuration-github.md`
+                required: true
