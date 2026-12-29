@@ -9,14 +9,17 @@ on:
         branches:
             - 'main'
 
+permissions:
+    contents: read
+
 jobs:
     unit-test:
         runs-on: ubuntu-latest
         name: Pass unit tests
         environment: dev
         steps:
-            - uses: actions/checkout@v6
-            - uses: actions/setup-node@v6
+            - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+            - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
               with:
                   node-version-file: '.nvmrc'
                   cache: 'npm'
@@ -27,3 +30,87 @@ jobs:
               run: npm run test:coverage
             - name: Type check
               run: npm run type-check
+
+    database-test:
+        runs-on: ubuntu-latest
+        name: Pass database tests
+        timeout-minutes: 15
+        steps:
+            - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+            - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+              with:
+                  node-version-file: '.nvmrc'
+                  cache: 'npm'
+                  check-latest: true
+            - name: Install dependencies
+              run: npm ci
+            - name: Run database tests
+              run: npm run test:db
+
+    e2e-test:
+        runs-on: ubuntu-latest
+        name: Pass end to end tests
+        timeout-minutes: 20
+        services:
+            postgres:
+                image: postgres:16-alpine
+                env:
+                    POSTGRES_USER: e2e
+                    POSTGRES_PASSWORD: e2e
+                    POSTGRES_DB: postgres
+                ports:
+                    - 5432:5432
+                options: >-
+                    --health-cmd "pg_isready -U e2e"
+                    --health-interval 5s
+                    --health-timeout 5s
+                    --health-retries 10
+        env:
+            POSTGRESQL_HOST: localhost
+            POSTGRESQL_PORT: '5432'
+            POSTGRESQL_DATABASE: postgres
+            POSTGRESQL_USERNAME: e2e
+            POSTGRESQL_PASSWORD: e2e
+            NEXT_TELEMETRY_DISABLED: '1'
+        steps:
+            - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+            - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+              with:
+                  node-version-file: '.nvmrc'
+                  cache: 'npm'
+                  check-latest: true
+            - name: Install dependencies
+              run: npm ci
+            - name: Install Chromium
+              run: npx playwright install --with-deps chromium
+            - name: Run end to end tests
+              run: npm run test:integration
+            - name: Upload the traces
+              if: failure()
+              uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+              with:
+                  name: playwright-traces
+                  path: test-results/
+                  retention-days: 7
+
+    quality:
+        runs-on: ubuntu-latest
+        name: Lint, format and build
+        timeout-minutes: 15
+        steps:
+            - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+            - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+              with:
+                  node-version-file: '.nvmrc'
+                  cache: 'npm'
+                  check-latest: true
+            - name: Install dependencies
+              run: npm ci
+            - name: Lint
+              run: npm run lint
+            - name: Format
+              run: npm run format:check
+            - name: Build
+              run: npm run build
+              env:
+                  NEXT_TELEMETRY_DISABLED: '1'

@@ -122,7 +122,7 @@ npm run test                   # unit + component tests (Vitest, excludes the Pl
 npm run test:db                # Postgres adapters and e2e database support (testcontainers, Docker)
 npm run test:integration       # e2e tests (Playwright, Chromium)
 npm run test:integration:ui    # e2e tests in the Playwright UI
-npm run test:coverage          # Vitest with coverage report
+npm run test:coverage          # Vitest with coverage report, fails under the thresholds of vitest.config.mts
 ```
 
 Tests use `jsdom` environment. Setup file: `setup-tests.ts`.
@@ -138,6 +138,7 @@ Tests use `jsdom` environment. Setup file: `setup-tests.ts`.
 - The specs import `test` and `expect` from `integration-tests/support/test.ts`, never from `@playwright/test`: its fixture sends a client address of its own in each test (`x-e2e-client-ip`), and `CLIENT_IP_HEADER=x-e2e-client-ip`, set by the `webServer` only, makes the rate limiter count each test apart. Without it, every spec reads from 127.0.0.1 on the one GET counter of 60 a minute, and the specs that run last get 429. `integration-tests/client-ip.spec.ts` checks both. Never set it in `.envrc`
 - A local `node:http` server on port 4100 (`integration-tests/support/feed-server.ts`) serves the RSS fixtures of `integration-tests/fixtures/`; `FEED_READER_ALLOWED_ADDRESSES=127.0.0.1`, set by the `webServer` only, lets the SSRF guard of the feeds routes accept it, and the container logs a warning when it is set. The MCP server never reads it: its `read_feed` keeps the public address rule. Never set it in `.envrc`
 - A fake Claude API on port 4200 (`integration-tests/support/claude-server.ts`) answers `POST /v1/messages` with a fixed sheet naming the glose and the language read from the prompt, and refuses for a glose whose title contains `[refusal]`. `ANTHROPIC_BASE_URL` and a fake `ANTHROPIC_API_KEY`, set by the `webServer` only, point the app at it, so the e2e never reaches the real API even when direnv loads a real key. Never set `ANTHROPIC_BASE_URL` in `.envrc`
+- The `e2e-test` job of `.github/workflows/validate-pull-requests.yml` runs them on each pull request, against a `postgres:16-alpine` service whose credentials go in `POSTGRESQL_*`; the `database-test` job runs `npm run test:db` on the Docker of the runner
 - The support modules have their tests under `__tests__/integration-tests/` (feed server and Claude server in `npm run test`, database in `npm run test:db`)
 
 ## Linting & Formatting
@@ -208,6 +209,8 @@ If the skill is not installed, say so in the plan and go on without it; do not r
 
 - Main branch: `main`
 - Feature branches are merged via PR
+- The ruleset of `main` requires the four jobs of `validate-pull-requests.yml` and one approval. It and the other GitHub settings are set by hand: `documentation/configuration-github.md` describes them. Renaming one of those jobs means updating the ruleset
+- `@claude` on GitHub (`claude.yml`) writes the plan in `plans/` first, and the code only on a pull request labelled `plan-validé` by a person with write access; a step fails the job when the plan phase touches a file outside `plans/`
 
 <!-- BEGIN:nextjs-agent-rules -->
 

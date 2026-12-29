@@ -4,20 +4,38 @@ on:
         branches: [main]
     pull_request:
 
-permissions:
-    contents: write
-    pull-requests: write
-    security-events: write
+permissions: {}
 
 jobs:
-    vice-audit:
+    vice-audit-pull-request:
         name: VICE Security Audit
+        if: github.event_name == 'pull_request'
         runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            pull-requests: write
+            security-events: write
         steps:
             - name: Checkout
-              uses: actions/checkout@v6
+              uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
 
             - name: Setup Node
-              uses: actions/setup-node@v6
+              uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
 
-            - uses: Webba-Creative-Technologies/vice@v3
+            - uses: Webba-Creative-Technologies/vice@640e6ca11dc50dda58437f3a656291e3c1003fff # v3.5.0
+
+    vice-audit-main:
+        name: VICE Security Audit and badge
+        if: github.event_name == 'push'
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write
+            security-events: write
+        steps:
+            - name: Checkout
+              uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+            - name: Setup Node
+              uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+
+            - uses: Webba-Creative-Technologies/vice@640e6ca11dc50dda58437f3a656291e3c1003fff # v3.5.0

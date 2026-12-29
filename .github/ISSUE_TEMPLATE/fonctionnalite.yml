@@ -1,0 +1,82 @@
+name: Fonctionnalité
+description: Un besoin nouveau ou une évolution, prête à être planifiée
+labels: ['enhancement']
+body:
+    - type: markdown
+      attributes:
+          value: |
+              Une issue est prête quand on peut écrire son plan sans poser de question : l'objectif, les critères d'acceptation, les couches touchées et la route concernée sont connus.
+
+    - type: textarea
+      id: objectif
+      attributes:
+          label: Objectif
+          description: Le besoin, pour qui, et pourquoi maintenant. Le problème plutôt que la solution.
+          placeholder: Chaque glose décrit un concept qui a une date de naissance, mais elle reste noyée dans la description…
+      validations:
+          required: true
+
+    - type: textarea
+      id: proposition
+      attributes:
+          label: Proposition
+          description: La solution envisagée, les données et les règles métier. Facultatif si l'objectif suffit.
+      validations:
+          required: false
+
+    - type: textarea
+      id: criteres
+      attributes:
+          label: Critères d'acceptation
+          description: Une case par comportement observable et vérifiable par un test. Les cas d'erreur aussi.
+          placeholder: |
+              - [ ]
+              - [ ]
+      validations:
+          required: true
+
+    - type: checkboxes
+      id: couches
+      attributes:
+          label: Couches touchées
+          description: Voir `ARCHITECTURE.md`. Cocher ce que la modification change.
+          options:
+              - label: Domaine (`src/core/domain/`)
+              - label: Ports et use cases (`src/core/ports/`, `src/core/usecases/`)
+              - label: 'Infrastructure (`src/infrastructure/` : Postgres, RSS, Claude, HTTP)'
+              - label: Schéma de la base (`infra/database/scripts/migrations.sql`) ou seeds
+              - label: Contrôleur API et table des statuts (`src/adapters/api/`)
+              - label: Route API (`src/pages/api/`)
+              - label: Serveur MCP (`src/adapters/mcp/`)
+              - label: Client navigateur (`src/client/api/`)
+              - label: Pages et composants (`src/pages/`, `src/components/`)
+              - label: CI, configuration ou documentation seulement
+
+    - type: input
+      id: route
+      attributes:
+          label: Route OpenAPI concernée
+          description: Méthode et chemin dans `documentation/api/openapi.yaml`, nouveaux ou modifiés, avec les codes d'erreur attendus. « Aucune » si l'API ne change pas.
+          placeholder: POST /api/gloses (400 invalid-glose, 409 duplicate-glose)
+      validations:
+          required: true
+
+    - type: textarea
+      id: hors-perimetre
+      attributes:
+          label: Hors périmètre
+          description: Ce que cette issue ne fait pas, pour garder le plan court.
+      validations:
+          required: false
+
+    - type: checkboxes
+      id: ready
+      attributes:
+          label: Definition of ready
+          options:
+              - label: Chaque critère d'acceptation peut devenir un test qui échoue avant le code
+                required: true
+              - label: Les couches touchées et la route OpenAPI sont renseignées
+                required: true
+              - label: Une donnée nouvelle dit d'où elle vient (saisie, seed, migration) et si elle est facultative
+                required: true
