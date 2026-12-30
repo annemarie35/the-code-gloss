@@ -38,6 +38,28 @@ describe('GlossGrid Component', () => {
         expect(screen.getByText('Architecture')).toBeInTheDocument()
     })
 
+    it('devrait mener le bouton Add a gloss au formulaire de la page d’accueil', () => {
+        render(<GlossGrid cards={mockGloses} />)
+
+        expect(screen.getByRole('link', { name: 'Add a gloss' })).toHaveAttribute('href', '/#add-gloss')
+    })
+
+    it('devrait placer le bouton Add a gloss sur la ligne du titre, après lui', () => {
+        render(<GlossGrid cards={mockGloses} />)
+
+        const addLink = screen.getByRole('link', { name: 'Add a gloss' })
+        const title = screen.getByRole('heading', { level: 1 })
+
+        expect(addLink.parentElement).toBe(title.parentElement)
+        expect(title.compareDocumentPosition(addLink) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    })
+
+    it('devrait garder le bouton Add a gloss quand la liste est vide', () => {
+        render(<GlossGrid cards={[]} emptyMessage="Aucune glose pour le moment" />)
+
+        expect(screen.getByRole('link', { name: 'Add a gloss' })).toBeInTheDocument()
+    })
+
     it('devrait afficher le nombre de gloses entre parenthèses après le titre', () => {
         render(<GlossGrid cards={mockGloses} />)
 

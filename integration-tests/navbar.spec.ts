@@ -89,7 +89,7 @@ test.describe('on a wide screen', () => {
         }
     })
 
-    test('should bring the add form into view, under the bar, from Add a gloss, once the gloses above it are read', async ({
+    test('should bring the add form into view, under the bar, from the Add a gloss button above the gloses', async ({
         page
     }) => {
         const gloses: E2eGlose[] = Array.from({ length: 12 }, (_, index) => ({
@@ -101,9 +101,9 @@ test.describe('on a wide screen', () => {
         }))
         await clearGloses(connectionFromEnvironment())
         await insertGloses(connectionFromEnvironment(), gloses)
-        await page.goto('/quotes')
+        await page.goto('/')
 
-        await navigation(page).getByRole('link', { name: 'Add a gloss' }).click()
+        await page.getByRole('link', { name: 'Add a gloss' }).click()
 
         await expect(page).toHaveURL('/#add-gloss')
         await expect(page.getByText('Glose 12', { exact: true })).toBeAttached()

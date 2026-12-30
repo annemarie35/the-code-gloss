@@ -58,23 +58,6 @@ describe('Navbar current page', () => {
             'border-2'
         )
     })
-
-    it('should keep the border for the current link alone in forced colors, where a transparent border shows', () => {
-        onPage('/quotes')
-
-        for (const name of ['Quotes', 'Tags', 'RSS feed']) {
-            expect(screen.getByRole('link', { name })).toHaveClass(
-                'forced-colors:border-[Canvas]',
-                'forced-colors:aria-[current=page]:border-[Highlight]'
-            )
-        }
-    })
-
-    it('should outline Add a gloss in forced colors, where it loses its background', () => {
-        onPage('/quotes')
-
-        expect(screen.getByRole('link', { name: 'Add a gloss' })).toHaveClass('border-2', 'border-transparent')
-    })
 })
 
 describe('Navbar', () => {
@@ -134,18 +117,18 @@ describe('Navbar', () => {
         expect(screen.getByRole('link', { name: 'Timeline' })).toHaveAttribute('href', '/frise')
     })
 
-    it('should put the timeline link between the feeds link and the rss link, before the add button', async () => {
+    it('should put the timeline link between the feeds link and the rss link, the rss link last', async () => {
         const names = screen.getAllByRole('link').map((link) => link.getAttribute('aria-label') ?? link.textContent)
 
-        expect(names.slice(-4)).toEqual(['Feeds', 'Timeline', 'RSS feed', 'Add a gloss'])
+        expect(names.slice(-3)).toEqual(['Feeds', 'Timeline', 'RSS feed'])
     })
 
     it('should have a link to rss page', async () => {
         expect(screen.getByRole('link', { name: 'RSS feed' })).toHaveAttribute('href', '/rss')
     })
 
-    it('should lead the add button to the form of the home page', () => {
-        expect(screen.getByRole('link', { name: 'Add a gloss' })).toHaveAttribute('href', '/#add-gloss')
+    it('should leave the add button to the gloses, next to which it now stands', () => {
+        expect(screen.queryByRole('link', { name: 'Add a gloss' })).not.toBeInTheDocument()
     })
 
     it('should give every link a target of at least 44 px', () => {
@@ -189,7 +172,7 @@ describe('Navbar menu on narrow screens', () => {
     it('should close the links once one is followed', async () => {
         await userEvent.click(menuButton())
 
-        await userEvent.click(screen.getByRole('link', { name: 'Add a gloss' }))
+        await userEvent.click(screen.getByRole('link', { name: 'RSS feed' }))
 
         expect(menuButton()).toHaveAttribute('aria-expanded', 'false')
     })

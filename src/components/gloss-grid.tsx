@@ -1,5 +1,7 @@
 import type { GloseDto } from '@/src/adapters/presenters/glose-presenter'
 import GlossCard, { GlossCardGlose, GlossTerm } from '@/src/components/gloss-card'
+import { ADD_GLOSS_ID } from '@/src/components/gloss-terms-form.tsx'
+import { ListHeading } from '@/src/components/ui/list-heading'
 
 type GlossGridProps = {
     cards?: GloseDto[]
@@ -72,9 +74,11 @@ export default function GlossGrid({ cards = defaultGlossData, emptyMessage }: Gl
 
     return (
         <div className="p-6 bg-gray-100 rounded-lg shadow-md">
-            <h1 className="text-3xl font-bold mb-8 text-center text-gray-800">
-                {cards.length > 0 ? `Gloses Terms (${cards.length})` : 'Gloses Terms'}
-            </h1>
+            <ListHeading
+                title={cards.length > 0 ? `Gloses Terms (${cards.length})` : 'Gloses Terms'}
+                addHref={`/#${ADD_GLOSS_ID}`}
+                addLabel="Add a gloss"
+            />
 
             {cards.length === 0 ? (
                 <p className="text-center text-gray-600">{emptyMessage}</p>

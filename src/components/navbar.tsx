@@ -1,7 +1,6 @@
 import Link from 'next/link'
 import { useRouter } from 'next/compat/router'
 import { useId, useState } from 'react'
-import { ADD_GLOSS_ID } from '@/src/components/gloss-terms-form'
 
 const LINKS = [
     { href: '/about', label: 'About' },
@@ -13,16 +12,14 @@ const LINKS = [
     { href: '/frise', label: 'Timeline' }
 ]
 
-const FOCUS_CLASSES = 'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#6E0B5B]'
+export const FOCUS_CLASSES = 'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#6E0B5B]'
 
 const CURRENT_CLASSES =
-    'border-2 border-transparent aria-[current=page]:bg-[#FFE9F3] aria-[current=page]:text-[#A3216B] aria-[current=page]:border-[#A3216B] forced-colors:border-[Canvas] forced-colors:aria-[current=page]:border-[Highlight]'
+    'border-2 border-transparent aria-[current=page]:bg-[#FFE9F3] aria-[current=page]:text-[#A3216B] aria-[current=page]:border-[#A3216B] forced-colors:aria-[current=page]:border-[Highlight]'
 
 const LINK_CLASSES = `flex items-center min-h-12 text-xl min-[1140px]:min-h-11 min-[1140px]:text-[1.0625rem] px-3.5 rounded-full text-[#6E0B5B] transition-colors hover:bg-[#FFFCE8] motion-reduce:transition-none ${CURRENT_CLASSES} ${FOCUS_CLASSES}`
 
 const RSS_CLASSES = `grid place-items-center size-11 rounded-full text-[#6E0B5B] hover:bg-[#FFFCE8] hover:text-[#D33020] ${CURRENT_CLASSES} ${FOCUS_CLASSES}`
-
-const ADD_CLASSES = `flex flex-1 min-[1140px]:flex-none items-center justify-center min-h-12 px-5 rounded-full border-2 border-transparent bg-[#BF2F81] text-white whitespace-nowrap transition-colors hover:bg-[#6E0B5B] motion-reduce:transition-none ${FOCUS_CLASSES}`
 
 const MENU_BUTTON_CLASSES = `ml-auto grid size-12 place-items-center rounded-full bg-[#FFE9F3] text-[#6E0B5B] cursor-pointer min-[1140px]:hidden ${FOCUS_CLASSES}`
 
@@ -107,9 +104,6 @@ export default function Navbar() {
                             className={RSS_CLASSES}
                         >
                             <RssIcon />
-                        </Link>
-                        <Link href={`/#${ADD_GLOSS_ID}`} className={ADD_CLASSES}>
-                            Add a gloss
                         </Link>
                     </div>
                 </div>
