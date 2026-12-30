@@ -38,7 +38,10 @@ export default function FrisePage() {
                 {!loading && !error && (
                     <>
                         <ThemeFilter selectedThemes={selectedThemes} onToggle={handleToggleTheme} />
-                        <GlossTimeline gloses={filterByThemes(gloses, selectedThemes)} />
+                        <GlossTimeline
+                            gloses={filterByThemes(gloses, selectedThemes)}
+                            emptyMessage={selectedThemes.length > 0 ? 'Aucune glose pour ces thèmes' : undefined}
+                        />
                     </>
                 )}
             </PageLayout>

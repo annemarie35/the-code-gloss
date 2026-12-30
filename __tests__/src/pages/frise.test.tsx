@@ -108,6 +108,28 @@ describe('Page Frise', () => {
             expect(screen.getByText('Aucune glose datée à placer sur la frise.')).toBeInTheDocument()
             expect(undatedTitles()).toEqual(['YAGNI'])
         })
+
+        it('devrait dire qu’aucune glose n’a les thèmes choisis, et le retirer une fois le thème désélectionné', async () => {
+            await userEvent.click(screen.getByRole('button', { name: 'OPS' }))
+
+            expect(screen.getByText('Aucune glose pour ces thèmes')).toBeInTheDocument()
+            expect(screen.queryByText('Aucune glose pour le moment')).not.toBeInTheDocument()
+
+            await userEvent.click(screen.getByRole('button', { name: 'OPS' }))
+
+            expect(screen.queryByText('Aucune glose pour ces thèmes')).not.toBeInTheDocument()
+            expect(datedTitles()).toEqual(["1968 Conway's law", '2003 Domain-Driven Design (DDD)'])
+        })
+    })
+
+    describe('quand il n’y a aucune glose', () => {
+        it('devrait dire qu’il n’y a encore aucune glose', async () => {
+            mockFetchGloses([])
+            render(<Page />)
+
+            expect(await screen.findByText('Aucune glose pour le moment')).toBeInTheDocument()
+            expect(screen.queryByText('Aucune glose pour ces thèmes')).not.toBeInTheDocument()
+        })
     })
 
     describe('quand les gloses ne peuvent pas être lues', () => {

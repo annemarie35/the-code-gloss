@@ -139,4 +139,25 @@ describe('GlossTimeline', () => {
         expect(screen.queryByRole('region', { name: /Frise des gloses/ })).not.toBeInTheDocument()
         expect(screen.getByText('Aucune glose datée à placer sur la frise.')).toBeInTheDocument()
     })
+
+    it('devrait dire qu’il n’y a encore aucune glose, sans frise vide', () => {
+        render(<GlossTimeline gloses={[]} />)
+
+        expect(screen.queryByRole('region', { name: /Frise des gloses/ })).not.toBeInTheDocument()
+        expect(screen.getByText('Aucune glose pour le moment')).toBeInTheDocument()
+        expect(screen.queryByText('Aucune glose datée à placer sur la frise.')).not.toBeInTheDocument()
+    })
+
+    it('devrait afficher le message donné à la place de celui par défaut, quand il n’y a aucune glose', () => {
+        render(<GlossTimeline gloses={[]} emptyMessage="Aucune glose pour ces thèmes" />)
+
+        expect(screen.getByText('Aucune glose pour ces thèmes')).toBeInTheDocument()
+        expect(screen.queryByText('Aucune glose pour le moment')).not.toBeInTheDocument()
+    })
+
+    it('ne devrait pas dire qu’il n’y a aucune glose quand des gloses sans année restent', () => {
+        render(<GlossTimeline gloses={[{ id: 3, title: 'YAGNI', introductionYear: null }]} />)
+
+        expect(screen.queryByText('Aucune glose pour le moment')).not.toBeInTheDocument()
+    })
 })

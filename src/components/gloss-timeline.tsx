@@ -6,6 +6,7 @@ export type TimelineGlose = Pick<GloseDto, 'id' | 'title' | 'introductionYear'>
 
 type GlossTimelineProps = {
     gloses: TimelineGlose[]
+    emptyMessage?: string
 }
 
 const LABEL_TEXT = 'text-[13px]'
@@ -25,7 +26,7 @@ const timelineName = (first: number, last: number) =>
 
 const glosesCount = (count: number) => (count === 1 ? '1 glose' : `${count} gloses`)
 
-export default function GlossTimeline({ gloses }: GlossTimelineProps) {
+export default function GlossTimeline({ gloses, emptyMessage = 'Aucune glose pour le moment' }: GlossTimelineProps) {
     const { dated, undated } = toTimeline(gloses)
     const { items, lanes, width, decades } = layoutTimeline(dated, LABEL_SCALE)
     const scrollerRef = useRef<HTMLDivElement>(null)
@@ -44,7 +45,9 @@ export default function GlossTimeline({ gloses }: GlossTimelineProps) {
 
     return (
         <div className="flex flex-col gap-10">
-            {items.length === 0 ? (
+            {gloses.length === 0 ? (
+                <p className="text-gray-600">{emptyMessage}</p>
+            ) : items.length === 0 ? (
                 <p className="text-gray-600">Aucune glose datée à placer sur la frise.</p>
             ) : (
                 <div
