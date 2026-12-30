@@ -5,8 +5,8 @@ export default function Navbar() {
         <>
             <div className="flex flex-row gap-4 p-4 items-center" data-testid="navbar">
                 <Link href="/about">About</Link>
-                <Link href="/">Add a gloss</Link>
-                <Link href="/people">Add a person</Link>
+                <Link href="/">Gloses</Link>
+                <Link href="/people">People</Link>
                 <Link href="/quotes">Quotes</Link>
                 <Link href="/feeds">Feeds</Link>
                 <Link href="/frise">Timeline</Link>
