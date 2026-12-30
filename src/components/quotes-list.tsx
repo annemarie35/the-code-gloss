@@ -1,6 +1,8 @@
 import { useRef } from 'react'
 import type { QuoteDto } from '@/src/adapters/presenters/quote-presenter'
 import DeletionDialog from '@/src/components/deletion-dialog'
+import { TagPill } from '@/src/components/ui/tag-pill'
+import { ThemePill } from '@/src/components/ui/theme-pill'
 
 const EXCERPT_LENGTH = 40
 
@@ -9,12 +11,45 @@ type QuotesListProps = {
     quotes: QuoteDto[]
     error: string
     onDelete?: (id: number) => Promise<string | null>
+    emptyMessage?: string
 }
 
 export const deletionName = ({ author, text }: Pick<QuoteDto, 'author' | 'text'>): string => {
     const characters = [...text]
     const excerpt = characters.length > EXCERPT_LENGTH ? `${characters.slice(0, EXCERPT_LENGTH).join('')}…` : text
     return `la citation de ${author} « ${excerpt} »`
+}
+
+export const tagsOf = (tags: string | null): string[] =>
+    (tags ?? '')
+        .split(',')
+        .map((tag) => tag.trim())
+        .filter(Boolean)
+
+function QuoteLabels({ tags, themes }: Pick<QuoteDto, 'tags' | 'themes'>) {
+    const tagNames = tagsOf(tags)
+    return (
+        <>
+            {tagNames.length > 0 && (
+                <ul aria-label="Tags" className="flex flex-wrap gap-2 mt-4">
+                    {tagNames.map((tag) => (
+                        <li key={tag}>
+                            <TagPill name={tag} color="bg-gray-600" />
+                        </li>
+                    ))}
+                </ul>
+            )}
+            {themes.length > 0 && (
+                <ul aria-label="Thèmes" className="flex flex-wrap gap-2 mt-4">
+                    {themes.map((theme) => (
+                        <li key={theme}>
+                            <ThemePill theme={theme} />
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </>
+    )
 }
 
 const yearDateTime = (year: number) => String(year).padStart(4, '0')
@@ -30,7 +65,13 @@ function QuoteDetails({ source, year }: Pick<QuoteDto, 'source' | 'year'>) {
     )
 }
 
-export default function QuotesList({ loading, quotes, error, onDelete }: QuotesListProps) {
+export default function QuotesList({
+    loading,
+    quotes,
+    error,
+    onDelete,
+    emptyMessage = 'Aucune citation pour le moment'
+}: QuotesListProps) {
     const titleRef = useRef<HTMLHeadingElement>(null)
     const showQuotes = quotes.length > 0 || (!loading && !error)
 
@@ -44,7 +85,7 @@ export default function QuotesList({ loading, quotes, error, onDelete }: QuotesL
                         Quotes
                     </h1>
                     {quotes.length === 0 ? (
-                        <p className="text-center text-gray-600">Aucune citation pour le moment</p>
+                        <p className="text-center text-gray-600">{emptyMessage}</p>
                     ) : (
                         <ul className="flex flex-col gap-6">
                             {quotes.map((quote) => (
@@ -59,6 +100,7 @@ export default function QuotesList({ loading, quotes, error, onDelete }: QuotesL
                                                 <QuoteDetails source={quote.source} year={quote.year} />
                                             </figcaption>
                                         </figure>
+                                        <QuoteLabels tags={quote.tags} themes={quote.themes} />
                                         {onDelete && (
                                             <footer className="flex justify-end mt-4">
                                                 <DeletionDialog

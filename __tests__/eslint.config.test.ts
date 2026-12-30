@@ -30,6 +30,7 @@ describe('ESLint config', () => {
             'src/core/usecases/people/list-people.ts',
             'src/core/domain/person/Person.ts',
             'src/core/domain/quote/NewQuote.ts',
+            'src/core/domain/theme/check-themes.ts',
             'src/core/usecases/quotes/add-quote.ts',
             'src/core/domain/revision-sheet/revision-sheet-language.ts',
             'src/core/domain/api-documentation/openapi-specification.ts',
@@ -241,7 +242,7 @@ export const values = [ok, feedNotFound]
         it.each(browserFiles)(
             'should accept in %s the domain, Result and the types of the presenters',
             async (file) => {
-                const code = `import { THEMES } from '@/src/core/domain/models/Glose'
+                const code = `import { THEMES } from '@/src/core/domain/theme/Theme'
 import { ok } from '@/src/core/shared/result'
 import type { GloseDto } from '@/src/adapters/presenters/glose-presenter'
 export const values: [unknown, unknown, GloseDto?] = [THEMES, ok]

@@ -12,6 +12,8 @@ const KNUTH: E2eQuote = {
     text: 'Premature optimization is the root of all evil.',
     author: 'Donald Knuth',
     year: 1974,
+    tags: 'Performance',
+    themes: ['CRAFT'],
     createdAt: '2026-10-05T12:00:00.000Z'
 }
 const TORVALDS: E2eQuote = {
@@ -123,6 +125,39 @@ test('should keep the source and the year of an added quote', async ({ page }) =
     const ritchie = quote(page, 'Dennis Ritchie')
     await expect(ritchie.locator('cite')).toHaveText('The C Programming Language')
     await expect(ritchie.locator('time')).toHaveText('1978')
+})
+
+test('should keep the tags and the themes of an added quote, and filter the quotes by theme', async ({ page }) => {
+    await givenQuotes(KNUTH)
+    await page.goto('/quotes')
+    await expect(quoteTexts(page)).toHaveCount(1)
+
+    await field(page, 'Texte').fill(RITCHIE.text)
+    await field(page, 'Auteur').fill(RITCHIE.author)
+    await field(page, 'Tags').fill('C, Langage')
+    const themes = page.getByRole('group', { name: 'Thèmes' })
+    await themes.getByRole('checkbox', { name: 'COMPUTER SCIENCE', exact: true }).check()
+    await themes.getByRole('checkbox', { name: 'TEST', exact: true }).check()
+    await submitForm(page)
+    await expect(page.getByText('Citation de Dennis Ritchie ajoutée avec succès')).toBeVisible()
+
+    await page.reload()
+
+    const ritchie = quote(page, 'Dennis Ritchie')
+    await expect(ritchie.getByRole('list', { name: 'Tags' }).getByRole('listitem')).toHaveText(['C', 'Langage'])
+    await expect(ritchie.getByRole('list', { name: 'Thèmes' }).getByRole('listitem')).toHaveText([
+        'TEST',
+        'COMPUTER SCIENCE'
+    ])
+
+    await page.getByRole('button', { name: 'CRAFT', exact: true }).click()
+    await expect(quoteTexts(page)).toHaveText([`« ${KNUTH.text} »`])
+
+    await page.getByRole('button', { name: 'TEST', exact: true }).click()
+    await expect(quoteTexts(page)).toHaveText([`« ${RITCHIE.text} »`, `« ${KNUTH.text} »`])
+
+    await page.getByRole('button', { name: 'CRAFT', exact: true }).click()
+    await expect(quoteTexts(page)).toHaveText([`« ${RITCHIE.text} »`])
 })
 
 test('should tell why a quote made of spaces is refused, and keep what was typed', async ({ page }) => {

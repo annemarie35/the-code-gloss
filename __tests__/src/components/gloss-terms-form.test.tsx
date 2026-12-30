@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import GlossTermsForm from '@/src/components/gloss-terms-form'
 import { cleanup, render } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { THEMES, themeLabel } from '@/src/core/domain/models/Glose'
+import { THEMES, themeLabel } from '@/src/core/domain/theme/Theme'
 
 const savedGlose = {
     id: 5,

@@ -10,11 +10,18 @@ describe('toQuoteDto', () => {
             author: 'Dennis Ritchie, créateur du langage C',
             source: 'The C Programming Language',
             year: 1978,
+            tags: 'C, Langage',
+            themes: ['COMPUTER_SCIENCE'],
             createdAt: '2026-12-22T10:00:00.000Z'
         })
     })
 
-    it('should keep a missing source and year null', () => {
-        expect(toQuoteDto(aQuote({ source: null, year: null }))).toMatchObject({ source: null, year: null })
+    it('should keep a missing source, year and tags null, and no themes empty', () => {
+        expect(toQuoteDto(aQuote({ source: null, year: null, tags: null, themes: [] }))).toMatchObject({
+            source: null,
+            year: null,
+            tags: null,
+            themes: []
+        })
     })
 })

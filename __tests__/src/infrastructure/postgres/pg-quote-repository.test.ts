@@ -7,6 +7,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { pgQuoteRepository } from '@/src/infrastructure/postgres/pg-quote-repository'
 import { QuoteRepository } from '@/src/core/ports/quote-repository'
 import { createQuote, NewQuote } from '@/src/core/domain/quote/NewQuote'
+import { THEMES } from '@/src/core/domain/theme/Theme'
 
 const { Pool } = pkg
 
@@ -42,6 +43,8 @@ describe('pgQuoteRepository', () => {
         author: 'Dennis Ritchie, créateur du langage C',
         source: 'The C Programming Language',
         year: 1978,
+        tags: 'C, Langage',
+        themes: ['COMPUTER_SCIENCE', 'CRAFT'],
         createdAt: new Date('2026-12-22T10:00:00.000Z')
     }
 
@@ -59,8 +62,8 @@ describe('pgQuoteRepository', () => {
             expect(await repository.findAll()).toStrictEqual([saved])
         })
 
-        it('should keep the source and the year null', async () => {
-            const textAndAuthor = { ...ritchie, source: null, year: null }
+        it('should keep the source, the year and the tags null, and the themes empty', async () => {
+            const textAndAuthor = { ...ritchie, source: null, year: null, tags: null, themes: [] }
 
             await repository.save(textAndAuthor)
 
@@ -69,7 +72,14 @@ describe('pgQuoteRepository', () => {
 
         it('should store the longest quote that the domain accepts', async () => {
             const longest = createQuote(
-                { text: '😀'.repeat(2000), author: '😀'.repeat(200), source: '😀'.repeat(500), year: 2026 },
+                {
+                    text: '😀'.repeat(2000),
+                    author: '😀'.repeat(200),
+                    source: '😀'.repeat(500),
+                    year: 2026,
+                    tags: '😀'.repeat(200),
+                    themes: [...THEMES]
+                },
                 ritchie.createdAt
             )
             if (!longest.ok) expect.fail(longest.error.message)

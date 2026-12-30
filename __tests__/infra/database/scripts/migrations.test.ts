@@ -108,6 +108,52 @@ describe('infra/database/scripts/migrations.sql', () => {
         }
     }, 60_000)
 
+    it('should give the existing quotes no tags and no themes, then refuse an unknown or missing theme', async () => {
+        const admin = new Pool({ connectionString: container.getConnectionUri() })
+        await admin.query('CREATE DATABASE before_quote_themes')
+        await admin.end()
+        const databaseUrl = container.getConnectionUri().replace(/\/[^/]+$/, '/before_quote_themes')
+        const pool = new Pool({ connectionString: databaseUrl })
+        try {
+            await pool.query(
+                `CREATE TABLE quotes (id SERIAL PRIMARY KEY, text VARCHAR(2000) NOT NULL, author VARCHAR(200) NOT NULL, source VARCHAR(500), year SMALLINT, created_at TIMESTAMP WITH TIME ZONE NOT NULL)`
+            )
+            await pool.query(
+                `INSERT INTO quotes (text, author, created_at) VALUES ('Talk is cheap', 'Linus Torvalds', now())`
+            )
+
+            await runMigrations(databaseUrl)
+            await runMigrations(databaseUrl)
+
+            await pool.query(
+                `INSERT INTO quotes (text, author, tags, themes, created_at) VALUES ('Beware of bugs', 'Donald E. Knuth', 'Proof, Testing', ARRAY['TEST', 'COMPUTER_SCIENCE'], now())`
+            )
+            const { rows } = await pool.query('SELECT author, tags, themes FROM quotes ORDER BY id')
+            expect(rows).toEqual([
+                { author: 'Linus Torvalds', tags: null, themes: [] },
+                { author: 'Donald E. Knuth', tags: 'Proof, Testing', themes: ['TEST', 'COMPUTER_SCIENCE'] }
+            ])
+            await expect(
+                pool.query(
+                    `INSERT INTO quotes (text, author, themes, created_at) VALUES ('Nothing', 'Nobody', ARRAY['FOO'], now())`
+                )
+            ).rejects.toThrow('quotes_themes_check')
+            await expect(
+                pool.query(
+                    `INSERT INTO quotes (text, author, themes, created_at) VALUES ('Nothing', 'Nobody', NULL, now())`
+                )
+            ).rejects.toThrow('null value in column "themes"')
+            await expect(
+                pool.query(
+                    `INSERT INTO quotes (text, author, tags, created_at) VALUES ('Nothing', 'Nobody', $1, now())`,
+                    ['a'.repeat(201)]
+                )
+            ).rejects.toThrow('value too long')
+        } finally {
+            await pool.end()
+        }
+    }, 60_000)
+
     it('should widen the text of the existing quotes to 2000 characters', async () => {
         const admin = new Pool({ connectionString: container.getConnectionUri() })
         await admin.query('CREATE DATABASE before_longer_quotes')

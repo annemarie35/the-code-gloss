@@ -98,7 +98,7 @@ Test files mirror the source path under `__tests__/`:
 | `src/infrastructure/http/rate-limiter.ts` | `__tests__/src/infrastructure/http/rate-limiter.test.ts` |
 | `src/client/api/gloses-api.ts`            | `__tests__/src/client/api/gloses-api.test.ts`            |
 | `src/components/navbar.tsx`               | `__tests__/src/components/navbar.test.tsx`               |
-| `src/core/domain/models/Glose.ts`         | `__tests__/src/core/domain/models/Glose.test.ts`         |
+| `src/core/domain/theme/Theme.ts`          | `__tests__/src/core/domain/theme/Theme.test.ts`          |
 
 Note: API routes map to `__tests__/src/api/` (not `__tests__/src/pages/api/`).
 

@@ -9,7 +9,13 @@ const REQUIRED = {
     text: "Le seul moyen d'apprendre un nouveau langage de programmation est d'écrire des programmes avec.",
     author: 'Dennis Ritchie, créateur du langage C'
 }
-const COMPLETE = { ...REQUIRED, source: 'The C Programming Language', year: 1978 }
+const COMPLETE = {
+    ...REQUIRED,
+    source: 'The C Programming Language',
+    year: 1978,
+    tags: 'C, Langage',
+    themes: ['COMPUTER_SCIENCE', 'CRAFT']
+}
 
 const create = (overrides: QuoteInput) => createQuote({ ...COMPLETE, ...overrides }, NOW)
 
@@ -19,7 +25,9 @@ describe('createQuote', () => {
     })
 
     it('should create a quote with its text and author only', () => {
-        expect(createQuote(REQUIRED, NOW)).toEqual(ok({ ...REQUIRED, source: null, year: null, createdAt: NOW }))
+        expect(createQuote(REQUIRED, NOW)).toEqual(
+            ok({ ...REQUIRED, source: null, year: null, tags: null, themes: [], createdAt: NOW })
+        )
     })
 
     it('should remove the spaces around the texts', () => {
@@ -27,7 +35,9 @@ describe('createQuote', () => {
             text: `  ${REQUIRED.text}\n`,
             author: ' Dennis Ritchie, créateur du langage C ',
             source: ' The C Programming Language ',
-            year: 1978
+            year: 1978,
+            tags: ' C, Langage ',
+            themes: ['COMPUTER_SCIENCE', 'CRAFT']
         }
 
         expect(createQuote(padded, NOW)).toEqual(ok({ ...COMPLETE, createdAt: NOW }))
@@ -39,6 +49,54 @@ describe('createQuote', () => {
 
     it.each([undefined, null, '', '   '])('should turn a source given as %j into null', (source) => {
         expect(create({ source })).toEqual(ok(expect.objectContaining({ source: null })))
+    })
+
+    describe('tags', () => {
+        it.each([undefined, null, '', '   ', ' , ,, '])('should turn tags given as %j into null', (tags) => {
+            expect(create({ tags })).toEqual(ok(expect.objectContaining({ tags: null })))
+        })
+
+        it('should keep each tag once, in the order first given', () => {
+            expect(create({ tags: 'Code, Craft, Code' })).toEqual(ok(expect.objectContaining({ tags: 'Code, Craft' })))
+        })
+
+        it('should remove the spaces around each tag and the empty ones, and join them with a comma and a space', () => {
+            expect(create({ tags: ' Code ,Craft,, Legacy ' })).toEqual(
+                ok(expect.objectContaining({ tags: 'Code, Craft, Legacy' }))
+            )
+        })
+
+        it('should keep tags that differ only by case, as they were typed', () => {
+            expect(create({ tags: 'Code, code' })).toEqual(ok(expect.objectContaining({ tags: 'Code, code' })))
+        })
+
+        it('should count the length of the tags once joined', () => {
+            const tags = Array.from({ length: 45 }, (_, index) => `t${String(index).padStart(2, '0')}`).join(',')
+
+            expect(create({ tags })).toEqual(err(invalidQuote('Les tags ne doivent pas dépasser 200 caractères')))
+        })
+
+        it('should accept repeated tags whose single copies fit in 200 characters', () => {
+            const tag = 'a'.repeat(150)
+
+            expect(create({ tags: `${tag}, ${tag}` })).toEqual(ok(expect.objectContaining({ tags: tag })))
+        })
+    })
+
+    describe('themes', () => {
+        it.each([undefined, null])('should turn themes given as %j into an empty list', (themes) => {
+            expect(create({ themes })).toEqual(ok(expect.objectContaining({ themes: [] })))
+        })
+
+        it('should keep each theme once', () => {
+            expect(create({ themes: ['CRAFT', 'TEST', 'CRAFT'] })).toEqual(
+                ok(expect.objectContaining({ themes: ['CRAFT', 'TEST'] }))
+            )
+        })
+
+        it('should refuse an unknown theme', () => {
+            expect(create({ themes: ['CRAFT', 'FOO'] })).toEqual(err(invalidQuote('Thème inconnu : FOO')))
+        })
     })
 
     describe.each([
@@ -53,7 +111,8 @@ describe('createQuote', () => {
     describe.each([
         ['text', 2000, 'Le texte ne doit pas dépasser 2000 caractères'],
         ['author', 200, "L'auteur ne doit pas dépasser 200 caractères"],
-        ['source', 500, 'La source ne doit pas dépasser 500 caractères']
+        ['source', 500, 'La source ne doit pas dépasser 500 caractères'],
+        ['tags', 200, 'Les tags ne doivent pas dépasser 200 caractères']
     ])('length of %s', (field, max, message) => {
         it('should accept the longest text, counted in characters like PostgreSQL', () => {
             const longest = '😀'.repeat(max)
@@ -69,7 +128,8 @@ describe('createQuote', () => {
     it.each([
         ['text', 'Le texte contient un caractère interdit'],
         ['author', "L'auteur contient un caractère interdit"],
-        ['source', 'La source contient un caractère interdit']
+        ['source', 'La source contient un caractère interdit'],
+        ['tags', 'Les tags contiennent un caractère interdit']
     ])('should refuse in %s the NUL character, which PostgreSQL cannot store', (field, message) => {
         expect(create({ [field]: 'a\u0000b' })).toEqual(err(invalidQuote(message)))
     })

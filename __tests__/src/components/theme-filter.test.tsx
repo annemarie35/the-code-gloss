@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import ThemeFilter from '@/src/components/theme-filter'
-import { THEMES, Theme, themeLabel } from '@/src/core/domain/models/Glose'
+import { THEMES, Theme, themeLabel } from '@/src/core/domain/theme/Theme'
 
 describe('ThemeFilter', () => {
     it('devrait afficher un bouton pour chaque thème', () => {

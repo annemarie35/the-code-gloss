@@ -1,5 +1,6 @@
 import { invalidGlose, InvalidGlose } from './glose-errors'
-import { isTheme, Theme } from '@/src/core/domain/models/Glose'
+import { Theme } from '@/src/core/domain/theme/Theme'
+import { checkThemes } from '@/src/core/domain/theme/check-themes'
 import { err, ok, Result } from '@/src/core/shared/result'
 import { characterCount, hasNul } from '@/src/core/shared/text'
 
@@ -41,28 +42,12 @@ const TAGS: TextField = {
     max: 200
 }
 
-const MAX_SHOWN_THEME_LENGTH = 30
-
 const checkText = (value: unknown, field: TextField): Result<string, InvalidGlose> => {
     const text = typeof value === 'string' ? value.trim() : ''
     if (!text) return err(invalidGlose(field.required))
     if (hasNul(text)) return err(invalidGlose(field.invalidCharacter))
     if (characterCount(text) > field.max) return err(invalidGlose(field.tooLong))
     return ok(text)
-}
-
-const unknownThemeMessage = (theme: unknown) => {
-    if (typeof theme !== 'string') return 'Thème inconnu'
-    const shown = theme.length > MAX_SHOWN_THEME_LENGTH ? `${theme.slice(0, MAX_SHOWN_THEME_LENGTH)}…` : theme
-    return `Thème inconnu : ${shown}`
-}
-
-const checkThemes = (value: unknown): Result<Theme[], InvalidGlose> => {
-    if (value === undefined) return ok([])
-    if (!Array.isArray(value)) return err(invalidGlose('Les thèmes doivent être une liste'))
-    const unknownIndex = value.findIndex((theme) => !isTheme(theme))
-    if (unknownIndex !== -1) return err(invalidGlose(unknownThemeMessage(value[unknownIndex])))
-    return ok([...new Set(value as Theme[])])
 }
 
 const checkIntroductionYear = (value: unknown, now: Date): Result<number | null, InvalidGlose> => {
@@ -83,7 +68,7 @@ export const createGlose = (input: GloseInput, now: Date): Result<NewGlose, Inva
     const tags = checkText(input.tags, TAGS)
     if (!tags.ok) return tags
     const themes = checkThemes(input.themes)
-    if (!themes.ok) return themes
+    if (!themes.ok) return err(invalidGlose(themes.error))
     const introductionYear = checkIntroductionYear(input.introductionYear, now)
     if (!introductionYear.ok) return introductionYear
 

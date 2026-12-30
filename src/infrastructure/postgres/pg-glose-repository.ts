@@ -1,5 +1,6 @@
 import type { QueryResultRow } from 'pg'
-import { GloseComplete, isTheme } from '@/src/core/domain/models/Glose'
+import { GloseComplete } from '@/src/core/domain/models/Glose'
+import { isTheme } from '@/src/core/domain/theme/Theme'
 import { GloseRepository } from '@/src/core/ports/glose-repository'
 import type { PgPoolQuery } from '@/infra/database/connectionPool'
 import INSERT_GLOSE, { SELECT_ALL_GLOSES_BY_ID, SELECT_GLOSE_BY_ID } from '@/infra/database/sql_queries'

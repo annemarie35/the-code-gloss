@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-import { THEMES, isTheme, themeLabel } from '@/src/core/domain/models/Glose'
+import { THEMES, isTheme, themeLabel } from '@/src/core/domain/theme/Theme'
 
 describe('themeLabel', () => {
     it('should display a single-word theme as is', () => {
@@ -31,23 +31,30 @@ describe('isTheme', () => {
 })
 
 describe('THEMES', () => {
-    it('should match the themes allowed by the gloses_themes_check constraint', () => {
-        const sql = readFileSync(resolve('infra/database/scripts/migrations.sql'), 'utf-8')
-        const constraint = sql.match(/ADD CONSTRAINT gloses_themes_check[\s\S]*?ARRAY\s*\[([^\]]*)\]/)
+    it.each(['gloses_themes_check', 'quotes_themes_check'])(
+        'should match the themes allowed by the %s constraint',
+        (constraintName) => {
+            const sql = readFileSync(resolve('infra/database/scripts/migrations.sql'), 'utf-8')
+            const constraint = sql.match(
+                new RegExp(`ADD CONSTRAINT ${constraintName}[\\s\\S]*?ARRAY\\s*\\[([^\\]]*)\\]`)
+            )
 
-        expect(constraint).not.toBeNull()
-        const allowedThemes = constraint![1].split(',').map((theme) =>
-            theme
-                .replace(/::text/g, '')
-                .replace(/'/g, '')
-                .trim()
-        )
-        expect([...allowedThemes].sort()).toEqual([...THEMES].sort())
-    })
+            expect(constraint).not.toBeNull()
+            const allowedThemes = constraint![1].split(',').map((theme) =>
+                theme
+                    .replace(/::text/g, '')
+                    .replace(/'/g, '')
+                    .trim()
+            )
+            expect([...allowedThemes].sort()).toEqual([...THEMES].sort())
+        }
+    )
 
-    it('should cover every theme used in seeds.json', () => {
+    it('should cover every theme of the gloses and the quotes of seeds.json', () => {
         const seeds = JSON.parse(readFileSync(resolve('infra/database/seeds/seeds.json'), 'utf-8'))
-        const seededThemes: string[] = seeds.gloses.flatMap((glose: { themes?: string[] }) => glose.themes ?? [])
+        const seededThemes: string[] = [...seeds.gloses, ...seeds.quotes].flatMap(
+            (seed: { themes?: string[] }) => seed.themes ?? []
+        )
 
         seededThemes.forEach((theme) => expect(THEMES).toContain(theme))
     })

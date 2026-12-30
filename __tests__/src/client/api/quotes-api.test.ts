@@ -87,7 +87,14 @@ describe('Quotes API client', () => {
 
     describe('addQuote', () => {
         const ADD_ERROR = "Une erreur est survenue dans l'ajout d'une citation"
-        const input = { text: 'Talk is cheap. Show me the code.', author: 'Linus Torvalds', source: null, year: 2000 }
+        const input = {
+            text: 'Talk is cheap. Show me the code.',
+            author: 'Linus Torvalds',
+            source: null,
+            year: 2000,
+            tags: 'Linux, Code',
+            themes: ['CRAFT' as const]
+        }
 
         it('should post the quote and return the saved one', async () => {
             const quote = toQuoteDto(aQuote())

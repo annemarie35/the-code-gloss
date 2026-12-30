@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import QuotesList, { deletionName } from '@/src/components/quotes-list'
+import QuotesList, { deletionName, tagsOf } from '@/src/components/quotes-list'
 import type { QuoteDto } from '@/src/adapters/presenters/quote-presenter'
 
 const RITCHIE: QuoteDto = {
@@ -10,6 +10,8 @@ const RITCHIE: QuoteDto = {
     author: 'Dennis Ritchie, créateur du langage C',
     source: 'The C Programming Language',
     year: 1978,
+    tags: 'C, Langage',
+    themes: ['COMPUTER_SCIENCE', 'CRAFT'],
     createdAt: '2026-12-22T10:00:00.000Z'
 }
 const TORVALDS: QuoteDto = {
@@ -18,6 +20,8 @@ const TORVALDS: QuoteDto = {
     author: 'Linus Torvalds',
     source: null,
     year: null,
+    tags: null,
+    themes: [],
     createdAt: '2026-12-22T11:00:00.000Z'
 }
 const RITCHIE_NAME =
@@ -56,13 +60,20 @@ describe('QuotesList', () => {
             expect(screen.getByText('Aucune citation pour le moment')).toBeInTheDocument()
             expect(screen.queryByRole('list')).not.toBeInTheDocument()
         })
+
+        it('should display the empty message it is given, such as that of a filter', () => {
+            renderList({ quotes: [], emptyMessage: 'Aucune citation pour ces thèmes' })
+
+            expect(screen.getByText('Aucune citation pour ces thèmes')).toBeInTheDocument()
+            expect(screen.queryByText('Aucune citation pour le moment')).not.toBeInTheDocument()
+        })
     })
 
     describe('when the quotes are read', () => {
         it('should display one item of a list per quote, in the given order', () => {
             renderList()
 
-            const items = within(screen.getByRole('list')).getAllByRole('listitem')
+            const items = [...screen.getAllByRole('list')[0].children]
             expect(items).toHaveLength(2)
             expect(items[0]).toHaveTextContent(RITCHIE.author)
             expect(items[1]).toHaveTextContent(TORVALDS.author)
@@ -105,6 +116,34 @@ describe('QuotesList', () => {
             expect(caption.querySelector('cite')?.textContent ?? null).toBe(cite)
             expect(caption.querySelector('time')?.textContent ?? null).toBe(time)
             expect(caption).not.toHaveTextContent(',')
+        })
+
+        it('should list the tags and the themes of a quote after its attribution, outside the figure', () => {
+            renderList()
+
+            const quote = within(quoteOf(RITCHIE.text))
+            const tags = quote.getByRole('list', { name: 'Tags' })
+            const themes = quote.getByRole('list', { name: 'Thèmes' })
+            expect(
+                within(tags)
+                    .getAllByRole('listitem')
+                    .map((item) => item.textContent)
+            ).toEqual(['C', 'Langage'])
+            expect(
+                within(themes)
+                    .getAllByRole('listitem')
+                    .map((item) => item.textContent)
+            ).toEqual(['COMPUTER SCIENCE', 'CRAFT'])
+            expect(tags.closest('figure')).toBeNull()
+            expect(themes.closest('figure')).toBeNull()
+        })
+
+        it('should list neither tags nor themes when a quote has none', () => {
+            renderList()
+
+            const quote = within(quoteOf(TORVALDS.text))
+            expect(quote.queryByRole('list', { name: 'Tags' })).not.toBeInTheDocument()
+            expect(quote.queryByRole('list', { name: 'Thèmes' })).not.toBeInTheDocument()
         })
 
         it('should give a year of less than four digits a valid datetime', () => {
@@ -178,6 +217,16 @@ describe('QuotesList', () => {
             expect(screen.getByRole('dialog', { name: `Supprimer ${RITCHIE_NAME} ?` })).toHaveTextContent(
                 "Une erreur est survenue dans la suppression d'une citation"
             )
+        })
+    })
+
+    describe('tagsOf', () => {
+        it('should split the tags on commas, without the spaces around them nor the empty ones', () => {
+            expect(tagsOf(' C , Langage,, ')).toEqual(['C', 'Langage'])
+        })
+
+        it.each([null, '', ' , '])('should give no tag for %j', (tags) => {
+            expect(tagsOf(tags)).toEqual([])
         })
     })
 

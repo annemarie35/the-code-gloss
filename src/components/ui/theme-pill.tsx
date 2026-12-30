@@ -1,4 +1,4 @@
-import { Theme, themeLabel } from '@/src/core/domain/models/Glose'
+import { Theme, themeLabel } from '@/src/core/domain/theme/Theme'
 
 type ThemePillProps = {
     theme: Theme

@@ -1,4 +1,4 @@
-import { THEMES, Theme } from '@/src/core/domain/models/Glose'
+import { THEMES, Theme } from '@/src/core/domain/theme/Theme'
 import { ThemePill } from '@/src/components/ui/theme-pill'
 
 type ThemeFilterProps = {

@@ -1,4 +1,4 @@
-import { Theme } from '@/src/core/domain/models/Glose'
+import { Theme } from '@/src/core/domain/theme/Theme'
 import { ThemePill } from '@/src/components/ui/theme-pill'
 
 type ThemePillsProps = {

@@ -22,7 +22,9 @@ const quoteSchema = z.object({
     text: z.string().nullish(),
     author: z.string().nullish(),
     source: z.string().nullish(),
-    year: z.number().nullish()
+    year: z.number().nullish(),
+    tags: z.string().nullish(),
+    themes: z.array(z.string()).nullish()
 })
 
 export const quotesController = ({ listQuotes, addQuote, deleteQuote }: Deps) => ({

@@ -1,6 +1,7 @@
 'use client'
 import { useActionState, useEffect, type FormEvent } from 'react'
 import { addQuoteAction, QuotesFormState } from '@/src/components/quotes-form-action'
+import { THEMES, themeLabel } from '@/src/core/domain/theme/Theme'
 
 const initialState: QuotesFormState = { message: null, error: null, refused: null }
 
@@ -88,6 +89,42 @@ export default function QuotesForm({ onSuccess }: { onSuccess?: () => void }) {
                         Facultatif, par exemple 1978
                     </p>
                 </div>
+                <div className="flex flex-col">
+                    <label htmlFor="quote-tags">Tags</label>
+                    <input
+                        type="text"
+                        id="quote-tags"
+                        name="quote-tags"
+                        maxLength={200}
+                        placeholder="Code, Communication"
+                        aria-describedby="quote-tags-help"
+                        className={fieldClassName}
+                        defaultValue={refused?.tags ?? ''}
+                    />
+                    <p id="quote-tags-help" className="text-sm text-gray-600">
+                        Facultatif, séparés par des virgules
+                    </p>
+                </div>
+                <fieldset>
+                    <legend>Thèmes</legend>
+                    <div className="flex flex-wrap gap-x-4">
+                        {THEMES.map((theme) => (
+                            <div key={theme} className="flex items-center gap-2">
+                                <input
+                                    type="checkbox"
+                                    id={`quote-theme-${theme}`}
+                                    name="quote-themes"
+                                    value={theme}
+                                    defaultChecked={refused?.themes.includes(theme) ?? false}
+                                    className="size-5 accent-[#C4338E]"
+                                />
+                                <label htmlFor={`quote-theme-${theme}`} className="flex items-center min-h-11 pe-2">
+                                    {themeLabel(theme)}
+                                </label>
+                            </div>
+                        ))}
+                    </div>
+                </fieldset>
                 <div>
                     <button
                         type="submit"

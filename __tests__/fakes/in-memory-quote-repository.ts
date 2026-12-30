@@ -25,6 +25,8 @@ export const aQuote = (overrides: Partial<Quote> = {}): Quote => ({
     author: 'Dennis Ritchie, créateur du langage C',
     source: 'The C Programming Language',
     year: 1978,
+    tags: 'C, Langage',
+    themes: ['COMPUTER_SCIENCE'],
     createdAt: new Date('2026-12-22T10:00:00.000Z'),
     ...overrides
 })

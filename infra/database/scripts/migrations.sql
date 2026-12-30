@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS gloses
 ALTER TABLE gloses
     ADD COLUMN IF NOT EXISTS themes text[] DEFAULT '{}';
 
--- Keep in sync with THEMES in src/core/domain/models/Glose.ts
+-- Keep in sync with THEMES in src/core/domain/theme/Theme.ts, like quotes_themes_check
 -- One DO block = one statement: if ADD fails on existing rows, the DROP is rolled back too
 DO $$
 BEGIN
@@ -84,3 +84,19 @@ CREATE TABLE IF NOT EXISTS quotes
 
 ALTER TABLE quotes
     ALTER COLUMN text TYPE VARCHAR(2000);
+
+ALTER TABLE quotes
+    ADD COLUMN IF NOT EXISTS tags VARCHAR(200);
+
+ALTER TABLE quotes
+    ADD COLUMN IF NOT EXISTS themes text[] NOT NULL DEFAULT '{}';
+
+DO $$
+BEGIN
+    ALTER TABLE quotes
+        DROP CONSTRAINT IF EXISTS quotes_themes_check;
+    ALTER TABLE quotes
+        ADD CONSTRAINT quotes_themes_check
+            CHECK (themes <@ ARRAY['OPS', 'CRAFT', 'DATABASE', 'DDD', 'AGILE', 'DESIGN', 'TEST', 'WEB', 'ARCHITECTURE', 'SOFTWARE_ENGINEERING', 'AI', 'COMPUTER_SCIENCE']::text[]);
+END
+$$;
