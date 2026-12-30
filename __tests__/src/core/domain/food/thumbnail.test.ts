@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { readFileSync } from 'fs'
+import { resolve } from 'path'
 import { checkThumbnailUrl, MAX_THUMBNAIL_BYTES, THUMBNAIL_CONTENT_TYPES } from '@/src/core/domain/food/thumbnail'
 import { invalidThumbnail } from '@/src/core/domain/food/food-errors'
 import { err, ok } from '@/src/core/shared/result'
@@ -10,6 +12,15 @@ describe('thumbnail', () => {
 
     it('should weigh 1 MiB at most', () => {
         expect(MAX_THUMBNAIL_BYTES).toBe(1024 * 1024)
+    })
+
+    it('should match the types and the size allowed by the food_thumbnails constraints', () => {
+        const sql = readFileSync(resolve('infra/database/scripts/migrations.sql'), 'utf-8')
+        const types = sql.match(/CONSTRAINT food_thumbnails_content_type_check[\s\S]*?ARRAY\s*\[([^\]]*)\]/)
+        const size = sql.match(/CONSTRAINT food_thumbnails_size_check CHECK \(octet_length\(bytes\) <= (\d+)\)/)
+
+        expect(types![1].split(',').map((type) => type.replace(/'/g, '').trim())).toEqual([...THUMBNAIL_CONTENT_TYPES])
+        expect(Number(size![1])).toBe(MAX_THUMBNAIL_BYTES)
     })
 })
 
