@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import GlossTermsForm from '@/src/components/gloss-terms-form'
-import { cleanup, render } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { THEMES, themeLabel } from '@/src/core/domain/theme/Theme'
 
@@ -36,6 +36,12 @@ describe('Gloss Form Terms', () => {
                 name: /Add a new gloss/i
             })
         ).toBeInTheDocument()
+    })
+
+    it('should be the target of the add button of the navbar', () => {
+        render(<GlossTermsForm />)
+
+        expect(screen.getByTestId('gloss-terms-form')).toHaveAttribute('id', 'add-gloss')
     })
 
     it('should display a add title input', () => {

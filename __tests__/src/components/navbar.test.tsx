@@ -32,7 +32,7 @@ describe('Navbar current page', () => {
     it('should mark the RSS link on the rss page', () => {
         onPage('/rss')
 
-        expect(currentLinks()).toEqual(['RSS'])
+        expect(currentLinks()).toEqual(['RSS feed'])
     })
 
     it('should mark no link on a page out of the menu', () => {
@@ -68,7 +68,7 @@ describe('Navbar', () => {
         expect(screen.getByRole('navigation', { name: 'Main' })).toBe(screen.getByTestId('navbar'))
     })
 
-    it('should list its links, one per item, in their order', () => {
+    it('should list its page links, one per item, in their order', () => {
         const items = within(screen.getByRole('navigation', { name: 'Main' })).getAllByRole('listitem')
 
         expect(items.map((item) => within(item).getByRole('link').getAttribute('href'))).toEqual([
@@ -78,8 +78,7 @@ describe('Navbar', () => {
             '/quotes',
             '/tags',
             '/feeds',
-            '/frise',
-            '/rss'
+            '/frise'
         ])
     })
 
@@ -117,13 +116,23 @@ describe('Navbar', () => {
         expect(screen.getByRole('link', { name: 'Timeline' })).toHaveAttribute('href', '/frise')
     })
 
-    it('should put the timeline link between the feeds link and the rss link', async () => {
+    it('should put the timeline link between the feeds link and the rss link, before the add button', async () => {
         const names = screen.getAllByRole('link').map((link) => link.getAttribute('aria-label') ?? link.textContent)
 
-        expect(names.slice(-3)).toEqual(['Feeds', 'Timeline', 'RSS'])
+        expect(names.slice(-4)).toEqual(['Feeds', 'Timeline', 'RSS feed', 'Add a gloss'])
     })
 
     it('should have a link to rss page', async () => {
-        expect(screen.getByRole('link', { name: 'RSS' })).toHaveAttribute('href', '/rss')
+        expect(screen.getByRole('link', { name: 'RSS feed' })).toHaveAttribute('href', '/rss')
+    })
+
+    it('should lead the add button to the form of the home page', () => {
+        expect(screen.getByRole('link', { name: 'Add a gloss' })).toHaveAttribute('href', '/#add-gloss')
+    })
+
+    it('should give every link a target of at least 44 px', () => {
+        for (const link of screen.getAllByRole('link')) {
+            expect(link.className).toMatch(/\b(min-h-11|min-h-12|size-11)\b/)
+        }
     })
 })
