@@ -40,6 +40,7 @@ describe('Page Frise', () => {
 
         it('devrait dire que les gloses se chargent, jusqu’à ce qu’elles soient lues', async () => {
             expect(screen.getByText('Chargement des données en cours')).toBeInTheDocument()
+            expect(screen.queryByRole('heading', { level: 1, name: 'Timeline' })).not.toBeInTheDocument()
 
             await waitFor(() => expect(screen.queryByText('Chargement des données en cours')).not.toBeInTheDocument())
         })
@@ -161,6 +162,7 @@ describe('Page Frise', () => {
             ).toBeInTheDocument()
             expect(screen.queryByRole('region', { name: /Frise des gloses/ })).not.toBeInTheDocument()
             expect(screen.queryByText('Chargement des données en cours')).not.toBeInTheDocument()
+            expect(screen.queryByRole('heading', { level: 1, name: 'Timeline' })).not.toBeInTheDocument()
         })
 
         it('devrait dire de réessayer plus tard, au-delà de la limite de lectures', async () => {
