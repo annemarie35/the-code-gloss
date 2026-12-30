@@ -13,7 +13,7 @@ Quatre images ont été déposées à la racine du dépôt : `code-gloss-logo.sv
 3. **Rangement** : `public/`, que Next sert à la racine du site.
     - `public/favicon.svg` : `code-gloss-favicon.svg`, tel quel
     - `public/favicon.ico` : le favicon en PNG 32 × 32 dans un conteneur ICO, pour les navigateurs qui ne lisent pas un favicon SVG et pour la requête `/favicon.ico` que les navigateurs font d'eux-mêmes
-    - `public/apple-touch-icon.png` : `code-gloss-icon.png` réduit à 180 × 180 (`sips`), l'icône de l'écran d'accueil iOS
+    - `public/apple-touch-icon.png` : `code-gloss-icon.png` réduit à 180 × 180, l'icône de l'écran d'accueil iOS
     - `public/images/` : les originaux `code-gloss-logo.svg`, `code-gloss-logo-dark.svg` (rangé sans être affiché : le site n'a pas de mode sombre) et `code-gloss-icon.png`, et la fée recadrée
 4. **Les liens dans `src/pages/_document.tsx`** (nouveau), le `<Head />` commun à toutes les pages, comme le recommande la doc Next 16 du dépôt (`02-pages/.../06-custom-document.md`) : `<link rel="icon" href="/favicon.ico" sizes="32x32">`, `<link rel="icon" href="/favicon.svg" type="image/svg+xml">`, `<link rel="apple-touch-icon" href="/apple-touch-icon.png">`. Le `sizes="32x32"` du `.ico` laisse les navigateurs qui lisent le SVG le préférer. `<Html lang="en">` comme le `layout.tsx` actuel.
 5. **La CSP ne change pas** : `img-src 'self'` couvre les fichiers de `public/`.
@@ -39,7 +39,7 @@ Guides lus (`retrieve`) : `icons`, `optimize-image-priority`, `accessibility`.
 ## Étapes (TDD, un commit par étape)
 
 - [x] 0. **Plan** : ce fichier, validé.
-- [ ] 1. **Images** : les quatre images rangées dans `public/` (décision 3), la fée recadrée, `favicon.ico` et `apple-touch-icon.png` générés. Vérifié à l'œil : chaque image rendue à sa taille.
+- [x] 1. **Images** : les quatre images rangées dans `public/` (décision 3), la fée recadrée (36 éléments, 3 ko au lieu de 22), `favicon.ico` (PNG 32 × 32 dans un ICO) et `apple-touch-icon.png` (180 × 180) générés avec Playwright. Vérifié à l'œil : chaque image rendue à sa taille, le favicon lisible à 16 px.
 - [ ] 2. **Favicon** : `src/pages/_document.tsx` et son test (`__tests__/src/pages/_document.test.tsx`, les composants de `next/document` remplacés par des éléments simples) ; `integration-tests/favicon.spec.ts` : les trois liens sont dans la page, et chaque fichier répond 200 avec son type (`image/svg+xml`, `image/x-icon` ou `image/vnd.microsoft.icon`, `image/png`).
 - [ ] 3. **Logo** : la fée à gauche du titre dans `pageLayout.tsx`. Tests dans `__tests__/src/pages/layout.test.tsx` : l'image a un `alt` vide, sa taille, sa source ; le titre en texte reste.
 - [ ] 4. **Vérifications** : `npm run type-check`, `npm run lint`, `npm run test`, `npm run test:integration`, puis la skill `verify` : capture de l'en-tête et de l'onglet avec le favicon.
@@ -47,5 +47,5 @@ Guides lus (`retrieve`) : `icons`, `optimize-image-priority`, `accessibility`.
 ## Refaire les fichiers générés
 
 - `code-gloss-fairy.svg` : copier `code-gloss-logo.svg` sans ses trois derniers `<path>` ni son `<metadata>`, et changer `viewBox="0 0 594 240"` en `viewBox="0 0 280 240"`.
-- `apple-touch-icon.png` : `sips -z 180 180 code-gloss-icon.png --out public/apple-touch-icon.png`.
+- `apple-touch-icon.png` : rendre `code-gloss-icon.png` dans une page Playwright de 180 × 180 et en faire une capture (`sips` ne peut pas écrire son fichier temporaire dans le sandbox).
 - `favicon.ico` : rendre `favicon.svg` en PNG 32 × 32 (capture Playwright, fond transparent), puis l'envelopper dans un en-tête ICO à une image (le format accepte une image PNG).
