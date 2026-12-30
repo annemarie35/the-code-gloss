@@ -20,7 +20,9 @@ export async function addQuoteAction(_previousState: QuotesFormState, formData: 
         text: textOf(formData, 'quote-text'),
         author: textOf(formData, 'quote-author'),
         source: optionalTextOf(formData, 'quote-source'),
-        year: optionalNumberOf(formData, 'quote-year')
+        year: optionalNumberOf(formData, 'quote-year'),
+        tags: optionalTextOf(formData, 'quote-tags'),
+        themes: formData.getAll('quote-themes').map(String)
     }
     const response = await addQuote(request)
     if (response.quote === null) return { message: null, error: response.error, refused: request }

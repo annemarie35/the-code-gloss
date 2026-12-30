@@ -33,6 +33,6 @@ export async function deleteQuote(id: number): Promise<DeleteQuoteResponse> {
 }
 
 export type QuotesResponse = { quotes: QuoteDto[]; error: string | null }
-export type NewQuoteRequest = Omit<QuoteDto, 'id' | 'createdAt'>
+export type NewQuoteRequest = Omit<QuoteDto, 'id' | 'createdAt' | 'themes'> & { themes: string[] }
 export type AddQuoteResponse = { quote: QuoteDto; error: null } | { quote: null; error: string }
 export type DeleteQuoteResponse = { error: string | null }

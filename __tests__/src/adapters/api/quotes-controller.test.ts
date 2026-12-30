@@ -11,7 +11,9 @@ const INPUT = {
     text: 'Talk is cheap. Show me the code.',
     author: 'Linus Torvalds',
     source: 'linux-kernel mailing list',
-    year: 2000
+    year: 2000,
+    tags: 'Linux, Code',
+    themes: ['CRAFT']
 }
 
 const buildController = ({
@@ -51,6 +53,8 @@ describe('quotesController', () => {
                         author: 'Dennis Ritchie, créateur du langage C',
                         source: 'The C Programming Language',
                         year: 1978,
+                        tags: 'C, Langage',
+                        themes: ['COMPUTER_SCIENCE'],
                         createdAt: '2026-12-22T10:00:00.000Z'
                     }
                 ]
@@ -87,10 +91,10 @@ describe('quotesController', () => {
             expect(json).toHaveBeenCalledWith({ message: 'Citation ajoutée avec succès', quote: toQuoteDto(TORVALDS) })
         })
 
-        it('should accept a null source and year', async () => {
+        it('should accept a null source, year, tags and themes', async () => {
             const { controller, addQuote } = buildController()
             const { res } = createMockApiResponse()
-            const textAndAuthor = { ...INPUT, source: null, year: null }
+            const textAndAuthor = { ...INPUT, source: null, year: null, tags: null, themes: null }
 
             // @ts-expect-error -- partial request and response mocks
             await controller.add({ body: textAndAuthor }, res)
@@ -129,7 +133,10 @@ describe('quotesController', () => {
             ['no body', undefined, 'Le corps de la requête doit être un objet JSON'],
             ['a text that is not a text', { ...INPUT, text: 42 }, 'Champ invalide : text'],
             ['an author that is not a text', { ...INPUT, author: ['Linus'] }, 'Champ invalide : author'],
-            ['a year that is not a number', { ...INPUT, year: '2000' }, 'Champ invalide : year']
+            ['a year that is not a number', { ...INPUT, year: '2000' }, 'Champ invalide : year'],
+            ['tags that are not a text', { ...INPUT, tags: ['Linux'] }, 'Champ invalide : tags'],
+            ['themes that are not a list', { ...INPUT, themes: 'CRAFT' }, 'Champ invalide : themes'],
+            ['a theme that is not a text', { ...INPUT, themes: ['CRAFT', 42] }, 'Champ invalide : themes.1']
         ])('should return 400 for %s, without adding any quote', async (_label, body, error) => {
             const { controller, addQuote } = buildController()
             const { res, json } = createMockApiResponse()

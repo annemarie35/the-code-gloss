@@ -10,6 +10,8 @@ const RITCHIE: QuoteDto = {
     author: 'Dennis Ritchie, créateur du langage C',
     source: 'The C Programming Language',
     year: 1978,
+    tags: 'C, Langage',
+    themes: ['COMPUTER_SCIENCE', 'CRAFT'],
     createdAt: '2026-12-22T10:00:00.000Z'
 }
 const TORVALDS: QuoteDto = {
@@ -18,6 +20,8 @@ const TORVALDS: QuoteDto = {
     author: 'Linus Torvalds',
     source: null,
     year: null,
+    tags: null,
+    themes: [],
     createdAt: '2026-12-22T11:00:00.000Z'
 }
 const RITCHIE_NAME =
