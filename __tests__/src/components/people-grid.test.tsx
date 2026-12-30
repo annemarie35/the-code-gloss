@@ -51,6 +51,19 @@ describe('PeopleGrid Component', () => {
         expect(screen.getByText('Invented the compiler')).toBeInTheDocument()
     })
 
+    it('should tell that there is nobody yet, under the title', () => {
+        render(<PeopleGrid people={[]} />)
+
+        expect(screen.getByRole('heading', { level: 1, name: 'People' })).toBeInTheDocument()
+        expect(screen.getByText('Aucune personne pour le moment')).toBeInTheDocument()
+    })
+
+    it('should not tell that there is nobody when people are listed', () => {
+        render(<PeopleGrid people={mockPeople} />)
+
+        expect(screen.queryByText('Aucune personne pour le moment')).not.toBeInTheDocument()
+    })
+
     it('should format dates correctly', () => {
         render(<PeopleGrid people={mockPeople} />)
 
