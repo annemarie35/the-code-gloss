@@ -64,7 +64,7 @@ Guides lus (`retrieve`) : `typography`, `accessibility`, `forms`, `html`, `color
 - [x] 6. **OpenAPI** : `GET /api/tags`, `TagUsage` et `ThemeUsage` dans `openapi.yaml`, `/api/tags` dans le test de la spec. Le message du 429 est entre guillemets : sa virgule le coupait en YAML.
 - [x] 7. **Client** : `src/client/api/tags-api.ts` (`getTagCloud`). Tests : réponse, erreur.
 - [x] 8. **Composants** : `tag-cloud.tsx` (liste, paliers, couleurs, texte lu, thèmes en pill, bloc et messages vides) et `tag-cloud-filter.tsx` (radios). Tests de composant.
-- [ ] 9. **Page et menu** : `src/pages/tags.tsx`, lien dans `navbar.tsx`. Tests de page (chargement, erreur, filtre) et du menu.
+- [x] 9. **Page et menu** : `src/pages/tags.tsx`, lien dans `navbar.tsx`. Tests de page (chargement, erreur, filtre) et du menu.
 - [ ] 10. **E2E** : `integration-tests/tags.spec.ts` — gloses, personnes et citations insérées, nuage affiché, casse fusionnée, filtre Tags et Thèmes, message vide.
 - [ ] 11. **Documentation** : `CLAUDE.md` (page `tags` dans la structure), plan déplacé dans `plans/done/`.
 - [ ] 12. **Vérifications** : `npm run type-check`, `npm run lint`, `npm run test`, `npm run test:db`, `npm run test:integration`, puis la skill `verify` sur `/tags`.
