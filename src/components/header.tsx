@@ -4,13 +4,21 @@ import Navbar from '@/src/components/navbar'
 
 export default function Header() {
     return (
-        <header className="sticky top-3 z-10 mx-auto flex w-full max-w-[1160px] flex-wrap items-center gap-4 rounded-[36px] bg-white py-2 pr-2.5 pl-4.5 shadow-[0_1px_2px_rgba(110,11,91,0.08),0_10px_30px_rgba(110,11,91,0.12)]">
+        <header className="sticky top-3 z-10 mx-auto flex w-full max-w-[1160px] flex-wrap items-center gap-x-4 rounded-[36px] bg-white py-2 pr-2.5 pl-4.5 shadow-[0_1px_2px_rgba(110,11,91,0.08),0_10px_30px_rgba(110,11,91,0.12)]">
             <Link
                 href="/"
                 aria-label="The Code Gloss, home"
                 className="flex items-center gap-2.5 rounded-full text-2xl whitespace-nowrap focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#6E0B5B]"
             >
-                <Image src="/images/code-gloss-fairy.svg" alt="" width={62} height={53} unoptimized loading="eager" />
+                <Image
+                    src="/images/code-gloss-fairy.svg"
+                    alt=""
+                    width={62}
+                    height={53}
+                    unoptimized
+                    loading="eager"
+                    className="max-[359px]:hidden"
+                />
                 <span>
                     <span className="text-[#EB5988]">The</span> <span className="text-[#BF2F81]">Code</span>{' '}
                     <span className="text-[#D33020]">Gloss</span>

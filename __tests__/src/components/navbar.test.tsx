@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { useRouter } from 'next/compat/router'
 import Navbar from '@/src/components/navbar'
 
@@ -134,5 +135,49 @@ describe('Navbar', () => {
         for (const link of screen.getAllByRole('link')) {
             expect(link.className).toMatch(/\b(min-h-11|min-h-12|size-11)\b/)
         }
+    })
+})
+
+describe('Navbar menu on narrow screens', () => {
+    const menuButton = () => screen.getByRole('button', { name: 'Menu' })
+    const menu = () => document.getElementById(menuButton().getAttribute('aria-controls') ?? '') as HTMLElement
+
+    beforeEach(() => {
+        render(<Navbar />)
+    })
+
+    it('should control the block of the links, closed at first', () => {
+        expect(menuButton()).toHaveAttribute('aria-expanded', 'false')
+        expect(within(menu()).getByRole('link', { name: 'About' })).toBeInTheDocument()
+        expect(menu()).toHaveClass('hidden')
+    })
+
+    it('should keep the links shown on wide screens, whatever the button', () => {
+        expect(menu()).toHaveClass('min-[1140px]:flex')
+        expect(menuButton()).toHaveClass('min-[1140px]:hidden')
+    })
+
+    it('should open and close the links', async () => {
+        await userEvent.click(menuButton())
+
+        expect(menuButton()).toHaveAttribute('aria-expanded', 'true')
+        expect(menu()).not.toHaveClass('hidden')
+
+        await userEvent.click(menuButton())
+
+        expect(menuButton()).toHaveAttribute('aria-expanded', 'false')
+        expect(menu()).toHaveClass('hidden')
+    })
+
+    it('should close the links once one is followed', async () => {
+        await userEvent.click(menuButton())
+
+        await userEvent.click(screen.getByRole('link', { name: 'Add a gloss' }))
+
+        expect(menuButton()).toHaveAttribute('aria-expanded', 'false')
+    })
+
+    it('should keep the navigation landmark while the links are closed', () => {
+        expect(screen.getByRole('navigation', { name: 'Main' })).toContainElement(menu())
     })
 })

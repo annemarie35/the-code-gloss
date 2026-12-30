@@ -38,7 +38,6 @@ export default function Page() {
         <div>
             <PageLayout title="✨ Make your code knowledge shine ✨">
                 <GlossQuestion />
-                <GlossTermsForm />
                 <ThemeFilter selectedThemes={selectedThemes} onToggle={handleToggleTheme} />
                 <GlossTermsList
                     loading={loading}
@@ -48,6 +47,7 @@ export default function Page() {
                         data.length > 0 && selectedThemes.length > 0 ? 'Aucune glose pour ces thèmes' : undefined
                     }
                 />
+                <GlossTermsForm />
             </PageLayout>
         </div>
     )

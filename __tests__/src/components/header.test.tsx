@@ -31,6 +31,10 @@ describe('Header', () => {
         expect(fairy).toHaveAttribute('loading', 'eager')
     })
 
+    it('should leave the fairy out on the narrowest screens, so that the menu button fits by the brand', () => {
+        expect(document.querySelector('img[src="/images/code-gloss-fairy.svg"]')).toHaveClass('max-[359px]:hidden')
+    })
+
     it('should hold the navbar', () => {
         expect(within(screen.getByRole('banner')).getByRole('navigation', { name: 'Main' })).toBeInTheDocument()
     })
