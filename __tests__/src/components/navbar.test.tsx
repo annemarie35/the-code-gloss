@@ -58,6 +58,23 @@ describe('Navbar current page', () => {
             'border-2'
         )
     })
+
+    it('should keep the border for the current link alone in forced colors, where a transparent border shows', () => {
+        onPage('/quotes')
+
+        for (const name of ['Quotes', 'Tags', 'RSS feed']) {
+            expect(screen.getByRole('link', { name })).toHaveClass(
+                'forced-colors:border-[Canvas]',
+                'forced-colors:aria-[current=page]:border-[Highlight]'
+            )
+        }
+    })
+
+    it('should outline Add a gloss in forced colors, where it loses its background', () => {
+        onPage('/quotes')
+
+        expect(screen.getByRole('link', { name: 'Add a gloss' })).toHaveClass('border-2', 'border-transparent')
+    })
 })
 
 describe('Navbar', () => {
