@@ -599,3 +599,12 @@ INSERT INTO quotes
 VALUES
     (E'To have the same ideas about things which others have, to be like-minded with them, and thus to be really members of a social group, is therefore to attach the same meanings to things and to acts which others attach.\nIn a shared activity, each person refers what he is doing to what the other is doing and vice-versa. […] A pin may pass in the course of its manufacture through the hands of many persons. But each may do his part without knowledge of what others do or without any reference to what they do […]. There is, in this case, no common consequence to which the several acts are referred, and hence no genuine intercourse or association, in spite of juxtaposition, and in spite of the fact that their respective doings contribute to a single outcome.\nBut if each views the consequences of his own acts as having a bearing upon what others are doing and takes into account the consequences of their behavior upon himself, then there is a common mind; a common intent in behavior. There is an understanding set up between the different contributors; and this common understanding controls the action of each.', 'John Dewey', 'Democracy and Education: An Introduction to the Philosophy of Education', 1916, NOW())
 ;
+
+
+INSERT INTO quotes
+(text, author, source, year, created_at)
+VALUES
+    ('Beware of bugs in the above code; I have only proved it correct, not tried it.', 'Donald E. Knuth', 'Notes on the van Emde Boas construction of priority deques: An instructive use of recursion', 1977, NOW()),
+    ('Thus even though our programs are carefully handcrafted discrete collections of symbols, mosaics of interlocking functions, they continually evolve: we change them as our perception of the model deepens, enlarges, generalizes until the model ultimately attains a metastable place within still another model with which we struggle.', 'Alan J. Perlis', 'Structure and Interpretation of Computer Programs', 1985, NOW()),
+    ('The present discussion is a contribution to the understanding of what programming is. It suggests that programming properly should be regarded as an activity by which the programmers form or achieve a certain kind of insight, a theory, of the matters at hand. This suggestion is in contrast to what appears to be a more common notion, that programming should be regarded as a production of a program and certain other texts.', 'Peter Naur', 'Programming as Theory Building', 1985, NOW())
+;
