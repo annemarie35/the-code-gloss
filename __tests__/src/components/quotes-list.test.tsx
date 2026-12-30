@@ -33,6 +33,30 @@ const renderList = (props: Partial<Parameters<typeof QuotesList>[0]> = {}) =>
 const quoteOf = (text: string) => screen.getByText(`« ${text} »`).closest('article') as HTMLElement
 
 describe('QuotesList', () => {
+    describe('Add a quote button', () => {
+        it('should lead to the form of the quotes page, not to the one of the gloses', () => {
+            renderList()
+
+            expect(screen.getByRole('link', { name: 'Add a quote' })).toHaveAttribute('href', '/quotes#add-quote')
+        })
+
+        it('should stand on the line of the title, after it', () => {
+            renderList()
+
+            const addLink = screen.getByRole('link', { name: 'Add a quote' })
+            const title = screen.getByRole('heading', { level: 1, name: 'Quotes (2)' })
+
+            expect(addLink.parentElement).toBe(title.parentElement)
+            expect(title.compareDocumentPosition(addLink) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+        })
+
+        it('should stay when there is no quote yet', () => {
+            renderList({ quotes: [] })
+
+            expect(screen.getByRole('link', { name: 'Add a quote' })).toBeInTheDocument()
+        })
+    })
+
     describe('while the quotes are read', () => {
         it('should tell they are loading, with no title nor list yet', () => {
             renderList({ loading: true, quotes: [] })
@@ -49,6 +73,20 @@ describe('QuotesList', () => {
 
             expect(screen.getByText('Une erreur est survenue en récupérant la liste des citations')).toBeInTheDocument()
             expect(screen.queryByRole('heading', { name: 'Quotes' })).not.toBeInTheDocument()
+        })
+    })
+
+    describe('title', () => {
+        it('should count the quotes in the title', () => {
+            renderList()
+
+            expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Quotes \(2\)$/)
+        })
+
+        it('should give no count to the title of an empty list', () => {
+            renderList({ quotes: [] })
+
+            expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Quotes$/)
         })
     })
 
@@ -205,7 +243,7 @@ describe('QuotesList', () => {
             await userEvent.click(screen.getByRole('button', { name: `Supprimer ${RITCHIE_NAME}` }))
             await userEvent.click(screen.getByRole('button', { name: `Supprimer définitivement ${RITCHIE_NAME}` }))
 
-            expect(screen.getByRole('heading', { level: 1, name: 'Quotes' })).toHaveFocus()
+            expect(screen.getByRole('heading', { level: 1, name: /^Quotes/ })).toHaveFocus()
         })
 
         it('should display the deletion error in the confirmation of its quote, with the message of a quote when it throws', async () => {

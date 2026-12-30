@@ -119,6 +119,22 @@ test('should keep the gloses of the chosen theme, on the timeline and among the 
     await toggleTheme(page, 'DDD')
 
     await expect(timelineLabels(page)).toHaveText([label(CONWAYS_LAW), label(DDD), label(TCR)])
+
+    await toggleTheme(page, 'OPS')
+
+    await expect(page.getByText('Aucune glose pour ces thèmes')).toBeVisible()
+    await expect(timeline(page)).toHaveCount(0)
+})
+
+test('should tell that there is no glose yet, with no timeline', async ({ page }) => {
+    const glosesLoaded = page.waitForResponse('**/api/gloses')
+    await page.goto('/frise')
+
+    expect((await glosesLoaded).status()).toBe(200)
+    await expect(page.getByRole('heading', { level: 1, name: 'Timeline' })).toBeVisible()
+    await expect(page.getByText('Aucune glose pour le moment')).toBeVisible()
+    await expect(timeline(page)).toHaveCount(0)
+    await expect(page.getByText('Aucune glose datée à placer sur la frise.')).toHaveCount(0)
 })
 
 test('should take the keyboard focus only when the timeline has something to scroll', async ({ page }) => {

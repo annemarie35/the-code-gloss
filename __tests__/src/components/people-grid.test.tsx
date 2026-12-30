@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import PeopleGrid, { transformPeople } from '@/src/components/people-grid'
 import type { PersonDto } from '@/src/adapters/presenters/person-presenter'
@@ -51,6 +51,32 @@ describe('PeopleGrid Component', () => {
         expect(screen.getByText('Invented the compiler')).toBeInTheDocument()
     })
 
+    it('should count the people in the title', () => {
+        render(<PeopleGrid people={mockPeople} />)
+
+        expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^People \(2\)$/)
+    })
+
+    it('should tell that there is nobody yet, under the title', () => {
+        render(<PeopleGrid people={[]} />)
+
+        expect(screen.getByRole('heading', { level: 1, name: 'People' })).toBeInTheDocument()
+        expect(screen.getByText('Aucune personne pour le moment')).toBeInTheDocument()
+    })
+
+    it('should display the message given in place of the default one, when the list is empty', () => {
+        render(<PeopleGrid people={[]} emptyMessage="Aucune personne pour ces thèmes" />)
+
+        expect(screen.getByText('Aucune personne pour ces thèmes')).toBeInTheDocument()
+        expect(screen.queryByText('Aucune personne pour le moment')).not.toBeInTheDocument()
+    })
+
+    it('should not tell that there is nobody when people are listed', () => {
+        render(<PeopleGrid people={mockPeople} />)
+
+        expect(screen.queryByText('Aucune personne pour le moment')).not.toBeInTheDocument()
+    })
+
     it('should format dates correctly', () => {
         render(<PeopleGrid people={mockPeople} />)
 
@@ -90,8 +116,9 @@ describe('PeopleGrid Component', () => {
         const person = { ...mockPeople[0], blogUrl: 'javascript:alert(1)', linkedinUrl: 'data:text/html,a' }
         render(<PeopleGrid people={[person]} />)
 
-        expect(screen.getByText('Ada Lovelace')).toBeInTheDocument()
-        expect(screen.queryByRole('link')).not.toBeInTheDocument()
+        const card = screen.getByRole('heading', { level: 2, name: 'Ada Lovelace' }).parentElement as HTMLElement
+
+        expect(within(card).queryByRole('link')).not.toBeInTheDocument()
     })
 
     it('should not show delete buttons when onDelete is not provided', () => {

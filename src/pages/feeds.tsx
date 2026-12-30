@@ -6,6 +6,7 @@ import type { FeedError } from '@/src/core/domain/feed/feed-errors'
 import { Feed, FeedItem } from '@/src/core/domain/models/Feed'
 import { normalizeFeedUrl } from '@/src/core/domain/feed/FeedSubscription'
 import { feedAlreadySubscribed } from '@/src/core/domain/feed/feed-errors'
+import GlossQuestion from '@/src/components/gloss-question.tsx'
 
 type LoadedFeed = Feed & { url: string }
 
@@ -18,15 +19,19 @@ export default function FeedsPage() {
     const [subscriptions, setSubscriptions] = useState<FeedSubscriptionDto[]>([])
     const [feeds, setFeeds] = useState<LoadedFeed[]>([])
     const [error, setError] = useState('')
+    const [loading, setLoading] = useState(true)
+    const [listed, setListed] = useState(false)
     const inputRef = useRef<HTMLInputElement>(null)
 
     useEffect(() => {
         async function loadSubscriptions() {
             const { subscriptions, error } = await listFeedSubscriptions()
+            setLoading(false)
             if (error) {
                 setError(error)
                 return
             }
+            setListed(true)
             setSubscriptions(subscriptions)
             subscriptions.forEach(loadFeed)
         }
@@ -84,20 +89,27 @@ export default function FeedsPage() {
     return (
         <div>
             <PageLayout title="Flux RSS importes">
-                <form onSubmit={handleAdd} className="flex gap-2 mb-6 max-w-xl">
-                    <input
-                        ref={inputRef}
-                        type="url"
-                        placeholder="https://example.com/feed.xml"
-                        required
-                        className="flex-1 border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-[#C4338E]"
-                    />
-                    <button
-                        type="submit"
-                        className="bg-[#D53815] text-white px-4 py-2 rounded text-sm hover:opacity-90"
-                    >
-                        Ajouter
-                    </button>
+                <GlossQuestion />
+                <form onSubmit={handleAdd} className="mb-6 max-w-xl">
+                    <label htmlFor="feed-url" className="block mb-1 text-sm">
+                        Adresse du flux RSS
+                    </label>
+                    <div className="flex gap-2">
+                        <input
+                            ref={inputRef}
+                            id="feed-url"
+                            type="url"
+                            placeholder="https://example.com/feed.xml"
+                            required
+                            className="flex-1 border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-[#C4338E]"
+                        />
+                        <button
+                            type="submit"
+                            className="bg-[#D53815] text-white px-4 py-2 rounded text-sm hover:opacity-90"
+                        >
+                            Ajouter
+                        </button>
+                    </div>
                 </form>
 
                 {subscriptions.length > 0 && (
@@ -120,44 +132,57 @@ export default function FeedsPage() {
                     </div>
                 )}
 
+                {loading && <div>Chargement des données en cours</div>}
+
                 {error && <p className="text-red-500 text-sm mb-4">{error}</p>}
 
-                {allItems.length === 0 && subscriptions.length > 0 && (
-                    <p className="text-gray-400 text-sm">Chargement des articles...</p>
-                )}
+                {(listed || subscriptions.length > 0) && (
+                    <div className="p-6 bg-gray-100 rounded-lg shadow-md">
+                        <h1 className="text-3xl font-bold mb-8 text-center text-gray-800">
+                            {subscriptions.length > 0 ? `Feeds (${subscriptions.length})` : 'Feeds'}
+                        </h1>
 
-                {allItems.length === 0 && subscriptions.length === 0 && (
-                    <p className="text-gray-400 text-sm">Ajoutez une URL de flux RSS pour afficher les articles.</p>
-                )}
+                        {allItems.length === 0 && subscriptions.length > 0 && (
+                            <p className="text-center text-gray-600">Chargement des articles...</p>
+                        )}
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {allItems.map((item, i) => (
-                        <div key={i} className="border border-gray-200 rounded-lg p-4 bg-white flex flex-col gap-2">
-                            <span className="text-xs text-[#C4338E] font-medium">{item.feedTitle}</span>
-                            <h2 className="font-semibold text-gray-800 text-sm leading-snug">{item.title}</h2>
-                            {item.description && (
-                                <p className="text-gray-500 text-xs line-clamp-3">{item.description}</p>
-                            )}
-                            <div className="mt-auto flex items-center justify-between pt-2">
-                                {item.pubDate && (
-                                    <span className="text-xs text-gray-400">
-                                        {new Date(item.pubDate).toLocaleDateString('fr-FR')}
-                                    </span>
-                                )}
-                                {item.link && (
-                                    <a
-                                        href={item.link}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="text-xs text-[#D53815] hover:underline"
-                                    >
-                                        Lire &rarr;
-                                    </a>
-                                )}
-                            </div>
+                        {listed && subscriptions.length === 0 && (
+                            <p className="text-center text-gray-600">Aucun flux pour le moment</p>
+                        )}
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                            {allItems.map((item, i) => (
+                                <div
+                                    key={i}
+                                    className="border border-gray-200 rounded-lg p-4 bg-white flex flex-col gap-2"
+                                >
+                                    <span className="text-xs text-[#C4338E] font-medium">{item.feedTitle}</span>
+                                    <h2 className="font-semibold text-gray-800 text-sm leading-snug">{item.title}</h2>
+                                    {item.description && (
+                                        <p className="text-gray-500 text-xs line-clamp-3">{item.description}</p>
+                                    )}
+                                    <div className="mt-auto flex items-center justify-between pt-2">
+                                        {item.pubDate && (
+                                            <span className="text-xs text-gray-400">
+                                                {new Date(item.pubDate).toLocaleDateString('fr-FR')}
+                                            </span>
+                                        )}
+                                        {item.link && (
+                                            <a
+                                                href={item.link}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="text-xs text-[#D53815] hover:underline"
+                                            >
+                                                Lire &rarr;
+                                            </a>
+                                        )}
+                                    </div>
+                                </div>
+                            ))}
                         </div>
-                    ))}
-                </div>
+                    </div>
+                )}
             </PageLayout>
         </div>
     )

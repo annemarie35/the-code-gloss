@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import PeopleForm from '@/src/components/people-form'
-import { cleanup, render } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { toPersonDto } from '@/src/adapters/presenters/person-presenter'
 import { aPerson } from '@/__tests__/fakes/in-memory-person-repository'
@@ -19,6 +19,12 @@ describe('People Form', () => {
         const { getByRole } = render(<PeopleForm />)
 
         expect(getByRole('heading', { name: /Add a new person/i })).toBeInTheDocument()
+    })
+
+    it('should give the form the id that the Add a person button leads to', () => {
+        render(<PeopleForm />)
+
+        expect(screen.getByTestId('people-form')).toHaveAttribute('id', 'add-people')
     })
 
     it('should display all fields', () => {

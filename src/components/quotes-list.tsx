@@ -3,6 +3,8 @@ import type { QuoteDto } from '@/src/adapters/presenters/quote-presenter'
 import DeletionDialog from '@/src/components/deletion-dialog'
 import { TagPill } from '@/src/components/ui/tag-pill'
 import { ThemePill } from '@/src/components/ui/theme-pill'
+import { ADD_QUOTE_ID } from '@/src/components/quotes-form.tsx'
+import { ListHeading } from '@/src/components/ui/list-heading'
 
 const EXCERPT_LENGTH = 40
 
@@ -80,17 +82,20 @@ export default function QuotesList({
             {loading && <div>Chargement des données en cours</div>}
             {error && <p>{error}</p>}
             {showQuotes && (
-                <div className="p-6 bg-gray-100">
-                    <h1 ref={titleRef} tabIndex={-1} className="text-3xl font-bold mb-8 text-center text-gray-800">
-                        Quotes
-                    </h1>
+                <div className="p-6 bg-gray-100 rounded-lg shadow-md">
+                    <ListHeading
+                        title={quotes.length > 0 ? `Quotes (${quotes.length})` : 'Quotes'}
+                        addHref={`/quotes#${ADD_QUOTE_ID}`}
+                        addLabel="Add a quote"
+                        titleRef={titleRef}
+                    />
                     {quotes.length === 0 ? (
                         <p className="text-center text-gray-600">{emptyMessage}</p>
                     ) : (
-                        <ul className="flex flex-col gap-6">
+                        <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                             {quotes.map((quote) => (
                                 <li key={quote.id}>
-                                    <article className="bg-white rounded-lg shadow-md p-6">
+                                    <article className="flex flex-col h-full bg-white rounded-lg shadow-md p-6">
                                         <figure>
                                             <blockquote className="text-lg text-gray-800 whitespace-pre-line">
                                                 <p>« {quote.text} »</p>
@@ -102,7 +107,7 @@ export default function QuotesList({
                                         </figure>
                                         <QuoteLabels tags={quote.tags} themes={quote.themes} />
                                         {onDelete && (
-                                            <footer className="flex justify-end mt-4">
+                                            <footer className="flex justify-end mt-auto pt-4">
                                                 <DeletionDialog
                                                     name={deletionName(quote)}
                                                     failureMessage="Une erreur est survenue dans la suppression d'une citation"

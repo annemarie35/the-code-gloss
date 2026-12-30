@@ -3,6 +3,8 @@ import { isWebUrl } from '@/src/core/domain/person/is-web-url'
 import { formatDate } from '@/src/helpers/date-formatter'
 import PersonDeletion from '@/src/components/person-deletion'
 import { useRef } from 'react'
+import { ListHeading } from '@/src/components/ui/list-heading'
+import { ADD_PEOPLE_ID } from '@/src/components/people-form'
 
 type PersonCard = {
     id: number
@@ -34,6 +36,7 @@ const defaultPeopleData: PersonDto[] = [
 type PeopleGridProps = {
     people?: PersonDto[]
     onDelete?: (id: number) => Promise<string | null>
+    emptyMessage?: string
 }
 
 const webUrlOrNull = (url: string | null) => (url && isWebUrl(url) ? url : null)
@@ -55,15 +58,24 @@ export const transformPeople = (people: PersonDto[]): PersonCard[] => {
     }))
 }
 
-export default function PeopleGrid({ people = defaultPeopleData, onDelete }: PeopleGridProps) {
+export default function PeopleGrid({
+    people = defaultPeopleData,
+    onDelete,
+    emptyMessage = 'Aucune personne pour le moment'
+}: PeopleGridProps) {
     const transformedPeople = transformPeople(people)
     const titleRef = useRef<HTMLHeadingElement>(null)
 
     return (
-        <div className="p-6 bg-gray-100 min-h-screen">
-            <h1 ref={titleRef} tabIndex={-1} className="text-3xl font-bold mb-8 text-center text-gray-800">
-                People
-            </h1>
+        <div className="p-6 bg-gray-100 rounded-lg shadow-md">
+            <ListHeading
+                title={people.length > 0 ? `People (${people.length})` : 'People'}
+                addHref={`/people#${ADD_PEOPLE_ID}`}
+                addLabel="Add a person"
+                titleRef={titleRef}
+            />
+
+            {transformedPeople.length === 0 && <p className="text-center text-gray-600">{emptyMessage}</p>}
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {transformedPeople.map((person) => (

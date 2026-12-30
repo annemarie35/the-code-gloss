@@ -550,6 +550,13 @@ VALUES
 ;
 
 
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('States that every non-trivial semantic property of programs is undecidable: no algorithm can tell, for every program, whether it halts, never divides by zero or computes a given function. It is why static analysers, linters and type checkers must approximate, accepting false alarms or missed bugs. Henry Gordon Rice proved it in his 1951 doctoral dissertation at Syracuse University, published in 1953 as Classes of Recursively Enumerable Sets and Their Decision Problems.', 'Rice''s theorem', 'Computability, Static analysis, Undecidability', ARRAY['COMPUTER_SCIENCE'], NOW(), 1951)
+;
+
+
 -- Feed subscriptions: ON CONFLICT keeps the seed runnable on a database that already has them
 INSERT INTO feed_subscriptions
 (url, created_at)
@@ -607,4 +614,11 @@ VALUES
     ('Beware of bugs in the above code; I have only proved it correct, not tried it.', 'Donald E. Knuth', 'Notes on the van Emde Boas construction of priority deques: An instructive use of recursion', 1977, 'Proof, Testing', ARRAY['TEST', 'COMPUTER_SCIENCE']::text[], NOW()),
     ('Thus even though our programs are carefully handcrafted discrete collections of symbols, mosaics of interlocking functions, they continually evolve: we change them as our perception of the model deepens, enlarges, generalizes until the model ultimately attains a metastable place within still another model with which we struggle.', 'Alan J. Perlis', 'Foreword to Structure and Interpretation of Computer Programs', 1985, 'Change, Modelling', ARRAY['DESIGN', 'COMPUTER_SCIENCE']::text[], NOW()),
     ('The present discussion is a contribution to the understanding of what programming is. It suggests that programming properly should be regarded as an activity by which the programmers form or achieve a certain kind of insight, a theory, of the matters at hand. This suggestion is in contrast to what appears to be a more common notion, that programming should be regarded as a production of a program and certain other texts.', 'Peter Naur', 'Programming as Theory Building', 1985, 'Theory building, Knowledge sharing', ARRAY['SOFTWARE_ENGINEERING']::text[], NOW())
+;
+
+
+INSERT INTO quotes
+(text, author, source, year, tags, themes, created_at)
+VALUES
+    ('Talk is cheap. Show me the code.', 'Linus Torvalds', 'linux-kernel mailing list', 2000, 'Open source, Pragmatism', ARRAY['CRAFT']::text[], NOW())
 ;

@@ -7,6 +7,8 @@ const initialState: QuotesFormState = { message: null, error: null, refused: nul
 
 const fieldClassName = 'py-2 px-3 rounded-sm'
 
+export const ADD_QUOTE_ID = 'add-quote'
+
 export default function QuotesForm({ onSuccess }: { onSuccess?: () => void }) {
     const [state, formAction, isPending] = useActionState(addQuoteAction, initialState)
     const { message, error, refused } = state
@@ -24,6 +26,7 @@ export default function QuotesForm({ onSuccess }: { onSuccess?: () => void }) {
             <h3 className="py-4 text-lg">Add a new quote</h3>
             <form
                 action={formAction}
+                id={ADD_QUOTE_ID}
                 onSubmit={ignoreWhileSending}
                 data-testid="quotes-form"
                 className="flex flex-col gap-2 py-2 rounded-lg shadow-md p-4 bg-red-100"
@@ -66,7 +69,7 @@ export default function QuotesForm({ onSuccess }: { onSuccess?: () => void }) {
                         id="quote-source"
                         name="quote-source"
                         maxLength={500}
-                        placeholder="The C Programming Language"
+                        placeholder="Linux-kernel mailing list"
                         className={fieldClassName}
                         defaultValue={refused?.source ?? ''}
                     />
@@ -80,7 +83,7 @@ export default function QuotesForm({ onSuccess }: { onSuccess?: () => void }) {
                         inputMode="numeric"
                         pattern="\d{1,4}"
                         maxLength={4}
-                        placeholder="1978"
+                        placeholder="2000"
                         aria-describedby="quote-year-help"
                         className={fieldClassName}
                         defaultValue={refused?.year ?? ''}

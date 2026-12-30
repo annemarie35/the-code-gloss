@@ -1,13 +1,11 @@
 import { expect, type Page, test } from './support/test'
 import { clearGloses, connectionFromEnvironment } from './support/prepare-database'
 
-const PAGE_TITLES = /^(✨ Make your code knowledge shine ✨|Flux RSS)$/
-
 test.beforeEach(async () => {
     await clearGloses(connectionFromEnvironment())
 })
 
-const cardTitles = (page: Page) => page.getByRole('heading', { level: 2 }).filter({ hasNotText: PAGE_TITLES })
+const cardTitles = (page: Page) => page.getByRole('heading', { level: 2 })
 
 const addGlose = async (page: Page, title: string) => {
     await page.getByRole('textbox', { name: 'title' }).fill(title)

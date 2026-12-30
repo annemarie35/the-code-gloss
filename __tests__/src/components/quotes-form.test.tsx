@@ -36,6 +36,12 @@ describe('QuotesForm', () => {
         expect(screen.getByText('Les champs marqués * sont obligatoires')).toBeInTheDocument()
     })
 
+    it('should give the form the id that the Add a quote button leads to', () => {
+        render(<QuotesForm />)
+
+        expect(screen.getByTestId('quotes-form')).toHaveAttribute('id', 'add-quote')
+    })
+
     it('should require the text and the author, and leave the source and the year optional', () => {
         render(<QuotesForm />)
 

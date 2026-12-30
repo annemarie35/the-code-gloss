@@ -21,9 +21,15 @@ const GRACE: E2ePerson = {
 }
 const PLATO: E2ePerson = { firstName: 'Plato', tags: 'Philosophy', createdAt: '2026-09-15T12:00:00.000Z' }
 
-const PAGE_TITLE = /^People$/
 const ERROR_MESSAGE = /Une erreur est survenue/
 const LOADING_MESSAGE = 'Chargement des données en cours'
+const EMPTY_MESSAGE = 'Aucune personne pour le moment'
+
+const blockHeightShare = async (page: Page, title: ReturnType<Page['getByRole']>) => {
+    const box = await title.locator('..').boundingBox()
+    const viewport = page.viewportSize()
+    return (box?.height ?? 0) / (viewport?.height ?? 1)
+}
 
 test.beforeEach(async () => {
     await clearPeople(connectionFromEnvironment())
@@ -31,7 +37,7 @@ test.beforeEach(async () => {
 
 const givenPeople = (...people: E2ePerson[]) => insertPeople(connectionFromEnvironment(), people)
 
-const cardNames = (page: Page) => page.getByRole('heading', { level: 2 }).filter({ hasNotText: PAGE_TITLE })
+const cardNames = (page: Page) => page.getByRole('heading', { level: 2 })
 
 const card = (page: Page, fullName: string) =>
     page.getByRole('heading', { level: 2, name: fullName, exact: true }).locator('..')
@@ -82,13 +88,32 @@ test('should display every person, the last created first', async ({ page }) => 
     await page.goto('/people')
 
     await expect(cardNames(page)).toHaveText(['Ada Lovelace', 'Grace Hopper', 'Plato'])
+    await expect(listTitle(page)).toHaveText('People (3)')
 })
 
-test('should display neither card nor error when there is nobody', async ({ page }) => {
+test('should hide every person once a theme is selected, since nobody has a theme yet', async ({ page }) => {
+    await givenPeople(ADA)
+    await page.goto('/people')
+    await expect(cardNames(page)).toHaveText(['Ada Lovelace'])
+
+    const craft = page.getByRole('button', { name: 'CRAFT', exact: true })
+    await craft.click()
+    await expect(craft).toHaveAttribute('aria-pressed', 'true')
+    await expect(cardNames(page)).toHaveCount(0)
+    await expect(page.getByText('Aucune personne pour ces thèmes')).toBeVisible()
+
+    await craft.click()
+    await expect(cardNames(page)).toHaveText(['Ada Lovelace'])
+    await expect(page.getByText('Aucune personne pour ces thèmes')).toHaveCount(0)
+})
+
+test('should tell that there is nobody yet, with neither card nor error', async ({ page }) => {
     const peopleLoaded = page.waitForResponse('**/api/people')
     await page.goto('/people')
 
     expect((await peopleLoaded).status()).toBe(200)
+    await expect(page.getByText(EMPTY_MESSAGE)).toBeVisible()
+    expect(await blockHeightShare(page, page.getByRole('heading', { level: 1, name: 'People' }))).toBeLessThan(0.5)
     await expect(page.getByText(LOADING_MESSAGE)).toHaveCount(0)
     await expect(cardNames(page)).toHaveCount(0)
     await expect(page.getByText(ERROR_MESSAGE)).toHaveCount(0)
@@ -102,6 +127,7 @@ test('should tell that the people cannot be read', async ({ page }) => {
     await expect(page.getByText(ERROR_MESSAGE)).toBeVisible()
     await expect(page.getByText(LOADING_MESSAGE)).toHaveCount(0)
     await expect(cardNames(page)).toHaveCount(0)
+    await expect(page.getByText(EMPTY_MESSAGE)).toHaveCount(0)
 })
 
 test('should display an added person before the others, without reloading the page', async ({ page }) => {
@@ -219,7 +245,7 @@ const confirmButton = (page: Page, fullName: string) =>
 const cancelButton = (page: Page, fullName: string) =>
     page.getByRole('button', { name: `Annuler la suppression de ${fullName}`, exact: true })
 
-const listTitle = (page: Page) => page.getByRole('heading', { level: 1, name: 'People' })
+const listTitle = (page: Page) => page.getByRole('heading', { level: 1, name: /^People/ })
 
 const refuseDeletions = (page: Page) =>
     page.route(

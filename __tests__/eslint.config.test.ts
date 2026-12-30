@@ -31,6 +31,8 @@ describe('ESLint config', () => {
             'src/core/domain/person/Person.ts',
             'src/core/domain/quote/NewQuote.ts',
             'src/core/domain/theme/check-themes.ts',
+            'src/core/domain/tag/count-labels.ts',
+            'src/core/usecases/tags/count-labels.ts',
             'src/core/usecases/quotes/add-quote.ts',
             'src/core/domain/revision-sheet/revision-sheet-language.ts',
             'src/core/domain/api-documentation/openapi-specification.ts',

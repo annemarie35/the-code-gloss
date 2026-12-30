@@ -1,5 +1,9 @@
 @import 'tailwindcss';
 
+html {
+    scroll-padding-top: 8rem;
+}
+
 body {
     font-family: Georgia, serif;
 }

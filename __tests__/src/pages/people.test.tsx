@@ -6,6 +6,12 @@ import PeoplePage from '@/src/pages/people'
 import { addPerson, deletePerson, listPeople } from '@/src/client/api/people-api'
 import { toPersonDto } from '@/src/adapters/presenters/person-presenter'
 import { aPerson } from '@/__tests__/fakes/in-memory-person-repository'
+import type { PropsWithChildren } from 'react'
+
+vi.mock('next/head', () => ({ default: ({ children }: PropsWithChildren) => <>{children}</> }))
+
+const precedes = (first: HTMLElement, second: HTMLElement) =>
+    Boolean(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING)
 
 vi.mock('@/src/client/api/people-api', () => ({ listPeople: vi.fn(), addPerson: vi.fn(), deletePerson: vi.fn() }))
 
@@ -45,7 +51,27 @@ describe('People', () => {
     it('should render People page', () => {
         render(<PeoplePage />)
 
-        expect(screen.getByRole('heading', { level: 2, name: 'People' })).toBeDefined()
+        expect(document.title).toBe('People · The Code Gloss')
+    })
+
+    it('should open on the question box, then the theme filter', async () => {
+        render(<PeoplePage />)
+        await screen.findByRole('heading', { level: 1, name: 'People' })
+
+        const question = screen.getByRole('textbox', { name: 'Your question' })
+
+        expect(precedes(question, screen.getByRole('button', { name: 'OPS' }))).toBe(true)
+        expect(screen.getByRole('button', { name: 'Ask' })).toBeInTheDocument()
+    })
+
+    it('should put the form to add a person after the people, where their Add a person button leads', async () => {
+        vi.mocked(listPeople).mockResolvedValue({ people: [ada], error: null })
+        render(<PeoplePage />)
+
+        const title = await screen.findByRole('heading', { level: 1, name: 'People (1)' })
+
+        expect(precedes(screen.getByText('Ada Lovelace'), screen.getByTestId('people-form'))).toBe(true)
+        expect(precedes(title, screen.getByTestId('people-form'))).toBe(true)
     })
 
     it('should display a loading message while fetching people', () => {
@@ -67,6 +93,46 @@ describe('People', () => {
 
         expect(await screen.findByText(TOO_MANY_READS)).toBeInTheDocument()
         expect(screen.queryByText(/Chargement des données en cours/i)).not.toBeInTheDocument()
+        expect(screen.queryByText('Aucune personne pour le moment')).not.toBeInTheDocument()
+    })
+
+    describe('theme filter', () => {
+        const themeButton = (theme: string) => screen.getByRole('button', { name: theme })
+
+        it('should hide every person once a theme is selected, since nobody has a theme yet, and show them again once it is unselected', async () => {
+            vi.mocked(listPeople).mockResolvedValue({ people: [ada], error: null })
+            render(<PeoplePage />)
+            await screen.findByText('Ada Lovelace')
+
+            await userEvent.click(themeButton('CRAFT'))
+
+            expect(themeButton('CRAFT')).toHaveAttribute('aria-pressed', 'true')
+            expect(screen.queryByText('Ada Lovelace')).not.toBeInTheDocument()
+            expect(screen.getByText('Aucune personne pour ces thèmes')).toBeInTheDocument()
+            expect(screen.queryByText('Aucune personne pour le moment')).not.toBeInTheDocument()
+
+            await userEvent.click(themeButton('CRAFT'))
+
+            expect(screen.getByText('Ada Lovelace')).toBeInTheDocument()
+            expect(screen.queryByText('Aucune personne pour ces thèmes')).not.toBeInTheDocument()
+        })
+
+        it('should still tell that there is nobody yet once a theme is selected, since the filter hides nobody', async () => {
+            render(<PeoplePage />)
+            await screen.findByText('Aucune personne pour le moment')
+
+            await userEvent.click(themeButton('CRAFT'))
+
+            expect(screen.getByText('Aucune personne pour le moment')).toBeInTheDocument()
+            expect(screen.queryByText('Aucune personne pour ces thèmes')).not.toBeInTheDocument()
+        })
+    })
+
+    it('should tell that there is nobody yet once the people are read', async () => {
+        render(<PeoplePage />)
+
+        expect(screen.queryByText('Aucune personne pour le moment')).not.toBeInTheDocument()
+        expect(await screen.findByText('Aucune personne pour le moment')).toBeInTheDocument()
     })
 
     it('should refetch people list after a person is successfully added', async () => {
@@ -135,7 +201,7 @@ describe('People', () => {
 
             await clickDelete('Ada Lovelace')
 
-            expect(screen.getByRole('heading', { level: 1, name: 'People' })).toHaveFocus()
+            expect(screen.getByRole('heading', { level: 1, name: /^People/ })).toHaveFocus()
         })
 
         it('should keep the title of the list, with the focus, once the last person is deleted', async () => {
@@ -148,7 +214,7 @@ describe('People', () => {
             await clickDelete('Ada Lovelace')
 
             expect(screen.queryByText('Ada Lovelace')).not.toBeInTheDocument()
-            expect(screen.getByRole('heading', { level: 1, name: 'People' })).toHaveFocus()
+            expect(screen.getByRole('heading', { level: 1, name: /^People/ })).toHaveFocus()
         })
 
         it('should delete nothing until the deletion is confirmed', async () => {

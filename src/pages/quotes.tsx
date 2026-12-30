@@ -7,6 +7,7 @@ import type { QuoteDto } from '@/src/adapters/presenters/quote-presenter'
 import ThemeFilter from '@/src/components/theme-filter'
 import { filterByThemes, toggleTheme } from '@/src/core/domain/theme/filter-by-themes'
 import { Theme } from '@/src/core/domain/theme/Theme'
+import GlossQuestion from '@/src/components/gloss-question.tsx'
 
 export default function QuotesPage() {
     const [quotes, setQuotes] = useState<QuoteDto[]>([])
@@ -39,7 +40,7 @@ export default function QuotesPage() {
 
     return (
         <PageLayout title="Quotes">
-            <QuotesForm onSuccess={fetchQuotes} />
+            <GlossQuestion />
             <ThemeFilter
                 selectedThemes={selectedThemes}
                 onToggle={(theme) => setSelectedThemes((previous) => toggleTheme(previous, theme))}
@@ -49,8 +50,11 @@ export default function QuotesPage() {
                 quotes={filterByThemes(quotes, selectedThemes)}
                 error={error}
                 onDelete={handleDelete}
-                emptyMessage={selectedThemes.length > 0 ? 'Aucune citation pour ces thèmes' : undefined}
+                emptyMessage={
+                    quotes.length > 0 && selectedThemes.length > 0 ? 'Aucune citation pour ces thèmes' : undefined
+                }
             />
+            <QuotesForm onSuccess={fetchQuotes} />
         </PageLayout>
     )
 }

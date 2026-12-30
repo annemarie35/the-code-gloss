@@ -3,6 +3,7 @@ import { useActionState, useEffect, useState } from 'react'
 import { addPersonAction, PeopleFormState } from '@/src/components/people-form-action'
 
 const initialState: PeopleFormState = { message: null, error: null, refused: null }
+export const ADD_PEOPLE_ID = 'add-people'
 
 export default function PeopleForm({ onSuccess }: { onSuccess?: () => void }) {
     const [state, formAction, isPending] = useActionState(addPersonAction, initialState)
@@ -28,6 +29,7 @@ export default function PeopleForm({ onSuccess }: { onSuccess?: () => void }) {
             <h3 className="py-4 text-lg">Add a new person</h3>
             <form
                 action={formAction}
+                id={ADD_PEOPLE_ID}
                 data-testid="people-form"
                 className="flex flex-col py-2 rounded-lg shadow-md p-4 bg-red-100"
             >

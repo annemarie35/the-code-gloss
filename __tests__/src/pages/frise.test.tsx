@@ -4,6 +4,12 @@ import userEvent from '@testing-library/user-event'
 import { createMockFetchResponse, glosesDto } from '@/__tests__/test-helpers'
 import Page from '@/src/pages/frise'
 import type { GloseDto } from '@/src/adapters/presenters/glose-presenter'
+import type { PropsWithChildren } from 'react'
+
+vi.mock('next/head', () => ({ default: ({ children }: PropsWithChildren) => <>{children}</> }))
+
+const precedes = (first: HTMLElement, second: HTMLElement) =>
+    Boolean(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING)
 
 const gloses: GloseDto[] = [
     { ...glosesDto[0], id: 1, title: 'Domain-Driven Design (DDD)', introductionYear: 2003, themes: ['DDD'] },
@@ -35,11 +41,20 @@ describe('Page Frise', () => {
         })
 
         it('devrait avoir pour titre la frise chronologique', () => {
-            expect(screen.getByRole('heading', { level: 2, name: 'Frise chronologique' })).toBeInTheDocument()
+            expect(document.title).toBe('Frise chronologique · The Code Gloss')
+        })
+
+        it('devrait ouvrir sur la boîte à questions, avant la frise', async () => {
+            const question = screen.getByRole('textbox', { name: 'Your question' })
+
+            expect(precedes(question, screen.getByText('Chargement des données en cours'))).toBe(true)
+            expect(screen.getByRole('button', { name: 'Ask' })).toBeInTheDocument()
+            await waitFor(() => expect(screen.queryByText('Chargement des données en cours')).not.toBeInTheDocument())
         })
 
         it('devrait dire que les gloses se chargent, jusqu’à ce qu’elles soient lues', async () => {
             expect(screen.getByText('Chargement des données en cours')).toBeInTheDocument()
+            expect(screen.queryByRole('heading', { level: 1, name: 'Timeline' })).not.toBeInTheDocument()
 
             await waitFor(() => expect(screen.queryByText('Chargement des données en cours')).not.toBeInTheDocument())
         })
@@ -108,6 +123,39 @@ describe('Page Frise', () => {
             expect(screen.getByText('Aucune glose datée à placer sur la frise.')).toBeInTheDocument()
             expect(undatedTitles()).toEqual(['YAGNI'])
         })
+
+        it('devrait dire qu’aucune glose n’a les thèmes choisis, et le retirer une fois le thème désélectionné', async () => {
+            await userEvent.click(screen.getByRole('button', { name: 'OPS' }))
+
+            expect(screen.getByText('Aucune glose pour ces thèmes')).toBeInTheDocument()
+            expect(screen.queryByText('Aucune glose pour le moment')).not.toBeInTheDocument()
+
+            await userEvent.click(screen.getByRole('button', { name: 'OPS' }))
+
+            expect(screen.queryByText('Aucune glose pour ces thèmes')).not.toBeInTheDocument()
+            expect(datedTitles()).toEqual(["1968 Conway's law", '2003 Domain-Driven Design (DDD)'])
+        })
+    })
+
+    describe('quand il n’y a aucune glose', () => {
+        it('devrait dire qu’il n’y a encore aucune glose', async () => {
+            mockFetchGloses([])
+            render(<Page />)
+
+            expect(await screen.findByText('Aucune glose pour le moment')).toBeInTheDocument()
+            expect(screen.queryByText('Aucune glose pour ces thèmes')).not.toBeInTheDocument()
+        })
+
+        it('devrait toujours dire qu’il n’y a encore aucune glose une fois un thème choisi, le filtre ne cachant rien', async () => {
+            mockFetchGloses([])
+            render(<Page />)
+            await screen.findByText('Aucune glose pour le moment')
+
+            await userEvent.click(screen.getByRole('button', { name: 'OPS' }))
+
+            expect(screen.getByText('Aucune glose pour le moment')).toBeInTheDocument()
+            expect(screen.queryByText('Aucune glose pour ces thèmes')).not.toBeInTheDocument()
+        })
     })
 
     describe('quand les gloses ne peuvent pas être lues', () => {
@@ -128,6 +176,7 @@ describe('Page Frise', () => {
             ).toBeInTheDocument()
             expect(screen.queryByRole('region', { name: /Frise des gloses/ })).not.toBeInTheDocument()
             expect(screen.queryByText('Chargement des données en cours')).not.toBeInTheDocument()
+            expect(screen.queryByRole('heading', { level: 1, name: 'Timeline' })).not.toBeInTheDocument()
         })
 
         it('devrait dire de réessayer plus tard, au-delà de la limite de lectures', async () => {
