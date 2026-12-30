@@ -1824,6 +1824,14 @@
             "year": 1985,
             "tags": "Theory building, Knowledge sharing",
             "themes": ["SOFTWARE_ENGINEERING"]
+        },
+        {
+            "text": "Talk is cheap. Show me the code.",
+            "author": "Linus Torvalds",
+            "source": "linux-kernel mailing list",
+            "year": 2000,
+            "tags": "Open source, Pragmatism",
+            "themes": ["CRAFT"]
         }
     ]
 }
