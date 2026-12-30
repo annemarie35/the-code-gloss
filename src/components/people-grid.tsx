@@ -65,7 +65,7 @@ export default function PeopleGrid({
     const titleRef = useRef<HTMLHeadingElement>(null)
 
     return (
-        <div className="p-6 bg-gray-100 min-h-screen">
+        <div className="p-6 bg-gray-100">
             <h1 ref={titleRef} tabIndex={-1} className="text-3xl font-bold mb-8 text-center text-gray-800">
                 People
             </h1>

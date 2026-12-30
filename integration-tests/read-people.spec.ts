@@ -26,6 +26,12 @@ const ERROR_MESSAGE = /Une erreur est survenue/
 const LOADING_MESSAGE = 'Chargement des données en cours'
 const EMPTY_MESSAGE = 'Aucune personne pour le moment'
 
+const blockHeightShare = async (page: Page, title: ReturnType<Page['getByRole']>) => {
+    const box = await title.locator('..').boundingBox()
+    const viewport = page.viewportSize()
+    return (box?.height ?? 0) / (viewport?.height ?? 1)
+}
+
 test.beforeEach(async () => {
     await clearPeople(connectionFromEnvironment())
 })
@@ -107,6 +113,7 @@ test('should tell that there is nobody yet, with neither card nor error', async 
 
     expect((await peopleLoaded).status()).toBe(200)
     await expect(page.getByText(EMPTY_MESSAGE)).toBeVisible()
+    expect(await blockHeightShare(page, page.getByRole('heading', { level: 1, name: 'People' }))).toBeLessThan(0.5)
     await expect(page.getByText(LOADING_MESSAGE)).toHaveCount(0)
     await expect(cardNames(page)).toHaveCount(0)
     await expect(page.getByText(ERROR_MESSAGE)).toHaveCount(0)

@@ -37,6 +37,12 @@ const LOADING_MESSAGE = 'Chargement des données en cours'
 const EMPTY_MESSAGE = 'Aucune glose pour le moment'
 const NO_GLOSE_FOR_THEMES = 'Aucune glose pour ces thèmes'
 
+const blockHeightShare = async (page: Page, title: ReturnType<Page['getByRole']>) => {
+    const box = await title.locator('..').boundingBox()
+    const viewport = page.viewportSize()
+    return (box?.height ?? 0) / (viewport?.height ?? 1)
+}
+
 test.beforeEach(async () => {
     await clearGloses(connectionFromEnvironment())
 })
@@ -153,6 +159,7 @@ test('should tell that there is no glose yet, with neither card nor error', asyn
     expect((await glosesLoaded).status()).toBe(200)
     await expect(gridTitle(page)).toHaveText('Gloses Terms')
     await expect(page.getByText(EMPTY_MESSAGE)).toBeVisible()
+    expect(await blockHeightShare(page, gridTitle(page))).toBeLessThan(0.5)
     await expect(page.getByText(LOADING_MESSAGE)).toHaveCount(0)
     await expect(cardTitles(page)).toHaveCount(0)
     await expect(page.getByText(ERROR_MESSAGE)).toHaveCount(0)
