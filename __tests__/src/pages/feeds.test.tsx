@@ -75,6 +75,10 @@ describe('Feeds page', () => {
         it('should not tell that there is no feed yet', () => {
             expect(screen.queryByText('Aucun flux pour le moment')).not.toBeInTheDocument()
         })
+
+        it('should display no title over the articles yet', () => {
+            expect(screen.queryByRole('heading', { level: 1, name: 'Feeds' })).not.toBeInTheDocument()
+        })
     })
 
     describe('initial render', () => {
@@ -97,6 +101,10 @@ describe('Feeds page', () => {
 
         it('should display an empty state message once the saved feeds are listed and there is none', () => {
             expect(screen.getByText('Aucun flux pour le moment')).toBeDefined()
+        })
+
+        it('should keep the title of the articles over the empty state message', () => {
+            expect(screen.getByRole('heading', { level: 1, name: 'Feeds' })).toBeInTheDocument()
         })
 
         it('should not load any feed when nothing is saved', () => {
@@ -157,6 +165,7 @@ describe('Feeds page', () => {
             expect(await screen.findByText('Une erreur est survenue en récupérant vos flux')).toBeInTheDocument()
             expect(screen.queryByText('Aucun flux pour le moment')).not.toBeInTheDocument()
             expect(screen.queryByText('Chargement des données en cours')).not.toBeInTheDocument()
+            expect(screen.queryByRole('heading', { level: 1, name: 'Feeds' })).not.toBeInTheDocument()
         })
     })
 

@@ -23,6 +23,6 @@ Skill lancée le 2026-12-30, CLI `modern-web-guidance@1.0.4`, `--telemetry=false
 - [x] 1. Gloses : bloc et titre sur une liste vide, titre sans compte (`e03259c`)
 - [x] 2. Plan dans `plans/uniformiser-listes.md`
 - [x] 3. Timeline : bloc gris et titre dans `GlossTimeline`, chargement en `<div>`, tests unitaires et e2e (`frise.spec.ts`)
-- [ ] 4. Feeds : bloc gris et titre, messages centrés, chargement en `<div>`, tests unitaires et e2e (`feeds.spec.ts`)
+- [x] 4. Feeds : bloc gris et titre, messages centrés, chargement en `<div>`, tests unitaires et e2e (`feeds.spec.ts`)
 - [ ] 5. People : filtre par thème, `emptyMessage` de `PeopleGrid`, tests unitaires et e2e (`read-people.spec.ts`)
 - [ ] 6. `npm run lint`, `npm run type-check`, `npm run test`, `npm run test:integration` ; plan déplacé dans `plans/done/`

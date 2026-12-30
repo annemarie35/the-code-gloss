@@ -124,46 +124,55 @@ export default function FeedsPage() {
                     </div>
                 )}
 
-                {loading && <p className="text-gray-400 text-sm">Chargement des données en cours</p>}
+                {loading && <div>Chargement des données en cours</div>}
 
                 {error && <p className="text-red-500 text-sm mb-4">{error}</p>}
 
-                {allItems.length === 0 && subscriptions.length > 0 && (
-                    <p className="text-gray-400 text-sm">Chargement des articles...</p>
-                )}
+                {(listed || subscriptions.length > 0) && (
+                    <div className="p-6 bg-gray-100">
+                        <h1 className="text-3xl font-bold mb-8 text-center text-gray-800">Feeds</h1>
 
-                {listed && subscriptions.length === 0 && (
-                    <p className="text-gray-400 text-sm">Aucun flux pour le moment</p>
-                )}
+                        {allItems.length === 0 && subscriptions.length > 0 && (
+                            <p className="text-center text-gray-600">Chargement des articles...</p>
+                        )}
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {allItems.map((item, i) => (
-                        <div key={i} className="border border-gray-200 rounded-lg p-4 bg-white flex flex-col gap-2">
-                            <span className="text-xs text-[#C4338E] font-medium">{item.feedTitle}</span>
-                            <h2 className="font-semibold text-gray-800 text-sm leading-snug">{item.title}</h2>
-                            {item.description && (
-                                <p className="text-gray-500 text-xs line-clamp-3">{item.description}</p>
-                            )}
-                            <div className="mt-auto flex items-center justify-between pt-2">
-                                {item.pubDate && (
-                                    <span className="text-xs text-gray-400">
-                                        {new Date(item.pubDate).toLocaleDateString('fr-FR')}
-                                    </span>
-                                )}
-                                {item.link && (
-                                    <a
-                                        href={item.link}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="text-xs text-[#D53815] hover:underline"
-                                    >
-                                        Lire &rarr;
-                                    </a>
-                                )}
-                            </div>
+                        {listed && subscriptions.length === 0 && (
+                            <p className="text-center text-gray-600">Aucun flux pour le moment</p>
+                        )}
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                            {allItems.map((item, i) => (
+                                <div
+                                    key={i}
+                                    className="border border-gray-200 rounded-lg p-4 bg-white flex flex-col gap-2"
+                                >
+                                    <span className="text-xs text-[#C4338E] font-medium">{item.feedTitle}</span>
+                                    <h2 className="font-semibold text-gray-800 text-sm leading-snug">{item.title}</h2>
+                                    {item.description && (
+                                        <p className="text-gray-500 text-xs line-clamp-3">{item.description}</p>
+                                    )}
+                                    <div className="mt-auto flex items-center justify-between pt-2">
+                                        {item.pubDate && (
+                                            <span className="text-xs text-gray-400">
+                                                {new Date(item.pubDate).toLocaleDateString('fr-FR')}
+                                            </span>
+                                        )}
+                                        {item.link && (
+                                            <a
+                                                href={item.link}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="text-xs text-[#D53815] hover:underline"
+                                            >
+                                                Lire &rarr;
+                                            </a>
+                                        )}
+                                    </div>
+                                </div>
+                            ))}
                         </div>
-                    ))}
-                </div>
+                    </div>
+                )}
             </PageLayout>
         </div>
     )

@@ -35,6 +35,7 @@ test('should subscribe to a feed, keep it after a reload, refuse it twice and un
     page
 }) => {
     await page.goto('/feeds')
+    await expect(page.getByRole('heading', { level: 1, name: 'Feeds' })).toBeVisible()
     await expect(page.getByText(EMPTY_PAGE)).toBeVisible()
 
     await addFeed(page, FEED_URL)
