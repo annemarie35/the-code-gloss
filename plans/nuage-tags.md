@@ -60,7 +60,7 @@ Guides lus (`retrieve`) : `typography`, `accessibility`, `forms`, `html`, `color
 - [x] 2. **Port et use case** : `src/core/ports/labelled-item-reader.ts`, `src/core/usecases/tags/count-labels.ts`, fake `__tests__/fakes/in-memory-labelled-item-reader.ts`. `src/core/usecases/tags/**` dans la règle ESLint. Tests du use case avec le fake.
 - [x] 3. **Adaptateur Postgres** : `SELECT_ALL_LABELLED_ITEMS` (`UNION ALL` des trois tables, `'{}'::text[]` pour les personnes) et `pg-labelled-item-reader.ts`. Tests testcontainers : un élément de chaque type, tags `NULL`, thèmes vides.
 - [x] 4. **Presenter et contrôleur** : `tag-cloud-presenter.ts`, `tags-controller.ts`. Tests : 200 avec le nuage, 500 générique quand le use case lève.
-- [ ] 5. **Container et route** : `tagsController` dans `container.ts`, `src/pages/api/tags.ts` (décision 8). Tests de la route : 200, 429, 405.
+- [x] 5. **Container et route** : `tagsController` dans `container.ts`, `src/pages/api/tags.ts` (décision 8). Tests de la route : 200, 429, 405.
 - [ ] 6. **OpenAPI** : `GET /api/tags` et ses schémas dans `openapi.yaml` ; le test de la spec reste vert.
 - [ ] 7. **Client** : `src/client/api/tags-api.ts` (`getTagCloud`). Tests : réponse, erreur.
 - [ ] 8. **Composants** : `tag-cloud.tsx` (liste, paliers, couleurs, texte lu, thèmes en pill, bloc et messages vides) et `tag-cloud-filter.tsx` (radios). Tests de composant.

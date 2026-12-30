@@ -23,6 +23,9 @@ import { listQuotes } from '@/src/core/usecases/quotes/list-quotes'
 import { addQuote } from '@/src/core/usecases/quotes/add-quote'
 import { deleteQuote } from '@/src/core/usecases/quotes/delete-quote'
 import { quotesController } from '@/src/adapters/api/quotes-controller'
+import { pgLabelledItemReader } from '@/src/infrastructure/postgres/pg-labelled-item-reader'
+import { countLabels } from '@/src/core/usecases/tags/count-labels'
+import { tagsController } from '@/src/adapters/api/tags-controller'
 // Type only: the Next routes import this module and must not load the MCP SDK
 import type { McpDeps } from '@/src/adapters/mcp/create-mcp-server'
 
@@ -39,6 +42,7 @@ const mcpFeedReader = httpFeedReader()
 export const gloseRepository = pgGloseRepository(query)
 const personRepository = pgPersonRepository(query)
 const quoteRepository = pgQuoteRepository(query)
+const labelledItemReader = pgLabelledItemReader(query)
 
 export const container = {
     feedsController: feedsController({
@@ -60,6 +64,9 @@ export const container = {
         listQuotes: listQuotes({ quoteRepository }),
         addQuote: addQuote({ quoteRepository, clock: systemClock }),
         deleteQuote: deleteQuote({ quoteRepository })
+    }),
+    tagsController: tagsController({
+        countLabels: countLabels({ labelledItemReader })
     })
 }
 
