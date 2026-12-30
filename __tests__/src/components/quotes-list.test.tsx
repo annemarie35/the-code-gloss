@@ -52,6 +52,20 @@ describe('QuotesList', () => {
         })
     })
 
+    describe('title', () => {
+        it('should count the quotes in the title', () => {
+            renderList()
+
+            expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Quotes \(2\)$/)
+        })
+
+        it('should give no count to the title of an empty list', () => {
+            renderList({ quotes: [] })
+
+            expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Quotes$/)
+        })
+    })
+
     describe('when there is no quote', () => {
         it('should keep the title and say there is no quote yet', () => {
             renderList({ quotes: [] })
@@ -205,7 +219,7 @@ describe('QuotesList', () => {
             await userEvent.click(screen.getByRole('button', { name: `Supprimer ${RITCHIE_NAME}` }))
             await userEvent.click(screen.getByRole('button', { name: `Supprimer définitivement ${RITCHIE_NAME}` }))
 
-            expect(screen.getByRole('heading', { level: 1, name: 'Quotes' })).toHaveFocus()
+            expect(screen.getByRole('heading', { level: 1, name: /^Quotes/ })).toHaveFocus()
         })
 
         it('should display the deletion error in the confirmation of its quote, with the message of a quote when it throws', async () => {

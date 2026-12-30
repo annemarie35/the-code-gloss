@@ -202,7 +202,7 @@ describe('Quotes page', () => {
             expect(deleteQuote).toHaveBeenCalledExactlyOnceWith(ritchie.id)
             expect(shown(ritchie)).not.toBeInTheDocument()
             expect(shown(torvalds)).toBeInTheDocument()
-            expect(screen.getByRole('heading', { level: 1, name: 'Quotes' })).toHaveFocus()
+            expect(screen.getByRole('heading', { level: 1, name: /^Quotes/ })).toHaveFocus()
         })
 
         it('should keep the quote and tell why when the deletion fails', async () => {

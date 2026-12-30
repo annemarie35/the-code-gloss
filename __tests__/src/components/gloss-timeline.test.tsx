@@ -12,6 +12,19 @@ const gloses: TimelineGlose[] = [
 ]
 
 describe('GlossTimeline', () => {
+    it('devrait titrer la frise « Timeline »', () => {
+        render(<GlossTimeline gloses={gloses} />)
+
+        expect(screen.getByRole('heading', { level: 1, name: 'Timeline' })).toBeInTheDocument()
+    })
+
+    it('devrait garder le titre au-dessus du message, quand il n’y a aucune glose', () => {
+        render(<GlossTimeline gloses={[]} />)
+
+        expect(screen.getByRole('heading', { level: 1, name: 'Timeline' })).toBeInTheDocument()
+        expect(screen.getByText('Aucune glose pour le moment')).toBeInTheDocument()
+    })
+
     it('devrait nommer la frise avec l’année de la plus ancienne glose et celle de la plus récente', () => {
         render(<GlossTimeline gloses={gloses} />)
 

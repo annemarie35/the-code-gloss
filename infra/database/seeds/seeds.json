@@ -1684,6 +1684,16 @@
             "biography": "Author of Practical Object-Oriented Design in Ruby (2012) and co-author of 99 Bottles of OOP. Wrote the essay The Wrong Abstraction (2016): duplication is far cheaper than the wrong abstraction.",
             "year_of_birth": null,
             "tags": "Object-Oriented Design, Ruby, Refactoring"
+        },
+        {
+            "first_name": "Linus",
+            "last_name": "Torvalds",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Creator of the Linux kernel, started in 1991 and still maintained in the open on the linux-kernel mailing list, and of Git (2005), the distributed version control system written for its development.",
+            "year_of_birth": 1969,
+            "tags": "Linux, Git, Open Source"
         }
     ],
     "feeds": [
@@ -1824,6 +1834,14 @@
             "year": 1985,
             "tags": "Theory building, Knowledge sharing",
             "themes": ["SOFTWARE_ENGINEERING"]
+        },
+        {
+            "text": "Talk is cheap. Show me the code.",
+            "author": "Linus Torvalds",
+            "source": "linux-kernel mailing list",
+            "year": 2000,
+            "tags": "Open source, Pragmatism",
+            "themes": ["CRAFT"]
         }
     ]
 }

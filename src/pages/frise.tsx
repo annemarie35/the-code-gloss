@@ -33,7 +33,7 @@ export default function FrisePage() {
     return (
         <div>
             <PageLayout title="Frise chronologique">
-                {loading && <p>Chargement des données en cours</p>}
+                {loading && <div>Chargement des données en cours</div>}
                 {error && <p className="text-red-600">{error}</p>}
                 {!loading && !error && (
                     <>
