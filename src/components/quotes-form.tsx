@@ -66,7 +66,7 @@ export default function QuotesForm({ onSuccess }: { onSuccess?: () => void }) {
                         id="quote-source"
                         name="quote-source"
                         maxLength={500}
-                        placeholder="On the linux-kernel mailing list"
+                        placeholder="Linux-kernel mailing list"
                         className={fieldClassName}
                         defaultValue={refused?.source ?? ''}
                     />
