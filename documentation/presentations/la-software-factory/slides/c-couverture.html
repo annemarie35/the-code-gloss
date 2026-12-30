@@ -1,0 +1,31 @@
+<section id="c-couverture" class="footed">
+    <p class="eyebrow">Le seuil de couverture</p>
+    <h2>Un plancher au niveau actuel</h2>
+    <div class="cards three" style="grid-template-columns: repeat(4, 1fr)">
+        <div class="card" style="--i: 0">
+            <p class="bignum">96 %</p>
+            <h3 style="margin-top: 20px">des instructions</h3>
+        </div>
+        <div class="card" style="--i: 1">
+            <p class="bignum">94 %</p>
+            <h3 style="margin-top: 20px">des branches</h3>
+        </div>
+        <div class="card" style="--i: 2">
+            <p class="bignum">93 %</p>
+            <h3 style="margin-top: 20px">des fonctions</h3>
+        </div>
+        <div class="card" style="--i: 3">
+            <p class="bignum">97 %</p>
+            <h3 style="margin-top: 20px">des lignes</h3>
+        </div>
+    </div>
+    <div class="spacer"></div>
+    <p class="punch">On ne vise pas un chiffre : on interdit de redescendre.</p>
+    <p class="source">Source : vitest.config.mts, thresholds · commit a89076a</p>
+    <aside>
+        La CI mesurait déjà la couverture, mais acceptait n’importe quelle baisse : du code pouvait arriver sans ses
+        tests et rester vert. Les seuils sont le niveau du jour, arrondi vers le bas. Ce n’est pas un objectif, c’est un
+        cliquet. La couverture dit ce qui est exécuté, pas ce qui est vérifié : c’est le rôle du mutation testing, à
+        l’étape 5.
+    </aside>
+</section>

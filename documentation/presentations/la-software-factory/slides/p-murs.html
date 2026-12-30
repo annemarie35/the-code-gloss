@@ -1,0 +1,38 @@
+<section id="p-murs" class="footed">
+    <p class="eyebrow">Tenir la phase plan dans plans/</p>
+    <h2>Trois moyens, un seul mécanique</h2>
+    <table class="grid cols3">
+        <tr>
+            <th>Moyen</th>
+            <th>Ce qu’il fait</th>
+            <th>Sa limite</th>
+        </tr>
+        <tr>
+            <td class="k">Le prompt</td>
+            <td><code>--append-system-prompt</code> : plan seulement, en français</td>
+            <td>Une consigne, pas une barrière</td>
+        </tr>
+        <tr>
+            <td class="k">Les règles deny</td>
+            <td>
+                <code>Edit</code> refusé dans <code>src/</code>, les tests, <code>infra/</code>, <code>.github/</code>,
+                la racine
+            </td>
+            <td>Une commande Bash peut encore écrire</td>
+        </tr>
+        <tr>
+            <td class="k">L’étape de garde</td>
+            <td>Après Claude : un fichier hors de <code>plans/</code> fait échouer le job, avec un commentaire</td>
+            <td>Après coup, mais complète</td>
+        </tr>
+    </table>
+    <div class="spacer"></div>
+    <p class="punch">Demander, interdire, puis vérifier ce qui a été fait.</p>
+    <p class="source">Source : .github/workflows/claude.yml · commit 8bd8f8c</p>
+    <aside>
+        Trois couches de solidité croissante. Le prompt oriente, les règles deny bloquent l’outil Edit (et Write), mais
+        l’agent en mode auto peut toujours lancer une commande shell qui écrit. Seule l’étape « Keep the plan phase
+        inside plans/ » ne dépend pas de la bonne volonté de l’agent : elle compare la branche à son point de départ. La
+        diapositive suivante montre pourquoi elle compte.
+    </aside>
+</section>

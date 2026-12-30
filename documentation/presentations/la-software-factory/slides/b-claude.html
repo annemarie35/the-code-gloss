@@ -1,0 +1,48 @@
+<section id="b-claude" class="alt footed">
+    <p class="eyebrow">dependabot-triage.yml et weekly-review.yml</p>
+    <h2>Claude écrit, il n’agit pas</h2>
+    <div class="flow" style="grid-template-columns: repeat(3, 1fr)">
+        <div class="step" style="--i: 0">
+            <p class="num">1</p>
+            <h3>Rassembler</h3>
+            <p class="body">
+                Une étape shell lit le dépôt avec <code>gh</code> et le token du workflow, en lecture seule.
+            </p>
+        </div>
+        <div class="step" style="--i: 1">
+            <p class="num">2</p>
+            <h3>Écrire</h3>
+            <p class="body">
+                Claude, sans Bash ni web, lit ces fichiers et le code, et écrit un seul fichier Markdown.
+            </p>
+        </div>
+        <div class="step" style="--i: 2">
+            <p class="num">3</p>
+            <h3>Publier</h3>
+            <p class="body">
+                Une dernière étape le poste, mentions <code>@</code> neutralisées : personne n’est notifié.
+            </p>
+        </div>
+    </div>
+    <div class="cards two" style="margin-top: 32px">
+        <div class="card" style="--i: 3">
+            <h3>Le mardi : tri Dependabot</h3>
+            <p class="body">
+                Checks, verdict par mise à jour, recommandation. Planifié, car un workflow lancé par Dependabot n’a pas
+                les secrets.
+            </p>
+        </div>
+        <div class="card" style="--i: 4">
+            <h3>Le lundi : revue de la semaine</h3>
+            <p class="body">Une issue : CI, score de mutation, PR, issues pas prêtes, plans en cours, audit npm.</p>
+        </div>
+    </div>
+    <p class="source">Source : configuration-github.md, Tâches planifiées avec Claude · commit ef3f2e8</p>
+    <aside>
+        Les PR Dependabot s’empilaient, chacune remplacée par la suivante avant d’être lue, et rien ne rassemblait
+        l’état de la semaine. Le schéma est le même pour les deux : les données viennent en partie d’inconnus (notes de
+        version, issues), donc une injection de prompt est possible. Le schéma la borne : au pire, elle change le texte
+        publié. Claude ne peut ni pousser, ni approuver, ni merger. Neutraliser les @ évite aussi qu’un « @claude » dans
+        le texte relance un workflow.
+    </aside>
+</section>

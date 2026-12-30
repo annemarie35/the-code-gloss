@@ -1,0 +1,35 @@
+<section id="m-ruleset" class="footed">
+    <p class="eyebrow">Le ruleset « protect main branch »</p>
+    <h2>Quatre checks, une approbation, un bypass</h2>
+    <table class="grid">
+        <tr>
+            <th>Règle</th>
+            <th>Valeur</th>
+        </tr>
+        <tr>
+            <td class="k">Status checks</td>
+            <td>Les quatre jobs de la CI, branche à jour exigée</td>
+        </tr>
+        <tr>
+            <td class="k">Pull request</td>
+            <td>1 approbation, approbations périmées à chaque nouveau commit, merge commit seul</td>
+        </tr>
+        <tr>
+            <td class="k">Bypass</td>
+            <td>Rôle admin : GitHub n’autorise jamais l’auteur d’une PR à l’approuver</td>
+        </tr>
+        <tr>
+            <td class="k">Force push</td>
+            <td>Permis sur <code>main</code>, par choix de la mainteneuse, et écrit comme tel</td>
+        </tr>
+    </table>
+    <div class="spacer"></div>
+    <p class="source">Source : documentation/configuration-github.md, Le ruleset de main · commit 259668e</p>
+    <aside>
+        Le bypass admin est un compromis assumé : sans lui, la mainteneuse ne pourrait plus merger ses propres PR sans
+        l’approbation d’un contributeur. Il garde la barrière pour tous les autres, dont @claude. Il permet aussi de
+        passer outre un check rouge : à n’utiliser qu’en connaissance de cause. Les force push restent permis : le
+        document le dit au lieu de laisser croire qu’ils sont bloqués. La revue Claude et VICE ne sont pas obligatoires
+        : une PR qui modifie un workflow Claude saute sa propre revue et passerait au vert sans revue.
+    </aside>
+</section>

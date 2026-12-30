@@ -1,0 +1,37 @@
+<section id="m-manuel" class="alt footed">
+    <p class="eyebrow">Ce qui ne se relit pas dans un diff</p>
+    <h2>Un réglage qui n’est dans aucun commit</h2>
+    <div class="cards three">
+        <div class="card" style="--i: 0">
+            <h3>Le décrire</h3>
+            <p class="body">
+                <code>configuration-github.md</code> rassemble les workflows, le ruleset attendu, les réglages d’Actions
+                et où cliquer.
+            </p>
+        </div>
+        <div class="card" style="--i: 1">
+            <h3>Le vérifier</h3>
+            <p class="body">
+                Une commande <code>gh api</code> lit les règles de <code>main</code> : <code>deletion</code>,
+                <code>pull_request</code> et les quatre <code>context</code>.
+            </p>
+        </div>
+        <div class="card" style="--i: 2">
+            <h3>Ses pièges</h3>
+            <p class="body">
+                Renommer un job casse le ruleset : chaque PR attend un check qui ne viendra jamais. Le
+                <code>CLAUDE.md</code> le rappelle.
+            </p>
+        </div>
+    </div>
+    <div class="spacer"></div>
+    <p class="punch">Ce que l’agent ne peut pas lire dans le dépôt, il ne peut pas le respecter.</p>
+    <p class="source">Source : documentation/configuration-github.md · commit cbf791f</p>
+    <aside>
+        Le ruleset, les permissions par défaut du token, le mode de merge : tout cela se règle dans l’interface de
+        GitHub. Rien ne dit à l’agent, ni à une nouvelle personne, que renommer « Pass unit tests » bloquera toutes les
+        PR. D’où un document dans le dépôt, une commande pour vérifier qu’il dit vrai, et une ligne dans CLAUDE.md.
+        Autre détail appris en le faisant : GitHub ne propose un check en suggestion qu’après l’avoir vu tourner, et
+        Entrée seule n’ajoute rien.
+    </aside>
+</section>
