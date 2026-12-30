@@ -13,7 +13,7 @@ type TagGroup = { spellings: Map<string, number>; usage: Usage }
 
 const noUsage = (): Usage => ({ total: 0, gloses: 0, people: 0, quotes: 0 })
 
-const tagKey = (tag: string) => tag.toLocaleLowerCase('fr')
+const tagKey = (tag: string) => tag.normalize('NFC').toLocaleLowerCase('fr')
 
 const tagsOfItem = (tags: string | null): string[] => {
     const byKey = new Map<string, string>()
