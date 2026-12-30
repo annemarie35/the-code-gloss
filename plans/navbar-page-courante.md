@@ -1,24 +1,29 @@
-# Plan — Navbar : liens plus grands, page courante, en-tête sans débordement
+# Plan — Navbar : la barre du site, la page courante, sans débordement
 
-> Issue [#230](https://github.com/annemarie35/the-code-gloss/issues/230) et demande du 2026-12-30 (liens plus grands, couleur du lien sélectionné) · branche `feat/navbar-current-page`
+> Issue [#230](https://github.com/annemarie35/the-code-gloss/issues/230) et demande du 2026-12-30 (liens plus grands, couleur du lien sélectionné, puis l'exemple de barre fourni le même jour) · branche `feat/navbar-current-page`
 
 ## Contexte
 
-La `Navbar` (`src/components/navbar.tsx`) est un `<div>` de liens en ligne (`flex flex-row gap-4 p-4`), sans `<nav>`, sans liste et sans marque de la page courante. Mesures du 2026-12-30 sur `next dev`, page `/quotes` :
+Chaque page s'ouvre sur un grand logo (la fée et « The / Code / Gloss » empilés), puis `Header` (`src/components/header.tsx`) : la `Navbar` (`src/components/navbar.tsx`) et le titre de la page en `<h2>`, sur une ligne. La `Navbar` est un `<div>` de liens en ligne, sans `<nav>`, sans liste et sans marque de la page courante. Mesures du 2026-12-30 sur `next dev`, page `/quotes` :
 
 | Largeur | Liens                                                      | Débordement horizontal |
 | ------- | ---------------------------------------------------------- | ---------------------- |
 | 1280 px | 16 px, 24 px de haut ; icône RSS de 18 × 18 px             | 0                      |
 | 320 px  | les mêmes, sur une seule ligne qui ne passe pas à la ligne | 300 px                 |
 
-`Header` (`src/components/header.tsx`) met la `Navbar` et le titre `<h2>` sur une ligne (`flex flex-row`), sans retour à la ligne : agrandir les liens sans traiter #230 aggraverait le débordement.
+L'exemple fourni est une barre blanche arrondie et collante en haut de la page : la marque, les liens en pilules de 44 px de haut, l'icône RSS ronde, un bouton « Add a gloss », et un bouton menu sous 1040 px.
 
 ## Décisions (validées le 2026-12-30)
 
-1. **#230 dans la même branche** : liens plus grands, page courante et en-tête sans débordement à 320 px. La PR ferme #230.
-2. **Page courante en pilule magenta** : texte blanc en gras sur fond `#C4338E` arrondi (`rounded-full`), contraste 5:1. La forme et le gras sont le repère qui ne repose pas que sur la couleur.
-3. **Liens plus grands** : `text-xl` (1,25 rem, 20 px), `px-3 py-2`, soit environ 44 px de haut ; icône RSS à 24 px dans une cible de 44 × 44 px. Les autres liens gardent `text-[#780068]`, avec un fond `#FFECF5` au survol (le rose de la frise).
-4. **Page courante lue par le routeur** : `useRouter` de `next/compat/router`, qui renvoie `null` hors du routeur des pages au lieu de lever une erreur, comme le décrit `node_modules/next/dist/docs/02-pages/04-api-reference/03-functions/use-router.md`. On compare `router.pathname` (le fichier de la route, le même au rendu statique et dans le navigateur) au `href` de chaque lien, `/` compris. Écarté : `useRouter` de `next/router`, qui lève « NextRouter was not mounted » dans les tests de toutes les pages qui rendent `PageLayout`, et `asPath`, qui peut différer entre le serveur et le navigateur sur une page optimisée statiquement.
+1. **#230 dans la même branche** : la PR ferme #230.
+2. **La barre remplace l'en-tête** : la marque (la fée `code-gloss-fairy.svg` et « The Code Gloss », lien vers l'accueil nommé « The Code Gloss, home ») entre dans la barre ; le grand logo et le `<h2>` du titre disparaissent. Chaque page garde le `<h1>` de son bloc. Le `title` que chaque page donne à `PageLayout` devient le titre de l'onglet, `<title>{title} · The Code Gloss</title>`, comme `/api-documentation` le fait déjà.
+3. **La barre de l'exemple** : fond blanc, `rounded-[36px]`, l'ombre de l'exemple, collante (`sticky top-3`), largeur au plus 1160 px, centrée. Liens en `#6E0B5B`, `min-h-11` (44 px), `px-3.5`, `rounded-full`, fond `#FFFCE8` au survol ; texte de 17 px (`text-[1.0625rem]`) dans la barre, 20 px dans le menu replié. Icône RSS ronde de 44 × 44 px, nommée « RSS feed ». Contour de focus de l'exemple : 3 px `#6E0B5B`, décalé de 2 px.
+4. **Page courante : la pilule de l'exemple, avec une bordure** : fond `#FFE9F3`, texte `#A3216B` (6,1:1), et une bordure de 2 px `#A3216B` (6:1 sur le blanc de la barre). Sans bordure, la pilule ne se détache du blanc qu'à 1,15:1 et le texte ne diffère des autres liens que par la couleur.
+5. **Marque en 24 px** (`text-2xl`) : « The » en `#EB5988` n'a que 3,3:1 sur le blanc ; à 24 px c'est un grand texte, pour lequel 3:1 suffit. « Code » en `#BF2F81` (5,3:1), « Gloss » en `#D33020` (5:1), les couleurs de l'exemple.
+6. **« Add a gloss » mène au formulaire de l'accueil** : lien `/#add-gloss`, le formulaire des gloses reçoit `id="add-gloss"`. Fond `#BF2F81`, texte blanc (5,3:1), `#6E0B5B` au survol, 48 px de haut. Le site étant en lecture seule par défaut, le formulaire y refuse l'ajout comme aujourd'hui.
+7. **Police** : Georgia, celle du site. Gelasio, dessinée sur les métriques de Georgia, viendrait de Google Fonts, que la CSP (`font-src 'self'`) refuse.
+8. **Menu replié sous 1040 px** : un bouton « Menu » (`aria-expanded`, `aria-controls`) montre ou cache les liens, l'icône RSS et « Add a gloss », en colonne sous la marque. Un `<button>` qui bascule `hidden`, pas de `popover` (Safari 16).
+9. **Page courante lue par le routeur** : `useRouter` de `next/compat/router`, qui renvoie `null` hors du routeur des pages au lieu de lever une erreur (`node_modules/next/dist/docs/02-pages/04-api-reference/03-functions/use-router.md`). On compare `router.pathname` (le fichier de la route, le même au rendu statique et dans le navigateur) au `href` de chaque lien, `/` compris. Écarté : `useRouter` de `next/router`, qui lève « NextRouter was not mounted » dans les tests de toutes les pages, et `asPath`, qui peut différer entre le serveur et le navigateur.
 
 ## Modern Web Guidance
 
@@ -29,23 +34,25 @@ Skill lancée le 2026-12-30, CLI `modern-web-guidance@1.0.4`, `--telemetry=false
 | Navbar et page courante      | `site navigation bar current page` | `navbar`                           |
 | Liens qui passent à la ligne | `responsive navigation links wrap` | `navbar`, `form-factor-adaptation` |
 
-Guides lus (`retrieve`) : `navbar`, `form-factor-adaptation`.
+Guides lus (`retrieve`) : `navbar`, `form-factor-adaptation`. Propositions acceptées le 2026-12-30.
 
-- Un seul `<nav aria-label="Main">` (la page est en `lang="en"`), dans un `<header>` qui garde aussi le titre de la page (Modern Web Guidance : navbar, « Core Markup »). Proposition, à valider.
-- Les liens dans un `<ul>` de `<li>`, comme dans le guide. Dans un `<nav>`, Safari garde la sémantique de liste d'un `<ul>` en `flex` : pas de `role="list"`. Proposition, à valider.
-- `aria-current="page"` sur le lien de la page courante, et `[aria-current="page"]` comme crochet de style (`aria-[current=page]:` en Tailwind) ; le repère ne repose pas que sur la couleur, et sa couleur a un contraste d'au moins 3:1 avec le fond (Modern Web Guidance : navbar, « Indicating the Current Page »). Proposition, à valider.
-- En `forced-colors: active`, le fond de la pilule disparaît : le lien courant garde une bordure transparente (`border-2 border-transparent`) que le mode à contraste forcé rend visible, en plus du gras (Modern Web Guidance : navbar, « adapt current-page indicators under forced-colors »). Proposition, à valider.
-- Contour de focus natif gardé, visible sur la pilule comme sur les autres liens (Modern Web Guidance : navbar, « visible `:focus-visible` indicators »). Proposition, à valider.
-- Cibles d'au moins 24 × 24 px, et 44 × 44 px au toucher (`pointer-coarse:min-h-11 pointer-coarse:min-w-11`), liens en `inline-flex items-center` (Modern Web Guidance : form-factor-adaptation, « Size targets for the input method »). Proposition, à valider.
-- **On s'écarte du guide `navbar`** pour le menu repliable : le guide replie les liens dans un `popover` mesuré en JavaScript quand ils ne tiennent pas sur une ligne. Le Popover API arrive dans Safari 17, et le projet supporte Safari 16 : il faudrait charger `@oddbird/popover-polyfill`. Avec huit liens, le passage à la ligne (`flex-wrap`) suffit, comme le propose #230. Proposition, à valider.
-- Pas de `text-overflow` ni d'`overflow: hidden` sur les liens et le titre, pas d'`overflow-x: hidden` sur `html` ou `body` (#230 ; Modern Web Guidance : form-factor-adaptation).
+- Un `<header>` qui contient la marque et un seul `<nav aria-label="Main">` (la page est en `lang="en"`) ; le bouton menu est dans le `<nav>` (Modern Web Guidance : navbar, « Core Markup »).
+- Les liens dans un `<ul>` de `<li>`. Dans un `<nav>`, Safari garde la sémantique de liste d'un `<ul>` en `flex` : pas de `role="list"`.
+- `aria-current="page"` sur le lien de la page courante, `aria-[current=page]:` comme crochet de style ; un repère qui ne repose pas que sur la couleur, d'au moins 3:1 avec le fond (Modern Web Guidance : navbar, « Indicating the Current Page »). D'où la bordure de la décision 4.
+- En `forced-colors: active`, la bordure du lien courant reste visible (`forced-colors:border-[Highlight]`) (Modern Web Guidance : navbar, « adapt current-page indicators under forced-colors »).
+- Contour de focus visible sur tous les liens et le bouton menu, d'au moins 3:1 (`#6E0B5B`, 11:1) (Modern Web Guidance : navbar, « visible `:focus-visible` indicators »).
+- Cibles d'au moins 44 × 44 px pour les liens, l'icône RSS et le bouton menu, plus que les 24 px demandés à la souris (Modern Web Guidance : form-factor-adaptation, « Size targets for the input method »).
+- La barre étant collante, le formulaire visé par « Add a gloss » et tout élément qui reçoit le focus ne doivent pas passer dessous : `scroll-padding-top` sur `html`, au moins la hauteur de la barre (Modern Web Guidance : form-factor-adaptation, WCAG 2.4.11).
+- **On s'écarte du guide `navbar`** sur deux points : le menu replié est un `<button>` qui bascule `hidden`, pas un `popover` (le Popover API arrive dans Safari 17, le projet supporte Safari 16, il faudrait `@oddbird/popover-polyfill`) ; et le seuil de repli est fixe (1040 px, celui de l'exemple), pas mesuré en JavaScript.
+- Pas de `text-overflow` ni d'`overflow: hidden` sur les liens, pas d'`overflow-x: hidden` sur `html` ou `body` (#230).
 
 ## Étapes (TDD, un commit par étape)
 
-- [x] 0. **Plan** : ce fichier, validé le 2026-12-30, propositions de Modern Web Guidance acceptées.
-- [ ] 1. **Navbar sémantique** : `<nav aria-label="Main">`, `<ul>` de `<li>`, `data-testid="navbar"` gardé. Tests de `navbar.test.tsx` : landmark nommé, liste de huit liens, ordre inchangé.
-- [ ] 2. **Page courante** : `useRouter` de `next/compat/router`, `aria-current="page"` sur le seul lien de la page, pilule magenta (décision 2), bordure transparente pour `forced-colors`. Tests avec `next/compat/router` simulé : `/quotes` marque Quotes seul, `/` marque Gloses seul, une page hors du menu (`/api-documentation`) ne marque rien, routeur absent (`null`) ne marque rien.
-- [ ] 3. **Liens plus grands** : `text-xl`, `px-3 py-2`, `inline-flex items-center`, cibles de 44 × 44 px au toucher, icône RSS à 24 px. Test : chaque lien a la classe de taille ; l'icône RSS garde son nom accessible.
-- [ ] 4. **En-tête sans débordement** : `Header` devient un `<header>` en `flex flex-wrap`, la liste de la `Navbar` en `flex-wrap`, le titre passe sous les liens quand la place manque. Tests de `header.test.tsx` : landmark `banner`, titre et navbar présents.
-- [ ] 5. **E2E** : `integration-tests/navbar.spec.ts` — à 320 px, aucune page principale (`/`, `/about`, `/people`, `/quotes`, `/tags`, `/feeds`, `/frise`, `/rss`) ne défile horizontalement ; le lien de la page courante porte `aria-current="page"` ; les liens font au moins 24 × 24 px, et 44 × 44 px avec `hasTouch`.
-- [ ] 6. **Vérifications** : `npm run type-check`, `npm run lint`, `npm run test`, `npm run test:integration`, puis la skill `verify` (captures à 1280 et 320 px, mode à contraste forcé émulé) ; plan déplacé dans `plans/done/`.
+- [x] 0. **Plan** : ce fichier, validé le 2026-12-30, propositions de Modern Web Guidance acceptées ; réécrit le même jour avec l'exemple de barre.
+- [ ] 1. **Navbar sémantique** : `<nav aria-label="Main">`, `<ul>` de `<li>`, `data-testid="navbar"` gardé. Tests de `navbar.test.tsx` : landmark nommé, liste des liens, ordre inchangé.
+- [ ] 2. **Page courante** : `useRouter` de `next/compat/router`, `aria-current="page"` sur le seul lien de la page, pilule et bordure (décision 4), bordure en `forced-colors`. Tests avec `next/compat/router` simulé : `/quotes` marque Quotes seul, `/` marque Gloses seul, une page hors du menu (`/api-documentation`) ne marque rien, routeur absent (`null`) ne marque rien.
+- [ ] 3. **La barre** : styles de la décision 3, icône RSS ronde, « Add a gloss » vers `/#add-gloss` et `id="add-gloss"` sur le formulaire des gloses (décision 6), `scroll-padding-top`. Tests : nom et cible de chaque lien, « Add a gloss » mène au formulaire, le formulaire porte l'id.
+- [ ] 4. **L'en-tête** : `Header` devient le `<header>` collant qui porte la marque (décision 5) et la `Navbar` ; `PageLayout` perd le grand logo et le `<h2>`, et donne son `title` à l'onglet (décision 2). Tests de `header.test.tsx` (landmark `banner`, marque vers l'accueil), de `layout.test.tsx` (titre de l'onglet) et des pages qui cherchaient le `<h2>`.
+- [ ] 5. **Menu replié** : bouton « Menu » sous 1040 px (décision 8). Tests : le bouton bascule `aria-expanded` et l'affichage des liens, il contrôle la liste par `aria-controls`.
+- [ ] 6. **E2E** : `integration-tests/navbar.spec.ts` — à 320 px, aucune page principale (`/`, `/about`, `/people`, `/quotes`, `/tags`, `/feeds`, `/frise`, `/rss`) ne défile horizontalement ; à 375 px le bouton menu ouvre les liens ; le lien de la page courante porte `aria-current="page"` ; les liens font au moins 44 × 44 px ; « Add a gloss » amène le formulaire à l'écran, sous la barre.
+- [ ] 7. **Vérifications** : `npm run type-check`, `npm run lint`, `npm run test`, `npm run test:integration`, puis la skill `verify` (captures à 1280, 1040 et 320 px, mode à contraste forcé émulé) ; plan déplacé dans `plans/done/`.
