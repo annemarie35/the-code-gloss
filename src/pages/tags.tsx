@@ -9,6 +9,12 @@ import { TagCloudFilter as Filter } from '@/src/core/domain/tag/TagCloud'
 
 const EMPTY_CLOUD: TagCloudDto = { tags: [], themes: [] }
 
+const TITLES: Record<Filter, string> = {
+    all: 'Tags & Thèmes',
+    tags: 'Tags',
+    themes: 'Thèmes'
+}
+
 export default function TagsPage() {
     const [cloud, setCloud] = useState<TagCloudDto>(EMPTY_CLOUD)
     const [loading, setLoading] = useState(true)
@@ -32,6 +38,7 @@ export default function TagsPage() {
         <PageLayout title="Tags">
             <TagCloudFilter selected={filter} onChange={setFilter} />
             <TagCloud
+                title={TITLES[filter]}
                 loading={loading}
                 error={error}
                 labels={labelsToShow(cloud, filter)}

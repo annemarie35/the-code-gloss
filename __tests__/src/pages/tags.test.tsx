@@ -30,7 +30,7 @@ describe('Tags page', () => {
         render(<TagsPage />)
 
         expect(screen.getByText('Chargement des données en cours')).toBeInTheDocument()
-        expect(await screen.findByRole('heading', { level: 1, name: 'Tags (3)' })).toBeInTheDocument()
+        expect(await screen.findByRole('heading', { level: 1, name: 'Tags & Thèmes (3)' })).toBeInTheDocument()
         expect(screen.queryByText('Chargement des données en cours')).not.toBeInTheDocument()
     })
 
@@ -59,6 +59,21 @@ describe('Tags page', () => {
         await userEvent.click(screen.getByRole('radio', { name: 'Thèmes' }))
 
         expect(shownLabels()).toEqual(['SOFTWARE ENGINEERING'])
+        expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Thèmes (1)')
+    })
+
+    it('should name the block after the choice of the filter', async () => {
+        render(<TagsPage />)
+        await screen.findByRole('list')
+        const title = () => screen.getByRole('heading', { level: 1 }).textContent
+
+        expect(title()).toBe('Tags & Thèmes (3)')
+        await userEvent.click(screen.getByRole('radio', { name: 'Tags' }))
+        expect(title()).toBe('Tags (2)')
+        await userEvent.click(screen.getByRole('radio', { name: 'Thèmes' }))
+        expect(title()).toBe('Thèmes (1)')
+        await userEvent.click(screen.getByRole('radio', { name: 'Tags et thèmes' }))
+        expect(title()).toBe('Tags & Thèmes (3)')
     })
 
     it('should say there is no tag yet when nothing is labelled', async () => {
@@ -76,6 +91,7 @@ describe('Tags page', () => {
         await userEvent.click(screen.getByRole('radio', { name: 'Thèmes' }))
 
         expect(screen.getByText('Aucun thème pour le moment')).toBeInTheDocument()
+        expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Thèmes$/)
     })
 
     it('should display the error when the cloud cannot be read', async () => {

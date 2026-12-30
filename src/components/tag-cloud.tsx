@@ -2,6 +2,7 @@ import { CloudLabel } from '@/src/core/domain/tag/TagCloud'
 import { SizeLevel, sizeLevel } from '@/src/core/domain/tag/size-level'
 
 type TagCloudProps = {
+    title: string
     loading: boolean
     error: string
     labels: CloudLabel[]
@@ -42,7 +43,13 @@ export const usageDescription = ({ kind, total, gloses, people, quotes }: CloudL
 const labelClasses = (label: CloudLabel, level: SizeLevel) =>
     `${SIZE_CLASSES[level]} leading-tight ${label.kind === 'theme' ? THEME_CLASSES : TAG_COLOR_CLASSES[level]}`
 
-export default function TagCloud({ loading, error, labels, emptyMessage = 'Aucun tag pour le moment' }: TagCloudProps) {
+export default function TagCloud({
+    title,
+    loading,
+    error,
+    labels,
+    emptyMessage = 'Aucun tag pour le moment'
+}: TagCloudProps) {
     const showCloud = labels.length > 0 || (!loading && !error)
     const max = Math.max(1, ...labels.map(({ total }) => total))
 
@@ -53,7 +60,7 @@ export default function TagCloud({ loading, error, labels, emptyMessage = 'Aucun
             {showCloud && (
                 <div className="p-6 bg-gray-100 rounded-lg shadow-md">
                     <h1 className="text-3xl font-bold mb-8 text-center text-gray-800">
-                        {labels.length > 0 ? `Tags (${labels.length})` : 'Tags'}
+                        {labels.length > 0 ? `${title} (${labels.length})` : title}
                     </h1>
                     {labels.length === 0 ? (
                         <p className="text-center text-gray-600">{emptyMessage}</p>
