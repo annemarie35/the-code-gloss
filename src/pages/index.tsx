@@ -40,7 +40,12 @@ export default function Page() {
                 <GlossQuestion />
                 <GlossTermsForm />
                 <ThemeFilter selectedThemes={selectedThemes} onToggle={handleToggleTheme} />
-                <GlossTermsList loading={loading} glosesList={filteredGloses} error={error} />
+                <GlossTermsList
+                    loading={loading}
+                    glosesList={filteredGloses}
+                    error={error}
+                    emptyMessage={selectedThemes.length > 0 ? 'Aucune glose pour ces thèmes' : undefined}
+                />
             </PageLayout>
         </div>
     )

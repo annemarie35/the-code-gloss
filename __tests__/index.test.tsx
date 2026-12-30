@@ -137,5 +137,27 @@ describe('Page', () => {
             expect(screen.getByRole('button', { name: 'CRAFT' })).toHaveAttribute('aria-pressed', 'true')
             expect(screen.getByRole('button', { name: 'DDD' })).toHaveAttribute('aria-pressed', 'false')
         })
+
+        it('should say that no glose has the selected themes, not that there is no glose, and drop it once unselected', async () => {
+            await userEvent.click(screen.getByRole('button', { name: 'OPS' }))
+
+            expect(screen.getByText('Aucune glose pour ces thèmes')).toBeInTheDocument()
+            expect(screen.queryByText('Aucune glose pour le moment')).not.toBeInTheDocument()
+
+            await userEvent.click(screen.getByRole('button', { name: 'OPS' }))
+
+            expect(screen.queryByText('Aucune glose pour ces thèmes')).not.toBeInTheDocument()
+            expect(screen.getByText('Bounded context')).toBeInTheDocument()
+        })
+    })
+
+    describe('Without any glose', () => {
+        it('should tell that there is no glose yet', async () => {
+            mockFetchGloses([])
+            render(<Page />)
+
+            expect(await screen.findByText('Aucune glose pour le moment')).toBeInTheDocument()
+            expect(screen.queryByText('Aucune glose pour ces thèmes')).not.toBeInTheDocument()
+        })
     })
 })
