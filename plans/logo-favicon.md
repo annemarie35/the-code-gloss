@@ -40,7 +40,7 @@ Guides lus (`retrieve`) : `icons`, `optimize-image-priority`, `accessibility`.
 
 - [x] 0. **Plan** : ce fichier, validé.
 - [x] 1. **Images** : les quatre images rangées dans `public/` (décision 3), la fée recadrée (36 éléments, 3 ko au lieu de 22), `favicon.ico` (PNG 32 × 32 dans un ICO) et `apple-touch-icon.png` (180 × 180) générés avec Playwright. Vérifié à l'œil : chaque image rendue à sa taille, le favicon lisible à 16 px.
-- [ ] 2. **Favicon** : `src/pages/_document.tsx` et son test (`__tests__/src/pages/_document.test.tsx`, les composants de `next/document` remplacés par des éléments simples) ; `integration-tests/favicon.spec.ts` : les trois liens sont dans la page, et chaque fichier répond 200 avec son type (`image/svg+xml`, `image/x-icon` ou `image/vnd.microsoft.icon`, `image/png`).
+- [x] 2. **Favicon** : `src/pages/_document.tsx` et son test (`__tests__/src/pages/_document.test.tsx`, les composants de `next/document` remplacés par des éléments simples) ; `integration-tests/favicon.spec.ts` : les trois liens sont dans la page, et chaque fichier répond 200 avec son type (`image/svg+xml`, `image/x-icon` ou `image/vnd.microsoft.icon`, `image/png`). React 19 place les `<link>` dans `document.head` : le test les y cherche, et vérifie `Main` et `NextScript` par des fonctions espionnes.
 - [ ] 3. **Logo** : la fée à gauche du titre dans `pageLayout.tsx`. Tests dans `__tests__/src/pages/layout.test.tsx` : l'image a un `alt` vide, sa taille, sa source ; le titre en texte reste.
 - [ ] 4. **Vérifications** : `npm run type-check`, `npm run lint`, `npm run test`, `npm run test:integration`, puis la skill `verify` : capture de l'en-tête et de l'onglet avec le favicon.
 
