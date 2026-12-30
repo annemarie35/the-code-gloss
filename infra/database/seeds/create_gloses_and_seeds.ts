@@ -51,8 +51,8 @@ export async function createAndSeedDatabase({
             if (!created.ok) {
                 throw new Error(`Citation de seed invalide (${quote.author}) : ${created.error.message}`)
             }
-            const { text, author, source, year } = created.value
-            await poolDb(INSERT_QUOTE('public'), [text, author, source, year, created_at])
+            const { text, author, source, year, tags, themes } = created.value
+            await poolDb(INSERT_QUOTE('public'), [text, author, source, year, tags, themes, created_at])
         }
     } catch (error: unknown) {
         const message = error instanceof Error ? error.message : 'unknown error'

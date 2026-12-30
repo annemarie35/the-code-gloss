@@ -3,6 +3,7 @@ import { invalidQuote, InvalidQuote } from './quote-errors'
 import { err, ok, Result } from '@/src/core/shared/result'
 import { characterCount, hasNul } from '@/src/core/shared/text'
 import { latestYearOnEarth } from '@/src/core/shared/year'
+import { checkThemes } from '@/src/core/domain/theme/check-themes'
 
 export type NewQuote = Omit<Quote, 'id'>
 
@@ -11,6 +12,8 @@ export type QuoteInput = {
     author?: string | null
     source?: string | null
     year?: number | null
+    tags?: string | null
+    themes?: readonly string[] | null
 }
 
 type TextField = { max: number; tooLong: string; invalidCharacter: string }
@@ -25,6 +28,11 @@ const textField = (label: string, max: number): TextField => ({
 const TEXT: RequiredField = { ...textField('Le texte', 2000), required: 'Le texte est obligatoire' }
 const AUTHOR: RequiredField = { ...textField("L'auteur", 200), required: "L'auteur est obligatoire" }
 const SOURCE = textField('La source', 500)
+const TAGS: TextField = {
+    max: 200,
+    tooLong: 'Les tags ne doivent pas dépasser 200 caractères',
+    invalidCharacter: 'Les tags contiennent un caractère interdit'
+}
 
 const checkOptionalText = (value: string | null | undefined, field: TextField): Result<string | null, InvalidQuote> => {
     const text = value?.trim()
@@ -57,6 +65,18 @@ export const createQuote = (input: QuoteInput, now: Date): Result<NewQuote, Inva
     if (!source.ok) return source
     const year = checkYear(input.year, now)
     if (!year.ok) return year
+    const tags = checkOptionalText(input.tags, TAGS)
+    if (!tags.ok) return tags
+    const themes = checkThemes(input.themes ?? undefined)
+    if (!themes.ok) return err(invalidQuote(themes.error))
 
-    return ok({ text: text.value, author: author.value, source: source.value, year: year.value, createdAt: now })
+    return ok({
+        text: text.value,
+        author: author.value,
+        source: source.value,
+        year: year.value,
+        tags: tags.value,
+        themes: themes.value,
+        createdAt: now
+    })
 }

@@ -44,5 +44,12 @@ export type PersonSeed = {
     tags: string | null
 }
 export type FeedSeed = { url: string }
-export type QuoteSeed = { text: string; author: string; source: string | null; year: number | null }
+export type QuoteSeed = {
+    text: string
+    author: string
+    source: string | null
+    year: number | null
+    tags?: string | null
+    themes?: string[]
+}
 export type Seeds = { gloses: GloseSeed[]; people: PersonSeed[]; feeds: FeedSeed[]; quotes: QuoteSeed[] }

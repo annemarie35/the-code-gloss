@@ -21,6 +21,8 @@ describe('addQuote', () => {
             author: 'Linus Torvalds',
             source: null,
             year: null,
+            tags: null,
+            themes: [],
             createdAt: NOW
         }
         expect(result).toEqual(ok(torvalds))

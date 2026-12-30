@@ -47,7 +47,9 @@ describe('CreateAndSeedDatabase', () => {
                         text: ' Once you eliminate your number one problem, number two gets a promotion. ',
                         author: 'Gerald M. Weinberg',
                         source: 'The Secrets of Consulting',
-                        year: 1985
+                        year: 1985,
+                        tags: ' Consulting, Problem solving ',
+                        themes: ['SOFTWARE_ENGINEERING', 'SOFTWARE_ENGINEERING']
                     }
                 ]
             }
@@ -261,6 +263,8 @@ describe('CreateAndSeedDatabase', () => {
                     'Gerald M. Weinberg',
                     'The Secrets of Consulting',
                     1985,
+                    'Consulting, Problem solving',
+                    ['SOFTWARE_ENGINEERING'],
                     expect.any(String)
                 ])
             })
