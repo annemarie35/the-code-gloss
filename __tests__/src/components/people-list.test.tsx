@@ -34,6 +34,30 @@ describe('People List', () => {
         })
     })
 
+    describe('Add a person button', () => {
+        it('should lead to the form of the people page, not to the home page', () => {
+            render(<PeopleList loading={false} peopleList={people} error={''} />)
+
+            expect(screen.getByRole('link', { name: 'Add a person' })).toHaveAttribute('href', '/people#add-people')
+        })
+
+        it('should stand on the line of the title, after it', () => {
+            render(<PeopleList loading={false} peopleList={people} error={''} />)
+
+            const addLink = screen.getByRole('link', { name: 'Add a person' })
+            const title = screen.getByRole('heading', { level: 1, name: 'People (1)' })
+
+            expect(addLink.parentElement).toBe(title.parentElement)
+            expect(title.compareDocumentPosition(addLink) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+        })
+
+        it('should stay when there is no person yet', () => {
+            render(<PeopleList loading={false} peopleList={[]} error={''} />)
+
+            expect(screen.getByRole('link', { name: 'Add a person' })).toBeInTheDocument()
+        })
+    })
+
     describe('When the list is empty for another reason', () => {
         it('should display the message given in place of the default one', () => {
             render(

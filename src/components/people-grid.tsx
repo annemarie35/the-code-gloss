@@ -3,6 +3,8 @@ import { isWebUrl } from '@/src/core/domain/person/is-web-url'
 import { formatDate } from '@/src/helpers/date-formatter'
 import PersonDeletion from '@/src/components/person-deletion'
 import { useRef } from 'react'
+import { ListHeading } from '@/src/components/ui/list-heading'
+import { ADD_PEOPLE_ID } from '@/src/components/people-form'
 
 type PersonCard = {
     id: number
@@ -66,9 +68,12 @@ export default function PeopleGrid({
 
     return (
         <div className="p-6 bg-gray-100 rounded-lg shadow-md">
-            <h1 ref={titleRef} tabIndex={-1} className="text-3xl font-bold mb-8 text-center text-gray-800">
-                {people.length > 0 ? `People (${people.length})` : 'People'}
-            </h1>
+            <ListHeading
+                title={people.length > 0 ? `People (${people.length})` : 'People'}
+                addHref={`/people#${ADD_PEOPLE_ID}`}
+                addLabel="Add a person"
+                titleRef={titleRef}
+            />
 
             {transformedPeople.length === 0 && <p className="text-center text-gray-600">{emptyMessage}</p>}
 

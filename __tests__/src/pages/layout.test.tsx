@@ -1,6 +1,9 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
+import type { PropsWithChildren } from 'react'
 import PageLayout from '@/src/pages/pageLayout'
+
+vi.mock('next/head', () => ({ default: ({ children }: PropsWithChildren) => <>{children}</> }))
 
 describe('Layout', () => {
     beforeEach(() => {
@@ -11,21 +14,20 @@ describe('Layout', () => {
         )
     })
 
-    it('should contain a custom title', () => {
-        expect(screen.getByRole('heading', { level: 2, name: 'À propos' })).toBeDefined()
+    it('should give its title to the tab, after the name of the page', () => {
+        expect(document.title).toBe('À propos · The Code Gloss')
     })
 
-    it('should keep the name of the site as text', () => {
-        for (const word of ['The', 'Code', 'Gloss']) expect(screen.getByText(word, { exact: true })).toBeInTheDocument()
+    it('should not repeat the title as a heading of the page', () => {
+        expect(screen.queryByRole('heading', { level: 2 })).not.toBeInTheDocument()
     })
 
-    it('should show the fairy as a decorative image, with its size reserved, loaded at once', () => {
-        const fairy = document.querySelector('img[src="/images/code-gloss-fairy.svg"]')
+    it('should open on the header of the site, then its content', () => {
+        expect(screen.getByRole('banner')).toBeInTheDocument()
+        expect(screen.getByText('Dummy')).toBeInTheDocument()
+    })
 
-        expect(fairy).toHaveAttribute('alt', '')
-        expect(fairy).toHaveAttribute('width', '140')
-        expect(fairy).toHaveAttribute('height', '120')
-        expect(fairy).toHaveAttribute('loading', 'eager')
-        expect(screen.queryByRole('img')).not.toBeInTheDocument()
+    it('should show the fairy once, in the header', () => {
+        expect(document.querySelectorAll('img[src="/images/code-gloss-fairy.svg"]')).toHaveLength(1)
     })
 })

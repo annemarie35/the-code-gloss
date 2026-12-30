@@ -8,6 +8,8 @@ import { createMockFetchResponse, glosesDto } from '@/__tests__/test-helpers'
 import Page from '@/src/pages/index'
 import type { GloseDto } from '@/src/adapters/presenters/glose-presenter'
 
+vi.mock('next/head', () => ({ default: ({ children }: React.PropsWithChildren) => <>{children}</> }))
+
 const glosesWithThemes: GloseDto[] = [
     { ...glosesDto[0], id: 1, title: 'Hexagonale architecture', themes: ['CRAFT'] },
     { ...glosesDto[0], id: 2, title: 'Bounded context', themes: ['DDD'] }
@@ -26,9 +28,7 @@ describe('Page', () => {
         })
 
         it('should contain a title', () => {
-            expect(
-                screen.getByRole('heading', { level: 2, name: '✨ Make your code knowledge shine ✨' })
-            ).toBeDefined()
+            expect(document.title).toBe('✨ Make your code knowledge shine ✨ · The Code Gloss')
         })
 
         it('should contain a form', async () => {
@@ -169,6 +169,39 @@ describe('Page', () => {
 
             expect(screen.getByText('Aucune glose pour le moment')).toBeInTheDocument()
             expect(screen.queryByText('Aucune glose pour ces thèmes')).not.toBeInTheDocument()
+        })
+    })
+
+    describe('Reached from the Add a gloss button', () => {
+        const scrollIntoView = vi.fn()
+
+        beforeEach(() => {
+            scrollIntoView.mockClear()
+            Element.prototype.scrollIntoView = scrollIntoView
+        })
+
+        afterEach(() => {
+            window.history.replaceState(null, '', '/')
+        })
+
+        it('should bring the form back into view once the gloses above it are loaded', async () => {
+            window.history.replaceState(null, '', '/#add-gloss')
+            mockFetchGloses(glosesDto)
+            render(<Page />)
+
+            await screen.findByText(glosesDto[0].title)
+
+            await waitFor(() => expect(scrollIntoView).toHaveBeenCalledTimes(1))
+            expect(scrollIntoView.mock.contexts[0]).toBe(screen.getByTestId('gloss-terms-form'))
+        })
+
+        it('should leave the scroll alone without the anchor of the form', async () => {
+            mockFetchGloses(glosesDto)
+            render(<Page />)
+
+            await screen.findByText(glosesDto[0].title)
+
+            expect(scrollIntoView).not.toHaveBeenCalled()
         })
     })
 })

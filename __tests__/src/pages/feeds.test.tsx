@@ -5,6 +5,12 @@ import React from 'react'
 import FeedsPage from '@/src/pages/feeds'
 import { getFeedItems, listFeedSubscriptions, subscribeToFeed, unsubscribeFromFeed } from '@/src/client/api/feeds-api'
 import { Feed } from '@/src/core/domain/models/Feed'
+import type { PropsWithChildren } from 'react'
+
+vi.mock('next/head', () => ({ default: ({ children }: PropsWithChildren) => <>{children}</> }))
+
+const precedes = (first: HTMLElement, second: HTMLElement) =>
+    Boolean(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING)
 
 vi.mock('@/src/client/api/feeds-api', () => ({
     getFeedItems: vi.fn(),
@@ -45,7 +51,7 @@ const feedsById: Record<number, Feed> = { [subscriptionA.id]: feedA, [subscripti
 const idsByUrl: Record<string, number> = { [FEED_A_URL]: subscriptionA.id, [FEED_B_URL]: subscriptionB.id }
 
 async function addFeed(url: string) {
-    await userEvent.type(screen.getByPlaceholderText('https://example.com/feed.xml'), url)
+    await userEvent.type(screen.getByRole('textbox', { name: 'Adresse du flux RSS' }), url)
     await userEvent.click(screen.getByRole('button', { name: 'Ajouter' }))
 }
 
@@ -88,11 +94,25 @@ describe('Feeds page', () => {
         })
 
         it('should render the Feeds page heading', () => {
-            expect(screen.getByRole('heading', { level: 2, name: 'Flux RSS importes' })).toBeDefined()
+            expect(document.title).toBe('Flux RSS importes · The Code Gloss')
+        })
+
+        it('should open on the question box, before the form to import a feed', () => {
+            const question = screen.getByRole('textbox', { name: 'Your question' })
+
+            expect(precedes(question, screen.getByRole('textbox', { name: 'Adresse du flux RSS' }))).toBe(true)
+            expect(screen.getByRole('button', { name: 'Ask' })).toBeInTheDocument()
         })
 
         it('should display the feed URL input', () => {
             expect(screen.getByPlaceholderText('https://example.com/feed.xml')).toBeDefined()
+        })
+
+        it('should name the feed URL input with a visible label, not with its example alone', () => {
+            const field = screen.getByRole('textbox', { name: 'Adresse du flux RSS' })
+
+            expect(field).toHaveAttribute('type', 'url')
+            expect(screen.getByText('Adresse du flux RSS').tagName).toBe('LABEL')
         })
 
         it('should display the add button', () => {
@@ -190,7 +210,7 @@ describe('Feeds page', () => {
 
             expect(subscribeToFeedMock).toHaveBeenCalledWith(FEED_A_URL)
             expect(getFeedItemsMock).toHaveBeenCalledWith(subscriptionA.id)
-            expect(screen.getByPlaceholderText('https://example.com/feed.xml')).toHaveValue('')
+            expect(screen.getByRole('textbox', { name: 'Adresse du flux RSS' })).toHaveValue('')
             expect(await screen.findByText(FEED_A_URL)).toBeInTheDocument()
             expect(screen.queryByText('Aucun flux pour le moment')).not.toBeInTheDocument()
         })
@@ -220,7 +240,7 @@ describe('Feeds page', () => {
 
         it('should prevent the browser from submitting the form', async () => {
             render(<FeedsPage />)
-            await userEvent.type(screen.getByPlaceholderText('https://example.com/feed.xml'), FEED_A_URL)
+            await userEvent.type(screen.getByRole('textbox', { name: 'Adresse du flux RSS' }), FEED_A_URL)
 
             const notPrevented = fireEvent.submit(screen.getByRole('button', { name: 'Ajouter' }).closest('form')!)
 
@@ -314,7 +334,7 @@ describe('Feeds page', () => {
 
             expect(await screen.findByText("Une erreur est survenue dans l'ajout du flux")).toBeInTheDocument()
             expect(getFeedItemsMock).not.toHaveBeenCalled()
-            expect(screen.getByPlaceholderText('https://example.com/feed.xml')).toHaveValue(FEED_A_URL)
+            expect(screen.getByRole('textbox', { name: 'Adresse du flux RSS' })).toHaveValue(FEED_A_URL)
             expect(screen.getByText('Aucun flux pour le moment')).toBeInTheDocument()
         })
 

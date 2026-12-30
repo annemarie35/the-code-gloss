@@ -3,6 +3,8 @@ import type { QuoteDto } from '@/src/adapters/presenters/quote-presenter'
 import DeletionDialog from '@/src/components/deletion-dialog'
 import { TagPill } from '@/src/components/ui/tag-pill'
 import { ThemePill } from '@/src/components/ui/theme-pill'
+import { ADD_QUOTE_ID } from '@/src/components/quotes-form.tsx'
+import { ListHeading } from '@/src/components/ui/list-heading'
 
 const EXCERPT_LENGTH = 40
 
@@ -81,9 +83,12 @@ export default function QuotesList({
             {error && <p>{error}</p>}
             {showQuotes && (
                 <div className="p-6 bg-gray-100 rounded-lg shadow-md">
-                    <h1 ref={titleRef} tabIndex={-1} className="text-3xl font-bold mb-8 text-center text-gray-800">
-                        {quotes.length > 0 ? `Quotes (${quotes.length})` : 'Quotes'}
-                    </h1>
+                    <ListHeading
+                        title={quotes.length > 0 ? `Quotes (${quotes.length})` : 'Quotes'}
+                        addHref={`/quotes#${ADD_QUOTE_ID}`}
+                        addLabel="Add a quote"
+                        titleRef={titleRef}
+                    />
                     {quotes.length === 0 ? (
                         <p className="text-center text-gray-600">{emptyMessage}</p>
                     ) : (

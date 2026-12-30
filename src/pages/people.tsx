@@ -7,6 +7,7 @@ import type { PersonDto } from '@/src/adapters/presenters/person-presenter'
 import ThemeFilter from '@/src/components/theme-filter'
 import { filterByThemes, toggleTheme } from '@/src/core/domain/theme/filter-by-themes'
 import { Theme } from '@/src/core/domain/theme/Theme'
+import GlossQuestion from '@/src/components/gloss-question.tsx'
 
 const NO_THEMES: Theme[] = []
 
@@ -44,7 +45,7 @@ export default function PeoplePage() {
     return (
         <div>
             <PageLayout title="People">
-                <PeopleForm onSuccess={fetchPeople} />
+                <GlossQuestion />
                 <ThemeFilter
                     selectedThemes={selectedThemes}
                     onToggle={(theme) => setSelectedThemes((previous) => toggleTheme(previous, theme))}
@@ -58,6 +59,7 @@ export default function PeoplePage() {
                         data.length > 0 && selectedThemes.length > 0 ? 'Aucune personne pour ces thèmes' : undefined
                     }
                 />
+                <PeopleForm onSuccess={fetchPeople} />
             </PageLayout>
         </div>
     )

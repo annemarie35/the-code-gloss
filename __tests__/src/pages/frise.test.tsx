@@ -4,6 +4,12 @@ import userEvent from '@testing-library/user-event'
 import { createMockFetchResponse, glosesDto } from '@/__tests__/test-helpers'
 import Page from '@/src/pages/frise'
 import type { GloseDto } from '@/src/adapters/presenters/glose-presenter'
+import type { PropsWithChildren } from 'react'
+
+vi.mock('next/head', () => ({ default: ({ children }: PropsWithChildren) => <>{children}</> }))
+
+const precedes = (first: HTMLElement, second: HTMLElement) =>
+    Boolean(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING)
 
 const gloses: GloseDto[] = [
     { ...glosesDto[0], id: 1, title: 'Domain-Driven Design (DDD)', introductionYear: 2003, themes: ['DDD'] },
@@ -35,7 +41,15 @@ describe('Page Frise', () => {
         })
 
         it('devrait avoir pour titre la frise chronologique', () => {
-            expect(screen.getByRole('heading', { level: 2, name: 'Frise chronologique' })).toBeInTheDocument()
+            expect(document.title).toBe('Frise chronologique · The Code Gloss')
+        })
+
+        it('devrait ouvrir sur la boîte à questions, avant la frise', async () => {
+            const question = screen.getByRole('textbox', { name: 'Your question' })
+
+            expect(precedes(question, screen.getByText('Chargement des données en cours'))).toBe(true)
+            expect(screen.getByRole('button', { name: 'Ask' })).toBeInTheDocument()
+            await waitFor(() => expect(screen.queryByText('Chargement des données en cours')).not.toBeInTheDocument())
         })
 
         it('devrait dire que les gloses se chargent, jusqu’à ce qu’elles soient lues', async () => {

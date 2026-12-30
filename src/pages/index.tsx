@@ -1,4 +1,4 @@
-import GlossTermsForm from '@/src/components/gloss-terms-form'
+import GlossTermsForm, { ADD_GLOSS_ID } from '@/src/components/gloss-terms-form'
 import GlossQuestion from '@/src/components/gloss-question'
 import PageLayout from '@/src/pages/pageLayout'
 import { useEffect, useState } from 'react'
@@ -28,6 +28,12 @@ export default function Page() {
         fetchDataForPosts()
     }, [])
 
+    useEffect(() => {
+        if (!loading && window.location.hash === `#${ADD_GLOSS_ID}`) {
+            document.getElementById(ADD_GLOSS_ID)?.scrollIntoView()
+        }
+    }, [loading])
+
     const handleToggleTheme = (theme: Theme) => {
         setSelectedThemes((prev) => toggleTheme(prev, theme))
     }
@@ -38,7 +44,6 @@ export default function Page() {
         <div>
             <PageLayout title="✨ Make your code knowledge shine ✨">
                 <GlossQuestion />
-                <GlossTermsForm />
                 <ThemeFilter selectedThemes={selectedThemes} onToggle={handleToggleTheme} />
                 <GlossTermsList
                     loading={loading}
@@ -48,6 +53,7 @@ export default function Page() {
                         data.length > 0 && selectedThemes.length > 0 ? 'Aucune glose pour ces thèmes' : undefined
                     }
                 />
+                <GlossTermsForm />
             </PageLayout>
         </div>
     )

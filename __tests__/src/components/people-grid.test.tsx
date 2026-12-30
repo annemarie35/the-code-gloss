@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import PeopleGrid, { transformPeople } from '@/src/components/people-grid'
 import type { PersonDto } from '@/src/adapters/presenters/person-presenter'
@@ -116,8 +116,9 @@ describe('PeopleGrid Component', () => {
         const person = { ...mockPeople[0], blogUrl: 'javascript:alert(1)', linkedinUrl: 'data:text/html,a' }
         render(<PeopleGrid people={[person]} />)
 
-        expect(screen.getByText('Ada Lovelace')).toBeInTheDocument()
-        expect(screen.queryByRole('link')).not.toBeInTheDocument()
+        const card = screen.getByRole('heading', { level: 2, name: 'Ada Lovelace' }).parentElement as HTMLElement
+
+        expect(within(card).queryByRole('link')).not.toBeInTheDocument()
     })
 
     it('should not show delete buttons when onDelete is not provided', () => {
