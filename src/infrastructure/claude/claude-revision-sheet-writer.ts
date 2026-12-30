@@ -1,5 +1,6 @@
 import Anthropic from '@anthropic-ai/sdk'
-import { GloseComplete, themeLabel } from '@/src/core/domain/models/Glose'
+import { GloseComplete } from '@/src/core/domain/models/Glose'
+import { themeLabel } from '@/src/core/domain/theme/Theme'
 import { assistantUnavailable } from '@/src/core/domain/question/question-errors'
 import { RevisionSheetLanguage } from '@/src/core/domain/revision-sheet/revision-sheet-language'
 import { RevisionSheetWriter } from '@/src/core/ports/revision-sheet-writer'

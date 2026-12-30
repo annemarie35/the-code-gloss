@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-import { THEMES, isTheme, themeLabel } from '@/src/core/domain/models/Glose'
+import { THEMES, isTheme, themeLabel } from '@/src/core/domain/theme/Theme'
 
 describe('themeLabel', () => {
     it('should display a single-word theme as is', () => {

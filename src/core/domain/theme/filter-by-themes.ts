@@ -1,4 +1,4 @@
-import { Theme } from '@/src/core/domain/models/Glose'
+import { Theme } from '@/src/core/domain/theme/Theme'
 
 export const filterByThemes = <T extends { themes: Theme[] }>(gloses: T[], selectedThemes: Theme[]): T[] => {
     if (selectedThemes.length === 0) return gloses

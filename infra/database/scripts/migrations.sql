@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS gloses
 ALTER TABLE gloses
     ADD COLUMN IF NOT EXISTS themes text[] DEFAULT '{}';
 
--- Keep in sync with THEMES in src/core/domain/models/Glose.ts
+-- Keep in sync with THEMES in src/core/domain/theme/Theme.ts
 -- One DO block = one statement: if ADD fails on existing rows, the DROP is rolled back too
 DO $$
 BEGIN

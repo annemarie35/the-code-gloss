@@ -1,4 +1,5 @@
-import { GloseComplete, Theme } from '@/src/core/domain/models/Glose'
+import { GloseComplete } from '@/src/core/domain/models/Glose'
+import { Theme } from '@/src/core/domain/theme/Theme'
 
 export type GloseDto = {
     id: number

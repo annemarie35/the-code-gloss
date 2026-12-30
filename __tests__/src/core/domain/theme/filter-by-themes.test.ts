@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
-import { filterByThemes, toggleTheme } from '@/src/core/domain/glose/filter-by-themes'
-import { GloseComplete, Theme } from '@/src/core/domain/models/Glose'
+import { filterByThemes, toggleTheme } from '@/src/core/domain/theme/filter-by-themes'
+import { GloseComplete } from '@/src/core/domain/models/Glose'
+import { Theme } from '@/src/core/domain/theme/Theme'
 
 const gloses: GloseComplete[] = [
     {

@@ -1,6 +1,6 @@
 'use client'
 import { useActionState, useState } from 'react'
-import { THEMES, themeLabel } from '@/src/core/domain/models/Glose'
+import { THEMES, themeLabel } from '@/src/core/domain/theme/Theme'
 import { addGlossTermAction, GlossTermsFormState } from '@/src/components/gloss-terms-form-action'
 
 const initialState: GlossTermsFormState = {

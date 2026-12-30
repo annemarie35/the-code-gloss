@@ -55,7 +55,7 @@ Guides lus (`retrieve`) : `forms`, `checkbox`, `html`, `accessibility`.
 ## Étapes (TDD, un commit par étape)
 
 - [x] 0. **Plan** : ce fichier, validé.
-- [ ] 1. **Thèmes partagés** : `src/core/domain/theme/Theme.ts` et `check-themes.ts` (déplacés de `models/Glose.ts` et `NewGlose.ts`), tests déplacés avec eux, imports mis à jour. Aucun comportement ne change : tous les tests restent verts.
+- [x] 1. **Thèmes partagés** : `src/core/domain/theme/Theme.ts`, `check-themes.ts` (`Result<Theme[], string>`, chaque slice en fait son erreur) et `filter-by-themes.ts`, venus de `models/Glose.ts`, `NewGlose.ts` et `glose/`. Tests déplacés avec eux, imports mis à jour, `src/core/domain/theme/**` dans la règle ESLint du `throw`. Aucun comportement ne change : tous les tests restent verts.
 - [ ] 2. **Migration** : `tags` et `themes` sur `quotes` (`ADD COLUMN IF NOT EXISTS`), `quotes_themes_check` dans un bloc `DO` comme `gloses_themes_check`. `migrations.test.ts` : colonnes présentes après deux passages, thème inconnu refusé, `themes` vaut `{}` par défaut.
 - [ ] 3. **Domaine** : `Quote` et `NewQuote` gagnent `tags` et `themes` ; `createQuote` les vérifie (décisions 1 et 2). Tests de chaque règle.
 - [ ] 4. **Adaptateur Postgres** : `INSERT_QUOTE`, `SELECT_ALL_QUOTES` et `pg-quote-repository.ts`. Tests testcontainers : avec et sans tags ni thèmes.

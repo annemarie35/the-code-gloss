@@ -1,6 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/server'
 import * as z from 'zod/v4'
-import { GloseComplete, THEMES } from '@/src/core/domain/models/Glose'
+import { GloseComplete } from '@/src/core/domain/models/Glose'
+import { THEMES } from '@/src/core/domain/theme/Theme'
 import { Feed } from '@/src/core/domain/models/Feed'
 import { PersistedFeedSubscription } from '@/src/core/domain/feed/FeedSubscription'
 import { FeedNotFound, FeedUnavailable } from '@/src/core/domain/feed/feed-errors'

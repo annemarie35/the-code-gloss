@@ -5,9 +5,9 @@ import { useEffect, useState } from 'react'
 import { listGloses } from '@/src/client/api/gloses-api'
 import GlossTermsList from '@/src/components/gloss-terms-list'
 import ThemeFilter from '@/src/components/theme-filter'
-import { filterByThemes, toggleTheme } from '@/src/core/domain/glose/filter-by-themes'
+import { filterByThemes, toggleTheme } from '@/src/core/domain/theme/filter-by-themes'
 import type { GloseDto } from '@/src/adapters/presenters/glose-presenter'
-import { Theme } from '@/src/core/domain/models/Glose'
+import { Theme } from '@/src/core/domain/theme/Theme'
 
 export default function Page() {
     const initialState: GloseDto[] = []
