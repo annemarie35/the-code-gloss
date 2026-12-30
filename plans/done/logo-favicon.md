@@ -11,7 +11,7 @@ Quatre images ont été déposées à la racine du dépôt : `code-gloss-logo.sv
 1. **Le titre reste du texte** : « The Code Gloss » garde ses trois lignes et ses trois couleurs. À sa gauche, la fée seule, sans les mots du logo.
 2. **La fée seule** : `public/images/code-gloss-fairy.svg`, tiré de `code-gloss-logo.svg` en gardant ses 36 premiers éléments (la fée, les étoiles, les chevrons) et en retirant les trois derniers (les mots « The », « Code », « Gloss »), avec un `viewBox` recadré à `0 0 280 240`. Les métadonnées C2PA ne sont pas recopiées : elles décrivent le fichier d'origine, que le recadrage modifie. Écarté : afficher le logo entier et masquer les mots en CSS, qui chargerait les mots pour rien.
 3. **Rangement** : `public/`, que Next sert à la racine du site.
-    - `public/favicon.svg` : `code-gloss-favicon.svg`, tel quel
+    - `public/favicon.svg` : `code-gloss-favicon.svg`, tel quel ; remplacé le 2026-12-30 par sa version sur fond crème (chevrons roses, étoile orange), `favicon.ico` regénéré depuis elle
     - `public/favicon.ico` : le favicon en PNG 32 × 32 dans un conteneur ICO, pour les navigateurs qui ne lisent pas un favicon SVG et pour la requête `/favicon.ico` que les navigateurs font d'eux-mêmes
     - `public/apple-touch-icon.png` : `code-gloss-icon.png` réduit à 180 × 180, l'icône de l'écran d'accueil iOS
     - `public/images/` : les originaux `code-gloss-logo.svg`, `code-gloss-logo-dark.svg` (rangé sans être affiché : le site n'a pas de mode sombre) et `code-gloss-icon.png`, et la fée recadrée
