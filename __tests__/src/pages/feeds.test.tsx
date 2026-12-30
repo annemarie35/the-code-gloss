@@ -75,6 +75,10 @@ describe('Feeds page', () => {
         it('should not tell that there is no feed yet', () => {
             expect(screen.queryByText('Aucun flux pour le moment')).not.toBeInTheDocument()
         })
+
+        it('should display no title over the articles yet', () => {
+            expect(screen.queryByRole('heading', { level: 1, name: 'Feeds' })).not.toBeInTheDocument()
+        })
     })
 
     describe('initial render', () => {
@@ -99,6 +103,10 @@ describe('Feeds page', () => {
             expect(screen.getByText('Aucun flux pour le moment')).toBeDefined()
         })
 
+        it('should keep the title of the articles over the empty state message', () => {
+            expect(screen.getByRole('heading', { level: 1, name: 'Feeds' })).toBeInTheDocument()
+        })
+
         it('should not load any feed when nothing is saved', () => {
             expect(getFeedItemsMock).not.toHaveBeenCalled()
         })
@@ -120,6 +128,19 @@ describe('Feeds page', () => {
             expect(getFeedItemsMock).toHaveBeenCalledWith(subscriptionA.id)
             expect(getFeedItemsMock).toHaveBeenCalledWith(subscriptionB.id)
             expect(screen.getByText(FEED_A_URL)).toBeInTheDocument()
+        })
+
+        it('should count the subscribed feeds in the title, and drop the count once none is left', async () => {
+            listFeedSubscriptionsMock.mockResolvedValue({ subscriptions: [subscriptionA, subscriptionB], error: null })
+            render(<FeedsPage />)
+
+            expect(await screen.findByRole('heading', { level: 1, name: 'Feeds (2)' })).toBeInTheDocument()
+
+            await userEvent.click(screen.getByRole('button', { name: `Supprimer ${FEED_A_URL}` }))
+            expect(await screen.findByRole('heading', { level: 1, name: 'Feeds (1)' })).toBeInTheDocument()
+
+            await userEvent.click(screen.getByRole('button', { name: `Supprimer ${FEED_B_URL}` }))
+            expect(await screen.findByRole('heading', { level: 1, name: 'Feeds' })).toBeInTheDocument()
         })
 
         it('should not use localStorage anymore', async () => {
@@ -157,6 +178,7 @@ describe('Feeds page', () => {
             expect(await screen.findByText('Une erreur est survenue en récupérant vos flux')).toBeInTheDocument()
             expect(screen.queryByText('Aucun flux pour le moment')).not.toBeInTheDocument()
             expect(screen.queryByText('Chargement des données en cours')).not.toBeInTheDocument()
+            expect(screen.queryByRole('heading', { level: 1, name: 'Feeds' })).not.toBeInTheDocument()
         })
     })
 

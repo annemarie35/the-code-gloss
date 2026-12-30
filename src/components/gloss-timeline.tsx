@@ -44,11 +44,12 @@ export default function GlossTimeline({ gloses, emptyMessage = 'Aucune glose pou
     }, [width])
 
     return (
-        <div className="flex flex-col gap-10">
+        <div className="flex flex-col gap-10 p-6 bg-gray-100 rounded-lg shadow-md">
+            <h1 className="text-3xl font-bold text-center text-gray-800">Timeline</h1>
             {gloses.length === 0 ? (
-                <p className="text-gray-600">{emptyMessage}</p>
+                <p className="text-center text-gray-600">{emptyMessage}</p>
             ) : items.length === 0 ? (
-                <p className="text-gray-600">Aucune glose datée à placer sur la frise.</p>
+                <p className="text-center text-gray-600">Aucune glose datée à placer sur la frise.</p>
             ) : (
                 <div
                     ref={scrollerRef}

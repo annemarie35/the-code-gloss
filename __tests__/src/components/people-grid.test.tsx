@@ -51,11 +51,24 @@ describe('PeopleGrid Component', () => {
         expect(screen.getByText('Invented the compiler')).toBeInTheDocument()
     })
 
+    it('should count the people in the title', () => {
+        render(<PeopleGrid people={mockPeople} />)
+
+        expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^People \(2\)$/)
+    })
+
     it('should tell that there is nobody yet, under the title', () => {
         render(<PeopleGrid people={[]} />)
 
         expect(screen.getByRole('heading', { level: 1, name: 'People' })).toBeInTheDocument()
         expect(screen.getByText('Aucune personne pour le moment')).toBeInTheDocument()
+    })
+
+    it('should display the message given in place of the default one, when the list is empty', () => {
+        render(<PeopleGrid people={[]} emptyMessage="Aucune personne pour ces thèmes" />)
+
+        expect(screen.getByText('Aucune personne pour ces thèmes')).toBeInTheDocument()
+        expect(screen.queryByText('Aucune personne pour le moment')).not.toBeInTheDocument()
     })
 
     it('should not tell that there is nobody when people are listed', () => {

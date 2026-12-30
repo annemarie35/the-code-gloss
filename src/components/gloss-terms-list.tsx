@@ -7,14 +7,12 @@ export default function GlossTermsList({
     error = '',
     emptyMessage = 'Aucune glose pour le moment'
 }: GlossTermsListProps) {
-    const isCards = glosesList.length > 0
-    const isEmpty = !isCards && !loading && !error
+    const showGrid = glosesList.length > 0 || (!loading && !error)
     return (
         <>
             {loading && <div>{'Chargement des données en cours'}</div>}
             <p>{error}</p>
-            {isEmpty && <p className="p-6 text-center text-gray-600">{emptyMessage}</p>}
-            <div>{isCards && <GlossGrid cards={glosesList} />}</div>
+            <div>{showGrid && <GlossGrid cards={glosesList} emptyMessage={emptyMessage} />}</div>
         </>
     )
 }

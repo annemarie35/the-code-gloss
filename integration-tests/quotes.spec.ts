@@ -78,6 +78,32 @@ test('should display every quote, the last created first', async ({ page }) => {
     await page.goto('/quotes')
 
     await expect(quoteTexts(page)).toHaveText([`« ${RITCHIE.text} »`, `« ${KNUTH.text} »`, `« ${TORVALDS.text} »`])
+    await expect(page.getByRole('heading', { level: 1, name: /^Quotes/ })).toHaveText('Quotes (3)')
+})
+
+test('should display three quotes a row on a wide screen, and one a row on a phone', async ({ page }) => {
+    const HOPPER: E2eQuote = {
+        text: 'The most dangerous phrase in the language is: we have always done it this way.',
+        author: 'Grace Hopper',
+        createdAt: '2026-08-01T12:00:00.000Z'
+    }
+    await givenQuotes(RITCHIE, KNUTH, TORVALDS, HOPPER)
+    const rowTops = async () => {
+        const articles = await page.getByRole('article').all()
+        return Promise.all(articles.map(async (article) => Math.round((await article.boundingBox())?.y ?? -1)))
+    }
+
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.goto('/quotes')
+    await expect(page.getByRole('article')).toHaveCount(4)
+
+    const [first, second, third, fourth] = await rowTops()
+    expect([second, third]).toEqual([first, first])
+    expect(fourth).toBeGreaterThan(first)
+
+    await page.setViewportSize({ width: 375, height: 800 })
+
+    await expect.poll(async () => new Set(await rowTops()).size).toBe(4)
 })
 
 test('should tell that there is no quote yet', async ({ page }) => {
@@ -192,7 +218,7 @@ test('should remove a deleted quote only, for good, once the deletion is confirm
 
     await expect(page.getByRole('dialog')).toHaveCount(0)
     await expect(quoteTexts(page)).toHaveText([`« ${RITCHIE.text} »`])
-    await expect(page.getByRole('heading', { level: 1, name: 'Quotes' })).toBeFocused()
+    await expect(page.getByRole('heading', { level: 1, name: /^Quotes/ })).toBeFocused()
 
     await page.reload()
 
