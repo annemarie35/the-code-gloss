@@ -550,6 +550,13 @@ VALUES
 ;
 
 
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('States that every non-trivial semantic property of programs is undecidable: no algorithm can tell, for every program, whether it halts, never divides by zero or computes a given function. It is why static analysers, linters and type checkers must approximate, accepting false alarms or missed bugs. Henry Gordon Rice proved it in his 1951 doctoral dissertation at Syracuse University, published in 1953 as Classes of Recursively Enumerable Sets and Their Decision Problems.', 'Rice''s theorem', 'Computability, Static analysis, Undecidability', ARRAY['COMPUTER_SCIENCE'], NOW(), 1951)
+;
+
+
 -- Feed subscriptions: ON CONFLICT keeps the seed runnable on a database that already has them
 INSERT INTO feed_subscriptions
 (url, created_at)
