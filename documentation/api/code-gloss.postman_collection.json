@@ -20,6 +20,10 @@
         {
             "key": "quoteId",
             "value": "1"
+        },
+        {
+            "key": "foodId",
+            "value": "1"
         }
     ],
     "item": [
@@ -214,6 +218,129 @@
                             ]
                         },
                         "description": "200 { message }, même pour une citation inexistante, 400 invalid-request, 429 too-many-deletions (30 par minute). Écriture : en-tête Origin égal à baseUrl exigé (403 Forbidden sinon). Répond 403 { code: \"read-only\" } sauf si READ_ONLY=false."
+                    }
+                }
+            ]
+        },
+        {
+            "name": "food",
+            "item": [
+                {
+                    "name": "Lister les liens",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/food",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "food"]
+                        },
+                        "description": "200 { message, food }, du plus récent au plus ancien, thumbnailUrl à null sans miniature, 429 too-many-reads (60 par minute)."
+                    }
+                },
+                {
+                    "name": "Ajouter un lien",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Origin",
+                                "value": "{{baseUrl}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/food",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "food"]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"title\": \"Is TDD dead?\",\n  \"url\": \"https://martinfowler.com/articles/is-tdd-dead/\",\n  \"description\": \"Une série de conversations sur la place du TDD.\",\n  \"author\": \"Martin Fowler, Kent Beck, David Heinemeier Hansson\",\n  \"mediaType\": \"VIDEO\",\n  \"tags\": \"TDD, Conversation\",\n  \"themes\": [\n    \"TEST\",\n    \"CRAFT\"\n  ],\n  \"thumbnailUrl\": null\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "201 { message, food }, 400 invalid-request, invalid-food-item ou invalid-thumbnail, 429 too-many-food-items (10 ajouts ou modifications par minute), 502 thumbnail-unavailable. Titre (≤ 300) et lien http(s) (≤ 2000) obligatoires ; mediaType ARTICLE, VIDEO, PODCAST ou OTHER (ARTICLE par défaut). thumbnailUrl facultative : le serveur copie l'image (PNG, JPEG, WebP ou GIF, 1 Mio au plus, adresses publiques seulement). Écriture : en-tête Origin égal à baseUrl exigé (403 Forbidden sinon). Répond 403 { code: \"read-only\" } sauf si READ_ONLY=false."
+                    }
+                },
+                {
+                    "name": "Modifier un lien",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Origin",
+                                "value": "{{baseUrl}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/food?id={{foodId}}",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "food"],
+                            "query": [
+                                {
+                                    "key": "id",
+                                    "value": "{{foodId}}"
+                                }
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"title\": \"TDD is dead. Long live testing.\",\n  \"url\": \"https://dhh.dk/2014/tdd-is-dead-long-live-testing.html\",\n  \"author\": \"David Heinemeier Hansson\",\n  \"mediaType\": \"ARTICLE\",\n  \"themes\": [\n    \"TEST\"\n  ],\n  \"removeThumbnail\": false\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "200 { message, food }, 400, 404 food-not-found, 429 too-many-food-items, 502 thumbnail-unavailable. Remplace tous les champs ; updatedAt prend l'heure du serveur. Une nouvelle thumbnailUrl remplace la miniature, sinon removeThumbnail: true la retire, sinon elle reste. Écriture : en-tête Origin égal à baseUrl exigé (403 Forbidden sinon). Répond 403 { code: \"read-only\" } sauf si READ_ONLY=false."
+                    }
+                },
+                {
+                    "name": "Supprimer un lien",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Origin",
+                                "value": "{{baseUrl}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/food?id={{foodId}}",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "food"],
+                            "query": [
+                                {
+                                    "key": "id",
+                                    "value": "{{foodId}}"
+                                }
+                            ]
+                        },
+                        "description": "200 { message }, même pour un lien qui n'existe pas, avec sa miniature, 400 invalid-request, 429 too-many-deletions (30 par minute). Écriture : en-tête Origin égal à baseUrl exigé (403 Forbidden sinon). Répond 403 { code: \"read-only\" } sauf si READ_ONLY=false."
+                    }
+                },
+                {
+                    "name": "Lire la miniature d'un lien",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/food/{{foodId}}/thumbnail",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "food", "{{foodId}}", "thumbnail"]
+                        },
+                        "description": "200 l'image (type reconnu à ses premiers octets, nosniff, cache d'un an), 404 food-not-found sans miniature, 429 too-many-reads (300 par minute, compteur à part)."
                     }
                 }
             ]

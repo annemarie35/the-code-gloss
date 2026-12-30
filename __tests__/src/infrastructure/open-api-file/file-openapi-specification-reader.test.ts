@@ -14,6 +14,8 @@ describe('fileOpenApiSpecificationReader', () => {
                 '/api/gloses',
                 '/api/people',
                 '/api/quotes',
+                '/api/food',
+                '/api/food/{id}/thumbnail',
                 '/api/tags',
                 '/api/feeds',
                 '/api/ask',
