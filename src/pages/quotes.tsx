@@ -49,7 +49,9 @@ export default function QuotesPage() {
                 quotes={filterByThemes(quotes, selectedThemes)}
                 error={error}
                 onDelete={handleDelete}
-                emptyMessage={selectedThemes.length > 0 ? 'Aucune citation pour ces thèmes' : undefined}
+                emptyMessage={
+                    quotes.length > 0 && selectedThemes.length > 0 ? 'Aucune citation pour ces thèmes' : undefined
+                }
             />
         </PageLayout>
     )

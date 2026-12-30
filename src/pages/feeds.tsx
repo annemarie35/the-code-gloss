@@ -18,15 +18,19 @@ export default function FeedsPage() {
     const [subscriptions, setSubscriptions] = useState<FeedSubscriptionDto[]>([])
     const [feeds, setFeeds] = useState<LoadedFeed[]>([])
     const [error, setError] = useState('')
+    const [loading, setLoading] = useState(true)
+    const [listed, setListed] = useState(false)
     const inputRef = useRef<HTMLInputElement>(null)
 
     useEffect(() => {
         async function loadSubscriptions() {
             const { subscriptions, error } = await listFeedSubscriptions()
+            setLoading(false)
             if (error) {
                 setError(error)
                 return
             }
+            setListed(true)
             setSubscriptions(subscriptions)
             subscriptions.forEach(loadFeed)
         }
@@ -120,14 +124,16 @@ export default function FeedsPage() {
                     </div>
                 )}
 
+                {loading && <p className="text-gray-400 text-sm">Chargement des données en cours</p>}
+
                 {error && <p className="text-red-500 text-sm mb-4">{error}</p>}
 
                 {allItems.length === 0 && subscriptions.length > 0 && (
                     <p className="text-gray-400 text-sm">Chargement des articles...</p>
                 )}
 
-                {allItems.length === 0 && subscriptions.length === 0 && (
-                    <p className="text-gray-400 text-sm">Ajoutez une URL de flux RSS pour afficher les articles.</p>
+                {listed && subscriptions.length === 0 && (
+                    <p className="text-gray-400 text-sm">Aucun flux pour le moment</p>
                 )}
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

@@ -121,6 +121,17 @@ describe('Quotes page', () => {
 
             expect(await screen.findByText('Aucune citation pour le moment')).toBeInTheDocument()
         })
+
+        it('should still say that there is no quote yet once a theme is selected, since the filter hides nothing', async () => {
+            vi.mocked(listQuotes).mockResolvedValue({ quotes: [], error: null })
+            render(<QuotesPage />)
+            await screen.findByText('Aucune citation pour le moment')
+
+            await userEvent.click(themeButton('OPS'))
+
+            expect(screen.getByText('Aucune citation pour le moment')).toBeInTheDocument()
+            expect(screen.queryByText('Aucune citation pour ces thèmes')).not.toBeInTheDocument()
+        })
     })
 
     it('should display the error received when the quotes cannot be read', async () => {

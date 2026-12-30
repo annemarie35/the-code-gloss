@@ -67,6 +67,14 @@ describe('People', () => {
 
         expect(await screen.findByText(TOO_MANY_READS)).toBeInTheDocument()
         expect(screen.queryByText(/Chargement des données en cours/i)).not.toBeInTheDocument()
+        expect(screen.queryByText('Aucune personne pour le moment')).not.toBeInTheDocument()
+    })
+
+    it('should tell that there is nobody yet once the people are read', async () => {
+        render(<PeoplePage />)
+
+        expect(screen.queryByText('Aucune personne pour le moment')).not.toBeInTheDocument()
+        expect(await screen.findByText('Aucune personne pour le moment')).toBeInTheDocument()
     })
 
     it('should refetch people list after a person is successfully added', async () => {

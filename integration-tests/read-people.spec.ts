@@ -24,6 +24,7 @@ const PLATO: E2ePerson = { firstName: 'Plato', tags: 'Philosophy', createdAt: '2
 const PAGE_TITLE = /^People$/
 const ERROR_MESSAGE = /Une erreur est survenue/
 const LOADING_MESSAGE = 'Chargement des données en cours'
+const EMPTY_MESSAGE = 'Aucune personne pour le moment'
 
 test.beforeEach(async () => {
     await clearPeople(connectionFromEnvironment())
@@ -84,11 +85,12 @@ test('should display every person, the last created first', async ({ page }) => 
     await expect(cardNames(page)).toHaveText(['Ada Lovelace', 'Grace Hopper', 'Plato'])
 })
 
-test('should display neither card nor error when there is nobody', async ({ page }) => {
+test('should tell that there is nobody yet, with neither card nor error', async ({ page }) => {
     const peopleLoaded = page.waitForResponse('**/api/people')
     await page.goto('/people')
 
     expect((await peopleLoaded).status()).toBe(200)
+    await expect(page.getByText(EMPTY_MESSAGE)).toBeVisible()
     await expect(page.getByText(LOADING_MESSAGE)).toHaveCount(0)
     await expect(cardNames(page)).toHaveCount(0)
     await expect(page.getByText(ERROR_MESSAGE)).toHaveCount(0)
@@ -102,6 +104,7 @@ test('should tell that the people cannot be read', async ({ page }) => {
     await expect(page.getByText(ERROR_MESSAGE)).toBeVisible()
     await expect(page.getByText(LOADING_MESSAGE)).toHaveCount(0)
     await expect(cardNames(page)).toHaveCount(0)
+    await expect(page.getByText(EMPTY_MESSAGE)).toHaveCount(0)
 })
 
 test('should display an added person before the others, without reloading the page', async ({ page }) => {

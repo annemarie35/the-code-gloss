@@ -65,6 +65,10 @@ export default function PeopleGrid({ people = defaultPeopleData, onDelete }: Peo
                 People
             </h1>
 
+            {transformedPeople.length === 0 && (
+                <p className="text-center text-gray-600">Aucune personne pour le moment</p>
+            )}
+
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {transformedPeople.map((person) => (
                     <div
