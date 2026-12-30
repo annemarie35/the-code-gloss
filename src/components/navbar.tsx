@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { useRouter } from 'next/compat/router'
 
 const LINKS = [
     { href: '/about', label: 'About' },
@@ -19,17 +20,31 @@ function RssIcon() {
     )
 }
 
+const LINK_CLASSES =
+    'flex items-center rounded-full border-2 border-transparent aria-[current=page]:bg-[#FFE9F3] aria-[current=page]:text-[#A3216B] aria-[current=page]:border-[#A3216B] forced-colors:aria-[current=page]:border-[Highlight]'
+
+const currentOf = (pathname: string | undefined, href: string) => (pathname === href ? 'page' : undefined)
+
 export default function Navbar() {
+    const pathname = useRouter()?.pathname
+
     return (
         <nav aria-label="Main" className="p-4" data-testid="navbar">
             <ul className="flex flex-row gap-4 items-center">
                 {LINKS.map(({ href, label }) => (
                     <li key={href}>
-                        <Link href={href}>{label}</Link>
+                        <Link href={href} aria-current={currentOf(pathname, href)} className={LINK_CLASSES}>
+                            {label}
+                        </Link>
                     </li>
                 ))}
                 <li>
-                    <Link href="/rss" aria-label="RSS">
+                    <Link
+                        href="/rss"
+                        aria-label="RSS"
+                        aria-current={currentOf(pathname, '/rss')}
+                        className={LINK_CLASSES}
+                    >
                         <RssIcon />
                     </Link>
                 </li>

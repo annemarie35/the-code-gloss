@@ -15,8 +15,12 @@ const CLOUD: TagCloudDto = {
     themes: [{ theme: 'SOFTWARE_ENGINEERING', total: 2, gloses: 2, people: 0, quotes: 0 }]
 }
 
+const cloudBlock = () => screen.getByRole('heading', { level: 1 }).parentElement as HTMLElement
+
+const findCloud = () => screen.findByRole('heading', { level: 1, name: /\(\d+\)/ })
+
 const shownLabels = () =>
-    within(screen.getByRole('list'))
+    within(within(cloudBlock()).getByRole('list'))
         .getAllByRole('listitem')
         .map((item) => item.firstElementChild?.textContent)
 
@@ -37,14 +41,14 @@ describe('Tags page', () => {
     it('should show the tags and the themes together at first, in alphabetical order', async () => {
         render(<TagsPage />)
 
-        await screen.findByRole('list')
+        await findCloud()
         expect(screen.getByRole('radio', { name: 'Tags et thèmes' })).toBeChecked()
         expect(shownLabels()).toEqual(['Agile', 'SOFTWARE ENGINEERING', 'Testing'])
     })
 
     it('should show only the tags with the Tags choice', async () => {
         render(<TagsPage />)
-        await screen.findByRole('list')
+        await findCloud()
 
         await userEvent.click(screen.getByRole('radio', { name: 'Tags' }))
 
@@ -54,7 +58,7 @@ describe('Tags page', () => {
 
     it('should show only the themes with the Thèmes choice', async () => {
         render(<TagsPage />)
-        await screen.findByRole('list')
+        await findCloud()
 
         await userEvent.click(screen.getByRole('radio', { name: 'Thèmes' }))
 
@@ -64,7 +68,7 @@ describe('Tags page', () => {
 
     it('should name the block after the choice of the filter', async () => {
         render(<TagsPage />)
-        await screen.findByRole('list')
+        await findCloud()
         const title = () => screen.getByRole('heading', { level: 1 }).textContent
 
         expect(title()).toBe('Tags & Thèmes (3)')
@@ -86,7 +90,7 @@ describe('Tags page', () => {
     it('should say there is no theme yet when the Thèmes choice finds none', async () => {
         vi.mocked(getTagCloud).mockResolvedValue({ cloud: { tags: CLOUD.tags, themes: [] }, error: null })
         render(<TagsPage />)
-        await screen.findByRole('list')
+        await findCloud()
 
         await userEvent.click(screen.getByRole('radio', { name: 'Thèmes' }))
 

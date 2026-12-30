@@ -47,7 +47,7 @@ test.beforeEach(async () => {
     await clearQuotes(connection)
 })
 
-const cloud = (page: Page) => page.getByRole('list')
+const cloud = (page: Page) => page.getByRole('heading', { level: 1 }).locator('..').getByRole('list')
 
 const labels = (page: Page) => cloud(page).getByRole('listitem').locator(':scope > span:first-child')
 

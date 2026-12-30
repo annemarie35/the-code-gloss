@@ -1,6 +1,63 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
+import { useRouter } from 'next/compat/router'
 import Navbar from '@/src/components/navbar'
+
+vi.mock('next/compat/router', () => ({ useRouter: vi.fn() }))
+
+const onPage = (pathname: string | null) => {
+    vi.mocked(useRouter).mockReturnValue(pathname === null ? null : ({ pathname } as ReturnType<typeof useRouter>))
+    render(<Navbar />)
+}
+
+const currentLinks = () =>
+    screen
+        .getAllByRole('link')
+        .filter((link) => link.getAttribute('aria-current') === 'page')
+        .map((link) => link.getAttribute('aria-label') ?? link.textContent)
+
+describe('Navbar current page', () => {
+    it('should mark the link of the current page, and that one only', () => {
+        onPage('/quotes')
+
+        expect(currentLinks()).toEqual(['Quotes'])
+    })
+
+    it('should mark the Gloses link on the home page', () => {
+        onPage('/')
+
+        expect(currentLinks()).toEqual(['Gloses'])
+    })
+
+    it('should mark the RSS link on the rss page', () => {
+        onPage('/rss')
+
+        expect(currentLinks()).toEqual(['RSS'])
+    })
+
+    it('should mark no link on a page out of the menu', () => {
+        onPage('/api-documentation')
+
+        expect(currentLinks()).toEqual([])
+    })
+
+    it('should mark no link when there is no router', () => {
+        onPage(null)
+
+        expect(currentLinks()).toEqual([])
+    })
+
+    it('should draw the current link as a pill with a border, not by its colour alone', () => {
+        onPage('/quotes')
+
+        expect(screen.getByRole('link', { name: 'Quotes' })).toHaveClass(
+            'aria-[current=page]:bg-[#FFE9F3]',
+            'aria-[current=page]:border-[#A3216B]',
+            'rounded-full',
+            'border-2'
+        )
+    })
+})
 
 describe('Navbar', () => {
     beforeEach(() => {
