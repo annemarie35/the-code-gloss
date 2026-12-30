@@ -120,6 +120,7 @@
 - [x] Felienne Hermans
 - [x] Emily Bache
 - [x] Sandi Metz
+- [ ] Linus Torvalds
 
 ## BOOKS
 
