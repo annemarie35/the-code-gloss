@@ -66,7 +66,7 @@ export default function QuotesForm({ onSuccess }: { onSuccess?: () => void }) {
                         id="quote-source"
                         name="quote-source"
                         maxLength={500}
-                        placeholder="The C Programming Language"
+                        placeholder="On the linux-kernel mailing list "
                         className={fieldClassName}
                         defaultValue={refused?.source ?? ''}
                     />
@@ -80,7 +80,7 @@ export default function QuotesForm({ onSuccess }: { onSuccess?: () => void }) {
                         inputMode="numeric"
                         pattern="\d{1,4}"
                         maxLength={4}
-                        placeholder="1978"
+                        placeholder="2000"
                         aria-describedby="quote-year-help"
                         className={fieldClassName}
                         defaultValue={refused?.year ?? ''}
