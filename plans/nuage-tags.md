@@ -57,7 +57,7 @@ Guides lus (`retrieve`) : `typography`, `accessibility`, `forms`, `html`, `color
 
 - [x] 0. **Plan** : ce fichier, validé le 2026-12-30, propositions de Modern Web Guidance acceptées.
 - [x] 1. **Domaine** : `src/core/domain/tag/` — `LabelledItem`, `TagCloud` (`Usage`, `TagUsage`, `ThemeUsage`, `TagCloudFilter`, `CloudLabel`), `countLabels` (décisions 1, 2, 3, 5, 6), `compareLabels` (décision 6), `sizeLevel` (décision 7), `labelsToShow(cloud, filter)` (décision 4). `src/core/domain/tag/**` dans la règle ESLint du `throw`, avec son cas dans `__tests__/eslint.config.test.ts`. Tests de chaque règle.
-- [ ] 2. **Port et use case** : `src/core/ports/labelled-item-reader.ts`, `src/core/usecases/tags/count-labels.ts`, fake `__tests__/fakes/in-memory-labelled-item-reader.ts`. `src/core/usecases/tags/**` dans la règle ESLint. Tests du use case avec le fake.
+- [x] 2. **Port et use case** : `src/core/ports/labelled-item-reader.ts`, `src/core/usecases/tags/count-labels.ts`, fake `__tests__/fakes/in-memory-labelled-item-reader.ts`. `src/core/usecases/tags/**` dans la règle ESLint. Tests du use case avec le fake.
 - [ ] 3. **Adaptateur Postgres** : `SELECT_ALL_LABELLED_ITEMS` (`UNION ALL` des trois tables, `'{}'::text[]` pour les personnes) et `pg-labelled-item-reader.ts`. Tests testcontainers : un élément de chaque type, tags `NULL`, thèmes vides.
 - [ ] 4. **Presenter et contrôleur** : `tag-cloud-presenter.ts`, `tags-controller.ts`. Tests : 200 avec le nuage, 500 générique quand le use case lève.
 - [ ] 5. **Container et route** : `tagsController` dans `container.ts`, `src/pages/api/tags.ts` (décision 8). Tests de la route : 200, 429, 405.

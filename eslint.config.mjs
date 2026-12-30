@@ -159,6 +159,7 @@ const eslintConfig = [
             'src/core/domain/person/**',
             'src/core/usecases/quotes/**',
             'src/core/domain/quote/**',
+            'src/core/usecases/tags/**',
             'src/core/domain/theme/**',
             'src/core/domain/tag/**',
             'src/core/domain/revision-sheet/**',
