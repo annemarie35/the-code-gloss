@@ -8,6 +8,9 @@ import type { PropsWithChildren } from 'react'
 
 vi.mock('next/head', () => ({ default: ({ children }: PropsWithChildren) => <>{children}</> }))
 
+const precedes = (first: HTMLElement, second: HTMLElement) =>
+    Boolean(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING)
+
 const gloses: GloseDto[] = [
     { ...glosesDto[0], id: 1, title: 'Domain-Driven Design (DDD)', introductionYear: 2003, themes: ['DDD'] },
     { ...glosesDto[0], id: 2, title: "Conway's law", introductionYear: 1968, themes: ['ARCHITECTURE'] },
@@ -39,6 +42,14 @@ describe('Page Frise', () => {
 
         it('devrait avoir pour titre la frise chronologique', () => {
             expect(document.title).toBe('Frise chronologique · The Code Gloss')
+        })
+
+        it('devrait ouvrir sur la boîte à questions, avant la frise', async () => {
+            const question = screen.getByRole('textbox', { name: 'Your question' })
+
+            expect(precedes(question, screen.getByText('Chargement des données en cours'))).toBe(true)
+            expect(screen.getByRole('button', { name: 'Ask' })).toBeInTheDocument()
+            await waitFor(() => expect(screen.queryByText('Chargement des données en cours')).not.toBeInTheDocument())
         })
 
         it('devrait dire que les gloses se chargent, jusqu’à ce qu’elles soient lues', async () => {

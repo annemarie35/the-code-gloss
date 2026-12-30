@@ -6,6 +6,7 @@ import type { FeedError } from '@/src/core/domain/feed/feed-errors'
 import { Feed, FeedItem } from '@/src/core/domain/models/Feed'
 import { normalizeFeedUrl } from '@/src/core/domain/feed/FeedSubscription'
 import { feedAlreadySubscribed } from '@/src/core/domain/feed/feed-errors'
+import GlossQuestion from '@/src/components/gloss-question.tsx'
 
 type LoadedFeed = Feed & { url: string }
 
@@ -88,6 +89,7 @@ export default function FeedsPage() {
     return (
         <div>
             <PageLayout title="Flux RSS importes">
+                <GlossQuestion />
                 <form onSubmit={handleAdd} className="flex gap-2 mb-6 max-w-xl">
                     <input
                         ref={inputRef}

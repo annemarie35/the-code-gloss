@@ -9,6 +9,9 @@ import type { PropsWithChildren } from 'react'
 
 vi.mock('next/head', () => ({ default: ({ children }: PropsWithChildren) => <>{children}</> }))
 
+const precedes = (first: HTMLElement, second: HTMLElement) =>
+    Boolean(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING)
+
 vi.mock('@/src/client/api/feeds-api', () => ({
     getFeedItems: vi.fn(),
     listFeedSubscriptions: vi.fn(),
@@ -92,6 +95,13 @@ describe('Feeds page', () => {
 
         it('should render the Feeds page heading', () => {
             expect(document.title).toBe('Flux RSS importes · The Code Gloss')
+        })
+
+        it('should open on the question box, before the form to import a feed', () => {
+            const question = screen.getByRole('textbox', { name: 'Your question' })
+
+            expect(precedes(question, screen.getByPlaceholderText('https://example.com/feed.xml'))).toBe(true)
+            expect(screen.getByRole('button', { name: 'Ask' })).toBeInTheDocument()
         })
 
         it('should display the feed URL input', () => {

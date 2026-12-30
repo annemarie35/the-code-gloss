@@ -10,6 +10,9 @@ import type { PropsWithChildren } from 'react'
 
 vi.mock('next/head', () => ({ default: ({ children }: PropsWithChildren) => <>{children}</> }))
 
+const precedes = (first: HTMLElement, second: HTMLElement) =>
+    Boolean(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING)
+
 vi.mock('@/src/client/api/people-api', () => ({ listPeople: vi.fn(), addPerson: vi.fn(), deletePerson: vi.fn() }))
 
 const ada = toPersonDto(aPerson())
@@ -49,6 +52,26 @@ describe('People', () => {
         render(<PeoplePage />)
 
         expect(document.title).toBe('People · The Code Gloss')
+    })
+
+    it('should open on the question box, then the theme filter', async () => {
+        render(<PeoplePage />)
+        await screen.findByRole('heading', { level: 1, name: 'People' })
+
+        const question = screen.getByRole('textbox', { name: 'Your question' })
+
+        expect(precedes(question, screen.getByRole('button', { name: 'OPS' }))).toBe(true)
+        expect(screen.getByRole('button', { name: 'Ask' })).toBeInTheDocument()
+    })
+
+    it('should put the form to add a person after the people, where their Add a person button leads', async () => {
+        vi.mocked(listPeople).mockResolvedValue({ people: [ada], error: null })
+        render(<PeoplePage />)
+
+        const title = await screen.findByRole('heading', { level: 1, name: 'People (1)' })
+
+        expect(precedes(screen.getByText('Ada Lovelace'), screen.getByTestId('people-form'))).toBe(true)
+        expect(precedes(title, screen.getByTestId('people-form'))).toBe(true)
     })
 
     it('should display a loading message while fetching people', () => {

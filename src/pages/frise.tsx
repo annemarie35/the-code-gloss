@@ -6,6 +6,7 @@ import ThemeFilter from '@/src/components/theme-filter'
 import { filterByThemes, toggleTheme } from '@/src/core/domain/theme/filter-by-themes'
 import type { GloseDto } from '@/src/adapters/presenters/glose-presenter'
 import { Theme } from '@/src/core/domain/theme/Theme'
+import GlossQuestion from '@/src/components/gloss-question.tsx'
 
 export default function FrisePage() {
     const [gloses, setGloses] = useState<GloseDto[]>([])
@@ -33,6 +34,7 @@ export default function FrisePage() {
     return (
         <div>
             <PageLayout title="Frise chronologique">
+                <GlossQuestion />
                 {loading && <div>Chargement des données en cours</div>}
                 {error && <p className="text-red-600">{error}</p>}
                 {!loading && !error && (

@@ -10,6 +10,9 @@ import type { PropsWithChildren } from 'react'
 
 vi.mock('next/head', () => ({ default: ({ children }: PropsWithChildren) => <>{children}</> }))
 
+const precedes = (first: HTMLElement, second: HTMLElement) =>
+    Boolean(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING)
+
 vi.mock('@/src/client/api/quotes-api', () => ({ listQuotes: vi.fn(), addQuote: vi.fn(), deleteQuote: vi.fn() }))
 
 const ritchie = toQuoteDto(aQuote())
@@ -58,6 +61,25 @@ describe('Quotes page', () => {
         render(<QuotesPage />)
 
         expect(document.title).toBe('Quotes · The Code Gloss')
+    })
+
+    it('should open on the question box, then the theme filter', async () => {
+        render(<QuotesPage />)
+        await screen.findByRole('heading', { level: 1, name: 'Quotes' })
+
+        const question = screen.getByRole('textbox', { name: 'Your question' })
+
+        expect(precedes(question, screen.getByRole('button', { name: 'OPS' }))).toBe(true)
+        expect(screen.getByRole('button', { name: 'Ask' })).toBeInTheDocument()
+    })
+
+    it('should put the form to add a quote after the quotes, where their Add a quote button leads', async () => {
+        vi.mocked(listQuotes).mockResolvedValue({ quotes: [ritchie], error: null })
+        render(<QuotesPage />)
+
+        const quote = await screen.findByText(`« ${ritchie.text} »`)
+
+        expect(precedes(quote, screen.getByTestId('quotes-form'))).toBe(true)
     })
 
     it('should display a loading message while reading the quotes', () => {

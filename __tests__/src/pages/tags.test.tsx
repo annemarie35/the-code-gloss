@@ -7,6 +7,9 @@ import type { TagCloudDto } from '@/src/adapters/presenters/tag-cloud-presenter'
 
 vi.mock('@/src/client/api/tags-api', () => ({ getTagCloud: vi.fn() }))
 
+const precedes = (first: HTMLElement, second: HTMLElement) =>
+    Boolean(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING)
+
 const CLOUD: TagCloudDto = {
     tags: [
         { name: 'Agile', total: 3, gloses: 2, people: 1, quotes: 0 },
@@ -28,6 +31,16 @@ describe('Tags page', () => {
     beforeEach(() => {
         vi.resetAllMocks()
         vi.mocked(getTagCloud).mockResolvedValue({ cloud: CLOUD, error: null })
+    })
+
+    it('should open on the question box, before the filter of the cloud', async () => {
+        render(<TagsPage />)
+        await findCloud()
+
+        const question = screen.getByRole('textbox', { name: 'Your question' })
+
+        expect(precedes(question, screen.getByRole('radio', { name: 'Tags et thèmes' }))).toBe(true)
+        expect(screen.getByRole('button', { name: 'Ask' })).toBeInTheDocument()
     })
 
     it('should tell the cloud is loading until it is read', async () => {

@@ -6,6 +6,7 @@ import { getTagCloud } from '@/src/client/api/tags-api'
 import type { TagCloudDto } from '@/src/adapters/presenters/tag-cloud-presenter'
 import { labelsToShow } from '@/src/core/domain/tag/labels-to-show'
 import { TagCloudFilter as Filter } from '@/src/core/domain/tag/TagCloud'
+import GlossQuestion from '@/src/components/gloss-question.tsx'
 
 const EMPTY_CLOUD: TagCloudDto = { tags: [], themes: [] }
 
@@ -36,6 +37,7 @@ export default function TagsPage() {
 
     return (
         <PageLayout title="Tags">
+            <GlossQuestion />
             <TagCloudFilter selected={filter} onChange={setFilter} />
             <TagCloud
                 title={TITLES[filter]}
