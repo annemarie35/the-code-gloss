@@ -1,4 +1,5 @@
 import { expect, type Page, test } from './support/test'
+import { clearGloses, connectionFromEnvironment, type E2eGlose, insertGloses } from './support/prepare-database'
 
 const PAGES = [
     { path: '/', link: 'Gloses' },
@@ -88,12 +89,24 @@ test.describe('on a wide screen', () => {
         }
     })
 
-    test('should bring the add form into view, under the bar, from Add a gloss', async ({ page }) => {
+    test('should bring the add form into view, under the bar, from Add a gloss, once the gloses above it are read', async ({
+        page
+    }) => {
+        const gloses: E2eGlose[] = Array.from({ length: 12 }, (_, index) => ({
+            title: `Glose ${index + 1}`,
+            description: 'Une glose qui pousse le formulaire vers le bas',
+            tags: 'Design',
+            themes: ['CRAFT'],
+            createdAt: '2026-12-30T12:00:00.000Z'
+        }))
+        await clearGloses(connectionFromEnvironment())
+        await insertGloses(connectionFromEnvironment(), gloses)
         await page.goto('/quotes')
 
         await navigation(page).getByRole('link', { name: 'Add a gloss' }).click()
 
         await expect(page).toHaveURL('/#add-gloss')
+        await expect(page.getByText('Glose 12', { exact: true })).toBeAttached()
         const form = page.getByTestId('gloss-terms-form')
         await expect(form).toBeInViewport()
         const [barBox, formBox] = [await page.getByRole('banner').boundingBox(), await form.boundingBox()]

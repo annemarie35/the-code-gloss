@@ -8,6 +8,8 @@ const initialState: GlossTermsFormState = {
     error: ''
 }
 
+export const ADD_GLOSS_ID = 'add-gloss'
+
 export default function GlossTermsForm() {
     const [state, formAction, isPending] = useActionState(addGlossTermAction, initialState)
     const { message, error } = state
@@ -24,7 +26,7 @@ export default function GlossTermsForm() {
             <h3 className="py-4 text-lg">Add a new gloss</h3>
             <form
                 action={formAction}
-                id="add-gloss"
+                id={ADD_GLOSS_ID}
                 data-testid="gloss-terms-form"
                 className="flex flex-col py-2 rounded-lg shadow-md p-4 bg-red-100"
             >

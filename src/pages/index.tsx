@@ -1,4 +1,4 @@
-import GlossTermsForm from '@/src/components/gloss-terms-form'
+import GlossTermsForm, { ADD_GLOSS_ID } from '@/src/components/gloss-terms-form'
 import GlossQuestion from '@/src/components/gloss-question'
 import PageLayout from '@/src/pages/pageLayout'
 import { useEffect, useState } from 'react'
@@ -27,6 +27,12 @@ export default function Page() {
         }
         fetchDataForPosts()
     }, [])
+
+    useEffect(() => {
+        if (!loading && window.location.hash === `#${ADD_GLOSS_ID}`) {
+            document.getElementById(ADD_GLOSS_ID)?.scrollIntoView()
+        }
+    }, [loading])
 
     const handleToggleTheme = (theme: Theme) => {
         setSelectedThemes((prev) => toggleTheme(prev, theme))

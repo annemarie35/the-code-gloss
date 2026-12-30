@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/compat/router'
 import { useId, useState } from 'react'
+import { ADD_GLOSS_ID } from '@/src/components/gloss-terms-form'
 
 const LINKS = [
     { href: '/about', label: 'About' },
@@ -107,7 +108,7 @@ export default function Navbar() {
                         >
                             <RssIcon />
                         </Link>
-                        <Link href="/#add-gloss" className={ADD_CLASSES}>
+                        <Link href={`/#${ADD_GLOSS_ID}`} className={ADD_CLASSES}>
                             Add a gloss
                         </Link>
                     </div>

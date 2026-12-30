@@ -171,4 +171,37 @@ describe('Page', () => {
             expect(screen.queryByText('Aucune glose pour ces thèmes')).not.toBeInTheDocument()
         })
     })
+
+    describe('Reached from the Add a gloss button', () => {
+        const scrollIntoView = vi.fn()
+
+        beforeEach(() => {
+            scrollIntoView.mockClear()
+            Element.prototype.scrollIntoView = scrollIntoView
+        })
+
+        afterEach(() => {
+            window.history.replaceState(null, '', '/')
+        })
+
+        it('should bring the form back into view once the gloses above it are loaded', async () => {
+            window.history.replaceState(null, '', '/#add-gloss')
+            mockFetchGloses(glosesDto)
+            render(<Page />)
+
+            await screen.findByText(glosesDto[0].title)
+
+            await waitFor(() => expect(scrollIntoView).toHaveBeenCalledTimes(1))
+            expect(scrollIntoView.mock.contexts[0]).toBe(screen.getByTestId('gloss-terms-form'))
+        })
+
+        it('should leave the scroll alone without the anchor of the form', async () => {
+            mockFetchGloses(glosesDto)
+            render(<Page />)
+
+            await screen.findByText(glosesDto[0].title)
+
+            expect(scrollIntoView).not.toHaveBeenCalled()
+        })
+    })
 })
