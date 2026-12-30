@@ -67,4 +67,4 @@ Guides lus (`retrieve`) : `typography`, `accessibility`, `forms`, `html`, `color
 - [x] 9. **Page et menu** : `src/pages/tags.tsx`, lien dans `navbar.tsx`. Tests de page (chargement, erreur, filtre) et du menu.
 - [x] 10. **E2E** : `integration-tests/tags.spec.ts` — gloses, personnes et citations insérées, nuage affiché, casse fusionnée, filtre Tags et Thèmes, message vide.
 - [x] 11. **Documentation** : `CLAUDE.md` (page `tags` dans la structure). Le plan passe dans `plans/done/` après les vérifications.
-- [ ] 12. **Vérifications** : `npm run type-check`, `npm run lint`, `npm run test`, `npm run test:db`, `npm run test:integration`, puis la skill `verify` sur `/tags`.
+- [x] 12. **Vérifications** : `npm run type-check`, `npm run lint`, `npm run test` (1633), `npm run test:db` (111), `npm run test:integration` (68), puis la skill `verify` sur `/tags` avec la base de dev, sans rien y écrire : 203 tags et 12 thèmes, `Distributed systems` fusionné (9 utilisations), cinq tailles de 14 à 36 px, filtre, lien du menu, 405 `Allow: GET` pour `POST` et `DELETE`, aucune erreur dans la console.
