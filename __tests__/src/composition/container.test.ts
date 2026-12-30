@@ -43,6 +43,12 @@ describe('container', () => {
             delete: expect.any(Function)
         })
     })
+
+    it('should expose a tags controller wired with its use case', () => {
+        expect(container.tagsController).toEqual({
+            list: expect.any(Function)
+        })
+    })
 })
 
 describe('gloseRepository', () => {
