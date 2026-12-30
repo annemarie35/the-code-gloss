@@ -181,7 +181,7 @@
 - [ ] Refactoring Object-Oriented Frameworks, William Opdyke (1992) — thèse de doctorat qui formalise le refactoring
 - [ ] Go To Statement Considered Harmful, Edsger W. Dijkstra (1968) — lettre aux Communications of the ACM qui lance la querelle du GOTO et la mode des titres « considered harmful »
 - [ ] Structured Programming with go to Statements, Donald Knuth (1974) — réponse nuancée à Dijkstra : le GOTO se justifie selon le contexte
-- [ ] Notes on the van Emde Boas construction of priority deques: An instructive use of recursion, Donald Knuth (1977) — note de cours envoyée à Peter van Emde Boas, qui se termine par « Beware of bugs in the above code; I have only proved it correct, not tried it. »
+- [ ] Notes on the van Emde Boas construction of priority deques: An instructive use of recursion, Donald Knuth (1977) — mémo adressé à Peter van Emde Boas, qui se termine par « Beware of bugs in the above code; I have only proved it correct, not tried it. »
 - [ ] The Psychological Study of Programming, Beau Sheil (1981) — bilan des études empiriques sur la programmation, qui ne tranchent pas la question du GOTO
 - [ ] Considered harmful, Pierre Top (2024) — article du blog OCTO : pas de règle universelle, des décisions d'équipe écrites dans des ADR
 - [ ] Les exceptions ou le retour du GOTO, Pierre Top (2024) — article du blog OCTO : exception ou valeur de retour selon que le cas est alternatif ou exceptionnel
