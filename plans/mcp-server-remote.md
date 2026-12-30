@@ -6,7 +6,7 @@ Suite du [plan du serveur MCP local](done/mcp-server-local.md), dont c'était la
 
 Ce plan attend que la v1 serve au quotidien.
 
-## Étapes (TDD : test rouge → code → vert)
+## Étapes (TDD : test rouge → code → vert)food
 
 - [ ] 1. **Route Streamable HTTP** `src/pages/api/mcp.ts`, construite sur le même `createMcpServer`, sans état (`sessionIdGenerator: undefined`).
 - [ ] 2. **Authentification OAuth** : métadonnées de ressource protégée et validation du jeton sur chaque requête. Sans jeton valide, réponse 401 avec `WWW-Authenticate`.

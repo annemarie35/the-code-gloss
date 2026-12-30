@@ -1,10 +1,10 @@
-import { addFood, NewFoodRequest, updateFood } from '@/src/client/api/food-api'
+import { addFood, FoodUpdateRequest, NewFoodRequest, updateFood } from '@/src/client/api/food-api'
 import type { FoodItemDto } from '@/src/adapters/presenters/food-presenter'
 
 export type FoodFormState = {
     message: string | null
     error: string | null
-    refused: NewFoodRequest | null
+    refused: NewFoodRequest | FoodUpdateRequest | null
     saved: FoodItemDto | null
 }
 
@@ -38,11 +38,11 @@ export async function addFoodAction(_previousState: FoodFormState, formData: For
 }
 
 export async function updateFoodAction(_previousState: FoodFormState, formData: FormData): Promise<FoodFormState> {
-    const request = foodRequestOf(formData)
-    const response = await updateFood(Number(formData.get('id')), {
-        ...request,
+    const request: FoodUpdateRequest = {
+        ...foodRequestOf(formData),
         removeThumbnail: formData.get('removeThumbnail') === 'on'
-    })
+    }
+    const response = await updateFood(Number(formData.get('id')), request)
     if (response.food === null) return { message: null, error: response.error, refused: request, saved: null }
     return {
         message: `Lien « ${response.food.title} » modifié avec succès`,

@@ -123,8 +123,19 @@ describe('updateFoodAction', () => {
         expect(await updateFoodAction(INITIAL_FOOD_FORM_STATE, formDataOf({ ...COMPLETE, id: '4' }))).toEqual({
             message: null,
             error: 'Lien introuvable : 4',
-            refused: REQUEST,
+            refused: { ...REQUEST, removeThumbnail: false },
             saved: null
         })
+    })
+
+    it('should keep the removal of the thumbnail asked when the update is refused', async () => {
+        vi.mocked(updateFood).mockResolvedValue({ food: null, error: 'Miniature inaccessible : https://a.test/a.png' })
+
+        const state = await updateFoodAction(
+            INITIAL_FOOD_FORM_STATE,
+            formDataOf({ ...COMPLETE, id: '4', removeThumbnail: 'on' })
+        )
+
+        expect(state.refused).toEqual({ ...REQUEST, removeThumbnail: true })
     })
 })

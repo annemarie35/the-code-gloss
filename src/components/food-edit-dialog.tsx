@@ -81,6 +81,11 @@ function EditForm({ item, headingId, titleRef, pendingRef, onSaved, onCancel }: 
                             type="checkbox"
                             id="edit-food-removeThumbnail"
                             name="removeThumbnail"
+                            defaultChecked={
+                                state.refused !== null &&
+                                'removeThumbnail' in state.refused &&
+                                state.refused.removeThumbnail
+                            }
                             className="size-5 accent-[#C4338E]"
                         />
                         <label htmlFor="edit-food-removeThumbnail" className="flex items-center min-h-11 pe-2">

@@ -92,6 +92,27 @@ describe('FoodEditDialog', () => {
         expect(onSaved).not.toHaveBeenCalled()
     })
 
+    it('should keep the removal of the thumbnail checked when the update is refused', async () => {
+        answer(502, { error: 'Miniature inaccessible : https://a.test/a.png', code: 'thumbnail-unavailable' })
+        render(<FoodEditDialog item={WITH_THUMBNAIL} onClose={vi.fn()} onSaved={vi.fn()} />)
+        await userEvent.click(screen.getByRole('checkbox', { name: 'Retirer la miniature' }))
+
+        await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+
+        expect(await screen.findByRole('alert')).toHaveTextContent('Miniature inaccessible')
+        expect(screen.getByRole('checkbox', { name: 'Retirer la miniature' })).toBeChecked()
+    })
+
+    it('should leave the removal of the thumbnail unchecked when it was not asked and the update is refused', async () => {
+        answer(404, { error: 'Lien introuvable : 4', code: 'food-not-found' })
+        render(<FoodEditDialog item={WITH_THUMBNAIL} onClose={vi.fn()} onSaved={vi.fn()} />)
+
+        await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+
+        expect(await screen.findByRole('alert')).toBeInTheDocument()
+        expect(screen.getByRole('checkbox', { name: 'Retirer la miniature' })).not.toBeChecked()
+    })
+
     it('should close without saving on Annuler', async () => {
         const onClose = vi.fn()
         render(<FoodEditDialog item={ITEM} onClose={onClose} onSaved={vi.fn()} />)
