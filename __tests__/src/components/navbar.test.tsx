@@ -1,10 +1,29 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import Navbar from '@/src/components/navbar'
 
 describe('Navbar', () => {
     beforeEach(() => {
         render(<Navbar />)
+    })
+
+    it('should be the main navigation landmark of the page', () => {
+        expect(screen.getByRole('navigation', { name: 'Main' })).toBe(screen.getByTestId('navbar'))
+    })
+
+    it('should list its links, one per item, in their order', () => {
+        const items = within(screen.getByRole('navigation', { name: 'Main' })).getAllByRole('listitem')
+
+        expect(items.map((item) => within(item).getByRole('link').getAttribute('href'))).toEqual([
+            '/about',
+            '/',
+            '/people',
+            '/quotes',
+            '/tags',
+            '/feeds',
+            '/frise',
+            '/rss'
+        ])
     })
 
     it('should have a link to about page', async () => {

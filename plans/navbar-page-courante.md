@@ -49,7 +49,7 @@ Guides lus (`retrieve`) : `navbar`, `form-factor-adaptation`. Propositions accep
 ## Étapes (TDD, un commit par étape)
 
 - [x] 0. **Plan** : ce fichier, validé le 2026-12-30, propositions de Modern Web Guidance acceptées ; réécrit le même jour avec l'exemple de barre.
-- [ ] 1. **Navbar sémantique** : `<nav aria-label="Main">`, `<ul>` de `<li>`, `data-testid="navbar"` gardé. Tests de `navbar.test.tsx` : landmark nommé, liste des liens, ordre inchangé.
+- [x] 1. **Navbar sémantique** : `<nav aria-label="Main">`, `<ul>` de `<li>`, `data-testid="navbar"` gardé. Tests de `navbar.test.tsx` : landmark nommé, liste des liens, ordre inchangé.
 - [ ] 2. **Page courante** : `useRouter` de `next/compat/router`, `aria-current="page"` sur le seul lien de la page, pilule et bordure (décision 4), bordure en `forced-colors`. Tests avec `next/compat/router` simulé : `/quotes` marque Quotes seul, `/` marque Gloses seul, une page hors du menu (`/api-documentation`) ne marque rien, routeur absent (`null`) ne marque rien.
 - [ ] 3. **La barre** : styles de la décision 3, icône RSS ronde, « Add a gloss » vers `/#add-gloss` et `id="add-gloss"` sur le formulaire des gloses (décision 6), `scroll-padding-top`. Tests : nom et cible de chaque lien, « Add a gloss » mène au formulaire, le formulaire porte l'id.
 - [ ] 4. **L'en-tête** : `Header` devient le `<header>` collant qui porte la marque (décision 5) et la `Navbar` ; `PageLayout` perd le grand logo et le `<h2>`, et donne son `title` à l'onglet (décision 2). Tests de `header.test.tsx` (landmark `banner`, marque vers l'accueil), de `layout.test.tsx` (titre de l'onglet) et des pages qui cherchaient le `<h2>`.
