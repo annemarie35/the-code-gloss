@@ -6,6 +6,9 @@ import { addQuote, deleteQuote, listQuotes } from '@/src/client/api/quotes-api'
 import { toQuoteDto } from '@/src/adapters/presenters/quote-presenter'
 import { aQuote } from '@/__tests__/fakes/in-memory-quote-repository'
 import { deletionName } from '@/src/components/quotes-list'
+import type { PropsWithChildren } from 'react'
+
+vi.mock('next/head', () => ({ default: ({ children }: PropsWithChildren) => <>{children}</> }))
 
 vi.mock('@/src/client/api/quotes-api', () => ({ listQuotes: vi.fn(), addQuote: vi.fn(), deleteQuote: vi.fn() }))
 
@@ -54,7 +57,7 @@ describe('Quotes page', () => {
     it('should name the page Quotes', () => {
         render(<QuotesPage />)
 
-        expect(screen.getByRole('heading', { level: 2, name: 'Quotes' })).toBeInTheDocument()
+        expect(document.title).toBe('Quotes · The Code Gloss')
     })
 
     it('should display a loading message while reading the quotes', () => {

@@ -1,14 +1,17 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import React from 'react'
 import About from '@/src/pages/about'
+import type { PropsWithChildren } from 'react'
+
+vi.mock('next/head', () => ({ default: ({ children }: PropsWithChildren) => <>{children}</> }))
 
 describe('About', () => {
     beforeEach(() => {
         render(<About />)
     })
     it('should render About page', () => {
-        expect(screen.getByRole('heading', { level: 2, name: 'À propos' })).toBeDefined()
+        expect(document.title).toBe('À propos · The Code Gloss')
     })
 
     it('should contain 7 paragraphs', async () => {

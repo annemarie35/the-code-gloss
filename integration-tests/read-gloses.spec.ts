@@ -31,7 +31,6 @@ const CONWAYS_LAW: E2eGlose = {
     introductionYear: 1968
 }
 
-const PAGE_TITLES = /^(✨ Make your code knowledge shine ✨|Flux RSS)$/
 const ERROR_MESSAGE = 'Une erreur est survenue en récupérant la liste des gloses'
 const LOADING_MESSAGE = 'Chargement des données en cours'
 const EMPTY_MESSAGE = 'Aucune glose pour le moment'
@@ -49,7 +48,7 @@ test.beforeEach(async () => {
 
 const givenGloses = (...gloses: E2eGlose[]) => insertGloses(connectionFromEnvironment(), gloses)
 
-const cardTitles = (page: Page) => page.getByRole('heading', { level: 2 }).filter({ hasNotText: PAGE_TITLES })
+const cardTitles = (page: Page) => page.getByRole('heading', { level: 2 })
 
 const card = (page: Page, { title }: E2eGlose) =>
     page.getByRole('heading', { level: 2, name: title, exact: true }).locator('..')

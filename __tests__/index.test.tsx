@@ -8,6 +8,8 @@ import { createMockFetchResponse, glosesDto } from '@/__tests__/test-helpers'
 import Page from '@/src/pages/index'
 import type { GloseDto } from '@/src/adapters/presenters/glose-presenter'
 
+vi.mock('next/head', () => ({ default: ({ children }: React.PropsWithChildren) => <>{children}</> }))
+
 const glosesWithThemes: GloseDto[] = [
     { ...glosesDto[0], id: 1, title: 'Hexagonale architecture', themes: ['CRAFT'] },
     { ...glosesDto[0], id: 2, title: 'Bounded context', themes: ['DDD'] }
@@ -26,9 +28,7 @@ describe('Page', () => {
         })
 
         it('should contain a title', () => {
-            expect(
-                screen.getByRole('heading', { level: 2, name: '✨ Make your code knowledge shine ✨' })
-            ).toBeDefined()
+            expect(document.title).toBe('✨ Make your code knowledge shine ✨ · The Code Gloss')
         })
 
         it('should contain a form', async () => {

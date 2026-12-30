@@ -1,9 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import React from 'react'
 import RssPage from '@/src/pages/rss'
 import { listGloses } from '@/src/client/api/gloses-api'
 import { glosesDto } from '@/__tests__/test-helpers'
+import type { PropsWithChildren } from 'react'
+
+vi.mock('next/head', () => ({ default: ({ children }: PropsWithChildren) => <>{children}</> }))
 
 vi.mock('@/src/client/api/gloses-api', () => ({ listGloses: vi.fn() }))
 
@@ -15,7 +18,7 @@ describe('RSS page', () => {
     it('should render the RSS page heading', async () => {
         render(<RssPage />)
 
-        expect(await screen.findByRole('heading', { level: 2, name: 'Flux RSS' })).toBeInTheDocument()
+        await waitFor(() => expect(document.title).toBe('Flux RSS · The Code Gloss'))
     })
 
     it('should display a link to subscribe to the RSS feed', async () => {

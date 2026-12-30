@@ -21,7 +21,6 @@ const GRACE: E2ePerson = {
 }
 const PLATO: E2ePerson = { firstName: 'Plato', tags: 'Philosophy', createdAt: '2026-09-15T12:00:00.000Z' }
 
-const PAGE_TITLE = /^People$/
 const ERROR_MESSAGE = /Une erreur est survenue/
 const LOADING_MESSAGE = 'Chargement des données en cours'
 const EMPTY_MESSAGE = 'Aucune personne pour le moment'
@@ -38,7 +37,7 @@ test.beforeEach(async () => {
 
 const givenPeople = (...people: E2ePerson[]) => insertPeople(connectionFromEnvironment(), people)
 
-const cardNames = (page: Page) => page.getByRole('heading', { level: 2 }).filter({ hasNotText: PAGE_TITLE })
+const cardNames = (page: Page) => page.getByRole('heading', { level: 2 })
 
 const card = (page: Page, fullName: string) =>
     page.getByRole('heading', { level: 2, name: fullName, exact: true }).locator('..')

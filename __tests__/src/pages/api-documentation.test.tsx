@@ -26,8 +26,8 @@ describe('ApiDocs', () => {
     it('should be titled API', () => {
         render(<ApiDocumentation spec={spec} />)
 
-        expect(screen.getByRole('heading', { level: 2, name: 'API' })).toBeInTheDocument()
         expect(document.title).toBe('API · The Code Gloss')
+        expect(document.querySelectorAll('title')).toHaveLength(1)
     })
 
     it('should show the routes of the spec in the main landmark', async () => {

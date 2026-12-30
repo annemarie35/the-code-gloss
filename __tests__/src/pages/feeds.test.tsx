@@ -5,6 +5,9 @@ import React from 'react'
 import FeedsPage from '@/src/pages/feeds'
 import { getFeedItems, listFeedSubscriptions, subscribeToFeed, unsubscribeFromFeed } from '@/src/client/api/feeds-api'
 import { Feed } from '@/src/core/domain/models/Feed'
+import type { PropsWithChildren } from 'react'
+
+vi.mock('next/head', () => ({ default: ({ children }: PropsWithChildren) => <>{children}</> }))
 
 vi.mock('@/src/client/api/feeds-api', () => ({
     getFeedItems: vi.fn(),
@@ -88,7 +91,7 @@ describe('Feeds page', () => {
         })
 
         it('should render the Feeds page heading', () => {
-            expect(screen.getByRole('heading', { level: 2, name: 'Flux RSS importes' })).toBeDefined()
+            expect(document.title).toBe('Flux RSS importes · The Code Gloss')
         })
 
         it('should display the feed URL input', () => {

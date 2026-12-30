@@ -6,6 +6,9 @@ import PeoplePage from '@/src/pages/people'
 import { addPerson, deletePerson, listPeople } from '@/src/client/api/people-api'
 import { toPersonDto } from '@/src/adapters/presenters/person-presenter'
 import { aPerson } from '@/__tests__/fakes/in-memory-person-repository'
+import type { PropsWithChildren } from 'react'
+
+vi.mock('next/head', () => ({ default: ({ children }: PropsWithChildren) => <>{children}</> }))
 
 vi.mock('@/src/client/api/people-api', () => ({ listPeople: vi.fn(), addPerson: vi.fn(), deletePerson: vi.fn() }))
 
@@ -45,7 +48,7 @@ describe('People', () => {
     it('should render People page', () => {
         render(<PeoplePage />)
 
-        expect(screen.getByRole('heading', { level: 2, name: 'People' })).toBeDefined()
+        expect(document.title).toBe('People · The Code Gloss')
     })
 
     it('should display a loading message while fetching people', () => {
