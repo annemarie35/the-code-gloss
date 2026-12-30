@@ -44,7 +44,9 @@ export default function Page() {
                     loading={loading}
                     glosesList={filteredGloses}
                     error={error}
-                    emptyMessage={selectedThemes.length > 0 ? 'Aucune glose pour ces thèmes' : undefined}
+                    emptyMessage={
+                        data.length > 0 && selectedThemes.length > 0 ? 'Aucune glose pour ces thèmes' : undefined
+                    }
                 />
             </PageLayout>
         </div>

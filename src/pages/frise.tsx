@@ -40,7 +40,11 @@ export default function FrisePage() {
                         <ThemeFilter selectedThemes={selectedThemes} onToggle={handleToggleTheme} />
                         <GlossTimeline
                             gloses={filterByThemes(gloses, selectedThemes)}
-                            emptyMessage={selectedThemes.length > 0 ? 'Aucune glose pour ces thèmes' : undefined}
+                            emptyMessage={
+                                gloses.length > 0 && selectedThemes.length > 0
+                                    ? 'Aucune glose pour ces thèmes'
+                                    : undefined
+                            }
                         />
                     </>
                 )}

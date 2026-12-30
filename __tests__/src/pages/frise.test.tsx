@@ -130,6 +130,17 @@ describe('Page Frise', () => {
             expect(await screen.findByText('Aucune glose pour le moment')).toBeInTheDocument()
             expect(screen.queryByText('Aucune glose pour ces thèmes')).not.toBeInTheDocument()
         })
+
+        it('devrait toujours dire qu’il n’y a encore aucune glose une fois un thème choisi, le filtre ne cachant rien', async () => {
+            mockFetchGloses([])
+            render(<Page />)
+            await screen.findByText('Aucune glose pour le moment')
+
+            await userEvent.click(screen.getByRole('button', { name: 'OPS' }))
+
+            expect(screen.getByText('Aucune glose pour le moment')).toBeInTheDocument()
+            expect(screen.queryByText('Aucune glose pour ces thèmes')).not.toBeInTheDocument()
+        })
     })
 
     describe('quand les gloses ne peuvent pas être lues', () => {
