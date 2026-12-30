@@ -3,6 +3,7 @@ import GlossCard, { GlossCardGlose, GlossTerm } from '@/src/components/gloss-car
 
 type GlossGridProps = {
     cards?: GloseDto[]
+    emptyMessage?: string
 }
 
 const defaultGlossData: GloseDto[] = [
@@ -66,18 +67,24 @@ export const transformData = (gloses: GloseDto[]): GlossCardGlose[] => {
     })
 }
 
-export default function GlossGrid({ cards = defaultGlossData }: GlossGridProps) {
+export default function GlossGrid({ cards = defaultGlossData, emptyMessage }: GlossGridProps) {
     const transformedGloses = transformData(cards)
 
     return (
         <div className="p-6 bg-gray-100 min-h-screen">
-            <h1 className="text-3xl font-bold mb-8 text-center text-gray-800">Gloses Terms ({cards.length})</h1>
+            <h1 className="text-3xl font-bold mb-8 text-center text-gray-800">
+                {cards.length > 0 ? `Gloses Terms (${cards.length})` : 'Gloses Terms'}
+            </h1>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {transformedGloses.map((glose) => (
-                    <GlossCard key={glose.id} glose={glose} />
-                ))}
-            </div>
+            {cards.length === 0 ? (
+                <p className="text-center text-gray-600">{emptyMessage}</p>
+            ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {transformedGloses.map((glose) => (
+                        <GlossCard key={glose.id} glose={glose} />
+                    ))}
+                </div>
+            )}
         </div>
     )
 }

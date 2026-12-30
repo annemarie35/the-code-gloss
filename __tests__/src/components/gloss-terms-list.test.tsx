@@ -16,6 +16,10 @@ describe('Gloss terms List', () => {
         it('should tell that there is no glose yet', () => {
             expect(screen.getByText('Aucune glose pour le moment')).toBeInTheDocument()
         })
+
+        it('should keep the title of an empty list, without a count', () => {
+            expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Gloses Terms$/)
+        })
     })
 
     describe('When the list is empty for another reason', () => {
@@ -46,6 +50,10 @@ describe('Gloss terms List', () => {
         it('should not tell that there is no glose yet', () => {
             expect(screen.queryByText('Aucune glose pour le moment')).not.toBeInTheDocument()
         })
+
+        it('should display no title yet', () => {
+            expect(screen.queryByRole('heading', { name: /^Gloses Terms/ })).not.toBeInTheDocument()
+        })
     })
 
     describe('When there is a problem while fetching gloses', () => {
@@ -62,6 +70,12 @@ describe('Gloss terms List', () => {
             render(<GlossTermsList loading={false} glosesList={[]} error={'Une erreur est survenue.'} />)
 
             expect(screen.queryByText('Aucune glose pour le moment')).not.toBeInTheDocument()
+        })
+
+        it('should display no title over a list that could not be read', () => {
+            render(<GlossTermsList loading={false} glosesList={[]} error={'Une erreur est survenue.'} />)
+
+            expect(screen.queryByRole('heading', { name: /^Gloses Terms/ })).not.toBeInTheDocument()
         })
     })
 

@@ -141,7 +141,7 @@ test('should filter the gloses by theme, with the number of gloses shown in the 
 
     await toggleTheme(page, 'AGILE')
     await expect(cardTitles(page)).toHaveCount(0)
-    await expect(gridTitle(page)).toHaveCount(0)
+    await expect(gridTitle(page)).toHaveText('Gloses Terms')
     await expect(page.getByText(NO_GLOSE_FOR_THEMES)).toBeVisible()
     await expect(page.getByText(EMPTY_MESSAGE)).toHaveCount(0)
 })
@@ -151,6 +151,7 @@ test('should tell that there is no glose yet, with neither card nor error', asyn
     await page.goto('/')
 
     expect((await glosesLoaded).status()).toBe(200)
+    await expect(gridTitle(page)).toHaveText('Gloses Terms')
     await expect(page.getByText(EMPTY_MESSAGE)).toBeVisible()
     await expect(page.getByText(LOADING_MESSAGE)).toHaveCount(0)
     await expect(cardTitles(page)).toHaveCount(0)
@@ -166,6 +167,7 @@ test('should tell that the gloses cannot be read', async ({ page }) => {
     await expect(page.getByText(LOADING_MESSAGE)).toHaveCount(0)
     await expect(cardTitles(page)).toHaveCount(0)
     await expect(page.getByText(EMPTY_MESSAGE)).toHaveCount(0)
+    await expect(gridTitle(page)).toHaveCount(0)
 })
 
 test('should list the gloses on the RSS page, with a link to the feed', async ({ page }) => {

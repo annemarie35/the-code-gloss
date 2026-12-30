@@ -44,6 +44,19 @@ describe('GlossGrid Component', () => {
         expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Gloses Terms \(2\)$/)
     })
 
+    it('devrait garder le titre et dire qu’il n’y a aucune glose, quand la liste est vide', () => {
+        render(<GlossGrid cards={[]} emptyMessage="Aucune glose pour ces thèmes" />)
+
+        expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Gloses Terms$/)
+        expect(screen.getByText('Aucune glose pour ces thèmes')).toBeInTheDocument()
+    })
+
+    it('ne devrait pas afficher le message de liste vide quand il y a des gloses', () => {
+        render(<GlossGrid cards={mockGloses} emptyMessage="Aucune glose pour le moment" />)
+
+        expect(screen.queryByText('Aucune glose pour le moment')).not.toBeInTheDocument()
+    })
+
     it('devrait colorer chaque tag selon sa couleur', () => {
         render(<GlossGrid cards={mockGloses} />)
 
