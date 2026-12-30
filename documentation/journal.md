@@ -27,6 +27,36 @@
 - clean/reset mocks in tests with before each
 - do not import types from db ?
 
+## 30/12/2026
+
+- Page Food (issue #265, PR #268 en revue, [plan](../plans/done/page-food.md)) : des liens vers des articles, vidéos, podcasts et autres médias, avec auteur, tags, thèmes et une miniature facultative. On les ajoute, les modifie dans un dialogue et les supprime, et on filtre par type de média et par thème
+    - La miniature est copiée par le serveur, jamais chargée depuis l'autre site : `guardedDownload` sort du lecteur de flux, qui s'en sert lui aussi, et passe chaque adresse et chaque redirection par la garde SSRF, avec 5 s et 1 Mio au plus
+    - Seuls PNG, JPEG, WebP et GIF sont gardés, reconnus par leurs premiers octets et non par le `Content-Type` du site distant : un SVG peut porter du script. L'image vit en BYTEA et part avec `nosniff` et `default-src 'none'`
+    - Chaque écriture est une seule requête avec des CTE : `PgPoolQuery` n'ouvre pas de transaction, et le lien et sa miniature changent ensemble
+    - `useUserInvalid` : un champ ne passe en erreur qu'une fois modifié puis quitté, ou après un envoi raté. Écart avec Modern Web Guidance : le style suit `aria-invalid` plutôt que `:user-invalid`, absent de Safari 16.0 à 16.4
+    - :clown_face: Avec le lien Food, la barre passait sur deux lignes, même à sa largeur maximale (1164 px demandés pour 1160) : liens resserrés sur ordinateur, menu replié jusqu'à 1220 px
+    - :clown_face: Le titre du formulaire et le champ Titre portaient le même id : le champ perdait son nom accessible
+    - :clown_face: Le serveur de dev refusait toute écriture : `.envrc` posait `READ_ONLY=false` sans `export`, et `next dev` ne la voyait pas
+    - `/security-review` : aucune vulnérabilité. `/code-review` : la case « Retirer la miniature » se décochait après un refus du serveur, et un second envoi gardait la miniature en annonçant un succès. Corrigé
+- Nuage des tags et des thèmes (issue #258, PR #260, [plan](../plans/done/nuage-tags.md)) : une page `/tags` où chaque tag et chaque thème grossit avec son usage, sur les gloses, les personnes et les citations, avec un filtre « Tags & Thèmes », « Tags » ou « Thèmes »
+    - Tags comptés une fois par élément et fusionnés quand seule la casse diffère : `Open source` et `Open Source` ne font qu'un
+- Barre de navigation (issue #230, PR #261, [plan](../plans/done/navbar-page-courante.md)) : une barre collante remplace l'en-tête, avec des liens plus grands et la page courante marquée par `aria-current="page"` et une pastille bordée, qui ne repose pas sur la couleur seule. Plus rien ne défile de côté, d'un téléphone de 320 px à un grand écran. Les remarques de la revue sont dans l'issue #262
+- Les listes se ressemblent : même bloc gris et titre avec le nombre d'éléments sur chaque page (PR #257), message quand une liste est vide ou quand le filtre cache tout (PR #254), liens du menu nommés d'après leur page, « Gloses » et « People » (PR #256)
+- Logo et favicon (PR #253, [plan](../plans/done/logo-favicon.md)) : la fée à côté du nom du site, décorative, et les favicons ICO, SVG et Apple liés depuis `_document.tsx`. La CSP ne change pas
+- Tags et thèmes des citations (PR #252, [plan](../plans/done/quote-tags-themes.md)) : les thèmes sortent du modèle des gloses vers `src/core/domain/theme/`, partagés par les gloses et les citations, et la page des citations se filtre par thème
+- Seeds : citations de Knuth, Perlis et Naur (PR #251), le théorème de Rice, Charles H. Moore et C. A. R. Hoare (PR #259), et la glose _Event-driven architecture (EDA)_ (PR #272 en revue)
+- Nouvelles issues : page Ressources (#263), citations et personnes dans le flux RSS (#264), thèmes des personnes (#266), lien vers la documentation de l'API (#267), pagination des routes GET (#269), champ de recherche (#270), description des gloses portée à 800 caractères (#271). La validation zod est ajoutée à #263, #264 et #265
+
+## 29/12/2026
+
+- Usine logicielle (PR #247, plan `plans/software-factory.md`) : la CI bloque une pull request sur le lint, le format, le build, les tests unitaires, les tests de base de données et les tests end to end. Le ruleset de `main` demande ces quatre jobs et une approbation ; les réglages faits à la main sont décrits dans `documentation/configuration-github.md`
+    - `@claude` sur GitHub écrit d'abord le plan dans `plans/`, et le code seulement sur une pull request étiquetée `plan-validé` par une personne qui a les droits d'écriture
+    - Actions épinglées par SHA, permissions réduites, couverture qui échoue sous le niveau actuel, tests de mutation chaque semaine, tri des PR de Dependabot et revue de la semaine par Claude
+    - Formulaires d'issue avec une definition of ready : fonctionnalité, bug, tâche technique
+- Revue de sécurité des workflows (PR #250)
+    - :clown_face: Les règles de la phase de plan, écrites dans `~/.claude/settings.json`, s'ancraient dans `~/.claude/src/` au lieu du dépôt : le plan pouvait modifier `src/`, et seule l'étape de garde le voyait après coup. Elles sont maintenant des chemins absolus
+    - Les alertes de code scanning ne sont plus copiées dans une issue publique, et seul le marqueur de tri posté par `github-actions[bot]` compte
+
 ## 23/12/2026
 
 - Retrait du déploiement sur Fly.io ([plan d'origine](../plans/done/deploiement-fly.md)) : `fly.toml`, `Dockerfile.app`, `migrate.ts` (la `release_command`) et `output: 'standalone'` sont supprimés, et la section Deployment quitte le README
