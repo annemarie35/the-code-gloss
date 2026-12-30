@@ -60,7 +60,7 @@ Guides lus (`retrieve`) : `forms`, `checkbox`, `html`, `accessibility`.
 - [x] 3. **Domaine** : `Quote` et `NewQuote` gagnent `tags` et `themes` ; `createQuote` les vérifie (décisions 1 et 2). Tests de chaque règle.
 - [x] 4. **Adaptateur Postgres** : `INSERT_QUOTE`, `SELECT_ALL_QUOTES` et `pg-quote-repository.ts`. Tests testcontainers : avec et sans tags ni thèmes. Commité avec l'étape 3 : le type `Quote` change pour les deux, et un commit seul ne compilerait pas. `INSERT_QUOTE` sert aussi au seed TypeScript, qui passe déjà les tags et les thèmes (`QuoteSeed` les a en facultatif jusqu'à l'étape 10).
 - [x] 5. **Presenter et contrôleur** : `QuoteDto`, schéma zod (`tags` `string | null`, `themes` tableau de chaînes, le domaine jugeant chaque thème). Tests : 201 avec et sans les champs, 400 `invalid-quote` pour un thème inconnu, 400 `invalid-request` pour `themes` qui n'est pas un tableau. Le client (`NewQuoteRequest`, `themes` en `string[]` : le domaine juge chaque thème) et `quotes-form-action.ts` viennent dans ce commit : le `QuoteDto` change pour eux aussi.
-- [ ] 6. **OpenAPI** : `tags` et `themes` dans `Quote` et le body du POST ; le test de la spec reste vert.
+- [x] 6. **OpenAPI** : `tags` et `themes` dans `Quote` et le body du POST ; le test de la spec reste vert.
 - [ ] 7. **Formulaire** : `quotes-form.tsx` (champ `quote-tags`, cases `quote-themes`, valeurs gardées après un refus). Tests. Le client et l'action sont faits à l'étape 5.
 - [ ] 8. **Liste et page** : tags et thèmes dans `quotes-list.tsx`, `ThemeFilter` et `filterByThemes` dans `src/pages/quotes.tsx`. Tests de composant et de page.
 - [ ] 9. **E2E** : `insertQuotes` accepte tags et thèmes ; `quotes.spec.ts` : ajout avec deux thèmes et des tags, affichage, filtre par thème.
