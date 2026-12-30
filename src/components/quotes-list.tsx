@@ -11,6 +11,7 @@ type QuotesListProps = {
     quotes: QuoteDto[]
     error: string
     onDelete?: (id: number) => Promise<string | null>
+    emptyMessage?: string
 }
 
 export const deletionName = ({ author, text }: Pick<QuoteDto, 'author' | 'text'>): string => {
@@ -64,7 +65,13 @@ function QuoteDetails({ source, year }: Pick<QuoteDto, 'source' | 'year'>) {
     )
 }
 
-export default function QuotesList({ loading, quotes, error, onDelete }: QuotesListProps) {
+export default function QuotesList({
+    loading,
+    quotes,
+    error,
+    onDelete,
+    emptyMessage = 'Aucune citation pour le moment'
+}: QuotesListProps) {
     const titleRef = useRef<HTMLHeadingElement>(null)
     const showQuotes = quotes.length > 0 || (!loading && !error)
 
@@ -78,7 +85,7 @@ export default function QuotesList({ loading, quotes, error, onDelete }: QuotesL
                         Quotes
                     </h1>
                     {quotes.length === 0 ? (
-                        <p className="text-center text-gray-600">Aucune citation pour le moment</p>
+                        <p className="text-center text-gray-600">{emptyMessage}</p>
                     ) : (
                         <ul className="flex flex-col gap-6">
                             {quotes.map((quote) => (

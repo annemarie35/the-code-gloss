@@ -99,6 +99,28 @@ describe('Quotes page', () => {
 
             expect(shown(ritchie)).toBeInTheDocument()
         })
+
+        it('should say that no quote has the selected themes, not that there is no quote, and drop it once unselected', async () => {
+            render(<QuotesPage />)
+            await screen.findByText(`« ${ritchie.text} »`)
+
+            await userEvent.click(themeButton('OPS'))
+
+            expect(screen.getByText('Aucune citation pour ces thèmes')).toBeInTheDocument()
+            expect(screen.queryByText('Aucune citation pour le moment')).not.toBeInTheDocument()
+
+            await userEvent.click(themeButton('OPS'))
+
+            expect(screen.queryByText('Aucune citation pour ces thèmes')).not.toBeInTheDocument()
+            expect(shown(ritchie)).toBeInTheDocument()
+        })
+
+        it('should still say that there is no quote yet when there is none and no theme is selected', async () => {
+            vi.mocked(listQuotes).mockResolvedValue({ quotes: [], error: null })
+            render(<QuotesPage />)
+
+            expect(await screen.findByText('Aucune citation pour le moment')).toBeInTheDocument()
+        })
     })
 
     it('should display the error received when the quotes cannot be read', async () => {

@@ -60,6 +60,13 @@ describe('QuotesList', () => {
             expect(screen.getByText('Aucune citation pour le moment')).toBeInTheDocument()
             expect(screen.queryByRole('list')).not.toBeInTheDocument()
         })
+
+        it('should display the empty message it is given, such as that of a filter', () => {
+            renderList({ quotes: [], emptyMessage: 'Aucune citation pour ces thèmes' })
+
+            expect(screen.getByText('Aucune citation pour ces thèmes')).toBeInTheDocument()
+            expect(screen.queryByText('Aucune citation pour le moment')).not.toBeInTheDocument()
+        })
     })
 
     describe('when the quotes are read', () => {
