@@ -29,12 +29,31 @@ describe('createFeedServer', () => {
         expect(feed.items.map((item) => item.title)).toEqual(['Mechanical sympathy', 'Boy scout rule'])
     })
 
+    it('should serve the thumbnail as a PNG image', async () => {
+        const response = await fetch(`${baseUrl}/thumbnail.png`)
+
+        expect(response.status).toBe(200)
+        expect(response.headers.get('content-type')).toBe('image/png')
+        expect([...new Uint8Array(await response.arrayBuffer()).slice(0, 8)]).toEqual([
+            0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a
+        ])
+    })
+
+    it('should serve the drawing as an SVG image', async () => {
+        const response = await fetch(`${baseUrl}/drawing.svg`)
+
+        expect(response.status).toBe(200)
+        expect(response.headers.get('content-type')).toBe('image/svg+xml')
+        expect(await response.text()).toContain('<svg')
+    })
+
     it('should answer 500 for the broken feed', async () => {
         expect((await fetch(`${baseUrl}/broken.xml`)).status).toBe(500)
     })
 
     it('should answer 404 for an unknown path, and never leave the fixtures folder', async () => {
         expect((await fetch(`${baseUrl}/missing.xml`)).status).toBe(404)
+        expect((await fetch(`${baseUrl}/missing.png`)).status).toBe(404)
         expect((await fetch(`${baseUrl}/..%2Fsupport%2Ffeed-server.ts`)).status).toBe(404)
     })
 })
