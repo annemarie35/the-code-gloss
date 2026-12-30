@@ -51,8 +51,36 @@ describe('createQuote', () => {
         expect(create({ source })).toEqual(ok(expect.objectContaining({ source: null })))
     })
 
-    it.each([undefined, null, '', '   '])('should turn tags given as %j into null', (tags) => {
-        expect(create({ tags })).toEqual(ok(expect.objectContaining({ tags: null })))
+    describe('tags', () => {
+        it.each([undefined, null, '', '   ', ' , ,, '])('should turn tags given as %j into null', (tags) => {
+            expect(create({ tags })).toEqual(ok(expect.objectContaining({ tags: null })))
+        })
+
+        it('should keep each tag once, in the order first given', () => {
+            expect(create({ tags: 'Code, Craft, Code' })).toEqual(ok(expect.objectContaining({ tags: 'Code, Craft' })))
+        })
+
+        it('should remove the spaces around each tag and the empty ones, and join them with a comma and a space', () => {
+            expect(create({ tags: ' Code ,Craft,, Legacy ' })).toEqual(
+                ok(expect.objectContaining({ tags: 'Code, Craft, Legacy' }))
+            )
+        })
+
+        it('should keep tags that differ only by case, as they were typed', () => {
+            expect(create({ tags: 'Code, code' })).toEqual(ok(expect.objectContaining({ tags: 'Code, code' })))
+        })
+
+        it('should count the length of the tags once joined', () => {
+            const tags = Array.from({ length: 45 }, (_, index) => `t${String(index).padStart(2, '0')}`).join(',')
+
+            expect(create({ tags })).toEqual(err(invalidQuote('Les tags ne doivent pas dépasser 200 caractères')))
+        })
+
+        it('should accept repeated tags whose single copies fit in 200 characters', () => {
+            const tag = 'a'.repeat(150)
+
+            expect(create({ tags: `${tag}, ${tag}` })).toEqual(ok(expect.objectContaining({ tags: tag })))
+        })
     })
 
     describe('themes', () => {

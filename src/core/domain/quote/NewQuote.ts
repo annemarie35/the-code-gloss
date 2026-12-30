@@ -42,6 +42,16 @@ const checkOptionalText = (value: string | null | undefined, field: TextField): 
     return ok(text)
 }
 
+const normalizeTags = (tags: string | null | undefined): string =>
+    [
+        ...new Set(
+            (tags ?? '')
+                .split(',')
+                .map((tag) => tag.trim())
+                .filter(Boolean)
+        )
+    ].join(', ')
+
 const checkRequiredText = (value: string | null | undefined, field: RequiredField): Result<string, InvalidQuote> => {
     const text = checkOptionalText(value, field)
     if (!text.ok) return text
@@ -65,7 +75,7 @@ export const createQuote = (input: QuoteInput, now: Date): Result<NewQuote, Inva
     if (!source.ok) return source
     const year = checkYear(input.year, now)
     if (!year.ok) return year
-    const tags = checkOptionalText(input.tags, TAGS)
+    const tags = checkOptionalText(normalizeTags(input.tags), TAGS)
     if (!tags.ok) return tags
     const themes = checkThemes(input.themes ?? undefined)
     if (!themes.ok) return err(invalidQuote(themes.error))
