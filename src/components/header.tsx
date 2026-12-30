@@ -13,15 +13,21 @@ export default function Header() {
                 <Image
                     src="/images/code-gloss-fairy.svg"
                     alt=""
-                    width={62}
-                    height={53}
+                    width={102}
+                    height={93}
                     unoptimized
                     loading="eager"
                     className="max-[359px]:hidden"
                 />
-                <span>
-                    <span className="text-[#EB5988]">The</span> <span className="text-[#BF2F81]">Code</span>{' '}
-                    <span className="text-[#D33020]">Gloss</span>
+                <span className="flex flex-col">
+                    <span className="leading-7">
+                        <span className="text-[#EB5988]">The</span> <span className="text-[#BF2F81]">Code</span>{' '}
+                        <span className="text-[#D33020]">Gloss</span>
+                    </span>
+                    <span className="hidden sm:block text-[1rem] leading-tight italic tracking-wide text-[#A3216B]">
+                        <span aria-hidden="true">✨</span> Make your code knowledge shine{' '}
+                        <span aria-hidden="true">✨</span>
+                    </span>
                 </span>
             </Link>
             <Navbar />

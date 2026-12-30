@@ -35,6 +35,36 @@ describe('Header', () => {
         expect(document.querySelector('img[src="/images/code-gloss-fairy.svg"]')).toHaveClass('max-[359px]:hidden')
     })
 
+    it('should write the tagline under the name of the site, in the brand', () => {
+        const brand = screen.getByRole('link', { name: 'The Code Gloss, home' })
+
+        expect(within(brand).getByText('Make your code knowledge shine', { exact: false })).toBeInTheDocument()
+    })
+
+    it('should keep the tagline out of the name of the home link', () => {
+        expect(screen.getByRole('link', { name: 'The Code Gloss, home' })).toHaveAccessibleName('The Code Gloss, home')
+    })
+
+    it('should hide the sparkles of the tagline from screen readers', () => {
+        const tagline = screen.getByText('Make your code knowledge shine', { exact: false })
+        const sparkles = [...tagline.querySelectorAll('[aria-hidden="true"]')].map((sparkle) => sparkle.textContent)
+
+        expect(sparkles).toEqual(['✨', '✨'])
+        expect(tagline.textContent?.replaceAll('✨', '').trim()).toBe('Make your code knowledge shine')
+    })
+
+    it('should write the tagline small, in italics and in the magenta of the brand', () => {
+        expect(screen.getByText('Make your code knowledge shine', { exact: false })).toHaveClass(
+            'italic',
+            'text-[#A3216B]',
+            'text-[0.8125rem]'
+        )
+    })
+
+    it('should leave the tagline out on phones, so that the menu button fits by the brand', () => {
+        expect(screen.getByText('Make your code knowledge shine', { exact: false })).toHaveClass('hidden', 'sm:block')
+    })
+
     it('should hold the navbar', () => {
         expect(within(screen.getByRole('banner')).getByRole('navigation', { name: 'Main' })).toBeInTheDocument()
     })
