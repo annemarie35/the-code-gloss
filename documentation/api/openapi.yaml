@@ -334,8 +334,14 @@ paths:
                             examples:
                                 invalid-request:
                                     value: { error: 'Champ invalide : year', code: invalid-request }
+                                themes-not-a-list:
+                                    summary: themes n'est pas une liste
+                                    value: { error: 'Champ invalide : themes', code: invalid-request }
                                 invalid-quote:
                                     value: { error: Le texte est obligatoire, code: invalid-quote }
+                                unknown-theme:
+                                    summary: Thème hors de la liste Theme
+                                    value: { error: 'Thème inconnu : FOO', code: invalid-quote }
                 '403': { $ref: '#/components/responses/ForbiddenOrReadOnly' }
                 '429':
                     description: Plus de 10 ajouts dans la minute
@@ -716,7 +722,7 @@ components:
                 id: { type: integer }
                 text: { type: string }
                 author: { type: string }
-                source: { type: [string, 'null'], description: Livre, talk, URL… en texte libre }
+                source: { type: [string, 'null'], description: 'Livre, talk, URL… en texte libre' }
                 year: { type: [integer, 'null'], description: Année où la citation a été dite ou écrite }
                 tags: { type: [string, 'null'], description: Séparés par des virgules }
                 themes:
