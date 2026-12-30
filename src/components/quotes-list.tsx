@@ -82,7 +82,7 @@ export default function QuotesList({
             {showQuotes && (
                 <div className="p-6 bg-gray-100 rounded-lg shadow-md">
                     <h1 ref={titleRef} tabIndex={-1} className="text-3xl font-bold mb-8 text-center text-gray-800">
-                        Quotes
+                        {quotes.length > 0 ? `Quotes (${quotes.length})` : 'Quotes'}
                     </h1>
                     {quotes.length === 0 ? (
                         <p className="text-center text-gray-600">{emptyMessage}</p>

@@ -130,7 +130,9 @@ export default function FeedsPage() {
 
                 {(listed || subscriptions.length > 0) && (
                     <div className="p-6 bg-gray-100 rounded-lg shadow-md">
-                        <h1 className="text-3xl font-bold mb-8 text-center text-gray-800">Feeds</h1>
+                        <h1 className="text-3xl font-bold mb-8 text-center text-gray-800">
+                            {subscriptions.length > 0 ? `Feeds (${subscriptions.length})` : 'Feeds'}
+                        </h1>
 
                         {allItems.length === 0 && subscriptions.length > 0 && (
                             <p className="text-center text-gray-600">Chargement des articles...</p>

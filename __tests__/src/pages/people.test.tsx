@@ -175,7 +175,7 @@ describe('People', () => {
 
             await clickDelete('Ada Lovelace')
 
-            expect(screen.getByRole('heading', { level: 1, name: 'People' })).toHaveFocus()
+            expect(screen.getByRole('heading', { level: 1, name: /^People/ })).toHaveFocus()
         })
 
         it('should keep the title of the list, with the focus, once the last person is deleted', async () => {
@@ -188,7 +188,7 @@ describe('People', () => {
             await clickDelete('Ada Lovelace')
 
             expect(screen.queryByText('Ada Lovelace')).not.toBeInTheDocument()
-            expect(screen.getByRole('heading', { level: 1, name: 'People' })).toHaveFocus()
+            expect(screen.getByRole('heading', { level: 1, name: /^People/ })).toHaveFocus()
         })
 
         it('should delete nothing until the deletion is confirmed', async () => {

@@ -67,7 +67,7 @@ export default function PeopleGrid({
     return (
         <div className="p-6 bg-gray-100 rounded-lg shadow-md">
             <h1 ref={titleRef} tabIndex={-1} className="text-3xl font-bold mb-8 text-center text-gray-800">
-                People
+                {people.length > 0 ? `People (${people.length})` : 'People'}
             </h1>
 
             {transformedPeople.length === 0 && <p className="text-center text-gray-600">{emptyMessage}</p>}

@@ -89,6 +89,7 @@ test('should display every person, the last created first', async ({ page }) => 
     await page.goto('/people')
 
     await expect(cardNames(page)).toHaveText(['Ada Lovelace', 'Grace Hopper', 'Plato'])
+    await expect(listTitle(page)).toHaveText('People (3)')
 })
 
 test('should hide every person once a theme is selected, since nobody has a theme yet', async ({ page }) => {
@@ -245,7 +246,7 @@ const confirmButton = (page: Page, fullName: string) =>
 const cancelButton = (page: Page, fullName: string) =>
     page.getByRole('button', { name: `Annuler la suppression de ${fullName}`, exact: true })
 
-const listTitle = (page: Page) => page.getByRole('heading', { level: 1, name: 'People' })
+const listTitle = (page: Page) => page.getByRole('heading', { level: 1, name: /^People/ })
 
 const refuseDeletions = (page: Page) =>
     page.route(

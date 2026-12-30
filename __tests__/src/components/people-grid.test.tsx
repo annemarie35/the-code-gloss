@@ -51,6 +51,12 @@ describe('PeopleGrid Component', () => {
         expect(screen.getByText('Invented the compiler')).toBeInTheDocument()
     })
 
+    it('should count the people in the title', () => {
+        render(<PeopleGrid people={mockPeople} />)
+
+        expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^People \(2\)$/)
+    })
+
     it('should tell that there is nobody yet, under the title', () => {
         render(<PeopleGrid people={[]} />)
 

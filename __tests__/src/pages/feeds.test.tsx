@@ -130,6 +130,19 @@ describe('Feeds page', () => {
             expect(screen.getByText(FEED_A_URL)).toBeInTheDocument()
         })
 
+        it('should count the subscribed feeds in the title, and drop the count once none is left', async () => {
+            listFeedSubscriptionsMock.mockResolvedValue({ subscriptions: [subscriptionA, subscriptionB], error: null })
+            render(<FeedsPage />)
+
+            expect(await screen.findByRole('heading', { level: 1, name: 'Feeds (2)' })).toBeInTheDocument()
+
+            await userEvent.click(screen.getByRole('button', { name: `Supprimer ${FEED_A_URL}` }))
+            expect(await screen.findByRole('heading', { level: 1, name: 'Feeds (1)' })).toBeInTheDocument()
+
+            await userEvent.click(screen.getByRole('button', { name: `Supprimer ${FEED_B_URL}` }))
+            expect(await screen.findByRole('heading', { level: 1, name: 'Feeds' })).toBeInTheDocument()
+        })
+
         it('should not use localStorage anymore', async () => {
             const getItemSpy = vi.spyOn(Storage.prototype, 'getItem')
 

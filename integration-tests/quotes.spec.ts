@@ -78,6 +78,7 @@ test('should display every quote, the last created first', async ({ page }) => {
     await page.goto('/quotes')
 
     await expect(quoteTexts(page)).toHaveText([`« ${RITCHIE.text} »`, `« ${KNUTH.text} »`, `« ${TORVALDS.text} »`])
+    await expect(page.getByRole('heading', { level: 1, name: /^Quotes/ })).toHaveText('Quotes (3)')
 })
 
 test('should display three quotes a row on a wide screen, and one a row on a phone', async ({ page }) => {
@@ -217,7 +218,7 @@ test('should remove a deleted quote only, for good, once the deletion is confirm
 
     await expect(page.getByRole('dialog')).toHaveCount(0)
     await expect(quoteTexts(page)).toHaveText([`« ${RITCHIE.text} »`])
-    await expect(page.getByRole('heading', { level: 1, name: 'Quotes' })).toBeFocused()
+    await expect(page.getByRole('heading', { level: 1, name: /^Quotes/ })).toBeFocused()
 
     await page.reload()
 
