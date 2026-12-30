@@ -61,7 +61,7 @@ Guides lus (`retrieve`) : `typography`, `accessibility`, `forms`, `html`, `color
 - [x] 3. **Adaptateur Postgres** : `SELECT_ALL_LABELLED_ITEMS` (`UNION ALL` des trois tables, `'{}'::text[]` pour les personnes) et `pg-labelled-item-reader.ts`. Tests testcontainers : un élément de chaque type, tags `NULL`, thèmes vides.
 - [x] 4. **Presenter et contrôleur** : `tag-cloud-presenter.ts`, `tags-controller.ts`. Tests : 200 avec le nuage, 500 générique quand le use case lève.
 - [x] 5. **Container et route** : `tagsController` dans `container.ts`, `src/pages/api/tags.ts` (décision 8). Tests de la route : 200, 429, 405.
-- [ ] 6. **OpenAPI** : `GET /api/tags` et ses schémas dans `openapi.yaml` ; le test de la spec reste vert.
+- [x] 6. **OpenAPI** : `GET /api/tags`, `TagUsage` et `ThemeUsage` dans `openapi.yaml`, `/api/tags` dans le test de la spec. Le message du 429 est entre guillemets : sa virgule le coupait en YAML.
 - [ ] 7. **Client** : `src/client/api/tags-api.ts` (`getTagCloud`). Tests : réponse, erreur.
 - [ ] 8. **Composants** : `tag-cloud.tsx` (liste, paliers, couleurs, texte lu, thèmes en pill, bloc et messages vides) et `tag-cloud-filter.tsx` (radios). Tests de composant.
 - [ ] 9. **Page et menu** : `src/pages/tags.tsx`, lien dans `navbar.tsx`. Tests de page (chargement, erreur, filtre) et du menu.
