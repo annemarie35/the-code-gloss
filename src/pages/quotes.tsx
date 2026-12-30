@@ -4,11 +4,15 @@ import PageLayout from '@/src/pages/pageLayout'
 import { useEffect, useRef, useState } from 'react'
 import { deleteQuote, listQuotes } from '@/src/client/api/quotes-api'
 import type { QuoteDto } from '@/src/adapters/presenters/quote-presenter'
+import ThemeFilter from '@/src/components/theme-filter'
+import { filterByThemes, toggleTheme } from '@/src/core/domain/theme/filter-by-themes'
+import { Theme } from '@/src/core/domain/theme/Theme'
 
 export default function QuotesPage() {
     const [quotes, setQuotes] = useState<QuoteDto[]>([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
+    const [selectedThemes, setSelectedThemes] = useState<Theme[]>([])
     const lastRead = useRef(0)
     const deletedIds = useRef(new Set<number>())
 
@@ -36,7 +40,16 @@ export default function QuotesPage() {
     return (
         <PageLayout title="Quotes">
             <QuotesForm onSuccess={fetchQuotes} />
-            <QuotesList loading={loading} quotes={quotes} error={error} onDelete={handleDelete} />
+            <ThemeFilter
+                selectedThemes={selectedThemes}
+                onToggle={(theme) => setSelectedThemes((previous) => toggleTheme(previous, theme))}
+            />
+            <QuotesList
+                loading={loading}
+                quotes={filterByThemes(quotes, selectedThemes)}
+                error={error}
+                onDelete={handleDelete}
+            />
         </PageLayout>
     )
 }

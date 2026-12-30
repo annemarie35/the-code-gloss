@@ -62,7 +62,7 @@ Guides lus (`retrieve`) : `forms`, `checkbox`, `html`, `accessibility`.
 - [x] 5. **Presenter et contrôleur** : `QuoteDto`, schéma zod (`tags` `string | null`, `themes` tableau de chaînes, le domaine jugeant chaque thème). Tests : 201 avec et sans les champs, 400 `invalid-quote` pour un thème inconnu, 400 `invalid-request` pour `themes` qui n'est pas un tableau. Le client (`NewQuoteRequest`, `themes` en `string[]` : le domaine juge chaque thème) et `quotes-form-action.ts` viennent dans ce commit : le `QuoteDto` change pour eux aussi.
 - [x] 6. **OpenAPI** : `tags` et `themes` dans `Quote` et le body du POST ; le test de la spec reste vert.
 - [x] 7. **Formulaire** : `quotes-form.tsx` (champ `quote-tags`, cases `quote-themes`, valeurs gardées après un refus). Tests. Le client et l'action sont faits à l'étape 5.
-- [ ] 8. **Liste et page** : tags et thèmes dans `quotes-list.tsx`, `ThemeFilter` et `filterByThemes` dans `src/pages/quotes.tsx`. Tests de composant et de page.
+- [x] 8. **Liste et page** : tags et thèmes dans `quotes-list.tsx`, `ThemeFilter` et `filterByThemes` dans `src/pages/quotes.tsx`. Tests de composant et de page.
 - [ ] 9. **E2E** : `insertQuotes` accepte tags et thèmes ; `quotes.spec.ts` : ajout avec deux thèmes et des tags, affichage, filtre par thème.
 - [ ] 10. **Seeds** : tags et thèmes des 14 citations (tableau proposé ici, validé avant d'écrire), dans `seeds.json` et `gloses_seeds.sql` ; `create_gloses_and_seeds.ts` les insère. Tests des seeds et passage dans une base jetable.
 - [ ] 11. **Documentation** : `CLAUDE.md` si besoin, collection Bruno, texte proposé pour la skill `add-quote`.

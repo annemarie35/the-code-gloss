@@ -12,7 +12,12 @@ vi.mock('@/src/client/api/quotes-api', () => ({ listQuotes: vi.fn(), addQuote: v
 const ritchie = toQuoteDto(aQuote())
 const torvalds = toQuoteDto(aQuote({ id: 2, text: 'Talk is cheap. Show me the code.', author: 'Linus Torvalds' }))
 const knuth = toQuoteDto(
-    aQuote({ id: 3, text: 'Premature optimization is the root of all evil.', author: 'Donald Knuth' })
+    aQuote({
+        id: 3,
+        text: 'Premature optimization is the root of all evil.',
+        author: 'Donald Knuth',
+        themes: ['CRAFT', 'COMPUTER_SCIENCE']
+    })
 )
 const READ_ONLY = 'Le site est en lecture seule pour le moment'
 const TOO_MANY_READS = 'Trop de lectures des citations, réessaie dans une minute'
@@ -63,6 +68,37 @@ describe('Quotes page', () => {
         render(<QuotesPage />)
 
         expect(await screen.findByText(`« ${ritchie.text} »`)).toBeInTheDocument()
+    })
+
+    describe('theme filter', () => {
+        const themeButton = (name: string) => screen.getByRole('button', { name })
+
+        beforeEach(() => {
+            vi.mocked(listQuotes).mockResolvedValue({ quotes: [ritchie, knuth], error: null })
+        })
+
+        it('should show every quote while no theme is selected', async () => {
+            render(<QuotesPage />)
+
+            await screen.findByText(`« ${ritchie.text} »`)
+            expect(themeButton('CRAFT')).toHaveAttribute('aria-pressed', 'false')
+            expect(shown(knuth)).toBeInTheDocument()
+        })
+
+        it('should show only the quotes of the selected theme, and all of them again once it is unselected', async () => {
+            render(<QuotesPage />)
+            await screen.findByText(`« ${ritchie.text} »`)
+
+            await userEvent.click(themeButton('CRAFT'))
+
+            expect(themeButton('CRAFT')).toHaveAttribute('aria-pressed', 'true')
+            expect(shown(knuth)).toBeInTheDocument()
+            expect(shown(ritchie)).not.toBeInTheDocument()
+
+            await userEvent.click(themeButton('CRAFT'))
+
+            expect(shown(ritchie)).toBeInTheDocument()
+        })
     })
 
     it('should display the error received when the quotes cannot be read', async () => {
