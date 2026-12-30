@@ -13,7 +13,7 @@ test.beforeEach(async () => {
 })
 
 const addFeed = async (page: Page, url: string) => {
-    await page.getByPlaceholder('https://example.com/feed.xml').fill(url)
+    await page.getByRole('textbox', { name: 'Adresse du flux RSS' }).fill(url)
     await page.getByRole('button', { name: 'Ajouter' }).click()
 }
 

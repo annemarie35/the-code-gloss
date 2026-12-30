@@ -90,20 +90,26 @@ export default function FeedsPage() {
         <div>
             <PageLayout title="Flux RSS importes">
                 <GlossQuestion />
-                <form onSubmit={handleAdd} className="flex gap-2 mb-6 max-w-xl">
-                    <input
-                        ref={inputRef}
-                        type="url"
-                        placeholder="https://example.com/feed.xml"
-                        required
-                        className="flex-1 border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-[#C4338E]"
-                    />
-                    <button
-                        type="submit"
-                        className="bg-[#D53815] text-white px-4 py-2 rounded text-sm hover:opacity-90"
-                    >
-                        Ajouter
-                    </button>
+                <form onSubmit={handleAdd} className="mb-6 max-w-xl">
+                    <label htmlFor="feed-url" className="block mb-1 text-sm">
+                        Adresse du flux RSS
+                    </label>
+                    <div className="flex gap-2">
+                        <input
+                            ref={inputRef}
+                            id="feed-url"
+                            type="url"
+                            placeholder="https://example.com/feed.xml"
+                            required
+                            className="flex-1 border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-[#C4338E]"
+                        />
+                        <button
+                            type="submit"
+                            className="bg-[#D53815] text-white px-4 py-2 rounded text-sm hover:opacity-90"
+                        >
+                            Ajouter
+                        </button>
+                    </div>
                 </form>
 
                 {subscriptions.length > 0 && (
