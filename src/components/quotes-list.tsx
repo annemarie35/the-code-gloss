@@ -80,7 +80,7 @@ export default function QuotesList({
             {loading && <div>Chargement des données en cours</div>}
             {error && <p>{error}</p>}
             {showQuotes && (
-                <div className="p-6 bg-gray-100">
+                <div className="p-6 bg-gray-100 rounded-lg shadow-md">
                     <h1 ref={titleRef} tabIndex={-1} className="text-3xl font-bold mb-8 text-center text-gray-800">
                         Quotes
                     </h1>

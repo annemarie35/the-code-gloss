@@ -129,7 +129,7 @@ export default function FeedsPage() {
                 {error && <p className="text-red-500 text-sm mb-4">{error}</p>}
 
                 {(listed || subscriptions.length > 0) && (
-                    <div className="p-6 bg-gray-100">
+                    <div className="p-6 bg-gray-100 rounded-lg shadow-md">
                         <h1 className="text-3xl font-bold mb-8 text-center text-gray-800">Feeds</h1>
 
                         {allItems.length === 0 && subscriptions.length > 0 && (
