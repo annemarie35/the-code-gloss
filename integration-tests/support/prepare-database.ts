@@ -35,6 +35,8 @@ export type E2eQuote = {
     author: string
     source?: string
     year?: number
+    tags?: string
+    themes?: string[]
     createdAt: string
 }
 
@@ -108,10 +110,10 @@ export const clearQuotes = (connection: Connection) =>
 
 export const insertQuotes = (connection: Connection, quotes: E2eQuote[]) =>
     withClient({ ...connection, database: E2E_DATABASE }, async (client) => {
-        for (const { text, author, source, year, createdAt } of quotes) {
+        for (const { text, author, source, year, tags, themes, createdAt } of quotes) {
             await client.query(
-                'INSERT INTO quotes (text, author, source, year, created_at) VALUES ($1, $2, $3, $4, $5)',
-                [text, author, source ?? null, year ?? null, createdAt]
+                'INSERT INTO quotes (text, author, source, year, tags, themes, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7)',
+                [text, author, source ?? null, year ?? null, tags ?? null, themes ?? [], createdAt]
             )
         }
     })

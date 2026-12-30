@@ -243,6 +243,8 @@ describe('e2e database', () => {
         author: 'Dennis Ritchie',
         source: 'The C Programming Language',
         year: 1978,
+        tags: 'C, Langage',
+        themes: ['COMPUTER_SCIENCE', 'CRAFT'],
         createdAt: '2026-11-24T12:00:00.000Z'
     }
 
@@ -283,6 +285,8 @@ describe('e2e database', () => {
                 author: ritchie.author,
                 source: ritchie.source,
                 year: ritchie.year,
+                tags: ritchie.tags,
+                themes: ritchie.themes,
                 created_at: new Date(ritchie.createdAt)
             },
             {
@@ -291,6 +295,8 @@ describe('e2e database', () => {
                 author: 'Linus Torvalds',
                 source: null,
                 year: null,
+                tags: null,
+                themes: [],
                 created_at: new Date(ritchie.createdAt)
             }
         ])

@@ -63,7 +63,7 @@ Guides lus (`retrieve`) : `forms`, `checkbox`, `html`, `accessibility`.
 - [x] 6. **OpenAPI** : `tags` et `themes` dans `Quote` et le body du POST ; le test de la spec reste vert.
 - [x] 7. **Formulaire** : `quotes-form.tsx` (champ `quote-tags`, cases `quote-themes`, valeurs gardées après un refus). Tests. Le client et l'action sont faits à l'étape 5.
 - [x] 8. **Liste et page** : tags et thèmes dans `quotes-list.tsx`, `ThemeFilter` et `filterByThemes` dans `src/pages/quotes.tsx`. Tests de composant et de page.
-- [ ] 9. **E2E** : `insertQuotes` accepte tags et thèmes ; `quotes.spec.ts` : ajout avec deux thèmes et des tags, affichage, filtre par thème.
+- [x] 9. **E2E** : `insertQuotes` accepte tags et thèmes ; `quotes.spec.ts` : ajout avec deux thèmes et des tags, affichage, filtre par thème.
 - [ ] 10. **Seeds** : tags et thèmes des 14 citations (tableau proposé ici, validé avant d'écrire), dans `seeds.json` et `gloses_seeds.sql` ; `create_gloses_and_seeds.ts` les insère. Tests des seeds et passage dans une base jetable.
 - [ ] 11. **Documentation** : `CLAUDE.md` si besoin, collection Bruno, texte proposé pour la skill `add-quote`.
 - [ ] 12. **Vérifications** : `npm run type-check`, `npm run lint`, `npm run test`, `npm run test:db`, `npm run test:integration`, puis la skill `verify` sur `/quotes`.
