@@ -58,6 +58,13 @@ describe('PeopleGrid Component', () => {
         expect(screen.getByText('Aucune personne pour le moment')).toBeInTheDocument()
     })
 
+    it('should display the message given in place of the default one, when the list is empty', () => {
+        render(<PeopleGrid people={[]} emptyMessage="Aucune personne pour ces thèmes" />)
+
+        expect(screen.getByText('Aucune personne pour ces thèmes')).toBeInTheDocument()
+        expect(screen.queryByText('Aucune personne pour le moment')).not.toBeInTheDocument()
+    })
+
     it('should not tell that there is nobody when people are listed', () => {
         render(<PeopleGrid people={mockPeople} />)
 

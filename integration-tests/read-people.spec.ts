@@ -85,6 +85,22 @@ test('should display every person, the last created first', async ({ page }) => 
     await expect(cardNames(page)).toHaveText(['Ada Lovelace', 'Grace Hopper', 'Plato'])
 })
 
+test('should hide every person once a theme is selected, since nobody has a theme yet', async ({ page }) => {
+    await givenPeople(ADA)
+    await page.goto('/people')
+    await expect(cardNames(page)).toHaveText(['Ada Lovelace'])
+
+    const craft = page.getByRole('button', { name: 'CRAFT', exact: true })
+    await craft.click()
+    await expect(craft).toHaveAttribute('aria-pressed', 'true')
+    await expect(cardNames(page)).toHaveCount(0)
+    await expect(page.getByText('Aucune personne pour ces thèmes')).toBeVisible()
+
+    await craft.click()
+    await expect(cardNames(page)).toHaveText(['Ada Lovelace'])
+    await expect(page.getByText('Aucune personne pour ces thèmes')).toHaveCount(0)
+})
+
 test('should tell that there is nobody yet, with neither card nor error', async ({ page }) => {
     const peopleLoaded = page.waitForResponse('**/api/people')
     await page.goto('/people')

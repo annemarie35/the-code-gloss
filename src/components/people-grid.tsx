@@ -34,6 +34,7 @@ const defaultPeopleData: PersonDto[] = [
 type PeopleGridProps = {
     people?: PersonDto[]
     onDelete?: (id: number) => Promise<string | null>
+    emptyMessage?: string
 }
 
 const webUrlOrNull = (url: string | null) => (url && isWebUrl(url) ? url : null)
@@ -55,7 +56,11 @@ export const transformPeople = (people: PersonDto[]): PersonCard[] => {
     }))
 }
 
-export default function PeopleGrid({ people = defaultPeopleData, onDelete }: PeopleGridProps) {
+export default function PeopleGrid({
+    people = defaultPeopleData,
+    onDelete,
+    emptyMessage = 'Aucune personne pour le moment'
+}: PeopleGridProps) {
     const transformedPeople = transformPeople(people)
     const titleRef = useRef<HTMLHeadingElement>(null)
 
@@ -65,9 +70,7 @@ export default function PeopleGrid({ people = defaultPeopleData, onDelete }: Peo
                 People
             </h1>
 
-            {transformedPeople.length === 0 && (
-                <p className="text-center text-gray-600">Aucune personne pour le moment</p>
-            )}
+            {transformedPeople.length === 0 && <p className="text-center text-gray-600">{emptyMessage}</p>}
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {transformedPeople.map((person) => (

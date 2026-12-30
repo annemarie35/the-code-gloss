@@ -70,6 +70,38 @@ describe('People', () => {
         expect(screen.queryByText('Aucune personne pour le moment')).not.toBeInTheDocument()
     })
 
+    describe('theme filter', () => {
+        const themeButton = (theme: string) => screen.getByRole('button', { name: theme })
+
+        it('should hide every person once a theme is selected, since nobody has a theme yet, and show them again once it is unselected', async () => {
+            vi.mocked(listPeople).mockResolvedValue({ people: [ada], error: null })
+            render(<PeoplePage />)
+            await screen.findByText('Ada Lovelace')
+
+            await userEvent.click(themeButton('CRAFT'))
+
+            expect(themeButton('CRAFT')).toHaveAttribute('aria-pressed', 'true')
+            expect(screen.queryByText('Ada Lovelace')).not.toBeInTheDocument()
+            expect(screen.getByText('Aucune personne pour ces thèmes')).toBeInTheDocument()
+            expect(screen.queryByText('Aucune personne pour le moment')).not.toBeInTheDocument()
+
+            await userEvent.click(themeButton('CRAFT'))
+
+            expect(screen.getByText('Ada Lovelace')).toBeInTheDocument()
+            expect(screen.queryByText('Aucune personne pour ces thèmes')).not.toBeInTheDocument()
+        })
+
+        it('should still tell that there is nobody yet once a theme is selected, since the filter hides nobody', async () => {
+            render(<PeoplePage />)
+            await screen.findByText('Aucune personne pour le moment')
+
+            await userEvent.click(themeButton('CRAFT'))
+
+            expect(screen.getByText('Aucune personne pour le moment')).toBeInTheDocument()
+            expect(screen.queryByText('Aucune personne pour ces thèmes')).not.toBeInTheDocument()
+        })
+    })
+
     it('should tell that there is nobody yet once the people are read', async () => {
         render(<PeoplePage />)
 

@@ -4,11 +4,19 @@ import PageLayout from '@/src/pages/pageLayout'
 import { useEffect, useRef, useState } from 'react'
 import { deletePerson, listPeople } from '@/src/client/api/people-api'
 import type { PersonDto } from '@/src/adapters/presenters/person-presenter'
+import ThemeFilter from '@/src/components/theme-filter'
+import { filterByThemes, toggleTheme } from '@/src/core/domain/theme/filter-by-themes'
+import { Theme } from '@/src/core/domain/theme/Theme'
+
+const NO_THEMES: Theme[] = []
+
+const withoutThemes = (person: PersonDto) => ({ ...person, themes: NO_THEMES })
 
 export default function PeoplePage() {
     const [data, setData] = useState<PersonDto[]>([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
+    const [selectedThemes, setSelectedThemes] = useState<Theme[]>([])
     const lastRead = useRef(0)
     const deletedIds = useRef(new Set<number>())
 
@@ -37,7 +45,19 @@ export default function PeoplePage() {
         <div>
             <PageLayout title="People">
                 <PeopleForm onSuccess={fetchPeople} />
-                <PeopleList loading={loading} peopleList={data} error={error} onDelete={handleDelete} />
+                <ThemeFilter
+                    selectedThemes={selectedThemes}
+                    onToggle={(theme) => setSelectedThemes((previous) => toggleTheme(previous, theme))}
+                />
+                <PeopleList
+                    loading={loading}
+                    peopleList={filterByThemes(data.map(withoutThemes), selectedThemes)}
+                    error={error}
+                    onDelete={handleDelete}
+                    emptyMessage={
+                        data.length > 0 && selectedThemes.length > 0 ? 'Aucune personne pour ces thèmes' : undefined
+                    }
+                />
             </PageLayout>
         </div>
     )
