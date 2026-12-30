@@ -28,7 +28,7 @@ export default function MediaTypeFilter({ selected, onChange }: MediaTypeFilterP
                             value={value}
                             checked={selected === value}
                             onChange={() => onChange(value)}
-                            className="accent-[#C4338E]"
+                            className="size-5 accent-[#C4338E]"
                         />
                         <label htmlFor={`${id}-${value}`}>{label}</label>
                     </div>

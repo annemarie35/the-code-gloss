@@ -138,7 +138,7 @@ export default function FoodEditDialog({ item, onClose, onSaved }: FoodEditDialo
                 if (pendingRef.current) event.preventDefault()
             }}
             onClose={onClose}
-            className="m-auto w-full max-w-2xl max-h-[90vh] overflow-y-auto overscroll-contain rounded-lg p-6 shadow-xl backdrop:bg-[#00000080] backdrop:overflow-hidden backdrop:overscroll-contain"
+            className="m-auto w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-lg p-6 shadow-xl backdrop:bg-[#00000080]"
         >
             {item && (
                 <EditForm
