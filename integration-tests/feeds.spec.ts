@@ -4,7 +4,7 @@ import { clearFeedSubscriptions, connectionFromEnvironment } from './support/pre
 
 const FEED_URL = `http://127.0.0.1:${FEED_SERVER_PORT}/craft-feed.xml`
 const BROKEN_FEED_URL = `http://127.0.0.1:${FEED_SERVER_PORT}/broken.xml`
-const EMPTY_PAGE = 'Ajoutez une URL de flux RSS pour afficher les articles.'
+const EMPTY_PAGE = 'Aucun flux pour le moment'
 
 test.describe.configure({ mode: 'serial' })
 
