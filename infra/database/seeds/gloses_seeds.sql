@@ -622,3 +622,10 @@ INSERT INTO quotes
 VALUES
     ('Talk is cheap. Show me the code.', 'Linus Torvalds', 'linux-kernel mailing list', 2000, 'Open source, Pragmatism', ARRAY['CRAFT']::text[], NOW())
 ;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at)
+VALUES
+    ('Architecture style in which components communicate by publishing and reacting to events, records that something happened. Producers do not know their consumers, so services stay loosely coupled and evolve apart, at the price of eventual consistency and flows that are harder to trace. Martin Fowler''s 2017 article What do you mean by "Event-Driven"? separates four patterns behind the name: event notification, event-carried state transfer, event sourcing and CQRS.', 'Event-driven architecture (EDA)', 'Architecture, Events, Messaging', ARRAY['ARCHITECTURE'], NOW())
+;

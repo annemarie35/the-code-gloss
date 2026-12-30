@@ -559,6 +559,13 @@
             "title": "Rice's theorem",
             "themes": ["COMPUTER_SCIENCE"],
             "introduction_year": 1951
+        },
+        {
+            "description": "Architecture style in which components communicate by publishing and reacting to events, records that something happened. Producers do not know their consumers, so services stay loosely coupled and evolve apart, at the price of eventual consistency and flows that are harder to trace. Martin Fowler's 2017 article What do you mean by \"Event-Driven\"? separates four patterns behind the name: event notification, event-carried state transfer, event sourcing and CQRS.",
+            "tags": "Architecture, Events, Messaging",
+            "title": "Event-driven architecture (EDA)",
+            "themes": ["ARCHITECTURE"],
+            "introduction_year": null
         }
     ],
     "people": [
