@@ -1,14 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, render, screen } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import QuotesForm from '@/src/components/quotes-form'
 import { toQuoteDto } from '@/src/adapters/presenters/quote-presenter'
 import { aQuote } from '@/__tests__/fakes/in-memory-quote-repository'
+import { THEMES, themeLabel } from '@/src/core/domain/theme/Theme'
 
 const textField = () => screen.getByRole('textbox', { name: 'Texte' })
 const authorField = () => screen.getByRole('textbox', { name: 'Auteur' })
 const sourceField = () => screen.getByRole('textbox', { name: 'Source' })
 const yearField = () => screen.getByRole('textbox', { name: 'Année' })
+const tagsField = () => screen.getByRole('textbox', { name: 'Tags' })
+const themesGroup = () => screen.getByRole('group', { name: 'Thèmes' })
+const themeBox = (label: string) => screen.getByRole('checkbox', { name: label })
 const submitButton = () => screen.getByRole('button', { name: 'Ajouter' })
 
 const answer = (status: number, body: unknown) => {
@@ -39,6 +43,25 @@ describe('QuotesForm', () => {
         expect(authorField()).toBeRequired()
         expect(sourceField()).not.toBeRequired()
         expect(yearField()).not.toBeRequired()
+        expect(tagsField()).not.toBeRequired()
+    })
+
+    it('should ask for the tags as one text, and describe it', () => {
+        render(<QuotesForm />)
+
+        expect(tagsField()).toHaveAttribute('type', 'text')
+        expect(tagsField()).toHaveAccessibleDescription('Facultatif, séparés par des virgules')
+    })
+
+    it('should offer every theme as an unchecked box, in a group named Thèmes', () => {
+        render(<QuotesForm />)
+
+        const boxes = within(themesGroup()).getAllByRole('checkbox')
+        expect(boxes.map((box) => box.getAttribute('value'))).toEqual([...THEMES])
+        for (const theme of THEMES) {
+            expect(themeBox(themeLabel(theme))).not.toBeChecked()
+            expect(themeBox(themeLabel(theme))).toHaveAttribute('name', 'quote-themes')
+        }
     })
 
     it('should write the text in a multiline field', () => {
@@ -50,7 +73,8 @@ describe('QuotesForm', () => {
     it.each([
         [textField, 2000],
         [authorField, 200],
-        [sourceField, 500]
+        [sourceField, 500],
+        [tagsField, 200]
     ])('should limit the length of a field to that of the domain', (field, max) => {
         render(<QuotesForm />)
 
@@ -74,6 +98,20 @@ describe('QuotesForm', () => {
     })
 
     describe('on submit', () => {
+        it('should post the tags and the checked themes', async () => {
+            render(<QuotesForm />)
+            await fillRequired()
+            await userEvent.type(tagsField(), 'Linux, Code')
+            await userEvent.click(themeBox('CRAFT'))
+            await userEvent.click(themeBox('SOFTWARE ENGINEERING'))
+
+            await userEvent.click(submitButton())
+
+            await screen.findByText('Citation de Linus Torvalds ajoutée avec succès')
+            const body = JSON.parse(vi.mocked(fetch).mock.calls[0][1]?.body as string)
+            expect(body).toMatchObject({ tags: 'Linux, Code', themes: ['CRAFT', 'SOFTWARE_ENGINEERING'] })
+        })
+
         it('should post the quote, announce it in a status and call onSuccess', async () => {
             const onSuccess = vi.fn()
             render(<QuotesForm onSuccess={onSuccess} />)
@@ -122,13 +160,16 @@ describe('QuotesForm', () => {
             await fillRequired()
             await userEvent.type(sourceField(), 'LKML')
             await userEvent.type(yearField(), '2000')
+            await userEvent.type(tagsField(), 'Linux')
+            await userEvent.click(themeBox('CRAFT'))
 
             await userEvent.click(submitButton())
 
             await screen.findByText('Citation de Linus Torvalds ajoutée avec succès')
-            for (const field of [textField(), authorField(), sourceField(), yearField()]) {
+            for (const field of [textField(), authorField(), sourceField(), yearField(), tagsField()]) {
                 expect(field).toHaveValue('')
             }
+            expect(themeBox('CRAFT')).not.toBeChecked()
         })
 
         it('should tell in an alert why a quote is refused, and keep every field', async () => {
@@ -139,6 +180,9 @@ describe('QuotesForm', () => {
             await fillRequired()
             await userEvent.type(sourceField(), 'LKML')
             await userEvent.type(yearField(), '2999')
+            await userEvent.type(tagsField(), 'Linux')
+            await userEvent.click(themeBox('CRAFT'))
+            await userEvent.click(themeBox('TEST'))
 
             await userEvent.click(submitButton())
 
@@ -148,6 +192,10 @@ describe('QuotesForm', () => {
             expect(authorField()).toHaveValue('Linus Torvalds')
             expect(sourceField()).toHaveValue('LKML')
             expect(yearField()).toHaveValue('2999')
+            expect(tagsField()).toHaveValue('Linux')
+            expect(themeBox('CRAFT')).toBeChecked()
+            expect(themeBox('TEST')).toBeChecked()
+            expect(themeBox('DDD')).not.toBeChecked()
         })
 
         it('should clear the error once a quote is added', async () => {
