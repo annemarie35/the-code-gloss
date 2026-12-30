@@ -1717,85 +1717,113 @@
             "text": "Once you eliminate your number one problem, number two gets a promotion.",
             "author": "Gerald M. Weinberg",
             "source": "The Secrets of Consulting: A Guide to Giving and Getting Advice Successfully",
-            "year": 1985
+            "year": 1985,
+            "tags": "Consulting, Problem solving",
+            "themes": ["SOFTWARE_ENGINEERING"]
         },
         {
             "text": "Programs must be written for people to read, and only incidentally for machines to execute.",
             "author": "Harold Abelson and Gerald Jay Sussman",
             "source": "Structure and Interpretation of Computer Programs",
-            "year": 1985
+            "year": 1985,
+            "tags": "Readability, Code quality",
+            "themes": ["CRAFT", "COMPUTER_SCIENCE"]
         },
         {
             "text": "Paradoxically, one way to master the power of a tool is to probe its weaknesses. Thus, we offer the Count-to-Three Principle:\nIf you cannot think of three ways of abusing a tool, you do not understand how to use it.\nFaithful adherence to this principle would protect us from the enthusiasm of the optimizers, maximizers, and other species of perfectionists — but mostly from ourselves.",
             "author": "Gerald M. Weinberg",
             "source": "An Introduction to General Systems Thinking",
-            "year": 1975
+            "year": 1975,
+            "tags": "Systems thinking, Tools",
+            "themes": ["SOFTWARE_ENGINEERING"]
         },
         {
             "text": "The best designers will use many design patterns that dovetail and intertwine to produce a greater whole.",
             "author": "Erich Gamma",
             "source": null,
-            "year": null
+            "year": null,
+            "tags": "Patterns",
+            "themes": ["DESIGN"]
         },
         {
             "text": "All models are wrong but some are useful.",
             "author": "George E. P. Box",
             "source": "Robustness in the Strategy of Scientific Model Building",
-            "year": 1979
+            "year": 1979,
+            "tags": "Modelling",
+            "themes": ["DESIGN"]
         },
         {
             "text": "Programming is the art of telling another human being what one wants the computer to do.",
             "author": "Donald E. Knuth",
             "source": null,
-            "year": null
+            "year": null,
+            "tags": "Literate programming, Communication",
+            "themes": ["CRAFT"]
         },
         {
             "text": "Any fool can write code that a computer can understand. Good programmers write code that humans can understand.",
             "author": "Martin Fowler",
             "source": "Refactoring: Improving the Design of Existing Code",
-            "year": 1999
+            "year": 1999,
+            "tags": "Readability, Clean code",
+            "themes": ["CRAFT"]
         },
         {
             "text": "The best programs are written so that computing machines can perform them quickly and so that human beings can understand them clearly. A programmer is ideally an essayist who works with traditional aesthetic and literary forms as well as mathematical concepts, to communicate the way that an algorithm works and to convince a reader that the results will be correct.",
             "author": "Donald E. Knuth",
             "source": null,
-            "year": null
+            "year": null,
+            "tags": "Literate programming, Readability",
+            "themes": ["CRAFT", "COMPUTER_SCIENCE"]
         },
         {
             "text": "No matter how it looks at first, it's always a people problem.",
             "author": "Gerald M. Weinberg",
             "source": "The Secrets of Consulting: A Guide to Giving and Getting Advice Successfully",
-            "year": 1985
+            "year": 1985,
+            "tags": "Consulting, Culture",
+            "themes": ["SOFTWARE_ENGINEERING"]
         },
         {
             "text": "Before you diagnose yourself with depression or low self-esteem, first make sure that you are not, in fact, just surrounded by assholes.",
             "author": "William Gibson (attribution incertaine)",
             "source": null,
-            "year": null
+            "year": null,
+            "tags": "Culture",
+            "themes": []
         },
         {
             "text": "To have the same ideas about things which others have, to be like-minded with them, and thus to be really members of a social group, is therefore to attach the same meanings to things and to acts which others attach.\nIn a shared activity, each person refers what he is doing to what the other is doing and vice-versa. […] A pin may pass in the course of its manufacture through the hands of many persons. But each may do his part without knowledge of what others do or without any reference to what they do […]. There is, in this case, no common consequence to which the several acts are referred, and hence no genuine intercourse or association, in spite of juxtaposition, and in spite of the fact that their respective doings contribute to a single outcome.\nBut if each views the consequences of his own acts as having a bearing upon what others are doing and takes into account the consequences of their behavior upon himself, then there is a common mind; a common intent in behavior. There is an understanding set up between the different contributors; and this common understanding controls the action of each.",
             "author": "John Dewey",
             "source": "Democracy and Education: An Introduction to the Philosophy of Education",
-            "year": 1916
+            "year": 1916,
+            "tags": "Collaboration, Communication",
+            "themes": ["AGILE"]
         },
         {
             "text": "Beware of bugs in the above code; I have only proved it correct, not tried it.",
             "author": "Donald E. Knuth",
             "source": "Notes on the van Emde Boas construction of priority deques: An instructive use of recursion",
-            "year": 1977
+            "year": 1977,
+            "tags": "Proof, Testing",
+            "themes": ["TEST", "COMPUTER_SCIENCE"]
         },
         {
             "text": "Thus even though our programs are carefully handcrafted discrete collections of symbols, mosaics of interlocking functions, they continually evolve: we change them as our perception of the model deepens, enlarges, generalizes until the model ultimately attains a metastable place within still another model with which we struggle.",
             "author": "Alan J. Perlis",
-            "source": "Structure and Interpretation of Computer Programs",
-            "year": 1985
+            "source": "Foreword to Structure and Interpretation of Computer Programs",
+            "year": 1985,
+            "tags": "Change, Modelling",
+            "themes": ["DESIGN", "COMPUTER_SCIENCE"]
         },
         {
             "text": "The present discussion is a contribution to the understanding of what programming is. It suggests that programming properly should be regarded as an activity by which the programmers form or achieve a certain kind of insight, a theory, of the matters at hand. This suggestion is in contrast to what appears to be a more common notion, that programming should be regarded as a production of a program and certain other texts.",
             "author": "Peter Naur",
             "source": "Programming as Theory Building",
-            "year": 1985
+            "year": 1985,
+            "tags": "Theory building, Knowledge sharing",
+            "themes": ["SOFTWARE_ENGINEERING"]
         }
     ]
 }

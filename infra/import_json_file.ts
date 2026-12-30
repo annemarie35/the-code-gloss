@@ -49,7 +49,7 @@ export type QuoteSeed = {
     author: string
     source: string | null
     year: number | null
-    tags?: string | null
-    themes?: string[]
+    tags: string | null
+    themes: string[]
 }
 export type Seeds = { gloses: GloseSeed[]; people: PersonSeed[]; feeds: FeedSeed[]; quotes: QuoteSeed[] }

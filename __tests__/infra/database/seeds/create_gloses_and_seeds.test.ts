@@ -275,7 +275,9 @@ describe('CreateAndSeedDatabase', () => {
                     gloses: [],
                     people: [],
                     feeds: [],
-                    quotes: [{ text: '   ', author: 'Gerald M. Weinberg', source: null, year: null }]
+                    quotes: [
+                        { text: '   ', author: 'Gerald M. Weinberg', source: null, year: null, tags: null, themes: [] }
+                    ]
                 })
 
                 await expect(

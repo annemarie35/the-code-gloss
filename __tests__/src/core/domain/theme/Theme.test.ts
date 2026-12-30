@@ -50,9 +50,11 @@ describe('THEMES', () => {
         }
     )
 
-    it('should cover every theme used in seeds.json', () => {
+    it('should cover every theme of the gloses and the quotes of seeds.json', () => {
         const seeds = JSON.parse(readFileSync(resolve('infra/database/seeds/seeds.json'), 'utf-8'))
-        const seededThemes: string[] = seeds.gloses.flatMap((glose: { themes?: string[] }) => glose.themes ?? [])
+        const seededThemes: string[] = [...seeds.gloses, ...seeds.quotes].flatMap(
+            (seed: { themes?: string[] }) => seed.themes ?? []
+        )
 
         seededThemes.forEach((theme) => expect(THEMES).toContain(theme))
     })
