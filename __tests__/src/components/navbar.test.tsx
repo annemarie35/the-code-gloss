@@ -83,6 +83,7 @@ describe('Navbar', () => {
             '/',
             '/people',
             '/quotes',
+            '/food',
             '/tags',
             '/feeds',
             '/frise'
@@ -108,11 +109,18 @@ describe('Navbar', () => {
         expect(names.indexOf('Quotes')).toBe(names.indexOf('People') + 1)
     })
 
-    it('should have a link to tags page, right after the quotes one', async () => {
+    it('should have a link to food page, right after the quotes one', async () => {
+        const names = screen.getAllByRole('link').map((link) => link.textContent)
+
+        expect(screen.getByRole('link', { name: 'Food' })).toHaveAttribute('href', '/food')
+        expect(names.indexOf('Food')).toBe(names.indexOf('Quotes') + 1)
+    })
+
+    it('should have a link to tags page, right after the food one', async () => {
         const names = screen.getAllByRole('link').map((link) => link.textContent)
 
         expect(screen.getByRole('link', { name: 'Tags' })).toHaveAttribute('href', '/tags')
-        expect(names.indexOf('Tags')).toBe(names.indexOf('Quotes') + 1)
+        expect(names.indexOf('Tags')).toBe(names.indexOf('Food') + 1)
     })
 
     it('should have a link to feeds page', async () => {

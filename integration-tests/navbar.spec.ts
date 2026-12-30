@@ -6,6 +6,7 @@ const PAGES = [
     { path: '/about', link: 'About' },
     { path: '/people', link: 'People' },
     { path: '/quotes', link: 'Quotes' },
+    { path: '/food', link: 'Food' },
     { path: '/tags', link: 'Tags' },
     { path: '/feeds', link: 'Feeds' },
     { path: '/frise', link: 'Timeline' },

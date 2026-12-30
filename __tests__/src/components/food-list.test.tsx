@@ -108,7 +108,9 @@ describe('FoodList', () => {
         await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
 
         await vi.waitFor(() => expect(onSaved).toHaveBeenCalledExactlyOnceWith(revised))
-        expect(screen.queryByRole('dialog', { name: 'Modifier le lien' })).not.toBeInTheDocument()
+        await vi.waitFor(() =>
+            expect(screen.queryByRole('dialog', { name: 'Modifier le lien' })).not.toBeInTheDocument()
+        )
         expect(screen.getByRole('status')).toHaveTextContent(
             'Lien « TDD is dead. Long live testing. » modifié avec succès'
         )
