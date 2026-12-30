@@ -57,6 +57,20 @@ test.describe('on a 375 px wide phone', () => {
     })
 })
 
+test.describe('at 1180 px, the narrowest window without the menu button', () => {
+    test.use({ viewport: { width: 1180, height: 700 } })
+
+    test('should keep the links on the line of the brand', async ({ page }) => {
+        await page.goto('/quotes')
+        const brandBox = await page.getByRole('link', { name: 'The Code Gloss, home' }).boundingBox()
+        const linkBox = await navigation(page).getByRole('link', { name: 'Timeline' }).boundingBox()
+
+        await expect(page.getByRole('button', { name: 'Menu' })).toBeHidden()
+        const middle = (box: typeof brandBox) => (box?.y ?? 0) + (box?.height ?? 0) / 2
+        expect(Math.abs(middle(linkBox) - middle(brandBox))).toBeLessThan(8)
+    })
+})
+
 test.describe('on a wide screen', () => {
     test.use({ viewport: { width: 1280, height: 800 } })
 

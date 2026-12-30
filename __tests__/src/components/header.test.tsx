@@ -26,8 +26,8 @@ describe('Header', () => {
         const fairy = document.querySelector('img[src="/images/code-gloss-fairy.svg"]')
 
         expect(fairy).toHaveAttribute('alt', '')
-        expect(fairy).toHaveAttribute('width', '62')
-        expect(fairy).toHaveAttribute('height', '53')
+        expect(fairy).toHaveAttribute('width', '102')
+        expect(fairy).toHaveAttribute('height', '93')
         expect(fairy).toHaveAttribute('loading', 'eager')
     })
 
@@ -57,12 +57,20 @@ describe('Header', () => {
         expect(screen.getByText('Make your code knowledge shine', { exact: false })).toHaveClass(
             'italic',
             'text-[#A3216B]',
-            'text-[0.8125rem]'
+            'text-[1rem]'
         )
     })
 
     it('should leave the tagline out on phones, so that the menu button fits by the brand', () => {
         expect(screen.getByText('Make your code knowledge shine', { exact: false })).toHaveClass('hidden', 'sm:block')
+    })
+
+    it('should shrink the fairy on phones, so that the menu button fits by the brand', () => {
+        expect(document.querySelector('img[src="/images/code-gloss-fairy.svg"]')).toHaveClass(
+            'w-[62px]',
+            'sm:w-[102px]',
+            'h-auto'
+        )
     })
 
     it('should hold the navbar', () => {

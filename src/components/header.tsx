@@ -17,7 +17,7 @@ export default function Header() {
                     height={93}
                     unoptimized
                     loading="eager"
-                    className="max-[359px]:hidden"
+                    className="h-auto w-[62px] max-[359px]:hidden sm:w-[102px]"
                 />
                 <span className="flex flex-col">
                     <span className="leading-7">
