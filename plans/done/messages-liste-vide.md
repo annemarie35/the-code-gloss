@@ -24,4 +24,4 @@ Skill lancée le 2026-12-30, CLI `modern-web-guidance@1.0.4`, `--telemetry=false
 - [x] 2. People : `PeopleGrid`, tests unitaires et e2e (`read-people.spec.ts`)
 - [x] 3. Timeline : `GlossTimeline` (`emptyMessage`), page `frise`, tests unitaires et e2e (`frise.spec.ts`)
 - [x] 4. Feeds : état de chargement et message vide, tests unitaires et e2e (`feeds.spec.ts`)
-- [ ] 5. `npm run lint`, `npm run type-check`, `npm run test`, `npm run test:integration` ; plan déplacé dans `plans/done/`
+- [x] 5. `npm run lint`, `npm run type-check`, `npm run test`, `npm run test:integration` ; plan déplacé dans `plans/done/`
