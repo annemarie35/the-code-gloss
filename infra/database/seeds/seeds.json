@@ -1778,6 +1778,24 @@
             "author": "John Dewey",
             "source": "Democracy and Education: An Introduction to the Philosophy of Education",
             "year": 1916
+        },
+        {
+            "text": "Beware of bugs in the above code; I have only proved it correct, not tried it.",
+            "author": "Donald E. Knuth",
+            "source": "Notes on the van Emde Boas construction of priority deques: An instructive use of recursion",
+            "year": 1977
+        },
+        {
+            "text": "Thus even though our programs are carefully handcrafted discrete collections of symbols, mosaics of interlocking functions, they continually evolve: we change them as our perception of the model deepens, enlarges, generalizes until the model ultimately attains a metastable place within still another model with which we struggle.",
+            "author": "Alan J. Perlis",
+            "source": "Structure and Interpretation of Computer Programs",
+            "year": 1985
+        },
+        {
+            "text": "The present discussion is a contribution to the understanding of what programming is. It suggests that programming properly should be regarded as an activity by which the programmers form or achieve a certain kind of insight, a theory, of the matters at hand. This suggestion is in contrast to what appears to be a more common notion, that programming should be regarded as a production of a program and certain other texts.",
+            "author": "Peter Naur",
+            "source": "Programming as Theory Building",
+            "year": 1985
         }
     ]
 }
