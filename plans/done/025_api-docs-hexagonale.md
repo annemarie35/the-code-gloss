@@ -1,6 +1,6 @@
 # Plan — La documentation de l'API en architecture hexagonale
 
-> Suite de `plans/done/api-docs-swagger-ui.md` (issue #211) · branche `feat/api-docs-swagger-ui`
+> Suite de `plans/done/024_api-docs-swagger-ui.md` (issue #211) · branche `feat/api-docs-swagger-ui`
 
 ## Contexte
 

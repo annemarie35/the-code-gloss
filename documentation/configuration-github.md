@@ -1,6 +1,6 @@
 # Configuration GitHub — code-gloss
 
-> 29 décembre 2026 · ce que le dépôt `annemarie35/the-code-gloss` configure sur GitHub, dans les fichiers et dans les réglages · voir aussi [le plan software factory](../plans/done/software-factory.md)
+> 29 décembre 2026 · ce que le dépôt `annemarie35/the-code-gloss` configure sur GitHub, dans les fichiers et dans les réglages · voir aussi [le plan software factory](../plans/done/028_software-factory.md)
 
 Le circuit d'une modification : une pull request vers `main`, des contrôles qui bloquent, une revue, puis le merge. Une partie vit dans `.github/` et se relit dans le diff. L'autre partie se règle à la main dans l'interface de GitHub : elle n'apparaît dans aucun commit, d'où ce document.
 
@@ -51,7 +51,7 @@ Limites :
 
 Claude écrit d'abord le plan, et le code seulement une fois le plan validé par le label `plan-validé` sur la pull request.
 
-1. `@claude` dans une issue : **phase plan**. Claude écrit `plans/<sujet>.md` sur une branche `claude/…` et s'arrête ; son commentaire donne le lien pour ouvrir la pull request.
+1. `@claude` dans une issue : **phase plan**. Claude écrit `plans/NNN_<sujet>.md` (numéro suivant le plus grand de `plans/` et `plans/done/`) sur une branche `claude/…` et s'arrête ; son commentaire donne le lien pour ouvrir la pull request.
 2. Ouvrir la pull request, relire le plan, puis lui ajouter le label `plan-validé` et y commenter `@claude`.
 3. **Phase code** : Claude suit le plan sur la branche de la pull request, coche chaque étape et la committe avant la suivante.
 
@@ -74,7 +74,7 @@ Conséquences :
 | ------------------------- | ------ | -------------------------------------- |
 | `CLAUDE_CODE_OAUTH_TOKEN` | dépôt  | `claude-code-review.yml`, `claude.yml` |
 
-Les environnements `dev` et `production` existent, sans secret ni règle de protection. `production` date du déploiement Fly.io, retiré (`plans/done/deploiement-fly.md`).
+Les environnements `dev` et `production` existent, sans secret ni règle de protection. `production` date du déploiement Fly.io, retiré (`plans/done/011_deploiement-fly.md`).
 
 ## Modèles d'issue (`.github/ISSUE_TEMPLATE/`)
 

@@ -6,7 +6,7 @@
 
 Une glose donne une définition courte. Pour préparer un entretien, on veut une fiche plus complète, structurée, à relire juste avant et à restituer à l'oral. Un bouton dans la carte (`src/components/gloss-card.tsx`) demande à Claude une fiche sur le concept de la glose, pour un entretien de dev fullstack senior.
 
-On suit la boîte à question (`/api/ask`, `plans/done/question-gloses.md`), en plus simple : pas de MCP ni d'outil. Le serveur connaît déjà la glose, il construit le prompt et appelle Claude une seule fois.
+On suit la boîte à question (`/api/ask`, `plans/done/007_question-gloses.md`), en plus simple : pas de MCP ni d'outil. Le serveur connaît déjà la glose, il construit le prompt et appelle Claude une seule fois.
 
 ```
 GlossCard ─▶ bouton « Fiche de révision » ─▶ <dialog> (langue, Générer, fiche, Copier, Fermer)

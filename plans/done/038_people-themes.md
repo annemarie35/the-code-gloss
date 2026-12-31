@@ -4,7 +4,7 @@
 
 ## Contexte
 
-Les gloses, les citations et la page Food ont des `themes` (liste fermée `THEMES`). Les personnes n'en ont pas : `src/pages/people.tsx` affiche `ThemeFilter` mais donne à chaque personne une liste vide (`withoutThemes`), et le nuage de `/tags` lit `'{}'::text[]` pour la table `people`. On leur donne des thèmes sur le modèle des citations (`plans/done/quote-tags-themes.md`), en traversant la slice `person` de l'intérieur vers l'extérieur :
+Les gloses, les citations et la page Food ont des `themes` (liste fermée `THEMES`). Les personnes n'en ont pas : `src/pages/people.tsx` affiche `ThemeFilter` mais donne à chaque personne une liste vide (`withoutThemes`), et le nuage de `/tags` lit `'{}'::text[]` pour la table `people`. On leur donne des thèmes sur le modèle des citations (`plans/done/029_quote-tags-themes.md`), en traversant la slice `person` de l'intérieur vers l'extérieur :
 
 ```
 people-form ─▶ people-api ─▶ pages/api/people.ts ─▶ people-controller (zod) ─▶ add-person / list-people (domain/person) ─▶ pg-person-repository

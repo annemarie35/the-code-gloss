@@ -19,7 +19,7 @@ Skill lancée le 2026-12-30, CLI `modern-web-guidance@1.0.4`, `--telemetry=false
 
 ## Étapes
 
-- [x] 0. Plan dans `plans/messages-liste-vide.md`
+- [x] 0. Plan dans `plans/031_messages-liste-vide.md`
 - [x] 1. Gloses : `GlossTermsList` (`emptyMessage`), page d'accueil (message des thèmes), tests unitaires et e2e (`read-gloses.spec.ts`)
 - [x] 2. People : `PeopleGrid`, tests unitaires et e2e (`read-people.spec.ts`)
 - [x] 3. Timeline : `GlossTimeline` (`emptyMessage`), page `frise`, tests unitaires et e2e (`frise.spec.ts`)

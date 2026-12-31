@@ -63,7 +63,7 @@ Une dizaine de gloses, et `AGILE` redeviendrait le thème des méthodes et des p
 
 ### 3. `SECURITY` — à discuter
 
-Seules IDOR et CSRF en relèvent aujourd'hui, rangées dans `WEB`. C'est peu, mais la sécurité tient une grande place dans le projet : garde SSRF des flux et des miniatures, CSP de `next.config.ts`, authentification par passkey à venir (`plans/authentification-passkey.md`). Le thème vaut d'être créé si des gloses de sécurité sont prévues (SSRF, XSS, CSP, passkeys…).
+Seules IDOR et CSRF en relèvent aujourd'hui, rangées dans `WEB`. C'est peu, mais la sécurité tient une grande place dans le projet : garde SSRF des flux et des miniatures, CSP de `next.config.ts`, authentification par passkey à venir (`plans/012_authentification-passkey.md`). Le thème vaut d'être créé si des gloses de sécurité sont prévues (SSRF, XSS, CSP, passkeys…).
 
 ## Ce qui n'en demande pas
 

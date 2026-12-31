@@ -85,7 +85,7 @@ The approval covers the name `code-gloss`, not the code: `claude` runs the curre
 
 ### Question box (`POST /api/ask`)
 
-The home page asks the gloses a question: Claude (`claude-opus-5-5`) answers through the `search_gloses` tool of the same MCP server, reached in process with `InMemoryTransport` (plan: `plans/done/question-gloses.md`).
+The home page asks the gloses a question: Claude (`claude-opus-5-5`) answers through the `search_gloses` tool of the same MCP server, reached in process with `InMemoryTransport` (plan: `plans/done/007_question-gloses.md`).
 
 - Wired in `src/composition/ask-container.ts`, loaded by `/api/ask` only: `src/composition/container.ts` must keep the MCP and Claude SDKs out of the other routes
 - Only `search_gloses` is given to Claude: `read_feed` returns untrusted web pages, and the visitors are anonymous
@@ -95,7 +95,7 @@ The home page asks the gloses a question: Claude (`claude-opus-5-5`) answers thr
 
 ### Revision sheet (`POST /api/gloses/[id]/revision-sheet`)
 
-The Fiche de révision button of each glose card opens a dialog where Claude (`claude-opus-5-5`, effort `low`) writes an interview revision sheet on the concept of the glose, in French or English (plan: `plans/done/fiche-revision.md`).
+The Fiche de révision button of each glose card opens a dialog where Claude (`claude-opus-5-5`, effort `low`) writes an interview revision sheet on the concept of the glose, in French or English (plan: `plans/done/021_fiche-revision.md`).
 
 - The server builds the prompt from the glose it reads by id (`claude-revision-sheet-writer.ts`), the glose going in a `<glose>` block as data; the browser sends only the language
 - Wired in `src/composition/revision-sheet-container.ts`, loaded by that route only, for the same reason as `ask-container.ts`
@@ -105,7 +105,7 @@ The Fiche de révision button of each glose card opens a dialog where Claude (`c
 
 ### Food (`/food`, `/api/food`)
 
-The Food page lists links to read, watch or listen to (article, video, podcast, other), with tags, themes, an author and an optional thumbnail; it adds, edits and deletes them (plan: `plans/done/page-food.md`).
+The Food page lists links to read, watch or listen to (article, video, podcast, other), with tags, themes, an author and an optional thumbnail; it adds, edits and deletes them (plan: `plans/done/035_page-food.md`).
 
 - The thumbnail is copied by the server from an image address (`http-thumbnail-fetcher.ts`), never hotlinked: `guardedDownload` (`src/infrastructure/http/guarded-download.ts`) checks every address and every redirect against the SSRF guard of the feeds, with a 5 s timeout and 1 MiB at most
 - Only PNG, JPEG, WebP and GIF are kept, recognised from their first bytes, never from the `Content-Type` of the remote server: an SVG can carry scripts
@@ -117,9 +117,9 @@ The Food page lists links to read, watch or listen to (article, video, podcast, 
 
 ### API documentation (`/api-documentation`)
 
-The page renders `documentation/api/openapi.yaml` with Swagger UI, linked from About (plan: `plans/done/api-docs-swagger-ui.md`).
+The page renders `documentation/api/openapi.yaml` with Swagger UI, linked from About (plan: `plans/done/024_api-docs-swagger-ui.md`).
 
-- `getStaticProps` reads the spec at build time through `src/composition/api-documentation-container.ts` (reader: `src/infrastructure/open-api-file/file-openapi-specification-reader.ts`; plan: `plans/done/api-docs-hexagonale.md`): no route serves the file. An invalid spec throws and stops the build. Keep its path static: a path given as a parameter makes Turbopack trace the whole project
+- `getStaticProps` reads the spec at build time through `src/composition/api-documentation-container.ts` (reader: `src/infrastructure/open-api-file/file-openapi-specification-reader.ts`; plan: `plans/done/025_api-docs-hexagonale.md`): no route serves the file. An invalid spec throws and stops the build. Keep its path static: a path given as a parameter makes Turbopack trace the whole project
 - Swagger UI comes from `swagger-ui-dist`, mounted in a `useEffect` and loaded by `next/dynamic` on that page only. Not `swagger-ui-react`: under the Turbopack build, it crashes when a route of an OpenAPI 3.1 spec is opened (`refract is not a function`)
 - `swagger-ui-dist` never unmounts the React root it creates, and emptying its DOM node leaked about 3 MB per visit. `src/components/unmountable-swagger-ui.ts` wraps its `App` component in a plugin, so that the cleanup of the effect unmounts the whole tree. Each run of the effect mounts in its own node: two roots never share one
 - The page replaces the `servers` of the spec with its own origin, in memory, so Try it out calls the site that serves it; the file keeps its servers for Bruno
@@ -175,12 +175,12 @@ No migration tool: the whole schema lives in `infra/database/scripts/migrations.
 
 ## Production settings
 
-The app has no deployment target (the Fly.io one is gone, plan: `plans/done/deploiement-fly.md`). These settings stay for any host:
+The app has no deployment target (the Fly.io one is gone, plan: `plans/done/011_deploiement-fly.md`). These settings stay for any host:
 
 - `DATABASE_URL`: `infra/database/connectionPool.ts` uses it instead of the `POSTGRESQL_*` variables when it is set, its `sslmode` included. `vitest.config.mts` sets it to an unreachable address for the unit tests
 - `CLIENT_IP_HEADER`: `getIp` reads the client address from that header, set by a trusted proxy, and from the socket otherwise. `X-Forwarded-For` is never read: a client chooses it. Leave `CLIENT_IP_HEADER` unset anywhere a client can send the header itself
 - The rate limiter keeps its counters in memory: run one instance as long as it does
-- `READ_ONLY` makes every write, `/api/ask` and `/api/gloses/[id]/revision-sheet` answer 403 `read-only` unless it is exactly `false` (`src/infrastructure/http/read-only.ts`): a missing or mistyped value keeps the site read-only. `.envrc.sample`, `vitest.config.mts` and the `webServer` of `playwright.config.ts` set `READ_ONLY=false`, so the local app, the unit tests and the e2e write. Never set it to `false` on a public deployment until the passkey authentication lands (`plans/authentification-passkey.md`)
+- `READ_ONLY` makes every write, `/api/ask` and `/api/gloses/[id]/revision-sheet` answer 403 `read-only` unless it is exactly `false` (`src/infrastructure/http/read-only.ts`): a missing or mistyped value keeps the site read-only. `.envrc.sample`, `vitest.config.mts` and the `webServer` of `playwright.config.ts` set `READ_ONLY=false`, so the local app, the unit tests and the e2e write. Never set it to `false` on a public deployment until the passkey authentication lands (`plans/012_authentification-passkey.md`)
 - Never set `FEED_READER_ALLOWED_ADDRESSES` in production
 - Secrets (`DATABASE_URL`, `ANTHROPIC_API_KEY`) are never committed
 
@@ -196,7 +196,7 @@ The app has no deployment target (the Fly.io one is gone, plan: `plans/done/depl
 
 ## Modern Web Guidance
 
-The `modern-web-guidance` skill of the Claude Code plugin is consulted by default when work on an issue starts (plan: `plans/done/modern-web-guidance.md`).
+The `modern-web-guidance` skill of the Claude Code plugin is consulted by default when work on an issue starts (plan: `plans/done/018_modern-web-guidance.md`).
 If the skill is not installed, say so in the plan and go on without it; do not run the CLI yourself to make up for it.
 
 - Before writing the plan of an issue, run the skill: `search` for each browser-side need (HTML, CSS, client JavaScript, accessibility, forms, dialogs), then `retrieve` the matching guides. When no guide matches, or the issue has no browser side, the plan says so in one line
