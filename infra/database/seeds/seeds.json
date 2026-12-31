@@ -327,7 +327,7 @@
             "tags": "Refactoring, Legacy",
             "title": "Mikado method",
             "themes": ["CRAFT"],
-            "introduction_year": null
+            "introduction_year": 2014
         },
         {
             "description": "Access control flaw where an application uses an identifier sent by the client, such as an id in a URL, to fetch an object without checking that the requester may access it: changing /invoices/42 to /invoices/43 shows someone else's invoice. The fix is an authorization check on every access, on the server; unguessable ids only hide the flaw. OWASP listed it in its Top 10 of 2007 and 2013, then merged it into Broken Access Control in 2017.",
@@ -762,6 +762,41 @@
             "title": "Software crisis",
             "themes": ["SOFTWARE_ENGINEERING"],
             "introduction_year": 1968
+        },
+        {
+            "description": "Method that tells the normal variation of a process from a real change in it. A control chart plots a measure over time between limits computed from the process itself: points inside come from common causes, built into the system, while a point outside signals a special cause worth looking for. Treating noise as a signal makes things worse. In software it reads cycle times, build durations or error rates. Walter A. Shewhart created the control chart at Bell Telephone Laboratories in 1924.",
+            "tags": "Quality, Variation, Metrics",
+            "title": "Statistical process control (SPC)",
+            "themes": ["SOFTWARE_ENGINEERING"],
+            "introduction_year": 1924
+        },
+        {
+            "description": "Loop of continuous improvement: plan a change and predict its result, do it on a small scale, check the outcome against the prediction, then act: adopt, adapt or drop it before the next turn. Retrospectives and the short cycles of TDD share its shape: learn from small, frequent experiments. It grew from the cycle of specification, production and inspection that Walter A. Shewhart described in 1939; W. Edwards Deming taught it in Japan from 1950 and later called it PDSA, Plan-Do-Study-Act.",
+            "tags": "Continuous improvement, Feedback, Quality",
+            "title": "PDCA (Plan-Do-Check-Act)",
+            "themes": ["AGILE"],
+            "introduction_year": 1939
+        },
+        {
+            "description": "Principle of preventing defects while the work is done instead of finding them at the end: inspection sorts the defects already made, it does not stop the next ones. In software, TDD, pairing, continuous integration and checks on each commit catch a mistake within minutes, while cheap to fix. It restates the third of W. Edwards Deming's 14 points, cease dependence on inspection to achieve quality, and is a principle of Implementing Lean Software Development (2006) by Mary and Tom Poppendieck.",
+            "tags": "Quality, Lean, Prevention",
+            "title": "Build quality in",
+            "themes": ["TEST"],
+            "introduction_year": null
+        },
+        {
+            "description": "Practice in which any developer may change any part of the code, and every developer answers for all of it: nobody waits for the owner of a module, and knowledge spreads across the team, raising its bus factor. It needs safety nets, a shared coding standard, automated tests and continuous integration, so that a change far from home breaks nothing unseen. Kent Beck made it one of the twelve practices of Extreme Programming in Extreme Programming Explained (1999).",
+            "tags": "XP, Collaboration, Ownership",
+            "title": "Collective code ownership",
+            "themes": ["AGILE"],
+            "introduction_year": 1999
+        },
+        {
+            "description": "Model for organizing software teams around a fast flow of change. It names four team types, stream-aligned teams that deliver for a business stream, helped by enabling, complicated-subsystem and platform teams, and three ways for them to interact: collaboration, X-as-a-Service and facilitating. A team owns no more than its cognitive load allows, and teams are shaped for the architecture wanted, after Conway's law. From Team Topologies (2019) by Matthew Skelton and Manuel Pais.",
+            "tags": "Team, Organisation, Fast flow",
+            "title": "Team Topologies",
+            "themes": ["ARCHITECTURE"],
+            "introduction_year": 2019
         }
     ],
     "people": [
@@ -2040,6 +2075,39 @@
             "year_of_birth": 1934,
             "tags": "Algorithms, Formal Methods, Concurrency",
             "themes": ["COMPUTER_SCIENCE"]
+        },
+        {
+            "first_name": "Tom",
+            "last_name": "DeMarco",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Co-author with Timothy Lister of Peopleware (1987), which argues that the major problems of software projects are sociological rather than technical. Also wrote Structured Analysis and System Specification (1978) and Controlling Software Projects (1982).",
+            "year_of_birth": 1940,
+            "tags": "Teams, Project Management, Structured Analysis",
+            "themes": ["SOFTWARE_ENGINEERING", "AGILE"]
+        },
+        {
+            "first_name": "Cat",
+            "last_name": "Hicks",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Psychologist and research scientist who studies software teams. Led the Developer Success Lab, whose research on developer thriving and code review anxiety brings evidence from the social sciences to how developers learn and work.",
+            "year_of_birth": null,
+            "tags": "Developer Experience, Psychology, Research",
+            "themes": ["SOFTWARE_ENGINEERING", "CRAFT"]
+        },
+        {
+            "first_name": "Susanne",
+            "last_name": "Kaiser",
+            "nickname": null,
+            "blog_url": "https://susannekaiser.net/",
+            "linkedin_url": null,
+            "biography": "Author of Adaptive Systems with Domain-Driven Design, Wardley Mapping, and Team Topologies, which combines the three to evolve business strategy, software architecture and team organization together for a fast flow of change.",
+            "year_of_birth": null,
+            "tags": "DDD, Wardley Mapping, Team Topologies",
+            "themes": ["DDD", "ARCHITECTURE"]
         }
     ],
     "feeds": [

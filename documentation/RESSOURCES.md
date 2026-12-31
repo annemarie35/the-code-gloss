@@ -153,6 +153,15 @@
 - [ ] Peter Bishop
 - [ ] Richard Steiger
 - [ ] Per Brinch Hansen
+- [ ] Walter A. Shewhart
+- [ ] W. Edwards Deming
+- [ ] Mary Poppendieck
+- [ ] Tom Poppendieck
+- [x] Tom DeMarco
+- [x] Cat Hicks
+- [x] Susanne Kaiser
+- [ ] Matthew Skelton
+- [ ] Manuel Pais
 
 ## BOOKS
 
@@ -193,6 +202,8 @@
 - [ ] The Art of Software Testing, Glenford Myers (1979) — livre de référence sur le test, qui définit tester comme exécuter un programme dans l'intention d'y trouver des erreurs, et décrit les classes d'équivalence et l'analyse des valeurs limites
 - [ ] Operating System Principles, Per Brinch Hansen (1973) — manuel de systèmes d'exploitation qui propose le moniteur comme construction de synchronisation
 - [ ] Communicating Sequential Processes, C. A. R. Hoare (1985) — livre qui développe le modèle CSP de l'article de 1978 en une algèbre de processus
+- [ ] Implementing Lean Software Development: From Concept to Cash, Mary et Tom Poppendieck (2006) — application du lean au logiciel, en sept principes dont « Build Quality In »
+- [ ] Team Topologies: Organizing Business and Technology Teams for Fast Flow, Matthew Skelton et Manuel Pais (2019) — quatre types d'équipes et trois modes d'interaction pour organiser les équipes autour du flux de changement et de leur charge cognitive
 
 ## PAPERS
 
@@ -293,3 +304,5 @@
 - [ ] AI made me doubt everything about programming, Felienne Hermans (2026) — talk à DDD Europe 2026 qui conteste le discours présentant l'IA comme bonne sans réserve pour programmer, et propose une autre histoire de l'IA, de la programmation et de la façon dont on la connaît (https://www.youtube.com/watch?v=0-6-f94n_9M)
 
 ## GLOSES
+
+- practices
