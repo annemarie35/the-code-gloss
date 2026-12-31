@@ -29,12 +29,12 @@ export default function PeopleForm({ onSuccess }: { onSuccess?: () => void }) {
 
     return (
         <section className="mt-8">
-            <h2
+            <h3
                 id={`${ADD_PEOPLE_ID}-heading`}
                 className="mb-4 border-l-4 border-[#BF2F81] pl-3 text-2xl font-bold text-[#6E0B5B]"
             >
                 Add a new person
-            </h2>
+            </h3>
             <form
                 action={formAction}
                 id={ADD_PEOPLE_ID}
