@@ -644,3 +644,192 @@ VALUES
     ('The Mythical Man-Month in the age of AI', 'https://j11g.com/the-mythical-man-month-in-the-age-of-ai', 'Blog post asking whether Brooks''s law, stated by Fred Brooks in The Mythical Man-Month (1975), still holds when the extra hands are AI agents. Onboarding, stand-ups and office politics seem to vanish, but the law has mutated rather than disappeared: sequential tasks stay sequential, the overhead moves from managing people to managing agents, and a human still has to define done, review the code, catch hallucinations and stitch the pieces together. Many agents on one codebase without clear orchestration rewrite each other''s work. Its 2026 version of the law: adding agents to a project with unclear requirements gets you the wrong answer faster.', 'Jan van den Berg', 'ARTICLE', 'Brooks''s law, AI agents, Project management', ARRAY['AI', 'SOFTWARE_ENGINEERING']::text[], NOW(), NOW()),
     ('AI made me doubt everything about programming', 'https://www.youtube.com/watch?v=0-6-f94n_9M', 'Talk by Felienne Hermans at DDD Europe 2026. Against the discourse of 2025 that makes AI seem unequivocally good, it asks what AI is for and whether it can be used for programming, and proposes an alternate history of AI, of programming and of its epistemological development.', 'Felienne Hermans', 'VIDEO', 'Programming, Epistemology, DDD Europe', ARRAY['AI', 'SOFTWARE_ENGINEERING']::text[], NOW(), NOW())
 ;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Discipline of building programs only from sequence, selection (if) and iteration (loops), with one entry and one exit per block, instead of jumping around with goto. Control flow then follows the text, so a program can be read, reasoned about and changed piece by piece. Corrado Böhm and Giuseppe Jacopini proved in 1966 that these three structures suffice; Edsger W. Dijkstra''s 1968 letter Go To Statement Considered Harmful made the case for it.', 'Structured programming', 'Control flow, Goto, Readability', ARRAY['SOFTWARE_ENGINEERING', 'COMPUTER_SCIENCE'], NOW(), 1966)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Paradigm in which a program is made of objects that bundle data with the operations on it, created from classes and specialised by inheritance. It keeps related state and behaviour together and lets new kinds of objects reuse and extend existing ones. Simula 67, designed by Ole-Johan Dahl and Kristen Nygaard at the Norwegian Computing Center, introduced classes, objects, subclasses and virtual procedures; Smalltalk and C++ followed it.', 'Object-oriented programming (OOP)', 'Objects, Classes, Inheritance', ARRAY['DESIGN', 'COMPUTER_SCIENCE'], NOW(), 1967)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Synchronisation primitive holding a counter that processes change only through two atomic operations: P waits until the counter is positive and decrements it, V increments it. A binary semaphore guards a critical section; a counting one limits access to a pool of resources. Locks, condition variables and connection pools still rest on the idea. Edsger W. Dijkstra described it around 1965 in Cooperating Sequential Processes (EWD 123).', 'Semaphore', 'Concurrency, Synchronisation, Operating systems', ARRAY['COMPUTER_SCIENCE'], NOW(), 1965)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Guarantee that at most one process or thread at a time executes a critical section, the code that touches a shared resource. Without it, concurrent updates interleave and corrupt data in race conditions that are hard to reproduce. Every lock is a mutual exclusion mechanism. Edsger W. Dijkstra stated the problem and gave the first solution for any number of processes in Solution of a Problem in Concurrent Programming Control (CACM, 1965).', 'Mutual exclusion (mutex)', 'Concurrency, Critical section, Locks', ARRAY['COMPUTER_SCIENCE'], NOW(), 1965)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Architecture style that organises a system as a stack of layers, each using only the services of the layers below and offering a more abstract service to the ones above. Each layer can be understood, built and tested on its own, at the price of indirection. Edsger W. Dijkstra and his team built the THE multiprogramming system at the Technische Hogeschool Eindhoven this way, described in The Structure of the THE-Multiprogramming System (CACM, 1968).', 'Layered architecture', 'Layers, Abstraction, Operating systems', ARRAY['ARCHITECTURE'], NOW(), 1968)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Idea that software should be assembled from reusable, interchangeable parts with documented interfaces, chosen from catalogues, rather than written from scratch for each system. Libraries, packages and package managers carry it on. Douglas McIlroy proposed it in Mass Produced Software Components, his talk at the 1968 NATO Software Engineering Conference in Garmisch, the conference that popularised the term software engineering.', 'Software components', 'Reuse, Libraries, Components', ARRAY['ARCHITECTURE', 'SOFTWARE_ENGINEERING'], NOW(), 1968)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Formal system for proving programs correct with triples {P} C {Q}: if precondition P holds before command C runs, postcondition Q holds after it. Rules for each construct, such as loops with their invariants, let correctness be derived step by step. Assertions, design by contract and program verifiers descend from it. Robert W. Floyd laid its base in Assigning Meanings to Programs (1967); C. A. R. Hoare stated it in An Axiomatic Basis for Computer Programming (CACM, 1969).', 'Hoare logic', 'Correctness, Formal methods, Assertions', ARRAY['COMPUTER_SCIENCE'], NOW(), 1969)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Method of writing a program by starting from a short, abstract statement of what it must do and refining each step into more detailed instructions, one decision at a time, until the steps can be written in the target language. Each refinement is small enough to check, and the design decisions stay visible. Niklaus Wirth described it in Program Development by Stepwise Refinement (CACM, 1971), working through the eight queens problem.', 'Stepwise refinement', 'Top-down design, Decomposition, Structured programming', ARRAY['DESIGN'], NOW(), 1971)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Principle of decomposing a system into modules so that each one hides a design decision likely to change, such as a data format or an algorithm, behind a stable interface. A change to that decision then stays inside one module. It is the root of encapsulation and of good modular design. David Parnas stated it in On the Criteria To Be Used in Decomposing Systems into Modules (CACM, 1972), comparing two decompositions of a KWIC index program.', 'Information hiding', 'Modularity, Encapsulation, Interfaces', ARRAY['DESIGN'], NOW(), 1972)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('The degree to which the elements of a module belong together because they serve one purpose. A highly cohesive module does one thing, so it is easier to name, understand, test and change; a module of unrelated parts changes for many reasons. Its scale runs from coincidental cohesion, the weakest, to functional cohesion, the strongest. It goes with coupling: aim for high cohesion and low coupling. Introduced by Larry Constantine in Structured Design (1974), with Wayne Stevens and Glenford Myers.', 'Cohesion', 'Design, Modularity, Responsibility', ARRAY['DESIGN'], NOW(), 1974)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('A type defined only by the operations that can be applied to its values and their behaviour, not by its representation: a stack is push, pop and top, whatever the array or list behind them. Code that uses it cannot depend on the representation, which can then change freely. It underlies classes, modules and interfaces. Barbara Liskov and Stephen Zilles introduced it in Programming with Abstract Data Types (1974), and Liskov''s language CLU built on it.', 'Abstract data type (ADT)', 'Abstraction, Encapsulation, Types', ARRAY['DESIGN', 'COMPUTER_SCIENCE'], NOW(), 1974)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Pattern that splits a user interface into the model, which holds the data and rules of the domain, the view, which presents it, and the controller, which turns user input into changes to the model. Several views can show the same model, and the domain stays free of display code. Most web and desktop frameworks use a variant of it. Trygve Reenskaug created it at Xerox PARC in 1979 for Smalltalk.', 'Model-View-Controller (MVC)', 'User interface, Separation of concerns, Patterns', ARRAY['ARCHITECTURE'], NOW(), 1979)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Data model in which data is stored as relations, tables of rows, and queried by operations on those relations, without the program knowing how the data is stored or navigating pointers. Applications are then independent of the physical storage, and queries can be declared rather than coded. It is the basis of relational databases. Edgar F. Codd proposed it at IBM in A Relational Model of Data for Large Shared Data Banks (CACM, 1970).', 'Relational model', 'Relations, Tables, Data independence', ARRAY['DATABASE'], NOW(), 1970)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Declarative language for defining, querying and changing data in relational databases: a query says which rows are wanted, and the database chooses how to find them. It became the common language of relational databases and is standardised by ANSI since 1986 and ISO since 1987. Donald Chamberlin and Raymond Boyce designed it at IBM as SEQUEL, described in SEQUEL: A Structured English Query Language (1974), for the System R project, then renamed it SQL.', 'SQL (Structured Query Language)', 'Query language, Relational databases, Declarative', ARRAY['DATABASE'], NOW(), 1974)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Way of modelling the data of a domain as entities, the things it is about, their attributes, and the relationships between them, with their cardinalities, drawn in ER diagrams. It describes the information before choosing tables, so business people and developers can discuss it, and it maps simply onto a relational schema. Peter Chen introduced it in The Entity-Relationship Model: Toward a Unified View of Data (ACM Transactions on Database Systems, 1976).', 'Entity-relationship model (ER)', 'Data modelling, Diagrams, Entities', ARRAY['DATABASE', 'DESIGN'], NOW(), 1976)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Development process in which requirements, design, implementation, testing and operation follow one another, each phase finished before the next starts. Feedback comes late, so errors in the requirements surface once they cost most to fix: agile methods were built against it. It is usually traced to Winston W. Royce''s paper Managing the Development of Large Software Systems (1970), which never used the word waterfall and called the strictly sequential version risky.', 'Waterfall model', 'Process, Phases, Project management', ARRAY['SOFTWARE_ENGINEERING'], NOW(), 1970)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Observations on how software in real use evolves. Among them, continuing change: such a system must be adapted continually or it becomes less satisfactory; and increasing complexity: as it changes, its complexity grows unless work is done to reduce it. They explain why maintenance never ends and why refactoring is needed. Meir M. Lehman formulated them from 1974, from his studies with László Belady of the successive releases of IBM''s OS/360.', 'Lehman''s laws of software evolution', 'Evolution, Maintenance, Complexity', ARRAY['SOFTWARE_ENGINEERING'], NOW(), 1974)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Formal review in which a small team examines a design or code against entry and exit criteria, in a meeting led by a moderator with set roles, such as author and reader, to find defects before testing. Defects found are recorded and their fixes followed up. It showed that finding errors early costs less, and code reviews descend from it. Michael Fagan described it at IBM in Design and Code Inspections to Reduce Errors in Program Development (IBM Systems Journal, 1976).', 'Fagan inspection', 'Code review, Quality, Defects', ARRAY['CRAFT', 'SOFTWARE_ENGINEERING'], NOW(), 1976)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Metric counting the linearly independent paths through a piece of code, computed from its control-flow graph as M = E − N + 2P (edges, nodes, connected components), roughly the number of decisions plus one. A high value signals code that is hard to understand and needs many tests to cover its paths. Linters still flag functions above a threshold. Thomas McCabe defined it in A Complexity Measure (IEEE Transactions on Software Engineering, 1976), suggesting a limit of 10.', 'Cyclomatic complexity', 'Metrics, Complexity, Testing', ARRAY['TEST', 'SOFTWARE_ENGINEERING'], NOW(), 1976)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Measure of the size of software by the functionality it provides to its users, counting its inputs, outputs, inquiries, internal files and external interfaces, each weighted by complexity, rather than its lines of code. The count does not depend on the language, so it serves to estimate effort and compare productivity. Allan Albrecht introduced it at IBM in Measuring Application Development Productivity (1979); the IFPUG, founded in 1986, maintains the counting rules.', 'Function points', 'Estimation, Metrics, Size', ARRAY['SOFTWARE_ENGINEERING'], NOW(), 1979)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Test design technique that chooses inputs at the edges of each equivalence class, the ranges of inputs the program should treat alike: just below, on and just above each limit, since errors cluster there, as off-by-one mistakes do. With equivalence partitioning, it gives few tests that catch many defects. Glenford Myers described both in The Art of Software Testing (1979), which defined testing as the process of executing a program with the intent of finding errors.', 'Boundary value analysis', 'Test design, Black-box testing, Edge cases', ARRAY['TEST'], NOW(), 1979)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Practice and tools that record every change to a set of files, who made it and when, so that any earlier version can be restored, compared or branched. It lets several developers work on the same code, find when a bug came in, and is the base of code review and continuous integration. Marc Rochkind wrote SCCS (Source Code Control System) at Bell Labs in 1972, described in The Source Code Control System (1975); RCS, CVS, Subversion and Git followed.', 'Version control', 'Source control, History, Collaboration', ARRAY['OPS', 'CRAFT'], NOW(), 1972)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Design approach of writing small programs that each do one thing well and combining them, the output of one becoming the input of the next through pipes. Simple, composable tools solve problems nobody planned for. Douglas McIlroy proposed pipes, which Ken Thompson added to Unix in 1973. McIlroy summed it up: write programs that do one thing and do it well, write programs to work together, write programs to handle text streams.', 'Unix philosophy', 'Composition, Pipes, Simplicity', ARRAY['DESIGN', 'CRAFT'], NOW(), 1973)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Automating the steps that turn source code into a runnable product, such as compiling, linking and packaging, from a description of the targets and their dependencies. A build tool rebuilds only what changed and gives the same result on every machine, which continuous integration needs. Stuart Feldman wrote Make at Bell Labs in 1976: a Makefile lists targets and their prerequisites, and Make rebuilds a target older than them. It received the ACM Software System Award in 2003.', 'Build automation', 'Build, Make, Dependencies', ARRAY['OPS'], NOW(), 1976)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Model of concurrent computation in which actors, independent entities with private state, communicate only by sending asynchronous messages. In reply to a message, an actor can change its state, send messages and create actors. With no shared memory there are no locks, and actors can be spread across machines. Erlang and Akka are built on it. Carl Hewitt, Peter Bishop and Richard Steiger introduced it in A Universal Modular ACTOR Formalism for Artificial Intelligence (IJCAI, 1973).', 'Actor model', 'Concurrency, Message passing, Distribution', ARRAY['ARCHITECTURE', 'COMPUTER_SCIENCE'], NOW(), 1973)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Synchronisation construct that bundles shared data with the procedures that access it and lets only one process run them at a time, with condition variables to wait for a state. Mutual exclusion then comes from the structure of the code rather than from scattered locks. Java''s synchronized methods follow it. Per Brinch Hansen proposed it in Operating System Principles (1973) and C. A. R. Hoare developed it in Monitors: An Operating System Structuring Concept (CACM, 1974).', 'Monitor', 'Concurrency, Synchronisation, Locks', ARRAY['COMPUTER_SCIENCE'], NOW(), 1974)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Model of concurrency in which sequential processes share no memory and interact only by passing messages through synchronous channels, both sides meeting at each communication. Programs are then built by composing processes, and their behaviour can be reasoned about formally. The occam language and Go''s goroutines and channels draw on it. C. A. R. Hoare introduced it in Communicating Sequential Processes (CACM, 1978), then developed it in a book of the same name (1985).', 'CSP (Communicating Sequential Processes)', 'Concurrency, Message passing, Channels', ARRAY['COMPUTER_SCIENCE'], NOW(), 1978)
+;
