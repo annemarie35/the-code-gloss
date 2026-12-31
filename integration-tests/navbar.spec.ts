@@ -17,6 +17,11 @@ const navigation = (page: Page) => page.getByRole('navigation', { name: 'Main' }
 const horizontalOverflow = (page: Page) =>
     page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
 
+const API_DOCUMENTATION = "Documentation de l'API"
+
+const tooltipOf = (page: Page, label: string) =>
+    navigation(page).getByRole('link', { name: label }).getByText(label, { exact: true })
+
 test.describe('on a 320 px wide phone', () => {
     test.use({ viewport: { width: 320, height: 640 } })
 
@@ -32,6 +37,20 @@ test.describe('on a 320 px wide phone', () => {
             expect(await horizontalOverflow(page)).toBe(0)
         })
     }
+})
+
+test.describe('on a 320 px wide phone, with the menu open', () => {
+    test.use({ viewport: { width: 320, height: 640 } })
+
+    test('should show the tooltip of the API documentation icon without scrolling sideways', async ({ page }) => {
+        await page.goto('/quotes')
+        await page.getByRole('button', { name: 'Menu' }).click()
+
+        await navigation(page).getByRole('link', { name: API_DOCUMENTATION }).hover()
+
+        await expect(tooltipOf(page, API_DOCUMENTATION)).toBeVisible()
+        expect(await horizontalOverflow(page)).toBe(0)
+    })
 })
 
 test.describe('on a 375 px wide phone', () => {
@@ -57,8 +76,19 @@ test.describe('on a 375 px wide phone', () => {
     })
 })
 
-test.describe('at 1180 px, the narrowest window without the menu button', () => {
-    test.use({ viewport: { width: 1180, height: 700 } })
+test.describe('at 1239 px, the widest window with the menu button', () => {
+    test.use({ viewport: { width: 1239, height: 700 } })
+
+    test('should fold the links behind the menu button', async ({ page }) => {
+        await page.goto('/quotes')
+
+        await expect(page.getByRole('button', { name: 'Menu' })).toBeVisible()
+        await expect(navigation(page).getByRole('link', { name: 'About' })).toBeHidden()
+    })
+})
+
+test.describe('at 1240 px, the narrowest window without the menu button', () => {
+    test.use({ viewport: { width: 1240, height: 700 } })
 
     test('should keep the links on the line of the brand', async ({ page }) => {
         await page.goto('/quotes')
@@ -131,5 +161,44 @@ test.describe('on a wide screen', () => {
         await page.goto('/quotes')
 
         await expect(page).toHaveTitle('Quotes · The Code Gloss')
+    })
+
+    for (const label of ['RSS feed', API_DOCUMENTATION]) {
+        test(`should name the ${label} icon in a tooltip on hover, inside the window`, async ({ page }) => {
+            await page.goto('/quotes')
+            await expect(tooltipOf(page, label)).toBeHidden()
+
+            await navigation(page).getByRole('link', { name: label }).hover()
+
+            await expect(tooltipOf(page, label)).toBeVisible()
+            const box = await tooltipOf(page, label).boundingBox()
+            expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(1280)
+            expect(await horizontalOverflow(page)).toBe(0)
+        })
+    }
+
+    test('should name the icon in a tooltip on keyboard focus, until Escape is pressed', async ({ page }) => {
+        await page.goto('/quotes')
+        await navigation(page).getByRole('link', { name: 'RSS feed' }).focus()
+
+        await page.keyboard.press('Tab')
+
+        await expect(navigation(page).getByRole('link', { name: API_DOCUMENTATION })).toBeFocused()
+        await expect(tooltipOf(page, API_DOCUMENTATION)).toBeVisible()
+
+        await page.keyboard.press('Escape')
+
+        await expect(tooltipOf(page, API_DOCUMENTATION)).toBeHidden()
+        await expect(navigation(page).getByRole('link', { name: API_DOCUMENTATION })).toBeFocused()
+    })
+
+    test('should dismiss the tooltip of a hovered icon with Escape, without moving the pointer', async ({ page }) => {
+        await page.goto('/quotes')
+        await navigation(page).getByRole('link', { name: 'RSS feed' }).hover()
+        await expect(tooltipOf(page, 'RSS feed')).toBeVisible()
+
+        await page.keyboard.press('Escape')
+
+        await expect(tooltipOf(page, 'RSS feed')).toBeHidden()
     })
 })

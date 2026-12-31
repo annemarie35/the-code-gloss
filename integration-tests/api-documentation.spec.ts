@@ -47,7 +47,10 @@ test.beforeEach(async () => {
 
 test('should be reached from the About page and list the routes of the spec', async ({ page }) => {
     await page.goto('/about')
-    await page.getByRole('link', { name: "Documentation de l'API" }).click()
+    await page
+        .getByRole('link', { name: "Documentation de l'API" })
+        .filter({ hasNot: page.locator('svg') })
+        .click()
 
     await expect(page).toHaveURL('/api-documentation')
     await expect(page).toHaveTitle('API · The Code Gloss')
@@ -55,6 +58,17 @@ test('should be reached from the About page and list the routes of the spec', as
     for (const route of ['/api/gloses', '/api/people', '/api/feeds', '/api/ask', '/api/rss']) {
         await expect(page.getByRole('main').getByText(route, { exact: true }).first()).toBeVisible()
     }
+})
+
+test('should be reached from the icon of the navigation bar', async ({ page }) => {
+    await page.goto('/')
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: "Documentation de l'API" }).click()
+
+    await expect(page).toHaveURL('/api-documentation')
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('code-gloss')
+    await expect(
+        page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: "Documentation de l'API" })
+    ).toHaveAttribute('aria-current', 'page')
 })
 
 test('should call the API of the site that serves the page', async ({ page, baseURL }) => {
