@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import * as z from 'zod/v4'
 import { BookMetadata } from '@/src/core/domain/book/BookMetadata'
 import { bookMetadataNotFound, bookMetadataUnavailable } from '@/src/core/domain/book/book-errors'
 import { BookMetadataProvider } from '@/src/core/ports/book-metadata-provider'

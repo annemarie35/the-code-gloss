@@ -35,4 +35,13 @@ describe('orInternalError', () => {
         expect(json).toHaveBeenCalledWith({ error: 'Erreur interne' })
         expect(console.error).toHaveBeenCalledWith('[code-gloss test]', failure)
     })
+
+    it('should answer the 500 with the message it is given', async () => {
+        const { res, json } = createMockApiResponse()
+
+        // @ts-expect-error -- partial response mock
+        await orInternalError(res, '[code-gloss test]', () => Promise.reject(new Error('down')), 'Internal error')
+
+        expect(json).toHaveBeenCalledWith({ error: 'Internal error' })
+    })
 })

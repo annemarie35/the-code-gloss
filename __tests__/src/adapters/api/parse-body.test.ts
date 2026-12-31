@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import * as z from 'zod/v4'
-import { parseBody } from '@/src/adapters/api/parse-body'
+import { ENGLISH_BODY_MESSAGES, parseBody } from '@/src/adapters/api/parse-body'
 import { err, ok } from '@/src/core/shared/result'
 
 const schema = z.object({
@@ -44,5 +44,12 @@ describe('parseBody', () => {
         ['the first of several fields', { name: 42, year: '1815' }, 'Champ invalide : name']
     ])('should name %s, without the text of zod', (_label, body, message) => {
         expect(parseBody(schema, body)).toEqual(invalidRequest(message))
+    })
+
+    it.each([
+        ['a body that is not a JSON object', '[]', 'The body of the request must be a JSON object'],
+        ['a field of the wrong type', { name: 'Ada', year: '1815' }, 'Invalid field: year']
+    ])('should name %s in English when asked', (_label, body, message) => {
+        expect(parseBody(schema, body, ENGLISH_BODY_MESSAGES)).toEqual(invalidRequest(message))
     })
 })
