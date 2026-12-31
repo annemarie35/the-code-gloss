@@ -64,12 +64,8 @@ export default function FoodList({ loading, food, error, onDelete, onSaved }: Fo
                         addLabel="Add a link"
                         titleRef={titleRef}
                     />
-                    {food.length > 0 && (
-                        <>
-                            <MediaTypeFilter selected={mediaType} onChange={changeMediaType} />
-                            <ThemeFilter selectedThemes={themes} onToggle={changeThemes} />
-                        </>
-                    )}
+                    <MediaTypeFilter selected={mediaType} onChange={changeMediaType} />
+                    <ThemeFilter selectedThemes={themes} onToggle={changeThemes} />
                     <p role="status" className="sr-only">
                         {announcement}
                     </p>
