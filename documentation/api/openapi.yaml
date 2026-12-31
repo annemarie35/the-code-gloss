@@ -536,7 +536,7 @@ paths:
             tags: [food]
             summary: Lire la miniature d'un lien
             description: |
-                L'image copiée à l'ajout ou à la modification, avec le type reconnu à ses premiers octets, `X-Content-Type-Options: nosniff`, `Content-Security-Policy: default-src 'none'` et `Cache-Control: public, max-age=31536000, immutable`. Le paramètre `v` de `thumbnailUrl` change à chaque modification du lien.
+                L'image copiée à l'ajout ou à la modification, avec le type reconnu à ses premiers octets, `X-Content-Type-Options: nosniff`, `Content-Security-Policy: default-src 'none'` et `Cache-Control: private, max-age=31536000, immutable` : le navigateur garde l'image, aucun cache partagé (proxy, CDN) ne la stocke, pour qu'une miniature retirée ou un lien supprimé ne soit plus servi. Le paramètre `v` de `thumbnailUrl` change à chaque modification du lien.
 
                 300 lectures par minute et par IP, sur un compteur à part.
             operationId: readFoodThumbnail

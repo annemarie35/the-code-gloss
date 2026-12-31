@@ -291,7 +291,7 @@ describe('foodController', () => {
     })
 
     describe('thumbnail', () => {
-        it('should send the image with its detected type, kept from sniffing, scripts and stale caches', async () => {
+        it('should send the image with its detected type, kept from sniffing, scripts and shared caches', async () => {
             const thumbnail = aThumbnail()
             const { controller, readFoodThumbnail } = buildController({
                 readFoodThumbnail: vi.fn().mockResolvedValue(ok(thumbnail))
@@ -306,7 +306,7 @@ describe('foodController', () => {
             expect(setHeader).toHaveBeenCalledWith('Content-Length', thumbnail.bytes.length)
             expect(setHeader).toHaveBeenCalledWith('X-Content-Type-Options', 'nosniff')
             expect(setHeader).toHaveBeenCalledWith('Content-Security-Policy', "default-src 'none'")
-            expect(setHeader).toHaveBeenCalledWith('Cache-Control', 'public, max-age=31536000, immutable')
+            expect(setHeader).toHaveBeenCalledWith('Cache-Control', 'private, max-age=31536000, immutable')
             expect(res.status).toHaveBeenCalledWith(200)
             expect(send).toHaveBeenCalledExactlyOnceWith(Buffer.from(thumbnail.bytes))
         })

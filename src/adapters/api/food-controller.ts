@@ -94,7 +94,7 @@ export const foodController = ({ listFood, addFood, updateFood, deleteFood, read
             res.setHeader('Content-Length', bytes.length)
             res.setHeader('X-Content-Type-Options', 'nosniff')
             res.setHeader('Content-Security-Policy', "default-src 'none'")
-            res.setHeader('Cache-Control', 'public, max-age=31536000, immutable')
+            res.setHeader('Cache-Control', 'private, max-age=31536000, immutable')
             return res.status(200).send(bytes)
         })
     }

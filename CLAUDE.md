@@ -109,7 +109,7 @@ The Food page lists links to read, watch or listen to (article, video, podcast, 
 
 - The thumbnail is copied by the server from an image address (`http-thumbnail-fetcher.ts`), never hotlinked: `guardedDownload` (`src/infrastructure/http/guarded-download.ts`) checks every address and every redirect against the SSRF guard of the feeds, with a 5 s timeout and 1 MiB at most
 - Only PNG, JPEG, WebP and GIF are kept, recognised from their first bytes, never from the `Content-Type` of the remote server: an SVG can carry scripts
-- The bytes live in `food_thumbnails` (BYTEA) and `GET /api/food/[id]/thumbnail` serves them with `X-Content-Type-Options: nosniff`, `Content-Security-Policy: default-src 'none'` and an immutable cache; the `?v=` of the address changes with `updated_at`
+- The bytes live in `food_thumbnails` (BYTEA) and `GET /api/food/[id]/thumbnail` serves them with `X-Content-Type-Options: nosniff`, `Content-Security-Policy: default-src 'none'` and `Cache-Control: private, max-age=31536000, immutable`, never `public`: a shared cache would keep serving a removed thumbnail for a year; the `?v=` of the address changes with `updated_at`
 - `FEED_READER_ALLOWED_ADDRESSES` lets the thumbnails through the guard too
 - Each write is one SQL statement with CTEs (`INSERT_FOOD`, `UPDATE_FOOD`), since `PgPoolQuery` has no transaction: the link and its thumbnail change together or not at all
 - Counters: `${ip}:food-write` 10 a minute (POST, PUT), `${ip}:food-delete` 30, `${ip}:food-thumbnail` 300
