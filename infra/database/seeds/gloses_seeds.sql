@@ -833,3 +833,10 @@ INSERT INTO gloses
 VALUES
     ('Model of concurrency in which sequential processes share no memory and interact only by passing messages through synchronous channels, both sides meeting at each communication. Programs are then built by composing processes, and their behaviour can be reasoned about formally. The occam language and Go''s goroutines and channels draw on it. C. A. R. Hoare introduced it in Communicating Sequential Processes (CACM, 1978), then developed it in a book of the same name (1985).', 'CSP (Communicating Sequential Processes)', 'Concurrency, Message passing, Channels', ARRAY['COMPUTER_SCIENCE'], NOW(), 1978)
 ;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Name given in the late 1960s to the gap between the power of computers and the ability to program them: large projects ran over budget and schedule, and delivered software that was unreliable and hard to maintain. It is why software engineering became a discipline, and the problems it named are still with us. The term spread from the 1968 NATO Software Engineering Conference in Garmisch; Edsger W. Dijkstra traced its cause in his 1972 Turing Award lecture, The Humble Programmer.', 'Software crisis', 'Software engineering, History, Project failure', ARRAY['SOFTWARE_ENGINEERING'], NOW(), 1968)
+;

@@ -755,6 +755,13 @@
             "title": "CSP (Communicating Sequential Processes)",
             "themes": ["COMPUTER_SCIENCE"],
             "introduction_year": 1978
+        },
+        {
+            "description": "Name given in the late 1960s to the gap between the power of computers and the ability to program them: large projects ran over budget and schedule, and delivered software that was unreliable and hard to maintain. It is why software engineering became a discipline, and the problems it named are still with us. The term spread from the 1968 NATO Software Engineering Conference in Garmisch; Edsger W. Dijkstra traced its cause in his 1972 Turing Award lecture, The Humble Programmer.",
+            "tags": "Software engineering, History, Project failure",
+            "title": "Software crisis",
+            "themes": ["SOFTWARE_ENGINEERING"],
+            "introduction_year": 1968
         }
     ],
     "people": [
