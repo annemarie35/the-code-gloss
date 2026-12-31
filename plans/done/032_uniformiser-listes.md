@@ -12,7 +12,7 @@ Quotes est le modèle : sous le formulaire et le filtre, un bloc gris (`p-6 bg-g
 2. **Timeline** : un bloc gris titré « Timeline » autour de la frise et de « Date inconnue », avec les messages vides centrés. Le titre reprend le nom du menu, comme People et Quotes.
 3. **Feeds** : un bloc gris titré « Feeds » autour des articles, une fois les abonnements lus. « No feed for now » et « Chargement des articles... » y sont centrés en `text-gray-600`. Le formulaire, les abonnements et l'erreur restent au-dessus.
 4. **Chargement** : « Chargement des données en cours » prend le style de Quotes (un `<div>` sans classe) sur Feeds et Timeline.
-5. **Filtre par thème sur People**, avec `ThemeFilter` et `filterByThemes` tels qu'ils sont. Les personnes n'ont pas encore de thèmes en base : la page les filtre comme des personnes sans thème, donc un thème choisi les cache toutes et la page dit « Aucune personne pour ces thèmes ». Le message ne s'affiche que s'il y a des personnes, comme sur les autres pages. Les thèmes en base, l'API et le formulaire sont hors périmètre.
+5. **Filtre par thème sur People**, avec `ThemeFilter` et `filterByThemes` tels qu'ils sont. Les personnes n'ont pas encore de thèmes en base : la page les filtre comme des personnes sans thème, donc un thème choisi les cache toutes et la page dit « No people for those themes ». Le message ne s'affiche que s'il y a des personnes, comme sur les autres pages. Les thèmes en base, l'API et le formulaire sont hors périmètre.
 
 ## Modern Web Guidance
 

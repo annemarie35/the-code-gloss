@@ -5,7 +5,7 @@
 
 ## 1. Vue d'ensemble
 
-**code-gloss** est un glossaire personnel du code : on y enregistre des termes (« gloses ») classés par tags et thèmes, des personnes de référence (blogueurs, auteurs…), et on peut agréger des flux RSS externes. L'application expose aussi son propre flux RSS.
+**code-gloss** est un glossaire personnel du code : on y enregistre des termes (« gloses ») classés par Tags and themes, des personnes de référence (blogueurs, auteurs…), et on peut agréger des flux RSS externes. L'application expose aussi son propre flux RSS.
 
 | Élément         | Choix                                                                                   |
 | --------------- | --------------------------------------------------------------------------------------- |
