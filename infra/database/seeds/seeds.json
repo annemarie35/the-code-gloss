@@ -2075,6 +2075,39 @@
             "year_of_birth": 1934,
             "tags": "Algorithms, Formal Methods, Concurrency",
             "themes": ["COMPUTER_SCIENCE"]
+        },
+        {
+            "first_name": "Tom",
+            "last_name": "DeMarco",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Co-author with Timothy Lister of Peopleware (1987), which argues that the major problems of software projects are sociological rather than technical. Also wrote Structured Analysis and System Specification (1978) and Controlling Software Projects (1982).",
+            "year_of_birth": 1940,
+            "tags": "Teams, Project Management, Structured Analysis",
+            "themes": ["SOFTWARE_ENGINEERING", "AGILE"]
+        },
+        {
+            "first_name": "Cat",
+            "last_name": "Hicks",
+            "nickname": null,
+            "blog_url": null,
+            "linkedin_url": null,
+            "biography": "Psychologist and research scientist who studies software teams. Led the Developer Success Lab, whose research on developer thriving and code review anxiety brings evidence from the social sciences to how developers learn and work.",
+            "year_of_birth": null,
+            "tags": "Developer Experience, Psychology, Research",
+            "themes": ["SOFTWARE_ENGINEERING", "CRAFT"]
+        },
+        {
+            "first_name": "Susanne",
+            "last_name": "Kaiser",
+            "nickname": null,
+            "blog_url": "https://susannekaiser.net/",
+            "linkedin_url": null,
+            "biography": "Author of Adaptive Systems with Domain-Driven Design, Wardley Mapping, and Team Topologies, which combines the three to evolve business strategy, software architecture and team organization together for a fast flow of change.",
+            "year_of_birth": null,
+            "tags": "DDD, Wardley Mapping, Team Topologies",
+            "themes": ["DDD", "ARCHITECTURE"]
         }
     ],
     "feeds": [
