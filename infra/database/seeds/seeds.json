@@ -790,6 +790,13 @@
             "title": "Collective code ownership",
             "themes": ["AGILE"],
             "introduction_year": 1999
+        },
+        {
+            "description": "Model for organizing software teams around a fast flow of change. It names four team types, stream-aligned teams that deliver for a business stream, helped by enabling, complicated-subsystem and platform teams, and three ways for them to interact: collaboration, X-as-a-Service and facilitating. A team owns no more than its cognitive load allows, and teams are shaped for the architecture wanted, after Conway's law. From Team Topologies (2019) by Matthew Skelton and Manuel Pais.",
+            "tags": "Team, Organisation, Fast flow",
+            "title": "Team Topologies",
+            "themes": ["ARCHITECTURE"],
+            "introduction_year": 2019
         }
     ],
     "people": [

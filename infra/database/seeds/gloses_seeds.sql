@@ -868,3 +868,10 @@ INSERT INTO gloses
 VALUES
     ('Practice in which any developer may change any part of the code, and every developer answers for all of it: nobody waits for the owner of a module, and knowledge spreads across the team, raising its bus factor. It needs safety nets, a shared coding standard, automated tests and continuous integration, so that a change far from home breaks nothing unseen. Kent Beck made it one of the twelve practices of Extreme Programming in Extreme Programming Explained (1999).', 'Collective code ownership', 'XP, Collaboration, Ownership', ARRAY['AGILE'], NOW(), 1999)
 ;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Model for organizing software teams around a fast flow of change. It names four team types, stream-aligned teams that deliver for a business stream, helped by enabling, complicated-subsystem and platform teams, and three ways for them to interact: collaboration, X-as-a-Service and facilitating. A team owns no more than its cognitive load allows, and teams are shaped for the architecture wanted, after Conway''s law. From Team Topologies (2019) by Matthew Skelton and Manuel Pais.', 'Team Topologies', 'Team, Organisation, Fast flow', ARRAY['ARCHITECTURE'], NOW(), 2019)
+;
