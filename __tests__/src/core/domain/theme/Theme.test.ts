@@ -50,9 +50,9 @@ describe('THEMES', () => {
         }
     )
 
-    it('should cover every theme of the gloses, the quotes and the food links of seeds.json', () => {
+    it('should cover every theme of the gloses, the people, the quotes and the food links of seeds.json', () => {
         const seeds = JSON.parse(readFileSync(resolve('infra/database/seeds/seeds.json'), 'utf-8'))
-        const seededThemes: string[] = [...seeds.gloses, ...seeds.quotes, ...seeds.food].flatMap(
+        const seededThemes: string[] = [...seeds.gloses, ...seeds.people, ...seeds.quotes, ...seeds.food].flatMap(
             (seed: { themes?: string[] }) => seed.themes ?? []
         )
 

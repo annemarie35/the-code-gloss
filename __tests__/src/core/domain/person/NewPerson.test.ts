@@ -183,7 +183,8 @@ describe('createPerson', () => {
                         linkedinUrl: person.linkedin_url,
                         biography: person.biography,
                         yearOfBirth: person.year_of_birth,
-                        tags: person.tags
+                        tags: person.tags,
+                        themes: person.themes
                     },
                     NOW
                 ).ok
@@ -191,5 +192,11 @@ describe('createPerson', () => {
 
         expect(people.length).toBeGreaterThan(0)
         expect(refused).toEqual([])
+    })
+
+    it('should give every person of the seeds one to three themes', () => {
+        const outOfRange = people.filter((person) => person.themes.length < 1 || person.themes.length > 3)
+
+        expect(outOfRange).toEqual([])
     })
 })

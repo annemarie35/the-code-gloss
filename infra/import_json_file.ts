@@ -45,7 +45,7 @@ export type PersonSeed = {
     biography: string | null
     year_of_birth: number | null
     tags: string | null
-    themes?: string[]
+    themes: string[]
 }
 export type FeedSeed = { url: string }
 export type QuoteSeed = {

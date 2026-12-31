@@ -231,30 +231,6 @@ describe('CreateAndSeedDatabase', () => {
                 ])
             })
 
-            it('should insert a person of the seeds without themes with none', async () => {
-                const seeds = importingFileFunctionMock('path-to/file-to-import')
-                const { themes: _themes, ...withoutThemes } = seeds.people[0]
-                await createAndSeedDatabase({
-                    dataFilePath: 'path-to/file-to-import',
-                    importingFileFunction: () => ({ ...seeds, people: [withoutThemes] }),
-                    poolDb: queryMock,
-                    closePool: closePoolMock
-                })
-
-                expect(queryMock).toHaveBeenNthCalledWith(3, INSERT_PERSON('public'), [
-                    'Alistair',
-                    'Cockburn',
-                    null,
-                    'https://alistair.cockburn.us',
-                    null,
-                    'Inventor of the hexagonal architecture',
-                    1953,
-                    'Craft, Architecture',
-                    [],
-                    expect.any(String)
-                ])
-            })
-
             // Re-running the seed must not fail on the unique url: the query skips a feed already subscribed
             it('should insert each feed with SEED_FEED_SUBSCRIPTION, its url and a creation date', async () => {
                 await createAndSeedDatabase({
