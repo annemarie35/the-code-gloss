@@ -13,6 +13,20 @@ CREATE TABLE IF NOT EXISTS people
     created_at       TIMESTAMP WITH TIME ZONE
 );
 
+ALTER TABLE people
+    ADD COLUMN IF NOT EXISTS themes text[] NOT NULL DEFAULT '{}';
+
+-- Keep in sync with THEMES in src/core/domain/theme/Theme.ts, like gloses_themes_check and quotes_themes_check
+DO $$
+BEGIN
+    ALTER TABLE people
+        DROP CONSTRAINT IF EXISTS people_themes_check;
+    ALTER TABLE people
+        ADD CONSTRAINT people_themes_check
+            CHECK (themes <@ ARRAY['OPS', 'CRAFT', 'DATABASE', 'DDD', 'AGILE', 'DESIGN', 'TEST', 'WEB', 'ARCHITECTURE', 'SOFTWARE_ENGINEERING', 'AI', 'COMPUTER_SCIENCE']::text[]);
+END
+$$;
+
 CREATE TABLE IF NOT EXISTS gloses
 (
     id                        SERIAL             not null primary key,

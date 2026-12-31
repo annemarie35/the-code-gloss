@@ -31,7 +31,7 @@ describe('isTheme', () => {
 })
 
 describe('THEMES', () => {
-    it.each(['gloses_themes_check', 'quotes_themes_check', 'food_themes_check'])(
+    it.each(['gloses_themes_check', 'quotes_themes_check', 'food_themes_check', 'people_themes_check'])(
         'should match the themes allowed by the %s constraint',
         (constraintName) => {
             const sql = readFileSync(resolve('infra/database/scripts/migrations.sql'), 'utf-8')

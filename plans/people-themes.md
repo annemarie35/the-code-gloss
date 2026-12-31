@@ -45,7 +45,7 @@ Guides lus (`retrieve`) : `forms`, `checkbox`, `html`. Les points ci-dessous rep
 ## Étapes (TDD, un commit par étape)
 
 - [x] 0. **Plan** : ce fichier, validé.
-- [ ] 1. **Migration** : `themes` sur `people` (`ADD COLUMN IF NOT EXISTS`), `people_themes_check` dans un bloc `DO`. `migrations.test.ts` : colonne présente après deux passages, thème inconnu refusé, `{}` par défaut.
+- [x] 1. **Migration** : `themes` sur `people` (`ADD COLUMN IF NOT EXISTS`), `people_themes_check` dans un bloc `DO`. `migrations.test.ts` : colonne présente après deux passages, thème inconnu refusé, `{}` par défaut.
 - [ ] 2. **Domaine et adaptateur Postgres** : `Person.themes`, `PersonInput.themes`, `createPerson` (décisions 1 et 2) ; `INSERT_PERSON`, `SELECT_ALL_PEOPLE`, `pg-person-repository.ts` (décision 4), la fake `inMemoryPersonRepository`. Un seul commit : le type `Person` change pour les deux. Tests du domaine, du use case et testcontainers (avec et sans thèmes, thème inconnu ignoré à la lecture).
 - [ ] 3. **Nuage des tags** : `SELECT_ALL_LABELLED_ITEMS` lit `people.themes` (décision 6). Test testcontainers de `pg-labelled-item-reader`.
 - [ ] 4. **Presenter, contrôleur et client** : `PersonDto.themes`, schéma zod, `NewPersonRequest.themes: string[]`, `people-form-action.ts` lit `person-themes`. Tests : 201 avec et sans `themes`, 400 `invalid-person` pour un thème inconnu, 400 `invalid-request` pour `themes` qui n'est pas un tableau.
