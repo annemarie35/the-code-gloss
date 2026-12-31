@@ -125,6 +125,7 @@
 - [x] Charles H. Moore
 - [x] C. A. R. Hoare
 - [ ] Gwern
+- [ ] Jan van den Berg
 
 ## BOOKS
 
@@ -207,6 +208,7 @@
 - [ ] Classes of Recursively Enumerable Sets and Their Decision Problems, Henry Gordon Rice (1953) — paru dans les Transactions of the American Mathematical Society, tiré de sa thèse de 1951 à Syracuse : toute propriété sémantique non triviale des programmes est indécidable
 - [ ] What do you mean by “Event-Driven”?, Martin Fowler (2017) — article qui distingue quatre patterns derrière l'expression : event notification, event-carried state transfer, event sourcing et CQRS
 - [ ] ‘Winning’ AI Arms Races: Then What?, Gwern (2024) — essai du blog de gwern.net qui demande aux partisans d'une course à l'AGI quel est leur plan une fois la course gagnée, pendant que les rivaux rattrapent leur retard (https://gwern.net/blog/2024/winning-arms-races)
+- [ ] The Mythical Man-Month in the age of AI, Jan van den Berg (2026) — billet de blog qui se demande si la loi de Brooks tient encore quand les renforts sont des agents d'IA : elle mute, et ajouter des agents à un projet aux exigences floues donne plus vite la mauvaise réponse (https://j11g.com/the-mythical-man-month-in-the-age-of-ai)
 
 ## STANDARDS
 
@@ -234,5 +236,6 @@
 ## TALKS
 
 - [ ] Write Antifragile & Domain-Driven tests with "Outside-in diamond" TDD, Thomas Pierrain (2021) — talk en ligne au meetup Domain-Driven Design Africa le 20 février 2021, qui présente l'Outside-in Diamond TDD (https://www.meetup.com/domain-driven-design-africa/events/276246393)
+- [ ] AI made me doubt everything about programming, Felienne Hermans (2026) — talk à DDD Europe 2026 qui conteste le discours présentant l'IA comme bonne sans réserve pour programmer, et propose une autre histoire de l'IA, de la programmation et de la façon dont on la connaît (https://www.youtube.com/watch?v=0-6-f94n_9M)
 
 ## GLOSES

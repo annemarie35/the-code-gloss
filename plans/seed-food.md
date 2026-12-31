@@ -1,6 +1,6 @@
 # Plan — Des liens Food dans les seeds
 
-> Demande du 2026-12-31 : ajouter aux seeds l'essai https://gwern.net/blog/2024/winning-arms-races · branche `feat/food-page`
+> Demandes du 2026-12-31 : ajouter aux seeds l'essai https://gwern.net/blog/2024/winning-arms-races, puis https://j11g.com/the-mythical-man-month-in-the-age-of-ai et https://www.youtube.com/watch?v=0-6-f94n_9M · branche `feat/food-page`
 
 ## Contexte
 
@@ -21,6 +21,17 @@ Lu sur la page le 2026-12-31 (front matter) : titre `‘Winning’ AI Arms Races
     - tags : `AGI, Arms race, AI policy` (la page n'en donne pas)
     - description en anglais, comme celles des gloses : le résumé de l'essai, sans rien ajouter à la page
 5. **`documentation/ressources.md`** : Gwern dans `PEOPLE`, l'essai dans `PAPERS`, avec un commentaire en français.
+6. **Le billet de Jan van den Berg** (lu le 2026-12-31 : titre en `<h1>`, nom du site et du pied de page, publié le 27 octobre 2026, tag `Favorites` seulement) :
+    - titre : `The Mythical Man-Month in the age of AI` ; auteur : `Jan van den Berg`
+    - type : `ARTICLE` ; thèmes : `AI`, `SOFTWARE_ENGINEERING`
+    - tags : `Brooks's law, AI agents, Project management`
+    - dans `ressources.md` : Jan van den Berg dans `PEOPLE`, le billet dans `PAPERS` ; Fred Brooks et The Mythical Man-Month y sont déjà
+7. **Le talk de Felienne Hermans** (oEmbed de YouTube lu le 2026-12-31 : titre `AI made me doubt everything about programming by Felienne Hermans - DDD Europe 2026`, chaîne `Domain-Driven Design Europe` ; la page de YouTube n'a donné ni description ni date) :
+    - titre : `AI made me doubt everything about programming`, sans le nom de l'oratrice ni l'événement, qui vont dans l'auteur et la description ; auteur : `Felienne Hermans`
+    - type : `VIDEO` ; thèmes : `AI`, `SOFTWARE_ENGINEERING`
+    - tags : `Programming, Epistemology, DDD Europe`
+    - description tirée du résumé du programme de DDD Europe 2026 (https://2026.dddeurope.com/program/ai-made-me-doubt-everything-about-programming/), pas des résumés de tiers
+    - dans `ressources.md` : le talk dans `TALKS` ; Felienne Hermans est déjà dans `PEOPLE`
 
 ## Modern Web Guidance
 
@@ -31,4 +42,5 @@ Pas de partie navigateur : seeds, script et SQL seulement.
 - [x] 0. **Plan** : ce fichier.
 - [x] 1. **Les seeds savent insérer des liens** : `FoodSeed` et `food` dans `Seeds`, `isSeeds` et le log de l'import (`import_json_file.test.ts`) ; `SEED_FOOD` ; la boucle de `create_gloses_and_seeds.ts` par `createFoodItem` (tests : insertion avec ses valeurs, type par défaut, refus nommé avant toute insertion du lien) ; `"food": []` dans `seeds.json`.
 - [x] 2. **Le lien de Gwern** : dans `seeds.json` et `gloses_seeds.sql` ; tests « chaque lien de la seed est accepté par `createFoodItem` » (`NewFoodItem.test.ts`) et thèmes des seeds étendus aux liens (`Theme.test.ts`) ; `ressources.md`.
+- [x] 2b. **Le billet de Jan van den Berg et le talk de Felienne Hermans** (décisions 6 et 7) : dans `seeds.json`, `gloses_seeds.sql` et `ressources.md` ; les tests de l'étape 2 les couvrent.
 - [ ] 3. **Vérifications** : `npm run type-check`, `npm run lint`, `npm run test` ; les deux seeds lancés sur des bases jetables (skill `verify`), la ligne de `food` comparée entre les deux ; plan déplacé dans `plans/done/`.
