@@ -2285,6 +2285,15 @@
             "media_type": "VIDEO",
             "tags": "Programming, Epistemology, DDD Europe",
             "themes": ["AI", "SOFTWARE_ENGINEERING"]
+        },
+        {
+            "title": "Accélérer le développement : une histoire de plomberie",
+            "url": "https://blog.octo.com/accelerer-le-developpement--une-histoire-de-plomberie",
+            "description": "Blog post arguing that asking for the ROI of an engineering practice, when adding two developers needs none, is a polite no. Seen as plumbing, development is a pipe whose narrowest stage, the bottleneck of the Theory of Constraints, sets the throughput of the whole team: widening the other stages does not help. That bottleneck is rarely typing code, so hiring developers or maximising coding time only adds communication overhead. Rework from misunderstandings and programming errors wastes the bottleneck, and Three Amigos, Example Mapping, TDD and pair and mob programming remove it. It invites teams to find their bottleneck and trace where their rework comes from.",
+            "author": "Etienne Girot",
+            "media_type": "ARTICLE",
+            "tags": "Theory of Constraints, Engineering practices, ROI",
+            "themes": ["CRAFT", "SOFTWARE_ENGINEERING"]
         }
     ]
 }
