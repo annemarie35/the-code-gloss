@@ -43,7 +43,16 @@ describe('infra/database/scripts/migrations.sql', () => {
                 `SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' ORDER BY table_name`
             )
             expect(rows.map((row) => row.table_name)).toEqual(
-                expect.arrayContaining(['feed_subscriptions', 'food', 'food_thumbnails', 'gloses', 'people', 'quotes'])
+                expect.arrayContaining([
+                    'book_covers',
+                    'books',
+                    'feed_subscriptions',
+                    'food',
+                    'food_thumbnails',
+                    'gloses',
+                    'people',
+                    'quotes'
+                ])
             )
         } finally {
             await pool.end()
@@ -251,6 +260,72 @@ describe('infra/database/scripts/migrations.sql', () => {
 
             await pool.query('DELETE FROM food WHERE id = $1', [id])
             const { rows } = await pool.query('SELECT food_id FROM food_thumbnails WHERE food_id = $1', [id])
+            expect(rows).toEqual([])
+        } finally {
+            await pool.end()
+        }
+    }, 60_000)
+
+    it('should date a book at its creation and refuse a duplicate ISBN, an ISBN that is not an ISBN-13 or an unknown theme', async () => {
+        await runMigrations(container.getConnectionUri())
+        const pool = new Pool({ connectionString: container.getConnectionUri() })
+        try {
+            const { rows } = await pool.query(
+                `INSERT INTO books (isbn, title) VALUES ('9780321125217', 'Domain-Driven Design') RETURNING themes, created_at = updated_at AS same_dates`
+            )
+            expect(rows).toEqual([{ themes: [], same_dates: true }])
+
+            await expect(
+                pool.query(`INSERT INTO books (isbn, title) VALUES ('9780321125217', 'Domain-Driven Design')`)
+            ).rejects.toThrow('books_isbn_key')
+            await expect(pool.query(`INSERT INTO books (isbn, title) VALUES ('0321125215', 'a')`)).rejects.toThrow(
+                'books_isbn_check'
+            )
+            await expect(
+                pool.query(`INSERT INTO books (isbn, title, themes) VALUES ('9780321146533', 'a', ARRAY['COOKING'])`)
+            ).rejects.toThrow('books_themes_check')
+            await expect(pool.query(`INSERT INTO books (isbn) VALUES ('9780321146533')`)).rejects.toThrow('title')
+        } finally {
+            await pool.end()
+        }
+    }, 60_000)
+
+    it('should keep one cover of 1 MiB at most per book, of an accepted type, deleted with its book', async () => {
+        await runMigrations(container.getConnectionUri())
+        const pool = new Pool({ connectionString: container.getConnectionUri() })
+        try {
+            const {
+                rows: [{ id }]
+            } = await pool.query(`INSERT INTO books (isbn, title) VALUES ('9781680502398', 'Release It!') RETURNING id`)
+            await pool.query(`INSERT INTO book_covers (book_id, content_type, bytes) VALUES ($1, 'image/jpeg', $2)`, [
+                id,
+                Buffer.alloc(1024 * 1024)
+            ])
+
+            await expect(
+                pool.query(`INSERT INTO book_covers (book_id, content_type, bytes) VALUES ($1, 'image/png', $2)`, [
+                    id,
+                    Buffer.from([1])
+                ])
+            ).rejects.toThrow('book_covers_pkey')
+            const {
+                rows: [{ id: other }]
+            } = await pool.query(`INSERT INTO books (isbn, title) VALUES ('9780804429573', 'b') RETURNING id`)
+            await expect(
+                pool.query(`INSERT INTO book_covers (book_id, content_type, bytes) VALUES ($1, 'image/svg+xml', $2)`, [
+                    other,
+                    Buffer.from([1])
+                ])
+            ).rejects.toThrow('book_covers_content_type_check')
+            await expect(
+                pool.query(`INSERT INTO book_covers (book_id, content_type, bytes) VALUES ($1, 'image/png', $2)`, [
+                    other,
+                    Buffer.alloc(1024 * 1024 + 1)
+                ])
+            ).rejects.toThrow('book_covers_size_check')
+
+            await pool.query('DELETE FROM books WHERE id = $1', [id])
+            const { rows } = await pool.query('SELECT book_id FROM book_covers WHERE book_id = $1', [id])
             expect(rows).toEqual([])
         } finally {
             await pool.end()

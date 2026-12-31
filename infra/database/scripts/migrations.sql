@@ -155,3 +155,42 @@ CREATE TABLE IF NOT EXISTS food_thumbnails
     bytes        BYTEA       NOT NULL
         CONSTRAINT food_thumbnails_size_check CHECK (octet_length(bytes) <= 1048576)
 );
+
+CREATE TABLE IF NOT EXISTS books
+(
+    id             SERIAL                   NOT NULL PRIMARY KEY,
+    isbn           CHAR(13)                 NOT NULL
+        CONSTRAINT books_isbn_key UNIQUE
+        CONSTRAINT books_isbn_check CHECK (isbn ~ '^97[89][0-9]{10}$'),
+    title          VARCHAR(300)             NOT NULL,
+    subtitle       VARCHAR(300),
+    authors        VARCHAR(300),
+    publisher      VARCHAR(200),
+    published_year SMALLINT,
+    page_count     INTEGER,
+    note           VARCHAR(2000),
+    tags           VARCHAR(200),
+    themes         text[]                   NOT NULL DEFAULT '{}',
+    created_at     TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
+    updated_at     TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now()
+);
+
+DO $$
+BEGIN
+    ALTER TABLE books
+        DROP CONSTRAINT IF EXISTS books_themes_check;
+    ALTER TABLE books
+        ADD CONSTRAINT books_themes_check
+            CHECK (themes <@ ARRAY['OPS', 'CRAFT', 'DATABASE', 'DDD', 'AGILE', 'DESIGN', 'TEST', 'WEB', 'ARCHITECTURE', 'SOFTWARE_ENGINEERING', 'AI', 'COMPUTER_SCIENCE']::text[]);
+END
+$$;
+
+CREATE TABLE IF NOT EXISTS book_covers
+(
+    book_id      INTEGER     NOT NULL PRIMARY KEY REFERENCES books (id) ON DELETE CASCADE,
+    content_type VARCHAR(20) NOT NULL
+        CONSTRAINT book_covers_content_type_check
+            CHECK (content_type = ANY (ARRAY['image/png', 'image/jpeg', 'image/webp', 'image/gif']::text[])),
+    bytes        BYTEA       NOT NULL
+        CONSTRAINT book_covers_size_check CHECK (octet_length(bytes) <= 1048576)
+);

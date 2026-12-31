@@ -31,24 +31,25 @@ describe('isTheme', () => {
 })
 
 describe('THEMES', () => {
-    it.each(['gloses_themes_check', 'quotes_themes_check', 'food_themes_check', 'people_themes_check'])(
-        'should match the themes allowed by the %s constraint',
-        (constraintName) => {
-            const sql = readFileSync(resolve('infra/database/scripts/migrations.sql'), 'utf-8')
-            const constraint = sql.match(
-                new RegExp(`ADD CONSTRAINT ${constraintName}[\\s\\S]*?ARRAY\\s*\\[([^\\]]*)\\]`)
-            )
+    it.each([
+        'gloses_themes_check',
+        'quotes_themes_check',
+        'food_themes_check',
+        'people_themes_check',
+        'books_themes_check'
+    ])('should match the themes allowed by the %s constraint', (constraintName) => {
+        const sql = readFileSync(resolve('infra/database/scripts/migrations.sql'), 'utf-8')
+        const constraint = sql.match(new RegExp(`ADD CONSTRAINT ${constraintName}[\\s\\S]*?ARRAY\\s*\\[([^\\]]*)\\]`))
 
-            expect(constraint).not.toBeNull()
-            const allowedThemes = constraint![1].split(',').map((theme) =>
-                theme
-                    .replace(/::text/g, '')
-                    .replace(/'/g, '')
-                    .trim()
-            )
-            expect([...allowedThemes].sort()).toEqual([...THEMES].sort())
-        }
-    )
+        expect(constraint).not.toBeNull()
+        const allowedThemes = constraint![1].split(',').map((theme) =>
+            theme
+                .replace(/::text/g, '')
+                .replace(/'/g, '')
+                .trim()
+        )
+        expect([...allowedThemes].sort()).toEqual([...THEMES].sort())
+    })
 
     it('should cover every theme of the gloses, the people, the quotes and the food links of seeds.json', () => {
         const seeds = JSON.parse(readFileSync(resolve('infra/database/seeds/seeds.json'), 'utf-8'))
