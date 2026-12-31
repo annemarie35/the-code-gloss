@@ -19,16 +19,16 @@ export const FOCUS_CLASSES = 'focus-visible:outline-3 focus-visible:outline-offs
 const CURRENT_CLASSES =
     'border-2 border-transparent aria-[current=page]:bg-[#FFE9F3] aria-[current=page]:text-[#A3216B] aria-[current=page]:border-[#A3216B] forced-colors:aria-[current=page]:border-[Highlight]'
 
-const LINK_CLASSES = `flex items-center min-h-12 text-xl min-[1320px]:min-h-11 min-[1320px]:text-[1.0625rem] px-3.5 min-[1320px]:px-2.5 rounded-full text-[#6E0B5B] transition-colors hover:bg-[#FFFCE8] motion-reduce:transition-none ${CURRENT_CLASSES} ${FOCUS_CLASSES}`
+const LINK_CLASSES = `flex items-center min-h-12 text-xl min-[1280px]:min-h-11 min-[1280px]:text-[1.0625rem] px-3.5 min-[1280px]:px-2 rounded-full text-[#6E0B5B] transition-colors hover:bg-[#FFFCE8] motion-reduce:transition-none ${CURRENT_CLASSES} ${FOCUS_CLASSES}`
 
 const ICON_LINK_CLASSES = `group relative grid place-items-center size-11 rounded-full text-[#6E0B5B] hover:bg-[#FFFCE8] hover:text-[#D33020] ${CURRENT_CLASSES} ${FOCUS_CLASSES}`
 
-const TOOLTIP_CLASSES = 'absolute top-full left-0 z-10 pt-2 min-[1320px]:right-0 min-[1320px]:left-auto'
+const TOOLTIP_CLASSES = 'absolute top-full left-0 z-10 pt-2 min-[1280px]:right-0 min-[1280px]:left-auto'
 
 const TOOLTIP_BOX_CLASSES =
     'block whitespace-nowrap rounded-lg bg-[#6E0B5B] px-2.5 py-1 text-sm text-white shadow-md forced-colors:border forced-colors:border-[CanvasText]'
 
-const MENU_BUTTON_CLASSES = `ml-auto grid size-12 place-items-center rounded-full bg-[#FFE9F3] text-[#6E0B5B] cursor-pointer min-[1320px]:hidden ${FOCUS_CLASSES}`
+const MENU_BUTTON_CLASSES = `ml-auto grid size-12 place-items-center rounded-full bg-[#FFE9F3] text-[#6E0B5B] cursor-pointer min-[1280px]:hidden ${FOCUS_CLASSES}`
 
 function MenuIcon() {
     return (
@@ -153,15 +153,15 @@ export default function Navbar() {
             </button>
             <nav
                 aria-label="Main"
-                className="basis-full min-[1320px]:basis-0 min-[1320px]:grow text-[1.0625rem] leading-tight"
+                className="basis-full min-[1280px]:basis-0 min-[1280px]:grow text-[1.0625rem] leading-tight"
                 data-testid="navbar"
             >
                 <div
                     id={menuId}
                     onClick={() => setOpen(false)}
-                    className={`${open ? 'flex' : 'hidden'} flex-col pt-1 pr-2 pb-2.5 min-[1320px]:flex min-[1320px]:flex-row min-[1320px]:items-center min-[1320px]:justify-between min-[1320px]:gap-3 min-[1320px]:p-0`}
+                    className={`${open ? 'flex' : 'hidden'} flex-col pt-1 pr-2 pb-2.5 min-[1280px]:flex min-[1280px]:flex-row min-[1280px]:items-center min-[1280px]:justify-between min-[1280px]:gap-3 min-[1280px]:p-0`}
                 >
-                    <ul className="flex flex-col gap-0.5 min-[1320px]:flex-row">
+                    <ul className="flex flex-col gap-0.5 min-[1280px]:flex-row">
                         {LINKS.map(({ href, label }) => (
                             <li key={href}>
                                 <Link href={href} aria-current={currentOf(pathname, href)} className={LINK_CLASSES}>
@@ -170,7 +170,7 @@ export default function Navbar() {
                             </li>
                         ))}
                     </ul>
-                    <div className="mt-3 flex items-center gap-1.5 min-[1320px]:mt-0">
+                    <div className="mt-3 flex items-center gap-1.5 min-[1280px]:mt-0">
                         <IconLink href="/rss" label="RSS feed" pathname={pathname}>
                             <RssIcon />
                         </IconLink>

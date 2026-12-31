@@ -189,8 +189,8 @@ describe('Navbar menu on narrow screens', () => {
     })
 
     it('should keep the links shown on wide screens, whatever the button', () => {
-        expect(menu()).toHaveClass('min-[1320px]:flex')
-        expect(menuButton()).toHaveClass('min-[1320px]:hidden')
+        expect(menu()).toHaveClass('min-[1280px]:flex')
+        expect(menuButton()).toHaveClass('min-[1280px]:hidden')
     })
 
     it('should open and close the links', async () => {
