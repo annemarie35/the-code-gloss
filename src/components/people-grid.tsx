@@ -5,6 +5,8 @@ import PersonDeletion from '@/src/components/person-deletion'
 import { useRef } from 'react'
 import { ListHeading } from '@/src/components/ui/list-heading'
 import { ADD_PEOPLE_ID } from '@/src/components/people-form'
+import { ThemePill } from '@/src/components/ui/theme-pill'
+import { Theme } from '@/src/core/domain/theme/Theme'
 
 type PersonCard = {
     id: number
@@ -15,6 +17,7 @@ type PersonCard = {
     blogUrl: string | null
     linkedinUrl: string | null
     tags: string[]
+    themes: Theme[]
     createdAt: string | null
 }
 
@@ -55,6 +58,7 @@ export const transformPeople = (people: PersonDto[]): PersonCard[] => {
             .split(',')
             .map((tag) => tag.trim())
             .filter(Boolean),
+        themes: person.themes,
         createdAt: person.createdAt
     }))
 }
@@ -105,6 +109,16 @@ export default function PeopleGrid({
                                     </span>
                                 ))}
                             </div>
+
+                            {person.themes.length > 0 && (
+                                <ul aria-label="Thèmes" className="flex flex-wrap gap-2 mb-4">
+                                    {person.themes.map((theme) => (
+                                        <li key={theme}>
+                                            <ThemePill theme={theme} />
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
 
                             <div className="flex gap-4 items-center justify-between">
                                 <div className="flex gap-4">

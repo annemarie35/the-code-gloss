@@ -51,7 +51,7 @@ Guides lus (`retrieve`) : `forms`, `checkbox`, `html`. Les points ci-dessous rep
 - [x] 4. **Presenter, contrôleur et client** : `PersonDto.themes`, schéma zod, `NewPersonRequest.themes: string[]`, `people-form-action.ts` lit `person-themes`. Tests : 201 avec et sans `themes`, 400 `invalid-person` pour un thème inconnu, 400 `invalid-request` pour `themes` qui n'est pas un tableau.
 - [x] 5. **OpenAPI** : `themes` dans `Person` et le body du POST, exemples 400 (dont le thème inconnu) ; le corps du POST de la collection Postman ; le test de la spec reste vert.
 - [x] 6. **Formulaire** : cases `person-themes` dans `people-form.tsx` (points Modern Web Guidance). Tests.
-- [ ] 7. **Carte et page** : thèmes sur la carte de `people-grid.tsx` ; `people.tsx` filtre sur les vrais thèmes, sans `withoutThemes` ni `NO_THEMES`. Tests de composant et de page.
+- [x] 7. **Carte et page** : thèmes sur la carte de `people-grid.tsx` ; `people.tsx` filtre sur les vrais thèmes, sans `withoutThemes` ni `NO_THEMES`. Tests de composant et de page.
 - [ ] 8. **E2E** : `insertPeople` accepte `themes` ; `read-people.spec.ts` : le test « nobody has a theme yet » devient un filtre qui garde la personne du thème choisi ; ajout d'une personne avec un thème puis filtre.
 - [ ] 9. **Seeds** : tableau des thèmes des 116 personnes proposé, validé, puis écrit dans `seeds.json` ; `create_gloses_and_seeds.ts` les insère, `PersonSeed` (ou son équivalent) les rend obligatoires ; le test des thèmes de `seeds.json` couvre les personnes. Passage dans une base jetable.
 - [ ] 10. **Documentation** : `CLAUDE.md` si besoin, texte du skill `add-people` proposé à l'utilisatrice (décision 8).

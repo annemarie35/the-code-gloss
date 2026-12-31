@@ -99,22 +99,34 @@ describe('People', () => {
     describe('theme filter', () => {
         const themeButton = (theme: string) => screen.getByRole('button', { name: theme })
 
-        it('should hide every person once a theme is selected, since nobody has a theme yet, and show them again once it is unselected', async () => {
+        it('should keep only the people of a selected theme, and show them all again once it is unselected', async () => {
+            const kent = toPersonDto(aPerson({ id: 3, firstName: 'Kent', lastName: 'Beck', themes: ['TEST', 'CRAFT'] }))
+            vi.mocked(listPeople).mockResolvedValue({ people: [ada, kent], error: null })
+            render(<PeoplePage />)
+            await screen.findByText('Ada Lovelace')
+
+            await userEvent.click(themeButton('TEST'))
+
+            expect(themeButton('TEST')).toHaveAttribute('aria-pressed', 'true')
+            expect(screen.getByText('Kent Beck')).toBeInTheDocument()
+            expect(screen.queryByText('Ada Lovelace')).not.toBeInTheDocument()
+
+            await userEvent.click(themeButton('TEST'))
+
+            expect(screen.getByText('Ada Lovelace')).toBeInTheDocument()
+            expect(screen.getByText('Kent Beck')).toBeInTheDocument()
+        })
+
+        it('should tell that nobody has the selected themes', async () => {
             vi.mocked(listPeople).mockResolvedValue({ people: [ada], error: null })
             render(<PeoplePage />)
             await screen.findByText('Ada Lovelace')
 
-            await userEvent.click(themeButton('CRAFT'))
+            await userEvent.click(themeButton('DDD'))
 
-            expect(themeButton('CRAFT')).toHaveAttribute('aria-pressed', 'true')
             expect(screen.queryByText('Ada Lovelace')).not.toBeInTheDocument()
             expect(screen.getByText('Aucune personne pour ces thèmes')).toBeInTheDocument()
             expect(screen.queryByText('Aucune personne pour le moment')).not.toBeInTheDocument()
-
-            await userEvent.click(themeButton('CRAFT'))
-
-            expect(screen.getByText('Ada Lovelace')).toBeInTheDocument()
-            expect(screen.queryByText('Aucune personne pour ces thèmes')).not.toBeInTheDocument()
         })
 
         it('should still tell that there is nobody yet once a theme is selected, since the filter hides nobody', async () => {
