@@ -147,6 +147,11 @@ export const insertFood = (connection: Connection, food: E2eFoodItem[]) =>
         }
     })
 
+export const clearBooks = (connection: Connection) =>
+    withClient({ ...connection, database: E2E_DATABASE }, (client) =>
+        client.query('TRUNCATE books, book_covers RESTART IDENTITY')
+    )
+
 export const connectionFromEnvironment = (): Connection => ({
     host: process.env.POSTGRESQL_HOST,
     port: Number(process.env.POSTGRESQL_PORT),

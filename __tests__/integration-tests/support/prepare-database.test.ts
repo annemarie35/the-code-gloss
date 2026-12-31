@@ -6,6 +6,7 @@ import { resolve } from 'path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import {
     clearFeedSubscriptions,
+    clearBooks,
     clearFood,
     clearGloses,
     clearPeople,
@@ -322,6 +323,34 @@ describe('e2e database', () => {
         themes: ['TEST'],
         createdAt: '2026-12-28T10:00:00.000Z'
     }
+
+    it('should clear the books and their covers of the e2e database only', async () => {
+        await prepareE2eDatabase(connection())
+        const bookCount = (database: string) =>
+            inDatabase(
+                database,
+                async (client) => (await client.query('SELECT count(*)::int AS count FROM books')).rows[0].count
+            )
+        await inDatabase(connection().database, async (client) => {
+            await client.query(readFileSync(resolve('infra/database/scripts/migrations.sql'), 'utf-8'))
+            await client.query('TRUNCATE books RESTART IDENTITY CASCADE')
+            await client.query("INSERT INTO books (isbn, title) VALUES ('9780321146533', 'Dev book')")
+        })
+        await inDatabase(E2E_DATABASE, async (client) => {
+            await client.query("INSERT INTO books (isbn, title) VALUES ('9780321125217', 'Domain-Driven Design')")
+            await client.query(
+                "INSERT INTO book_covers (book_id, content_type, bytes) VALUES ((SELECT max(id) FROM books), 'image/png', '\\x89504e47')"
+            )
+        })
+
+        await clearBooks(connection())
+
+        expect(await bookCount(E2E_DATABASE)).toBe(0)
+        expect(
+            await inDatabase(E2E_DATABASE, async (client) => (await client.query('SELECT * FROM book_covers')).rows)
+        ).toEqual([])
+        expect(await bookCount(connection().database)).toBe(1)
+    })
 
     it('should insert the food items into the e2e database only, and clear them with their thumbnails', async () => {
         await prepareE2eDatabase(connection())
