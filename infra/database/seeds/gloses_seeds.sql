@@ -861,3 +861,10 @@ INSERT INTO gloses
 VALUES
     ('Principle of preventing defects while the work is done instead of finding them at the end: inspection sorts the defects already made, it does not stop the next ones. In software, TDD, pairing, continuous integration and checks on each commit catch a mistake within minutes, while cheap to fix. It restates the third of W. Edwards Deming''s 14 points, cease dependence on inspection to achieve quality, and is a principle of Implementing Lean Software Development (2006) by Mary and Tom Poppendieck.', 'Build quality in', 'Quality, Lean, Prevention', ARRAY['TEST'], NOW(), NULL)
 ;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Practice in which any developer may change any part of the code, and every developer answers for all of it: nobody waits for the owner of a module, and knowledge spreads across the team, raising its bus factor. It needs safety nets, a shared coding standard, automated tests and continuous integration, so that a change far from home breaks nothing unseen. Kent Beck made it one of the twelve practices of Extreme Programming in Extreme Programming Explained (1999).', 'Collective code ownership', 'XP, Collaboration, Ownership', ARRAY['AGILE'], NOW(), 1999)
+;
