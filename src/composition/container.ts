@@ -34,6 +34,15 @@ import { updateFood } from '@/src/core/usecases/food/update-food'
 import { deleteFood } from '@/src/core/usecases/food/delete-food'
 import { readFoodThumbnail } from '@/src/core/usecases/food/read-food-thumbnail'
 import { foodController } from '@/src/adapters/api/food-controller'
+import { pgBookRepository } from '@/src/infrastructure/postgres/pg-book-repository'
+import { openLibraryBookMetadataProvider } from '@/src/infrastructure/open-library/open-library-book-metadata-provider'
+import { lookUpBook } from '@/src/core/usecases/books/look-up-book'
+import { listBooks } from '@/src/core/usecases/books/list-books'
+import { addBook } from '@/src/core/usecases/books/add-book'
+import { updateBook } from '@/src/core/usecases/books/update-book'
+import { deleteBook } from '@/src/core/usecases/books/delete-book'
+import { readBookCover } from '@/src/core/usecases/books/read-book-cover'
+import { booksController } from '@/src/adapters/api/books-controller'
 // Type only: the Next routes import this module and must not load the MCP SDK
 import type { McpDeps } from '@/src/adapters/mcp/create-mcp-server'
 
@@ -41,7 +50,7 @@ const feedSubscriptionRepository = pgFeedSubscriptionRepository(query)
 const allowedFeedAddresses = parseAllowedAddresses(process.env.FEED_READER_ALLOWED_ADDRESSES)
 if (allowedFeedAddresses.length > 0) {
     console.warn(
-        `[code-gloss] SSRF allowlist active for the feeds and food routes: ${allowedFeedAddresses.join(', ')}. ` +
+        `[code-gloss] SSRF allowlist active for the feeds, food and books routes: ${allowedFeedAddresses.join(', ')}. ` +
             'The MCP server keeps the public address rule'
     )
 }
@@ -53,6 +62,11 @@ const personRepository = pgPersonRepository(query)
 const quoteRepository = pgQuoteRepository(query)
 const labelledItemReader = pgLabelledItemReader(query)
 const foodRepository = pgFoodRepository(query)
+const bookRepository = pgBookRepository(query)
+const bookMetadataProvider = openLibraryBookMetadataProvider({
+    baseUrl: process.env.OPEN_LIBRARY_BASE_URL || undefined,
+    isAllowedAddress: allowingAddresses(allowedFeedAddresses)
+})
 
 export const container = {
     feedsController: feedsController({
@@ -84,6 +98,14 @@ export const container = {
         updateFood: updateFood({ foodRepository, thumbnailFetcher, clock: systemClock }),
         deleteFood: deleteFood({ foodRepository }),
         readFoodThumbnail: readFoodThumbnail({ foodRepository })
+    }),
+    booksController: booksController({
+        lookUpBook: lookUpBook({ bookMetadataProvider }),
+        listBooks: listBooks({ bookRepository }),
+        addBook: addBook({ bookRepository, thumbnailFetcher, clock: systemClock }),
+        updateBook: updateBook({ bookRepository, thumbnailFetcher, clock: systemClock }),
+        deleteBook: deleteBook({ bookRepository }),
+        readBookCover: readBookCover({ bookRepository })
     })
 }
 

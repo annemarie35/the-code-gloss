@@ -24,6 +24,10 @@
         {
             "key": "foodId",
             "value": "1"
+        },
+        {
+            "key": "bookId",
+            "value": "1"
         }
     ],
     "item": [
@@ -341,6 +345,130 @@
                             "path": ["api", "food", "{{foodId}}", "thumbnail"]
                         },
                         "description": "200 l'image (type reconnu à ses premiers octets, nosniff, cache d'un an), 404 food-not-found sans miniature, 429 too-many-reads (300 par minute, compteur à part)."
+                    }
+                }
+            ]
+        },
+        {
+            "name": "books",
+            "item": [
+                {
+                    "name": "Look up a book by ISBN",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/books/isbn/0-321-12521-5",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "books", "isbn", "0-321-12521-5"]
+                        },
+                        "description": "200 { message, book } with the Open Library data to prefill the form, 400 invalid-isbn (never sent to Open Library), 404 book-metadata-not-found, 502 book-metadata-unavailable, 429 too-many-lookups (10 a minute). Answers 403 { code: \"read-only\" } unless READ_ONLY=false."
+                    }
+                },
+                {
+                    "name": "List the books",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/books",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "books"]
+                        },
+                        "description": "200 { message, books }, newest first, coverUrl null without a cover, 429 too-many-reads (60 a minute)."
+                    }
+                },
+                {
+                    "name": "Add a book",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Origin",
+                                "value": "{{baseUrl}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/books",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "books"]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"isbn\": \"978-0-321-12521-7\",\n  \"title\": \"Domain-Driven Design\",\n  \"subtitle\": \"Tackling Complexity in the Heart of Software\",\n  \"authors\": \"Eric Evans\",\n  \"publisher\": \"Addison-Wesley\",\n  \"publishedYear\": 2003,\n  \"pageCount\": 529,\n  \"tags\": \"DDD\",\n  \"themes\": [\n    \"DDD\"\n  ],\n  \"coverUrl\": null\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "201 { message, book }, 400 invalid-request, invalid-book, invalid-isbn or invalid-cover, 409 duplicate-isbn, 429 too-many-books (10 additions or updates a minute), 502 cover-unavailable. ISBN (stored as ISBN-13) and title required. coverUrl optional: the server copies the image. Write: Origin header equal to baseUrl required (403 Forbidden otherwise). Answers 403 { code: \"read-only\" } unless READ_ONLY=false."
+                    }
+                },
+                {
+                    "name": "Update a book",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Origin",
+                                "value": "{{baseUrl}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/books/{{bookId}}",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "books", "{{bookId}}"]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"isbn\": \"978-0-321-12521-7\",\n  \"title\": \"Domain-Driven Design\",\n  \"subtitle\": \"Tackling Complexity in the Heart of Software\",\n  \"authors\": \"Eric Evans\",\n  \"publisher\": \"Addison-Wesley\",\n  \"publishedYear\": 2003,\n  \"pageCount\": 529,\n  \"tags\": \"DDD\",\n  \"themes\": [\n    \"DDD\"\n  ],\n  \"coverUrl\": null,\n  \"removeCover\": false\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "200 { message, book }, 400, 404 book-not-found, 409 duplicate-isbn, 429 too-many-books, 502 cover-unavailable. A new coverUrl replaces the cover, else removeCover: true removes it, else it stays."
+                    }
+                },
+                {
+                    "name": "Delete a book",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Origin",
+                                "value": "{{baseUrl}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/books/{{bookId}}",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "books", "{{bookId}}"]
+                        },
+                        "description": "200 { message }, even for an unknown id, 400 invalid-request, 429 too-many-deletions (30 a minute)."
+                    }
+                },
+                {
+                    "name": "Read the cover of a book",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/books/{{bookId}}/cover",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "books", "{{bookId}}", "cover"]
+                        },
+                        "description": "200 image (PNG, JPEG, WebP or GIF) with nosniff, default-src none and private immutable cache, 404 book-not-found without a cover, 429 too-many-reads (300 a minute)."
                     }
                 }
             ]

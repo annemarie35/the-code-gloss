@@ -50,6 +50,17 @@ describe('container', () => {
         })
     })
 
+    it('should expose a books controller wired with its use cases', () => {
+        expect(container.booksController).toEqual({
+            lookUp: expect.any(Function),
+            list: expect.any(Function),
+            add: expect.any(Function),
+            update: expect.any(Function),
+            delete: expect.any(Function),
+            cover: expect.any(Function)
+        })
+    })
+
     it('should expose a food controller wired with its use cases', () => {
         expect(container.foodController).toEqual({
             list: expect.any(Function),
@@ -126,7 +137,7 @@ describe('feed readers', () => {
         await loadWiring()
 
         expect(console.warn).toHaveBeenCalledWith(
-            expect.stringContaining('SSRF allowlist active for the feeds and food routes: 127.0.0.1')
+            expect.stringContaining('SSRF allowlist active for the feeds, food and books routes: 127.0.0.1')
         )
     })
 

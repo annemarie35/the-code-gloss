@@ -18,6 +18,7 @@ tags:
     - name: people
     - name: quotes
     - name: food
+    - name: books
     - name: tags
     - name: feeds
     - name: ask
@@ -583,6 +584,264 @@ paths:
                                 code: too-many-reads
                 '500': { $ref: '#/components/responses/InternalError' }
 
+    /api/books:
+        get:
+            tags: [books]
+            summary: List the books
+            description: Newest first. 60 reads a minute per IP, counted with the other routes.
+            operationId: listBooks
+            responses:
+                '200':
+                    description: The books
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                required: [message, books]
+                                properties:
+                                    message: { type: string, const: Your books }
+                                    books:
+                                        type: array
+                                        items: { $ref: '#/components/schemas/Book' }
+                '429':
+                    description: More than 60 reads in the minute
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/ApiError' }
+                            example: { error: 'Too many reads, try again in a minute', code: too-many-reads }
+                '500': { $ref: '#/components/responses/EnglishInternalError' }
+        post:
+            tags: [books]
+            summary: Add a book
+            description: |
+                The ISBN is stored as an ISBN-13, so an ISBN-10 and its ISBN-13 are the same book. The server sets `createdAt` and `updatedAt`. With `coverUrl`, it copies the image once, before saving anything, under the rules of the Food thumbnails: public addresses only, 5 s, 1 MiB at most, PNG, JPEG, WebP or GIF recognised from their first bytes. A refused cover saves nothing.
+
+                10 additions or updates a minute per IP.
+            operationId: addBook
+            parameters:
+                - $ref: '#/components/parameters/Origin'
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema: { $ref: '#/components/schemas/BookInput' }
+                        example:
+                            isbn: 978-0-321-12521-7
+                            title: Domain-Driven Design
+                            subtitle: Tackling Complexity in the Heart of Software
+                            authors: Eric Evans
+                            publisher: Addison-Wesley
+                            publishedYear: 2003
+                            pageCount: 529
+                            tags: DDD
+                            themes: [DDD]
+                            coverUrl: https://covers.openlibrary.org/b/id/240727-M.jpg
+            responses:
+                '201':
+                    description: The book added
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                required: [message, book]
+                                properties:
+                                    message: { type: string, const: Book added }
+                                    book: { $ref: '#/components/schemas/Book' }
+                '400': { $ref: '#/components/responses/InvalidBook' }
+                '403': { $ref: '#/components/responses/EnglishForbiddenOrReadOnly' }
+                '409': { $ref: '#/components/responses/DuplicateIsbn' }
+                '429': { $ref: '#/components/responses/TooManyBooks' }
+                '500': { $ref: '#/components/responses/EnglishInternalError' }
+                '502': { $ref: '#/components/responses/CoverUnavailable' }
+
+    /api/books/{id}:
+        put:
+            tags: [books]
+            summary: Update a book
+            description: |
+                The body replaces every field of the book; `createdAt` stays, `updatedAt` takes the time of the server. The cover: a new address in `coverUrl` replaces it, else `removeCover: true` removes it, else it stays.
+
+                10 additions or updates a minute per IP.
+            operationId: updateBook
+            parameters:
+                - $ref: '#/components/parameters/BookId'
+                - $ref: '#/components/parameters/Origin'
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            allOf:
+                                - { $ref: '#/components/schemas/BookInput' }
+                                - type: object
+                                  properties:
+                                      removeCover:
+                                          type: [boolean, 'null']
+                                          description: Removes the cover, unless `coverUrl` gives a new one
+                        example:
+                            isbn: '9780321125217'
+                            title: Domain-Driven Design
+                            authors: Eric Evans
+                            publishedYear: 2003
+                            removeCover: true
+            responses:
+                '200':
+                    description: The book updated
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                required: [message, book]
+                                properties:
+                                    message: { type: string, const: Book updated }
+                                    book: { $ref: '#/components/schemas/Book' }
+                '400': { $ref: '#/components/responses/InvalidBook' }
+                '403': { $ref: '#/components/responses/EnglishForbiddenOrReadOnly' }
+                '404':
+                    description: No book has this id
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/ApiError' }
+                            example: { error: 'Book not found: 12', code: book-not-found }
+                '409': { $ref: '#/components/responses/DuplicateIsbn' }
+                '429': { $ref: '#/components/responses/TooManyBooks' }
+                '500': { $ref: '#/components/responses/EnglishInternalError' }
+                '502': { $ref: '#/components/responses/CoverUnavailable' }
+        delete:
+            tags: [books]
+            summary: Delete a book and its cover
+            description: Answers 200 even for a book that does not exist. 30 deletions a minute per IP.
+            operationId: deleteBook
+            parameters:
+                - $ref: '#/components/parameters/BookId'
+                - $ref: '#/components/parameters/Origin'
+            responses:
+                '200':
+                    description: The book no longer exists
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                required: [message]
+                                properties:
+                                    message: { type: string, const: Book deleted }
+                '400':
+                    description: Id that is not a strictly positive integer
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/ApiError' }
+                            example: { error: Invalid book id, code: invalid-request }
+                '403': { $ref: '#/components/responses/EnglishForbiddenOrReadOnly' }
+                '429':
+                    description: More than 30 deletions in the minute
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/ApiError' }
+                            example: { error: 'Too many deletions, try again in a minute', code: too-many-deletions }
+                '500': { $ref: '#/components/responses/EnglishInternalError' }
+
+    /api/books/{id}/cover:
+        get:
+            tags: [books]
+            summary: Read the cover of a book
+            description: |
+                The image copied when the book was added or updated, with the type recognised from its first bytes, `X-Content-Type-Options: nosniff`, `Content-Security-Policy: default-src 'none'` and `Cache-Control: private, max-age=31536000, immutable`, as the Food thumbnails. The `v` parameter of `coverUrl` changes with each update of the book.
+
+                300 reads a minute per IP, on a counter of their own.
+            operationId: readBookCover
+            parameters:
+                - $ref: '#/components/parameters/BookId'
+            responses:
+                '200':
+                    description: The image
+                    content:
+                        image/png: { schema: { type: string, format: binary } }
+                        image/jpeg: { schema: { type: string, format: binary } }
+                        image/webp: { schema: { type: string, format: binary } }
+                        image/gif: { schema: { type: string, format: binary } }
+                '400':
+                    description: Id that is not a strictly positive integer
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/ApiError' }
+                            example: { error: Invalid book id, code: invalid-request }
+                '404':
+                    description: No book has this id, or it has no cover
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/ApiError' }
+                            example: { error: 'Book not found: 12', code: book-not-found }
+                '429':
+                    description: More than 300 covers read in the minute
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/ApiError' }
+                            example: { error: 'Too many covers read, try again in a minute', code: too-many-reads }
+                '500': { $ref: '#/components/responses/EnglishInternalError' }
+
+    /api/books/isbn/{isbn}:
+        get:
+            tags: [books]
+            summary: Look up a book by its ISBN on Open Library
+            description: |
+                Asks Open Library for the book, to prefill the form; nothing is saved. An invalid ISBN never reaches Open Library. A book that Open Library does not know, or an Open Library that does not answer, leaves manual entry open.
+
+                Refused in read-only mode, like the writes, so that the server never calls Open Library for anonymous visitors. 10 lookups a minute per IP.
+            operationId: lookUpBook
+            parameters:
+                - name: isbn
+                  in: path
+                  required: true
+                  description: ISBN-10 or ISBN-13, hyphens and spaces allowed
+                  schema: { type: string, maxLength: 17 }
+                  example: 0-321-12521-5
+            responses:
+                '200':
+                    description: The data found
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                required: [message, book]
+                                properties:
+                                    message: { type: string, example: 'Found: Domain-Driven Design' }
+                                    book: { $ref: '#/components/schemas/BookMetadata' }
+                '400':
+                    description: Invalid ISBN, by its length, its prefix or its check digit
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/ApiError' }
+                            example: { error: The check digit of the ISBN is wrong, code: invalid-isbn }
+                '403':
+                    description: Site in read-only mode
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/ApiError' }
+                            example: { error: The site is read-only for now, code: read-only }
+                '404':
+                    description: Open Library does not know the ISBN
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/ApiError' }
+                            example:
+                                error: 'Open Library does not know the ISBN 9780321125217: fill in the book yourself'
+                                code: book-metadata-not-found
+                '429':
+                    description: More than 10 lookups in the minute
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/ApiError' }
+                            example: { error: 'Too many lookups, try again in a minute', code: too-many-lookups }
+                '500': { $ref: '#/components/responses/EnglishInternalError' }
+                '502':
+                    description: Open Library does not answer, or answers something unexpected. The reason stays in the server logs.
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/ApiError' }
+                            example:
+                                error: 'Open Library does not answer: fill in the book yourself'
+                                code: book-metadata-unavailable
+
     /api/tags:
         get:
             tags: [tags]
@@ -822,6 +1081,12 @@ components:
             required: true
             description: Adresse du site, par exemple `http://localhost:3000`. Une autre origine répond 403 `Forbidden`.
             schema: { type: string, format: uri }
+        BookId:
+            name: id
+            in: path
+            required: true
+            description: Id of the book, strictly positive integer
+            schema: { type: integer, minimum: 1, maximum: 2147483647 }
         QueryId:
             name: id
             in: query
@@ -890,6 +1155,65 @@ components:
                     example:
                         error: 'Miniature inaccessible : https://example.com/a.png'
                         code: thumbnail-unavailable
+        InvalidBook:
+            description: Malformed body (`invalid-request`), invalid id, book refused by the domain (`invalid-book`, `invalid-isbn`) or refused cover (`invalid-cover`)
+            content:
+                application/json:
+                    schema: { $ref: '#/components/schemas/ApiError' }
+                    examples:
+                        invalid-request:
+                            value: { error: 'Invalid field: publishedYear', code: invalid-request }
+                        invalid-id:
+                            summary: Invalid id, for PUT
+                            value: { error: Invalid book id, code: invalid-request }
+                        invalid-book:
+                            value: { error: The title is required, code: invalid-book }
+                        invalid-isbn:
+                            value: { error: The check digit of the ISBN is wrong, code: invalid-isbn }
+                        invalid-cover:
+                            value:
+                                {
+                                    error: 'The cover must be a PNG, JPEG, WebP or GIF image of 1 MiB at most',
+                                    code: invalid-cover
+                                }
+        DuplicateIsbn:
+            description: Another book has this ISBN, typed as an ISBN-10 or an ISBN-13
+            content:
+                application/json:
+                    schema: { $ref: '#/components/schemas/ApiError' }
+                    example: { error: A book with the ISBN 9780321125217 already exists, code: duplicate-isbn }
+        TooManyBooks:
+            description: More than 10 additions or updates in the minute
+            content:
+                application/json:
+                    schema: { $ref: '#/components/schemas/ApiError' }
+                    example: { error: 'Too many books added or updated, try again in a minute', code: too-many-books }
+        CoverUnavailable:
+            description: The cover could not be downloaded (site unreachable, timeout, error status, forbidden address). The reason stays in the server logs.
+            content:
+                application/json:
+                    schema: { $ref: '#/components/schemas/ApiError' }
+                    example:
+                        {
+                            error: 'Cover unavailable: https://covers.openlibrary.org/b/id/1-M.jpg',
+                            code: cover-unavailable
+                        }
+        EnglishForbiddenOrReadOnly:
+            description: Origin refused (without `code`), or site in read-only mode (`read-only`, unless `READ_ONLY=false`)
+            content:
+                application/json:
+                    schema: { $ref: '#/components/schemas/ApiError' }
+                    examples:
+                        forbidden:
+                            value: { error: Forbidden }
+                        read-only:
+                            value: { error: The site is read-only for now, code: read-only }
+        EnglishInternalError:
+            description: Unexpected error, logged on the server
+            content:
+                application/json:
+                    schema: { $ref: '#/components/schemas/ApiError' }
+                    example: { error: Internal error }
         TooManyReads:
             description: Plus de lectures que la limite dans la minute
             content:
@@ -1119,6 +1443,85 @@ components:
                     type: [string, 'null']
                     maxLength: 2000
                     description: Adresse http:// ou https:// d'une image PNG, JPEG, WebP ou GIF de 1 Mio au plus, copiée par le serveur
+
+        Book:
+            type: object
+            required:
+                [
+                    id,
+                    isbn,
+                    title,
+                    subtitle,
+                    authors,
+                    publisher,
+                    publishedYear,
+                    pageCount,
+                    note,
+                    tags,
+                    themes,
+                    coverUrl,
+                    createdAt,
+                    updatedAt
+                ]
+            properties:
+                id: { type: integer }
+                isbn: { type: string, pattern: '^97[89][0-9]{10}$', description: ISBN-13 }
+                title: { type: string }
+                subtitle: { type: [string, 'null'] }
+                authors: { type: [string, 'null'], description: Separated by commas }
+                publisher: { type: [string, 'null'] }
+                publishedYear: { type: [integer, 'null'] }
+                pageCount: { type: [integer, 'null'] }
+                note: { type: [string, 'null'] }
+                tags: { type: [string, 'null'], description: Separated by commas }
+                themes:
+                    type: array
+                    items: { $ref: '#/components/schemas/Theme' }
+                coverUrl:
+                    type: [string, 'null']
+                    description: '`/api/books/{id}/cover?v=…`, or null without a cover'
+                createdAt: { type: string, description: ISO 8601 date }
+                updatedAt:
+                    { type: string, description: 'ISO 8601 date, equal to `createdAt` until the book is updated' }
+
+        BookInput:
+            type: object
+            properties:
+                isbn:
+                    { type: [string, 'null'], description: 'Required, ISBN-10 or ISBN-13, hyphens and spaces allowed' }
+                title: { type: [string, 'null'], maxLength: 300, description: Required }
+                subtitle: { type: [string, 'null'], maxLength: 300 }
+                authors: { type: [string, 'null'], maxLength: 300, description: Separated by commas }
+                publisher: { type: [string, 'null'], maxLength: 200 }
+                publishedYear: { type: [integer, 'null'], minimum: 1000, maximum: 9999 }
+                pageCount: { type: [integer, 'null'], minimum: 1, maximum: 99999 }
+                note: { type: [string, 'null'], maxLength: 2000 }
+                tags: { type: [string, 'null'], maxLength: 200, description: Separated by commas }
+                themes:
+                    type: [array, 'null']
+                    items: { $ref: '#/components/schemas/Theme' }
+                coverUrl:
+                    type: [string, 'null']
+                    maxLength: 2000
+                    description: http:// or https:// address of a PNG, JPEG, WebP or GIF image of 1 MiB at most, copied by the server
+
+        BookMetadata:
+            type: object
+            required: [isbn, title, subtitle, authors, publisher, publishedYear, pageCount, coverUrl]
+            properties:
+                isbn: { type: string, description: ISBN-13 }
+                title: { type: string }
+                subtitle: { type: [string, 'null'] }
+                authors: { type: [string, 'null'], description: Separated by commas }
+                publisher: { type: [string, 'null'] }
+                publishedYear: { type: [integer, 'null'] }
+                pageCount: { type: [integer, 'null'] }
+                coverUrl:
+                    {
+                        type: [string, 'null'],
+                        description: Address of the Open Library cover,
+                        to give back in `coverUrl`
+                    }
 
         FeedSubscription:
             type: object
