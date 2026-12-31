@@ -49,6 +49,16 @@ describe('container', () => {
             list: expect.any(Function)
         })
     })
+
+    it('should expose a food controller wired with its use cases', () => {
+        expect(container.foodController).toEqual({
+            list: expect.any(Function),
+            add: expect.any(Function),
+            update: expect.any(Function),
+            delete: expect.any(Function),
+            thumbnail: expect.any(Function)
+        })
+    })
 })
 
 describe('gloseRepository', () => {
@@ -116,7 +126,7 @@ describe('feed readers', () => {
         await loadWiring()
 
         expect(console.warn).toHaveBeenCalledWith(
-            expect.stringContaining('SSRF allowlist active for the feeds routes: 127.0.0.1')
+            expect.stringContaining('SSRF allowlist active for the feeds and food routes: 127.0.0.1')
         )
     })
 
@@ -127,5 +137,51 @@ describe('feed readers', () => {
 
         expect(console.warn).not.toHaveBeenCalled()
         expect(routes.options.isAllowedAddress?.('127.0.0.1')).toBe(false)
+    })
+})
+
+type FetcherOptions = { isAllowedAddress?: (ip: string) => boolean }
+type WiredFood = { addFood: { thumbnailFetcher: { options: FetcherOptions } } }
+
+const loadFoodWiring = async () => {
+    vi.doMock('@/src/infrastructure/thumbnail/http-thumbnail-fetcher', () => ({
+        httpThumbnailFetcher: (options: FetcherOptions = {}) => ({ fetch: vi.fn(), options })
+    }))
+    vi.doMock('@/src/core/usecases/food/add-food', () => ({ addFood: (deps: unknown) => deps }))
+    vi.doMock('@/src/adapters/api/food-controller', () => ({ foodController: (useCases: unknown) => useCases }))
+    const wiring = await import('@/src/composition/container')
+    return (wiring.container.foodController as unknown as WiredFood).addFood.thumbnailFetcher
+}
+
+describe('thumbnail fetcher', () => {
+    beforeEach(() => {
+        vi.resetModules()
+        vi.spyOn(console, 'warn').mockImplementation(() => {})
+    })
+
+    afterEach(() => {
+        vi.unstubAllEnvs()
+        vi.doUnmock('@/src/infrastructure/thumbnail/http-thumbnail-fetcher')
+        vi.doUnmock('@/src/core/usecases/food/add-food')
+        vi.doUnmock('@/src/adapters/api/food-controller')
+        vi.restoreAllMocks()
+    })
+
+    it('should reach the addresses listed for the feeds routes', async () => {
+        vi.stubEnv('FEED_READER_ALLOWED_ADDRESSES', '127.0.0.1')
+
+        const fetcher = await loadFoodWiring()
+
+        expect(fetcher.options.isAllowedAddress?.('127.0.0.1')).toBe(true)
+        expect(fetcher.options.isAllowedAddress?.('10.0.0.5')).toBe(false)
+    })
+
+    it('should keep the public address rule when no address is listed', async () => {
+        vi.stubEnv('FEED_READER_ALLOWED_ADDRESSES', '')
+
+        const fetcher = await loadFoodWiring()
+
+        expect(fetcher.options.isAllowedAddress?.('127.0.0.1')).toBe(false)
+        expect(fetcher.options.isAllowedAddress?.('93.184.215.14')).toBe(true)
     })
 })

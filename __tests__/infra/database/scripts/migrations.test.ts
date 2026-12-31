@@ -43,7 +43,7 @@ describe('infra/database/scripts/migrations.sql', () => {
                 `SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' ORDER BY table_name`
             )
             expect(rows.map((row) => row.table_name)).toEqual(
-                expect.arrayContaining(['feed_subscriptions', 'gloses', 'people', 'quotes'])
+                expect.arrayContaining(['feed_subscriptions', 'food', 'food_thumbnails', 'gloses', 'people', 'quotes'])
             )
         } finally {
             await pool.end()
@@ -149,6 +149,75 @@ describe('infra/database/scripts/migrations.sql', () => {
                     ['a'.repeat(201)]
                 )
             ).rejects.toThrow('value too long')
+        } finally {
+            await pool.end()
+        }
+    }, 60_000)
+
+    it('should date a food item at its creation, default to an article, and refuse an unknown media type or theme', async () => {
+        await runMigrations(container.getConnectionUri())
+        const pool = new Pool({ connectionString: container.getConnectionUri() })
+        try {
+            const { rows } = await pool.query(
+                `INSERT INTO food (title, url) VALUES ('Is TDD dead?', 'https://martinfowler.com') RETURNING media_type, themes, created_at = updated_at AS same_dates`
+            )
+            expect(rows).toEqual([{ media_type: 'ARTICLE', themes: [], same_dates: true }])
+
+            await expect(
+                pool.query(`INSERT INTO food (title, url, media_type) VALUES ('a', 'https://a.test', 'BOOK')`)
+            ).rejects.toThrow('food_media_type_check')
+            await expect(
+                pool.query(`INSERT INTO food (title, url, themes) VALUES ('a', 'https://a.test', ARRAY['COOKING'])`)
+            ).rejects.toThrow('food_themes_check')
+            await expect(pool.query(`INSERT INTO food (url) VALUES ('https://a.test')`)).rejects.toThrow('title')
+            await expect(pool.query(`INSERT INTO food (title) VALUES ('a')`)).rejects.toThrow('url')
+        } finally {
+            await pool.end()
+        }
+    }, 60_000)
+
+    it('should keep one thumbnail of 1 MiB at most per food item, of an accepted type, deleted with its item', async () => {
+        await runMigrations(container.getConnectionUri())
+        const pool = new Pool({ connectionString: container.getConnectionUri() })
+        try {
+            const {
+                rows: [{ id }]
+            } = await pool.query(`INSERT INTO food (title, url) VALUES ('a', 'https://a.test') RETURNING id`)
+            await pool.query(
+                `INSERT INTO food_thumbnails (food_id, content_type, bytes) VALUES ($1, 'image/png', $2)`,
+                [id, Buffer.alloc(1024 * 1024)]
+            )
+
+            await expect(
+                pool.query(`INSERT INTO food_thumbnails (food_id, content_type, bytes) VALUES ($1, 'image/png', $2)`, [
+                    id,
+                    Buffer.from([1])
+                ])
+            ).rejects.toThrow('food_thumbnails_pkey')
+            await expect(
+                pool.query(
+                    `INSERT INTO food_thumbnails (food_id, content_type, bytes) VALUES ((SELECT max(id) FROM food), 'image/svg+xml', $1)`,
+                    [Buffer.from([1])]
+                )
+            ).rejects.toThrow('food_thumbnails_content_type_check')
+            const {
+                rows: [{ id: other }]
+            } = await pool.query(`INSERT INTO food (title, url) VALUES ('b', 'https://b.test') RETURNING id`)
+            await expect(
+                pool.query(`INSERT INTO food_thumbnails (food_id, content_type, bytes) VALUES ($1, 'image/png', $2)`, [
+                    other,
+                    Buffer.alloc(1024 * 1024 + 1)
+                ])
+            ).rejects.toThrow('food_thumbnails_size_check')
+            await expect(
+                pool.query(`INSERT INTO food_thumbnails (food_id, content_type, bytes) VALUES (-1, 'image/png', $1)`, [
+                    Buffer.from([1])
+                ])
+            ).rejects.toThrow('food_thumbnails_food_id_fkey')
+
+            await pool.query('DELETE FROM food WHERE id = $1', [id])
+            const { rows } = await pool.query('SELECT food_id FROM food_thumbnails WHERE food_id = $1', [id])
+            expect(rows).toEqual([])
         } finally {
             await pool.end()
         }

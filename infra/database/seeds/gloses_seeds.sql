@@ -629,3 +629,18 @@ INSERT INTO gloses
 VALUES
     ('Architecture style in which components communicate by publishing and reacting to events, records that something happened. Producers do not know their consumers, so services stay loosely coupled and evolve apart, at the price of eventual consistency and flows that are harder to trace. Martin Fowler''s 2017 article What do you mean by "Event-Driven"? separates four patterns behind the name: event notification, event-carried state transfer, event sourcing and CQRS.', 'Event-driven architecture (EDA)', 'Architecture, Events, Messaging', ARRAY['ARCHITECTURE'], NOW())
 ;
+
+
+INSERT INTO food
+(title, url, description, author, media_type, tags, themes, created_at, updated_at)
+VALUES
+    ('‘Winning’ AI Arms Races: Then What?', 'https://gwern.net/blog/2024/winning-arms-races', 'Essay asking the advocates of an AI arms race, or of a Manhattan Project for AGI, to state their exit plan: once one side reaches AGI first, what does it do while its rivals, such as China, race to catch up? Hacking the rival programs, lobbying for strikes on them, sharing or licensing the AI, or enjoying a year of growth: none of the options it lists is a credible plan, nor is asking the AGIs for ideas. The arms race advocates must say which policies they think feasible before a real policy debate can start.', 'Gwern', 'ARTICLE', 'AGI, Arms race, AI policy', ARRAY['AI']::text[], NOW(), NOW())
+;
+
+
+INSERT INTO food
+(title, url, description, author, media_type, tags, themes, created_at, updated_at)
+VALUES
+    ('The Mythical Man-Month in the age of AI', 'https://j11g.com/the-mythical-man-month-in-the-age-of-ai', 'Blog post asking whether Brooks''s law, stated by Fred Brooks in The Mythical Man-Month (1975), still holds when the extra hands are AI agents. Onboarding, stand-ups and office politics seem to vanish, but the law has mutated rather than disappeared: sequential tasks stay sequential, the overhead moves from managing people to managing agents, and a human still has to define done, review the code, catch hallucinations and stitch the pieces together. Many agents on one codebase without clear orchestration rewrite each other''s work. Its 2026 version of the law: adding agents to a project with unclear requirements gets you the wrong answer faster.', 'Jan van den Berg', 'ARTICLE', 'Brooks''s law, AI agents, Project management', ARRAY['AI', 'SOFTWARE_ENGINEERING']::text[], NOW(), NOW()),
+    ('AI made me doubt everything about programming', 'https://www.youtube.com/watch?v=0-6-f94n_9M', 'Talk by Felienne Hermans at DDD Europe 2026. Against the discourse of 2025 that makes AI seem unequivocally good, it asks what AI is for and whether it can be used for programming, and proposes an alternate history of AI, of programming and of its epistemological development.', 'Felienne Hermans', 'VIDEO', 'Programming, Epistemology, DDD Europe', ARRAY['AI', 'SOFTWARE_ENGINEERING']::text[], NOW(), NOW())
+;

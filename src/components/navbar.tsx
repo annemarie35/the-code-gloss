@@ -7,6 +7,7 @@ const LINKS = [
     { href: '/', label: 'Gloses' },
     { href: '/people', label: 'People' },
     { href: '/quotes', label: 'Quotes' },
+    { href: '/food', label: 'Food' },
     { href: '/tags', label: 'Tags' },
     { href: '/feeds', label: 'Feeds' },
     { href: '/frise', label: 'Timeline' }
@@ -17,7 +18,7 @@ export const FOCUS_CLASSES = 'focus-visible:outline-3 focus-visible:outline-offs
 const CURRENT_CLASSES =
     'border-2 border-transparent aria-[current=page]:bg-[#FFE9F3] aria-[current=page]:text-[#A3216B] aria-[current=page]:border-[#A3216B] forced-colors:aria-[current=page]:border-[Highlight]'
 
-const LINK_CLASSES = `flex items-center min-h-12 text-xl min-[1240px]:min-h-11 min-[1240px]:text-[1.0625rem] px-3.5 rounded-full text-[#6E0B5B] transition-colors hover:bg-[#FFFCE8] motion-reduce:transition-none ${CURRENT_CLASSES} ${FOCUS_CLASSES}`
+const LINK_CLASSES = `flex items-center min-h-12 text-xl min-[1240px]:min-h-11 min-[1240px]:text-[1.0625rem] px-3.5 min-[1240px]:px-2.5 rounded-full text-[#6E0B5B] transition-colors hover:bg-[#FFFCE8] motion-reduce:transition-none ${CURRENT_CLASSES} ${FOCUS_CLASSES}`
 
 const ICON_LINK_CLASSES = `group relative grid place-items-center size-11 rounded-full text-[#6E0B5B] hover:bg-[#FFFCE8] hover:text-[#D33020] ${CURRENT_CLASSES} ${FOCUS_CLASSES}`
 

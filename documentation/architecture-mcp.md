@@ -41,7 +41,7 @@ flowchart TB
     subgraph Infra["Adaptateurs secondaires · src/infrastructure/"]
         PgGlose["postgres/pg-glose-repository.ts"]
         PgSub["postgres/pg-feed-subscription-repository.ts"]
-        Http["rss/http-feed-reader.ts<br/>+ address-guard.ts (anti-SSRF)"]
+        Http["rss/http-feed-reader.ts<br/>+ http/address-guard.ts (anti-SSRF)"]
     end
 
     Pool["infra/database/connectionPool.ts<br/>pool pg"]
@@ -194,7 +194,7 @@ Le tableau liste tous les tests dont dépend le serveur MCP. Ce ne sont pas seul
 | Presenters     | `__tests__/src/adapters/presenters/feed-subscription-presenter.test.ts`                  | DTO d'un abonnement : id, url, date ISO                                                                                                    | `npm run test`    |
 | Composition    | `__tests__/src/composition/container.test.ts`                                            | `createMcpDeps()` donne les use cases des outils, et le module se charge sans le SDK MCP (garde pour les routes Next)                      | `npm run test`    |
 | Lecteur HTTP   | `__tests__/src/infrastructure/rss/http-feed-reader.test.ts`                              | Garde anti-SSRF (adresse privée, métadonnées cloud, localhost), protocole, timeout, taille maximale, redirections                          | `npm run test`    |
-| Lecteur HTTP   | `__tests__/src/infrastructure/rss/address-guard.test.ts`                                 | Adresses publiques ou internes, et contrôle de toutes les adresses d'un nom à la résolution DNS                                            | `npm run test`    |
+| Garde HTTP     | `__tests__/src/infrastructure/http/address-guard.test.ts`                                | Adresses publiques ou internes, et contrôle de toutes les adresses d'un nom à la résolution DNS                                            | `npm run test`    |
 | Point d'entrée | `__tests__/src/mcp/stdio.test.ts`                                                        | Variables manquantes, arrêt unique, pool fermé malgré une erreur, erreur d'un client inactif, lien symbolique                              | `npm run test`    |
 | Repositories   | `__tests__/src/infrastructure/postgres/pg-glose-repository.test.ts`                      | Mapping des lignes de gloses sur un vrai Postgres (Testcontainers)                                                                         | `npm run test:db` |
 | Repositories   | `__tests__/src/infrastructure/postgres/pg-feed-subscription-repository.test.ts`          | Abonnements sur un vrai Postgres : `findAll`, `findById` et le reste du CRUD                                                               | `npm run test:db` |

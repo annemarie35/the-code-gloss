@@ -2,9 +2,10 @@ import { importJsonFile } from '../../import_json_file.ts'
 import type { Seeds } from '../../import_json_file.ts'
 import { pgConnectionPool, query } from '../connectionPool.ts'
 import type { PgPoolQuery } from '../connectionPool.ts'
-import INSERT_GLOSE, { INSERT_PERSON, INSERT_QUOTE, SEED_FEED_SUBSCRIPTION } from '../sql_queries.ts'
+import INSERT_GLOSE, { INSERT_PERSON, INSERT_QUOTE, SEED_FEED_SUBSCRIPTION, SEED_FOOD } from '../sql_queries.ts'
 import { createFeedSubscription } from '@/src/core/domain/feed/FeedSubscription.ts'
 import { createQuote } from '@/src/core/domain/quote/NewQuote.ts'
+import { createFoodItem } from '@/src/core/domain/food/NewFoodItem.ts'
 
 export async function createAndSeedDatabase({
     dataFilePath,
@@ -13,7 +14,7 @@ export async function createAndSeedDatabase({
     closePool
 }: CreateAndSeedDatabaseDependencies): Promise<void> {
     try {
-        const { gloses, people, feeds, quotes }: Seeds = importingFileFunction(dataFilePath)
+        const { gloses, people, feeds, quotes, food }: Seeds = importingFileFunction(dataFilePath)
         const created_at = new Date().toISOString()
 
         for (const glose of gloses) {
@@ -53,6 +54,14 @@ export async function createAndSeedDatabase({
             }
             const { text, author, source, year, tags, themes } = created.value
             await poolDb(INSERT_QUOTE('public'), [text, author, source, year, tags, themes, created_at])
+        }
+        for (const link of food) {
+            const created = createFoodItem({ ...link, mediaType: link.media_type ?? 'ARTICLE' }, new Date(created_at))
+            if (!created.ok) {
+                throw new Error(`Lien Food de seed invalide (${link.title}) : ${created.error.message}`)
+            }
+            const { title, url, description, author, mediaType, tags, themes } = created.value
+            await poolDb(SEED_FOOD('public'), [title, url, description, author, mediaType, tags, themes, created_at])
         }
     } catch (error: unknown) {
         const message = error instanceof Error ? error.message : 'unknown error'
