@@ -20,7 +20,7 @@ The gloses, quotes and people often point to a book, and `documentation/RESSOURC
 10. **Errors**: `invalid-request`, `invalid-book`, `invalid-isbn`, `invalid-cover` 400; `book-not-found`, `book-metadata-not-found` 404; `duplicate-isbn` 409; `too-many-*` 429; `book-metadata-unavailable`, `cover-unavailable` 502 (reason in the logs). An invalid ISBN never reaches Open Library.
 11. **Guards**: `${ip}:book-lookup` 10 a minute, `${ip}:book-write` 10 (POST, PUT), `${ip}:book-delete` 30, `${ip}:book-cover` 300. `READ_ONLY` refuses the writes **and the lookup**: on a public read-only site, anonymous visitors must not use the server to call Open Library.
 12. **Seeds** from the `BOOKS` section of `RESSOURCES.md`: a later plan, each ISBN having to be checked one by one.
-13. **e2e**: a fake Open Library on port 4300 (`integration-tests/support/open-library-server.ts`), like the fake Claude; `OPEN_LIBRARY_BASE_URL` set by the `webServer` only, never in `.envrc`. It serves the cover too, let through by `FEED_READER_ALLOWED_ADDRESSES=127.0.0.1`.
+13. **e2e**: a fake Open Library on port 4300 (`integration-tests/support/open-library-server.ts`), like the fake Claude; `OPEN_LIBRARY_BASE_URL` set by the `webServer` only, never in `.envrc`. Its cover is the PNG of the fixture server (port 4100), let through by `FEED_READER_ALLOWED_ADDRESSES=127.0.0.1`.
 
 ## Modern Web Guidance
 
@@ -56,4 +56,8 @@ Guide read (`retrieve`): `forms`. The card, the edit dialog, the field errors (`
 - [x] **11. Page and menu**: `src/pages/books.tsx` ("Books · The Code Gloss"), the "Books" link after "Food" in `LINKS`, and the collapsed-menu threshold (1240 px) measured again with one more link
     - Measured in Chromium (Playwright): with Books, the links never fit on the line of the brand in the 1160 px header, at any window width. The header goes to `max-w-[1240px]` and the desktop links to `px-2` (was `px-2.5`): they fit from a 1266 px window, so the menu button folds them below 1280 px (`min-[1280px]`, was 1240), and a 1280 px laptop, the size of Playwright's Desktop Chrome, keeps them in the bar. A first try at 1320 px put 4 other e2e behind the menu button. The e2e check 1279 and 1280 px
 - [x] **12. e2e**: `integration-tests/books.spec.ts` with the fake Open Library: lookup that prefills, unknown ISBN then manual entry, Open Library unavailable, invalid ISBN, add with cover, duplicate ISBN, edit, delete; `clearBooks` in `prepare-database.ts`. The whole suite passes (123 tests)
-- [ ] **13. Wrap-up**: `CLAUDE.md` (Books section, `OPEN_LIBRARY_BASE_URL`), check in the real browser (`/verify`), contrasts measured, plan moved to `plans/done/`
+- [x] **13. Wrap-up**: `CLAUDE.md` (Books section, `OPEN_LIBRARY_BASE_URL`), check in the real browser (`/verify`), contrasts measured, plan moved to `plans/done/`
+    - `npm run database:migrations` applied to the dev database (tables `books` and `book_covers`)
+    - `/verify` on `npm run dev`, Chromium, against the real Open Library: the ISBN 978-0-321-12521-7 prefills every field (Open Library gives 2008 for this edition), the book is added with its cover copied (154 × 210 JPEG served by `/api/books/1/cover`), edited in the dialog and deleted; no console error; the links stay in the bar at 1280 px and fold behind the menu button at 1279 px; 375 px renders in one column. The test row was deleted
+    - Contrasts measured from the computed colours: every text of the page is at 4.5:1 or more (lowest: the buttons, 4.99:1); only "The" of the brand is lower (3.32:1, 24 px large text, unchanged by this plan)
+    - Seen during the check, left for later: the lookup status ("Found: …") stays after the book is added

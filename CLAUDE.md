@@ -23,7 +23,7 @@ src/
   composition/    # wiring: the only place that instantiates adapters
   client/api/     # browser-side HTTP client of the API
   mcp/            # MCP server entry point (stdio)
-  pages/          # Next.js Pages Router (index, about, api-documentation, people, quotes, food, tags, feeds, rss, frise, api/*)
+  pages/          # Next.js Pages Router (index, about, api-documentation, people, quotes, food, books, tags, feeds, rss, frise, api/*)
   components/     # React components (card-grid, footer, header, navbar, theme-filter, gloss-terms-*)
   helpers/        # Helper functions
   styles/         # Global styles
@@ -110,10 +110,21 @@ The Food page lists links to read, watch or listen to (article, video, podcast, 
 - The thumbnail is copied by the server from an image address (`http-thumbnail-fetcher.ts`), never hotlinked: `guardedDownload` (`src/infrastructure/http/guarded-download.ts`) checks every address and every redirect against the SSRF guard of the feeds, with a 5 s timeout and 1 MiB at most
 - Only PNG, JPEG, WebP and GIF are kept, recognised from their first bytes, never from the `Content-Type` of the remote server: an SVG can carry scripts
 - The bytes live in `food_thumbnails` (BYTEA) and `GET /api/food/[id]/thumbnail` serves them with `X-Content-Type-Options: nosniff`, `Content-Security-Policy: default-src 'none'` and `Cache-Control: private, max-age=31536000, immutable`, never `public`: a shared cache would keep serving a removed thumbnail for a year; the `?v=` of the address changes with `updated_at`
-- `FEED_READER_ALLOWED_ADDRESSES` lets the thumbnails through the guard too
+- `FEED_READER_ALLOWED_ADDRESSES` lets the thumbnails through the guard too, and the Open Library requests and covers of Books
 - Each write is one SQL statement with CTEs (`INSERT_FOOD`, `UPDATE_FOOD`), since `PgPoolQuery` has no transaction: the link and its thumbnail change together or not at all
 - Counters: `${ip}:food-write` 10 a minute (POST, PUT), `${ip}:food-delete` 30, `${ip}:food-thumbnail` 300
 - The form fields show their error only once edited and left, or after a failed submission (`src/components/ui/use-user-invalid.ts`), with `aria-invalid` and the error id in `aria-describedby` only then
+
+### Books (`/books`, `/api/books`)
+
+The Books page lists books, adds them from their ISBN, edits and deletes them, on the model of Food, in English (plan: `plans/done/039_books-page.md`).
+
+- The ISBN is stored as an ISBN-13 (`src/core/domain/book/isbn.ts` checks the ISBN-10 and ISBN-13 check digits and converts 10 → 13), unique in `books`: the same book typed as an ISBN-10 is a `duplicate-isbn` (409)
+- `GET /api/books/isbn/[isbn]` asks Open Library (`open-library-book-metadata-provider.ts`, behind the `BookMetadataProvider` port) through `guardedDownload`, the answer checked with zod; it saves nothing, and the page prefills the add form with it. An invalid ISBN never reaches Open Library. `book-metadata-not-found` 404 and `book-metadata-unavailable` 502 leave manual entry open
+- The lookup is refused under `READ_ONLY`, like the writes: anonymous visitors of a public site must not make the server call Open Library. Counters: `${ip}:book-lookup` 10 a minute, `${ip}:book-write` 10 (POST, PUT), `${ip}:book-delete` 30, `${ip}:book-cover` 300
+- The cover is copied by the Food thumbnail fetcher (`ThumbnailFetcher`), its errors turned into `invalid-cover` and `cover-unavailable`; `book_covers` (BYTEA) and `GET /api/books/[id]/cover` follow the thumbnails of Food, headers included
+- `OPEN_LIBRARY_BASE_URL` points the app at another Open Library: only the `webServer` of the e2e sets it, to the fake of `integration-tests/support/open-library-server.ts` (port 4300). Never set it in `.envrc`
+- The routes answer in English: `parseBody(schema, body, ENGLISH_BODY_MESSAGES)`, `orInternalError(…, 'Internal error')`, `ENGLISH_READ_ONLY_RESPONSE`, `DeletionDialog language="en"`
 
 ### API documentation (`/api-documentation`)
 
@@ -145,13 +156,14 @@ Tests use `jsdom` environment. Setup file: `setup-tests.ts`.
 
 - Prerequisites: the Postgres container started (`npm run start:database`), `POSTGRESQL_*` loaded by direnv, Chromium installed (`npx playwright install chromium`)
 - Playwright's `webServer` builds the app and runs `next start` on port 3100, next to `npm run dev`, never reusing a running server: Next 16 forbids a second `next dev` on the project, and the dev server's data must stay untouched
-- The app reads its own `code_gloss_e2e` database (`integration-tests/support/prepare-database.ts`, run before each launch); `clearFeedSubscriptions`, `clearFood`, `clearGloses`, `clearPeople` and `clearQuotes` empty their tables before each test, `insertFood`, `insertGloses`, `insertPeople` and `insertQuotes` fill them without going through the form, and they all always connect to that database
+- The app reads its own `code_gloss_e2e` database (`integration-tests/support/prepare-database.ts`, run before each launch); `clearBooks`, `clearFeedSubscriptions`, `clearFood`, `clearGloses`, `clearPeople` and `clearQuotes` empty their tables before each test, `insertFood`, `insertGloses`, `insertPeople` and `insertQuotes` fill them without going through the form, and they all always connect to that database
 - The specs run one at a time (`fullyParallel: false`, `workers: 1` in `playwright.config.ts`): they all share `code_gloss_e2e`, and a spec running in another worker would empty a table in the middle of a test. Keep it so as long as the specs share one database
 - The specs import `test` and `expect` from `integration-tests/support/test.ts`, never from `@playwright/test`: its fixture sends a client address of its own in each test (`x-e2e-client-ip`), and `CLIENT_IP_HEADER=x-e2e-client-ip`, set by the `webServer` only, makes the rate limiter count each test apart. Without it, every spec reads from 127.0.0.1 on the one GET counter of 60 a minute, and the specs that run last get 429. `integration-tests/client-ip.spec.ts` checks both. Never set it in `.envrc`
 - A local `node:http` server on port 4100 (`integration-tests/support/feed-server.ts`) serves the RSS fixtures of `integration-tests/fixtures/`, plus a PNG thumbnail and an SVG drawing for the Food page; `FEED_READER_ALLOWED_ADDRESSES=127.0.0.1`, set by the `webServer` only, lets the SSRF guard of the feeds and food routes accept it, and the container logs a warning when it is set. The MCP server never reads it: its `read_feed` keeps the public address rule. Never set it in `.envrc`
 - A fake Claude API on port 4200 (`integration-tests/support/claude-server.ts`) answers `POST /v1/messages` with a fixed sheet naming the glose and the language read from the prompt, and refuses for a glose whose title contains `[refusal]`. `ANTHROPIC_BASE_URL` and a fake `ANTHROPIC_API_KEY`, set by the `webServer` only, point the app at it, so the e2e never reaches the real API even when direnv loads a real key. Never set `ANTHROPIC_BASE_URL` in `.envrc`
+- A fake Open Library on port 4300 (`integration-tests/support/open-library-server.ts`) answers `GET /api/books` for one known ISBN (`9780321125217`, its cover the PNG of the fixture server), 503 for `9781680502398`, and knows no other book. `OPEN_LIBRARY_BASE_URL`, set by the `webServer` only, points the app at it, so the e2e never reach the real Open Library
 - The `e2e-test` job of `.github/workflows/validate-pull-requests.yml` runs them on each pull request, against a `postgres:16-alpine` service whose credentials go in `POSTGRESQL_*`; the `database-test` job runs `npm run test:db` on the Docker of the runner
-- The support modules have their tests under `__tests__/integration-tests/` (feed server and Claude server in `npm run test`, database in `npm run test:db`)
+- The support modules have their tests under `__tests__/integration-tests/` (feed server, Claude server and Open Library server in `npm run test`, database in `npm run test:db`)
 
 ## Linting & Formatting
 
