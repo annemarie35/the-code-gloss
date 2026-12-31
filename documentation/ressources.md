@@ -259,6 +259,7 @@
 - [ ] A Complexity Measure, Thomas McCabe (1976) — paru dans les IEEE Transactions on Software Engineering : définit la complexité cyclomatique et propose une limite de 10
 - [ ] Communicating Sequential Processes, C. A. R. Hoare (1978) — paru dans les Communications of the ACM : des processus séquentiels qui ne partagent rien et communiquent par des canaux synchrones
 - [ ] Measuring Application Development Productivity, Allan Albrecht (1979) — introduit les points de fonction pour mesurer la taille fonctionnelle d'un logiciel
+- [ ] The Humble Programmer, Edsger W. Dijkstra (1972) — conférence du prix Turing, parue dans les Communications of the ACM : la crise du logiciel vient de ce que la puissance des machines a dépassé notre capacité à les programmer
 
 ## STANDARDS
 
