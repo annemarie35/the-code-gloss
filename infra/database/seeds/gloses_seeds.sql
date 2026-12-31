@@ -840,3 +840,24 @@ INSERT INTO gloses
 VALUES
     ('Name given in the late 1960s to the gap between the power of computers and the ability to program them: large projects ran over budget and schedule, and delivered software that was unreliable and hard to maintain. It is why software engineering became a discipline, and the problems it named are still with us. The term spread from the 1968 NATO Software Engineering Conference in Garmisch; Edsger W. Dijkstra traced its cause in his 1972 Turing Award lecture, The Humble Programmer.', 'Software crisis', 'Software engineering, History, Project failure', ARRAY['SOFTWARE_ENGINEERING'], NOW(), 1968)
 ;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Method that tells the normal variation of a process from a real change in it. A control chart plots a measure over time between limits computed from the process itself: points inside come from common causes, built into the system, while a point outside signals a special cause worth looking for. Treating noise as a signal makes things worse. In software it reads cycle times, build durations or error rates. Walter A. Shewhart created the control chart at Bell Telephone Laboratories in 1924.', 'Statistical process control (SPC)', 'Quality, Variation, Metrics', ARRAY['SOFTWARE_ENGINEERING'], NOW(), 1924)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Loop of continuous improvement: plan a change and predict its result, do it on a small scale, check the outcome against the prediction, then act: adopt, adapt or drop it before the next turn. Retrospectives and the short cycles of TDD share its shape: learn from small, frequent experiments. It grew from the cycle of specification, production and inspection that Walter A. Shewhart described in 1939; W. Edwards Deming taught it in Japan from 1950 and later called it PDSA, Plan-Do-Study-Act.', 'PDCA (Plan-Do-Check-Act)', 'Continuous improvement, Feedback, Quality', ARRAY['AGILE'], NOW(), 1939)
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Principle of preventing defects while the work is done instead of finding them at the end: inspection sorts the defects already made, it does not stop the next ones. In software, TDD, pairing, continuous integration and checks on each commit catch a mistake within minutes, while cheap to fix. It restates the third of W. Edwards Deming''s 14 points, cease dependence on inspection to achieve quality, and is a principle of Implementing Lean Software Development (2006) by Mary and Tom Poppendieck.', 'Build quality in', 'Quality, Lean, Prevention', ARRAY['TEST'], NOW(), NULL)
+;
