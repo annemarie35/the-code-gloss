@@ -1,0 +1,58 @@
+# Plan — Thèmes des personnes
+
+> Issue [#266](https://github.com/annemarie35/the-code-gloss/issues/266) · branche `feat/people-themes`
+
+## Contexte
+
+Les gloses, les citations et la page Food ont des `themes` (liste fermée `THEMES`). Les personnes n'en ont pas : `src/pages/people.tsx` affiche `ThemeFilter` mais donne à chaque personne une liste vide (`withoutThemes`), et le nuage de `/tags` lit `'{}'::text[]` pour la table `people`. On leur donne des thèmes sur le modèle des citations (`plans/done/quote-tags-themes.md`), en traversant la slice `person` de l'intérieur vers l'extérieur :
+
+```
+people-form ─▶ people-api ─▶ pages/api/people.ts ─▶ people-controller (zod) ─▶ add-person / list-people (domain/person) ─▶ pg-person-repository
+people-grid ◀─ PersonDto ◀─ person-presenter
+```
+
+## Décisions (validées le 2026-12-31)
+
+1. **Thèmes facultatifs, plusieurs par personne**, pris dans `THEMES`, vérifiés par `checkThemes` dans `createPerson` : doublons retirés, thème inconnu refusé en `invalid-person` avec le message de `checkThemes` (`Thème inconnu : …`). Absent → `[]`.
+2. **Pas de nombre maximal dans le domaine**, comme les citations. La consigne « 1 à 3 thèmes » vaut pour les seeds et le skill `add-people`.
+3. **Colonne `themes text[] NOT NULL DEFAULT '{}'`** sur `people`, avec `people_themes_check` dans un bloc `DO`, sur la même liste que `gloses_themes_check`, `quotes_themes_check` et `food_themes_check`. Le commentaire « Keep in sync with THEMES » la couvre aussi.
+4. **Lecture tolérante** : `pg-person-repository.ts` filtre les thèmes avec `isTheme`, comme `pg-quote-repository.ts`.
+5. **API** : `themes` (tableau de chaînes, facultatif) dans le schéma zod du POST, le domaine jugeant chaque thème ; `PersonDto.themes: Theme[]` ; `openapi.yaml` (schéma `Person`, body du POST, exemple 400 d'un thème inconnu). Un body sans `themes` reste valide.
+6. **Nuage des tags** : `SELECT_ALL_LABELLED_ITEMS` lit les vrais thèmes de `people` au lieu de `'{}'::text[]`.
+7. **Seeds** : thèmes donnés aux 116 personnes de `seeds.json` (1 à 3 chacune, déduits de leurs tags, de leur biographie et des gloses qui les citent), tableau validé avant d'écrire. `create_gloses_and_seeds.ts` les insère. `gloses_seeds.sql` n'a pas de personnes (seedées par `seed:database:ts` seulement) : rien à y faire, contrairement à ce que dit l'issue.
+8. **Skill `add-people`** : choisir 1 à 3 thèmes comme `add-glose`. `.claude/skills/` est refusé en écriture dans le sandbox : le texte est proposé, à appliquer à la main.
+9. **Hors périmètre** : l'outil MCP (il n'expose pas les personnes), l'édition d'une personne, le flux RSS (#264).
+
+## Modern Web Guidance
+
+Skill lancée le 2026-12-31, CLI `modern-web-guidance@1.0.4`, `--telemetry=false`, depuis la racine du dépôt.
+
+| Besoin                    | Requête                          | Guides retenus                                      |
+| ------------------------- | -------------------------------- | --------------------------------------------------- |
+| Choix de plusieurs thèmes | `checkbox group multiple choice` | `forms`, `checkbox`                                 |
+| Thèmes sur la carte       | `list of tags on card`           | `html`                                              |
+| Filtre par thème          | —                                | aucun nouveau besoin : `ThemeFilter` reste tel quel |
+
+Guides lus (`retrieve`) : `forms`, `checkbox`, `html`. Les points ci-dessous reprennent ce qui a été accepté pour les citations ; ce sont des propositions, à valider.
+
+- Une case `<input type="checkbox" name="person-themes" value="…">` par thème, dans un `<fieldset>` dont la `<legend>` (« Thèmes ») est le premier enfant (Modern Web Guidance : forms).
+- Chaque `<label>` juste après sa case, liée par `for`/`id` (Modern Web Guidance : forms ; checkbox).
+- `accent-[#C4338E]`, sans `appearance: none` (Modern Web Guidance : checkbox). `accent-color` : Chrome 93, Safari 15.4, dans la cible du projet ; sinon la case native reste, ce qui suffit.
+- Zone cliquable d'au moins 44 × 44 px par case et son libellé (`min-h-11`) (Modern Web Guidance : checkbox).
+- Après un refus, les cases gardent leur état (`defaultChecked` depuis `refused`) ; après un succès, elles se décochent (le formulaire est remis à zéro par `useActionState`).
+- Sur la carte, les thèmes dans un `<ul aria-label="Thèmes">` de `ThemePill`, rien quand la liste est vide (Modern Web Guidance : html, « use `<ul>` for list content »). Les tags de la carte restent tels quels.
+
+## Étapes (TDD, un commit par étape)
+
+- [x] 0. **Plan** : ce fichier, validé.
+- [ ] 1. **Migration** : `themes` sur `people` (`ADD COLUMN IF NOT EXISTS`), `people_themes_check` dans un bloc `DO`. `migrations.test.ts` : colonne présente après deux passages, thème inconnu refusé, `{}` par défaut.
+- [ ] 2. **Domaine et adaptateur Postgres** : `Person.themes`, `PersonInput.themes`, `createPerson` (décisions 1 et 2) ; `INSERT_PERSON`, `SELECT_ALL_PEOPLE`, `pg-person-repository.ts` (décision 4), la fake `inMemoryPersonRepository`. Un seul commit : le type `Person` change pour les deux. Tests du domaine, du use case et testcontainers (avec et sans thèmes, thème inconnu ignoré à la lecture).
+- [ ] 3. **Nuage des tags** : `SELECT_ALL_LABELLED_ITEMS` lit `people.themes` (décision 6). Test testcontainers de `pg-labelled-item-reader`.
+- [ ] 4. **Presenter, contrôleur et client** : `PersonDto.themes`, schéma zod, `NewPersonRequest.themes: string[]`, `people-form-action.ts` lit `person-themes`. Tests : 201 avec et sans `themes`, 400 `invalid-person` pour un thème inconnu, 400 `invalid-request` pour `themes` qui n'est pas un tableau.
+- [ ] 5. **OpenAPI** : `themes` dans `Person` et le body du POST, exemple 400 du thème inconnu ; le test de la spec reste vert.
+- [ ] 6. **Formulaire** : cases `person-themes` dans `people-form.tsx` (points Modern Web Guidance). Tests.
+- [ ] 7. **Carte et page** : thèmes sur la carte de `people-grid.tsx` ; `people.tsx` filtre sur les vrais thèmes, sans `withoutThemes` ni `NO_THEMES`. Tests de composant et de page.
+- [ ] 8. **E2E** : `insertPeople` accepte `themes` ; `read-people.spec.ts` : le test « nobody has a theme yet » devient un filtre qui garde la personne du thème choisi ; ajout d'une personne avec un thème puis filtre.
+- [ ] 9. **Seeds** : tableau des thèmes des 116 personnes proposé, validé, puis écrit dans `seeds.json` ; `create_gloses_and_seeds.ts` les insère, `PersonSeed` (ou son équivalent) les rend obligatoires ; le test des thèmes de `seeds.json` couvre les personnes. Passage dans une base jetable.
+- [ ] 10. **Documentation** : `CLAUDE.md` si besoin, texte du skill `add-people` proposé à l'utilisatrice (décision 8).
+- [ ] 11. **Vérifications** : `npm run type-check`, `npm run lint`, `npm run test`, `npm run test:db`, `npm run test:integration`, puis la skill `verify` sur `/people`.
