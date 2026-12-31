@@ -15,6 +15,7 @@ const mockPeople: PersonDto[] = [
         biography: 'First programmer',
         yearOfBirth: 1815,
         tags: 'pioneer, math',
+        themes: [],
         createdAt: '2023-05-10T00:00:00.000Z'
     },
     {
@@ -27,6 +28,7 @@ const mockPeople: PersonDto[] = [
         biography: 'Invented the compiler',
         yearOfBirth: 1906,
         tags: 'compiler',
+        themes: [],
         createdAt: '2023-06-15T00:00:00.000Z'
     }
 ]
@@ -213,6 +215,7 @@ describe('PeopleGrid Component', () => {
                 biography: null,
                 yearOfBirth: null,
                 tags: null,
+                themes: [],
                 createdAt: '2023-01-01T00:00:00.000Z'
             }
             const result = transformPeople([person])

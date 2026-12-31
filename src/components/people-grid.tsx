@@ -29,6 +29,7 @@ const defaultPeopleData: PersonDto[] = [
         biography: 'First programmer',
         yearOfBirth: 1815,
         tags: 'pioneer, math',
+        themes: [],
         createdAt: '2023-05-10T00:00:00.000Z'
     }
 ]
