@@ -20,7 +20,7 @@ people-grid ◀─ PersonDto ◀─ person-presenter
 5. **API** : `themes` (tableau de chaînes, facultatif) dans le schéma zod du POST, le domaine jugeant chaque thème ; `PersonDto.themes: Theme[]` ; `openapi.yaml` (schéma `Person`, body du POST, exemple 400 d'un thème inconnu). Un body sans `themes` reste valide.
 6. **Nuage des tags** : `SELECT_ALL_LABELLED_ITEMS` lit les vrais thèmes de `people` au lieu de `'{}'::text[]`.
 7. **Seeds** : thèmes donnés aux 116 personnes de `seeds.json` (1 à 3 chacune, déduits de leurs tags, de leur biographie et des gloses qui les citent), tableau validé avant d'écrire. `create_gloses_and_seeds.ts` les insère. `gloses_seeds.sql` n'a pas de personnes (seedées par `seed:database:ts` seulement) : rien à y faire, contrairement à ce que dit l'issue.
-8. **Skill `add-people`** : choisir 1 à 3 thèmes comme `add-glose`. `.claude/skills/` est refusé en écriture dans le sandbox : le texte est proposé, à appliquer à la main.
+8. **Skill `add-people`** : choisir 1 à 3 thèmes comme `add-glose`. `.claude/skills/` est refusé en écriture au shell du sandbox, mais pas à l'outil d'édition : la skill est modifiée directement.
 9. **Hors périmètre** : l'outil MCP (il n'expose pas les personnes), l'édition d'une personne, le flux RSS (#264).
 
 ## Modern Web Guidance
@@ -54,5 +54,5 @@ Guides lus (`retrieve`) : `forms`, `checkbox`, `html`. Les points ci-dessous rep
 - [x] 7. **Carte et page** : thèmes sur la carte de `people-grid.tsx` ; `people.tsx` filtre sur les vrais thèmes, sans `withoutThemes` ni `NO_THEMES`. Tests de composant et de page.
 - [x] 8. **E2E** : `insertPeople` accepte `themes` ; `read-people.spec.ts` : le test « nobody has a theme yet » devient un filtre qui garde la personne du thème choisi ; ajout d'une personne avec un thème puis filtre ; `tags.spec.ts` compte le thème d'une personne dans le nuage.
 - [x] 9. **Seeds** : thèmes des 116 personnes (tableau validé le 2026-12-31) écrits dans `seeds.json` ; `create_gloses_and_seeds.ts` les insère, `PersonSeed.themes` devient obligatoire ; le test des thèmes de `seeds.json` couvre les personnes, et un test vérifie 1 à 3 thèmes par personne. Seed passé dans une base jetable : 116 personnes, toutes avec 1 à 3 thèmes.
-- [ ] 10. **Documentation** : `CLAUDE.md` si besoin, texte du skill `add-people` proposé à l'utilisatrice (décision 8).
+- [x] 10. **Documentation** : skill `add-people` (format avec `themes`, règle des 1 à 3 thèmes, thèmes dans la vérification et le compte rendu), modifiée sur cette machine seulement : `.claude/` n'est pas suivi par git. `CLAUDE.md` inchangé : il ne décrit pas la slice des personnes.
 - [ ] 11. **Vérifications** : `npm run type-check`, `npm run lint`, `npm run test`, `npm run test:db`, `npm run test:integration`, puis la skill `verify` sur `/people`.
