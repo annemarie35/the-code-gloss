@@ -13,8 +13,8 @@ test.beforeEach(async () => {
 })
 
 const addFeed = async (page: Page, url: string) => {
-    await page.getByRole('textbox', { name: 'Adresse du flux RSS' }).fill(url)
-    await page.getByRole('button', { name: 'Ajouter' }).click()
+    await page.getByRole('textbox', { name: 'RSS feed address' }).fill(url)
+    await page.getByRole('button', { name: 'Add' }).click()
 }
 
 const listTitle = (page: Page) => page.getByRole('heading', { level: 1, name: /^Feeds/ })
@@ -72,4 +72,17 @@ test('should tell that a feed cannot be reached', async ({ page }) => {
 
     await expect(removeButton(page, BROKEN_FEED_URL)).toBeVisible()
     await expect(page.getByText(`Flux injoignable : ${BROKEN_FEED_URL}`)).toBeVisible()
+})
+
+test('should bring the add form into view from the Add a feed button', async ({ page }) => {
+    await page.goto('/feeds')
+    await addFeed(page, FEED_URL)
+    await expectCraftArticles(page)
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await expect(page.getByRole('form', { name: 'Add a new feed' })).not.toBeInViewport()
+
+    await page.getByRole('link', { name: 'Add a feed' }).click()
+
+    await expect(page).toHaveURL(/\/feeds#add-feed-subscription$/)
+    await expect(page.getByRole('form', { name: 'Add a new feed' })).toBeInViewport()
 })
