@@ -66,7 +66,7 @@ export const transformPeople = (people: PersonDto[]): PersonCard[] => {
 export default function PeopleGrid({
     people = defaultPeopleData,
     onDelete,
-    emptyMessage = 'Aucune personne pour le moment'
+    emptyMessage = 'No people for now'
 }: PeopleGridProps) {
     const transformedPeople = transformPeople(people)
     const titleRef = useRef<HTMLHeadingElement>(null)

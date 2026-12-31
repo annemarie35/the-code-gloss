@@ -71,7 +71,7 @@ export default function FoodList({ loading, food, error, onDelete, onSaved }: Fo
                     </p>
                     {visible.length === 0 ? (
                         <p className="text-center text-gray-600">
-                            {filtering && food.length > 0 ? 'Aucun lien pour ces filtres' : 'Aucun lien pour le moment'}
+                            {filtering && food.length > 0 ? 'Aucun lien pour ces filtres' : 'No food for now'}
                         </p>
                     ) : (
                         <ul role="list" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

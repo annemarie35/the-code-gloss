@@ -36,7 +36,7 @@ describe('FoodList', () => {
     it('should say when there is no link yet, and keep the media type and theme filters, as the other pages do', () => {
         render(<FoodList loading={false} food={[]} error="" />)
 
-        expect(screen.getByText('Aucun lien pour le moment')).toBeInTheDocument()
+        expect(screen.getByText('No food for now')).toBeInTheDocument()
         expect(screen.getByRole('group', { name: 'Type de média' })).toBeInTheDocument()
         expect(screen.getByRole('button', { name: 'DESIGN' })).toHaveAttribute('aria-pressed', 'false')
     })
@@ -47,7 +47,7 @@ describe('FoodList', () => {
         await userEvent.click(screen.getByRole('button', { name: 'DESIGN' }))
 
         expect(screen.getByRole('button', { name: 'DESIGN' })).toHaveAttribute('aria-pressed', 'true')
-        expect(screen.getByText('Aucun lien pour le moment')).toBeInTheDocument()
+        expect(screen.getByText('No food for now')).toBeInTheDocument()
     })
 
     it('should list the cards in a list kept as one by Safari, the first three thumbnails loaded first', () => {

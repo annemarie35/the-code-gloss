@@ -66,7 +66,7 @@ test('should show the tags and the themes of the gloses, the people and the quot
 
     await page.goto('/tags')
 
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tags & Thèmes (5)')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tags & Themes (5)')
     await expect(labels(page)).toHaveText(['CRAFT', 'Open source', 'Team', 'TEST', 'Testing'])
     await expect(label(page, 'Open source')).toHaveText('Open source : 3 utilisations, 1 glose, 1 personne, 1 citation')
     await expect(label(page, 'CRAFT')).toHaveText('CRAFT : thème, 4 utilisations, 2 gloses, 1 personne, 1 citation')
@@ -76,7 +76,7 @@ test('should show the tags only, then the themes only, with the filter', async (
     await insertGloses(connectionFromEnvironment(), [TDD])
 
     await page.goto('/tags')
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tags & Thèmes (4)')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tags & Themes (4)')
 
     await page.getByRole('radio', { name: 'Tags', exact: true }).check()
     await expect(labels(page)).toHaveText(['Open source', 'Testing'])
@@ -90,7 +90,7 @@ test('should show the tags only, then the themes only, with the filter', async (
 test('should say there is no tag yet when nothing is labelled', async ({ page }) => {
     await page.goto('/tags')
 
-    await expect(page.getByText('Aucun tag pour le moment')).toBeVisible()
+    await expect(page.getByText('No tag for now')).toBeVisible()
 })
 
 test('should reach the cloud from the menu', async ({ page }) => {

@@ -63,20 +63,20 @@ describe('PeopleGrid Component', () => {
         render(<PeopleGrid people={[]} />)
 
         expect(screen.getByRole('heading', { level: 1, name: 'People' })).toBeInTheDocument()
-        expect(screen.getByText('Aucune personne pour le moment')).toBeInTheDocument()
+        expect(screen.getByText('No people for now')).toBeInTheDocument()
     })
 
     it('should display the message given in place of the default one, when the list is empty', () => {
         render(<PeopleGrid people={[]} emptyMessage="Aucune personne pour ces thèmes" />)
 
         expect(screen.getByText('Aucune personne pour ces thèmes')).toBeInTheDocument()
-        expect(screen.queryByText('Aucune personne pour le moment')).not.toBeInTheDocument()
+        expect(screen.queryByText('No people for now')).not.toBeInTheDocument()
     })
 
     it('should not tell that there is nobody when people are listed', () => {
         render(<PeopleGrid people={mockPeople} />)
 
-        expect(screen.queryByText('Aucune personne pour le moment')).not.toBeInTheDocument()
+        expect(screen.queryByText('No people for now')).not.toBeInTheDocument()
     })
 
     it('should format dates correctly', () => {

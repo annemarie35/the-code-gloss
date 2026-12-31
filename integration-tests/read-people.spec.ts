@@ -25,7 +25,7 @@ const PLATO: E2ePerson = { firstName: 'Plato', tags: 'Philosophy', createdAt: '2
 
 const ERROR_MESSAGE = /Une erreur est survenue/
 const LOADING_MESSAGE = 'Chargement des données en cours'
-const EMPTY_MESSAGE = 'Aucune personne pour le moment'
+const EMPTY_MESSAGE = 'No people for now'
 
 const blockHeightShare = async (page: Page, title: ReturnType<Page['getByRole']>) => {
     const box = await title.locator('..').boundingBox()

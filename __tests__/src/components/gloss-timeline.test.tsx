@@ -22,7 +22,7 @@ describe('GlossTimeline', () => {
         render(<GlossTimeline gloses={[]} />)
 
         expect(screen.getByRole('heading', { level: 1, name: 'Timeline' })).toBeInTheDocument()
-        expect(screen.getByText('Aucune glose pour le moment')).toBeInTheDocument()
+        expect(screen.getByText('No gloss for now')).toBeInTheDocument()
     })
 
     it('devrait nommer la frise avec l’année de la plus ancienne glose et celle de la plus récente', () => {
@@ -157,7 +157,7 @@ describe('GlossTimeline', () => {
         render(<GlossTimeline gloses={[]} />)
 
         expect(screen.queryByRole('region', { name: /Frise des gloses/ })).not.toBeInTheDocument()
-        expect(screen.getByText('Aucune glose pour le moment')).toBeInTheDocument()
+        expect(screen.getByText('No gloss for now')).toBeInTheDocument()
         expect(screen.queryByText('Aucune glose datée à placer sur la frise.')).not.toBeInTheDocument()
     })
 
@@ -165,12 +165,12 @@ describe('GlossTimeline', () => {
         render(<GlossTimeline gloses={[]} emptyMessage="Aucune glose pour ces thèmes" />)
 
         expect(screen.getByText('Aucune glose pour ces thèmes')).toBeInTheDocument()
-        expect(screen.queryByText('Aucune glose pour le moment')).not.toBeInTheDocument()
+        expect(screen.queryByText('No gloss for now')).not.toBeInTheDocument()
     })
 
     it('ne devrait pas dire qu’il n’y a aucune glose quand des gloses sans année restent', () => {
         render(<GlossTimeline gloses={[{ id: 3, title: 'YAGNI', introductionYear: null }]} />)
 
-        expect(screen.queryByText('Aucune glose pour le moment')).not.toBeInTheDocument()
+        expect(screen.queryByText('No gloss for now')).not.toBeInTheDocument()
     })
 })

@@ -132,7 +132,7 @@ describe('Quotes page', () => {
             await userEvent.click(themeButton('OPS'))
 
             expect(screen.getByText('Aucune citation pour ces thèmes')).toBeInTheDocument()
-            expect(screen.queryByText('Aucune citation pour le moment')).not.toBeInTheDocument()
+            expect(screen.queryByText('No quotes for now')).not.toBeInTheDocument()
 
             await userEvent.click(themeButton('OPS'))
 
@@ -144,17 +144,17 @@ describe('Quotes page', () => {
             vi.mocked(listQuotes).mockResolvedValue({ quotes: [], error: null })
             render(<QuotesPage />)
 
-            expect(await screen.findByText('Aucune citation pour le moment')).toBeInTheDocument()
+            expect(await screen.findByText('No quotes for now')).toBeInTheDocument()
         })
 
         it('should still say that there is no quote yet once a theme is selected, since the filter hides nothing', async () => {
             vi.mocked(listQuotes).mockResolvedValue({ quotes: [], error: null })
             render(<QuotesPage />)
-            await screen.findByText('Aucune citation pour le moment')
+            await screen.findByText('No quotes for now')
 
             await userEvent.click(themeButton('OPS'))
 
-            expect(screen.getByText('Aucune citation pour le moment')).toBeInTheDocument()
+            expect(screen.getByText('No quotes for now')).toBeInTheDocument()
             expect(screen.queryByText('Aucune citation pour ces thèmes')).not.toBeInTheDocument()
         })
     })

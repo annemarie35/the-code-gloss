@@ -5,7 +5,7 @@ import DeletionDialog from '@/src/components/deletion-dialog'
 
 const READ_ONLY = 'Le site est en lecture seule pour le moment'
 const NAME = 'la citation de Dennis Ritchie'
-const FAILURE = "Une erreur est survenue dans la suppression d'une citation"
+const FAILURE = 'An error occurred while deleting a quote'
 
 const renderDeletion = (onConfirm = vi.fn(async (): Promise<string | null> => null), onDeleted = vi.fn()) => {
     render(<DeletionDialog name={NAME} failureMessage={FAILURE} onConfirm={onConfirm} onDeleted={onDeleted} />)

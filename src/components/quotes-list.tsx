@@ -72,7 +72,7 @@ export default function QuotesList({
     quotes,
     error,
     onDelete,
-    emptyMessage = 'Aucune citation pour le moment'
+    emptyMessage = 'No quotes for now'
 }: QuotesListProps) {
     const titleRef = useRef<HTMLHeadingElement>(null)
     const showQuotes = quotes.length > 0 || (!loading && !error)
@@ -110,7 +110,7 @@ export default function QuotesList({
                                             <footer className="flex justify-end mt-auto pt-4">
                                                 <DeletionDialog
                                                     name={deletionName(quote)}
-                                                    failureMessage="Une erreur est survenue dans la suppression d'une citation"
+                                                    failureMessage="An error occurred while deleting a quote"
                                                     onConfirm={() => onDelete(quote.id)}
                                                     onDeleted={() => titleRef.current?.focus()}
                                                 />

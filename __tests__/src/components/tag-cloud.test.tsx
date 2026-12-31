@@ -8,7 +8,7 @@ const CRAFT: CloudLabel = { kind: 'theme', label: 'CRAFT', total: 10, gloses: 8,
 const YAGNI: CloudLabel = { kind: 'tag', label: 'YAGNI', total: 1, gloses: 1, people: 0, quotes: 0 }
 
 const renderCloud = (props: Partial<Parameters<typeof TagCloud>[0]> = {}) =>
-    render(<TagCloud title="Tags & Thèmes" loading={false} error="" labels={[CRAFT, DESIGN, YAGNI]} {...props} />)
+    render(<TagCloud title="Tags & Themes" loading={false} error="" labels={[CRAFT, DESIGN, YAGNI]} {...props} />)
 
 const itemOf = (label: string) => screen.getByText(label).closest('li') as HTMLElement
 
@@ -59,7 +59,7 @@ describe('TagCloud', () => {
         it('should count the labels shown in the title it is given', () => {
             renderCloud()
 
-            expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Tags & Thèmes \(3\)$/)
+            expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Tags & Themes \(3\)$/)
         })
 
         it('should not count an empty cloud', () => {
@@ -73,7 +73,7 @@ describe('TagCloud', () => {
         it('should say there is no tag yet', () => {
             renderCloud({ labels: [] })
 
-            expect(screen.getByText('Aucun tag pour le moment')).toBeInTheDocument()
+            expect(screen.getByText('No tag for now')).toBeInTheDocument()
             expect(screen.queryByRole('list')).not.toBeInTheDocument()
         })
 

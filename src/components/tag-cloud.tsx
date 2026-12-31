@@ -43,13 +43,7 @@ export const usageDescription = ({ kind, total, gloses, people, quotes }: CloudL
 const labelClasses = (label: CloudLabel, level: SizeLevel) =>
     `${SIZE_CLASSES[level]} leading-tight ${label.kind === 'theme' ? THEME_CLASSES : TAG_COLOR_CLASSES[level]}`
 
-export default function TagCloud({
-    title,
-    loading,
-    error,
-    labels,
-    emptyMessage = 'Aucun tag pour le moment'
-}: TagCloudProps) {
+export default function TagCloud({ title, loading, error, labels, emptyMessage = 'No tag for now' }: TagCloudProps) {
     const showCloud = labels.length > 0 || (!loading && !error)
     const max = Math.max(1, ...labels.map(({ total }) => total))
 

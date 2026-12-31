@@ -47,7 +47,7 @@ describe('Tags page', () => {
         render(<TagsPage />)
 
         expect(screen.getByText('Chargement des données en cours')).toBeInTheDocument()
-        expect(await screen.findByRole('heading', { level: 1, name: 'Tags & Thèmes (3)' })).toBeInTheDocument()
+        expect(await screen.findByRole('heading', { level: 1, name: 'Tags & Themes (3)' })).toBeInTheDocument()
         expect(screen.queryByText('Chargement des données en cours')).not.toBeInTheDocument()
     })
 
@@ -84,20 +84,20 @@ describe('Tags page', () => {
         await findCloud()
         const title = () => screen.getByRole('heading', { level: 1 }).textContent
 
-        expect(title()).toBe('Tags & Thèmes (3)')
+        expect(title()).toBe('Tags & Themes (3)')
         await userEvent.click(screen.getByRole('radio', { name: 'Tags' }))
         expect(title()).toBe('Tags (2)')
         await userEvent.click(screen.getByRole('radio', { name: 'Thèmes' }))
         expect(title()).toBe('Thèmes (1)')
         await userEvent.click(screen.getByRole('radio', { name: 'Tags et thèmes' }))
-        expect(title()).toBe('Tags & Thèmes (3)')
+        expect(title()).toBe('Tags & Themes (3)')
     })
 
     it('should say there is no tag yet when nothing is labelled', async () => {
         vi.mocked(getTagCloud).mockResolvedValue({ cloud: { tags: [], themes: [] }, error: null })
         render(<TagsPage />)
 
-        expect(await screen.findByText('Aucun tag pour le moment')).toBeInTheDocument()
+        expect(await screen.findByText('No tag for now')).toBeInTheDocument()
     })
 
     it('should say there is no theme yet when the Thèmes choice finds none', async () => {

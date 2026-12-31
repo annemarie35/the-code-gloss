@@ -147,7 +147,7 @@ export default function FeedsPage() {
                         )}
 
                         {listed && subscriptions.length === 0 && (
-                            <p className="text-center text-gray-600">Aucun flux pour le moment</p>
+                            <p className="text-center text-gray-600">No feed for now</p>
                         )}
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

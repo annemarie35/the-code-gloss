@@ -23,7 +23,7 @@ const TORVALDS: E2eQuote = {
 }
 
 const LOADING_MESSAGE = 'Chargement des données en cours'
-const EMPTY_MESSAGE = 'Aucune citation pour le moment'
+const EMPTY_MESSAGE = 'No quotes for now'
 
 test.beforeEach(async () => {
     await clearQuotes(connectionFromEnvironment())

@@ -68,7 +68,7 @@ test('should bring the add form into view from the Add a link button', async ({ 
 
 test('should add a link with a thumbnail copied by the site', async ({ page }) => {
     await page.goto('/food')
-    await expect(page.getByText('Aucun lien pour le moment')).toBeVisible()
+    await expect(page.getByText('No food for now')).toBeVisible()
     const form = addForm(page)
 
     await field(form, 'Titre').fill('Simple Made Easy')

@@ -95,7 +95,7 @@ describe('QuotesList', () => {
             renderList({ quotes: [] })
 
             expect(screen.getByRole('heading', { level: 1, name: 'Quotes' })).toBeInTheDocument()
-            expect(screen.getByText('Aucune citation pour le moment')).toBeInTheDocument()
+            expect(screen.getByText('No quotes for now')).toBeInTheDocument()
             expect(screen.queryByRole('list')).not.toBeInTheDocument()
         })
 
@@ -103,7 +103,7 @@ describe('QuotesList', () => {
             renderList({ quotes: [], emptyMessage: 'Aucune citation pour ces thèmes' })
 
             expect(screen.getByText('Aucune citation pour ces thèmes')).toBeInTheDocument()
-            expect(screen.queryByText('Aucune citation pour le moment')).not.toBeInTheDocument()
+            expect(screen.queryByText('No quotes for now')).not.toBeInTheDocument()
         })
     })
 
@@ -253,7 +253,7 @@ describe('QuotesList', () => {
             await userEvent.click(screen.getByRole('button', { name: `Supprimer définitivement ${RITCHIE_NAME}` }))
 
             expect(screen.getByRole('dialog', { name: `Supprimer ${RITCHIE_NAME} ?` })).toHaveTextContent(
-                "Une erreur est survenue dans la suppression d'une citation"
+                'An error occurred while deleting a quote'
             )
         })
     })

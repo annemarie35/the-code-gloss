@@ -132,7 +132,7 @@ test('should tell that there is no glose yet, with no timeline', async ({ page }
 
     expect((await glosesLoaded).status()).toBe(200)
     await expect(page.getByRole('heading', { level: 1, name: 'Timeline' })).toBeVisible()
-    await expect(page.getByText('Aucune glose pour le moment')).toBeVisible()
+    await expect(page.getByText('No gloss for now')).toBeVisible()
     await expect(timeline(page)).toHaveCount(0)
     await expect(page.getByText('Aucune glose datée à placer sur la frise.')).toHaveCount(0)
 })

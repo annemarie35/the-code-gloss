@@ -79,7 +79,7 @@ describe('Feeds page', () => {
         })
 
         it('should not tell that there is no feed yet', () => {
-            expect(screen.queryByText('Aucun flux pour le moment')).not.toBeInTheDocument()
+            expect(screen.queryByText('No feed for now')).not.toBeInTheDocument()
         })
 
         it('should display no title over the articles yet', () => {
@@ -120,7 +120,7 @@ describe('Feeds page', () => {
         })
 
         it('should display an empty state message once the saved feeds are listed and there is none', () => {
-            expect(screen.getByText('Aucun flux pour le moment')).toBeDefined()
+            expect(screen.getByText('No feed for now')).toBeDefined()
         })
 
         it('should keep the title of the articles over the empty state message', () => {
@@ -196,7 +196,7 @@ describe('Feeds page', () => {
             render(<FeedsPage />)
 
             expect(await screen.findByText('Une erreur est survenue en récupérant vos flux')).toBeInTheDocument()
-            expect(screen.queryByText('Aucun flux pour le moment')).not.toBeInTheDocument()
+            expect(screen.queryByText('No feed for now')).not.toBeInTheDocument()
             expect(screen.queryByText('Chargement des données en cours')).not.toBeInTheDocument()
             expect(screen.queryByRole('heading', { level: 1, name: 'Feeds' })).not.toBeInTheDocument()
         })
@@ -212,7 +212,7 @@ describe('Feeds page', () => {
             expect(getFeedItemsMock).toHaveBeenCalledWith(subscriptionA.id)
             expect(screen.getByRole('textbox', { name: 'Adresse du flux RSS' })).toHaveValue('')
             expect(await screen.findByText(FEED_A_URL)).toBeInTheDocument()
-            expect(screen.queryByText('Aucun flux pour le moment')).not.toBeInTheDocument()
+            expect(screen.queryByText('No feed for now')).not.toBeInTheDocument()
         })
 
         it('should trim the url before saving it', async () => {
@@ -275,7 +275,7 @@ describe('Feeds page', () => {
             await addFeed(FEED_A_URL)
 
             expect(await screen.findByText('Chargement des articles...')).toBeInTheDocument()
-            expect(screen.queryByText('Aucun flux pour le moment')).not.toBeInTheDocument()
+            expect(screen.queryByText('No feed for now')).not.toBeInTheDocument()
         })
 
         it('should refuse a url that is already saved', async () => {
@@ -335,7 +335,7 @@ describe('Feeds page', () => {
             expect(await screen.findByText("Une erreur est survenue dans l'ajout du flux")).toBeInTheDocument()
             expect(getFeedItemsMock).not.toHaveBeenCalled()
             expect(screen.getByRole('textbox', { name: 'Adresse du flux RSS' })).toHaveValue(FEED_A_URL)
-            expect(screen.getByText('Aucun flux pour le moment')).toBeInTheDocument()
+            expect(screen.getByText('No feed for now')).toBeInTheDocument()
         })
 
         it('should display an error when the feed cannot be fetched', async () => {
