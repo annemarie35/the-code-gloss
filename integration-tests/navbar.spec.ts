@@ -7,6 +7,7 @@ const PAGES = [
     { path: '/people', link: 'People' },
     { path: '/quotes', link: 'Quotes' },
     { path: '/food', link: 'Food' },
+    { path: '/books', link: 'Books' },
     { path: '/tags', link: 'Tags' },
     { path: '/feeds', link: 'Feeds' },
     { path: '/frise', link: 'Timeline' },
@@ -77,8 +78,8 @@ test.describe('on a 375 px wide phone', () => {
     })
 })
 
-test.describe('at 1239 px, the widest window with the menu button', () => {
-    test.use({ viewport: { width: 1239, height: 700 } })
+test.describe('at 1319 px, the widest window with the menu button', () => {
+    test.use({ viewport: { width: 1319, height: 700 } })
 
     test('should fold the links behind the menu button', async ({ page }) => {
         await page.goto('/quotes')
@@ -88,8 +89,8 @@ test.describe('at 1239 px, the widest window with the menu button', () => {
     })
 })
 
-test.describe('at 1240 px, the narrowest window without the menu button', () => {
-    test.use({ viewport: { width: 1240, height: 700 } })
+test.describe('at 1320 px, the narrowest window without the menu button', () => {
+    test.use({ viewport: { width: 1320, height: 700 } })
 
     test('should keep the links on the line of the brand', async ({ page }) => {
         await page.goto('/quotes')
@@ -103,7 +104,7 @@ test.describe('at 1240 px, the narrowest window without the menu button', () => 
 })
 
 test.describe('on a wide screen', () => {
-    test.use({ viewport: { width: 1280, height: 800 } })
+    test.use({ viewport: { width: 1440, height: 800 } })
 
     for (const { path, link } of PAGES) {
         test(`should mark ${link} as the current page on ${path}`, async ({ page }) => {
@@ -173,7 +174,7 @@ test.describe('on a wide screen', () => {
 
             await expect(tooltipOf(page, label)).toBeVisible()
             const box = await tooltipOf(page, label).boundingBox()
-            expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(1280)
+            expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(1440)
             expect(await horizontalOverflow(page)).toBe(0)
         })
     }

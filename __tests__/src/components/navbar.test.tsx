@@ -84,6 +84,7 @@ describe('Navbar', () => {
             '/people',
             '/quotes',
             '/food',
+            '/books',
             '/tags',
             '/feeds',
             '/frise'
@@ -116,11 +117,18 @@ describe('Navbar', () => {
         expect(names.indexOf('Food')).toBe(names.indexOf('Quotes') + 1)
     })
 
-    it('should have a link to tags page, right after the food one', async () => {
+    it('should have a link to books page, right after the food one', async () => {
+        const names = screen.getAllByRole('link').map((link) => link.textContent)
+
+        expect(screen.getByRole('link', { name: 'Books' })).toHaveAttribute('href', '/books')
+        expect(names.indexOf('Books')).toBe(names.indexOf('Food') + 1)
+    })
+
+    it('should have a link to tags page, right after the books one', async () => {
         const names = screen.getAllByRole('link').map((link) => link.textContent)
 
         expect(screen.getByRole('link', { name: 'Tags' })).toHaveAttribute('href', '/tags')
-        expect(names.indexOf('Tags')).toBe(names.indexOf('Food') + 1)
+        expect(names.indexOf('Tags')).toBe(names.indexOf('Books') + 1)
     })
 
     it('should have a link to feeds page', async () => {
@@ -181,8 +189,8 @@ describe('Navbar menu on narrow screens', () => {
     })
 
     it('should keep the links shown on wide screens, whatever the button', () => {
-        expect(menu()).toHaveClass('min-[1240px]:flex')
-        expect(menuButton()).toHaveClass('min-[1240px]:hidden')
+        expect(menu()).toHaveClass('min-[1320px]:flex')
+        expect(menuButton()).toHaveClass('min-[1320px]:hidden')
     })
 
     it('should open and close the links', async () => {
