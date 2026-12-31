@@ -39,11 +39,55 @@ describe('FoodForm', () => {
         )
     })
 
-    it('should keep the submit button enabled while the form is empty', () => {
-        render(<FoodForm />)
+    describe('submit button', () => {
+        it('should be disabled while the form is empty', () => {
+            render(<FoodForm />)
 
-        expect(submitButton()).toBeEnabled()
-        expect(submitButton()).toHaveAttribute('aria-disabled', 'false')
+            expect(submitButton()).toBeDisabled()
+        })
+
+        it('should be disabled when only the title is filled', async () => {
+            render(<FoodForm />)
+
+            await userEvent.type(titleField(), 'Is TDD dead?')
+
+            expect(submitButton()).toBeDisabled()
+        })
+
+        it('should be disabled when only the link is filled', async () => {
+            render(<FoodForm />)
+
+            await userEvent.type(urlField(), 'https://martinfowler.com/articles/is-tdd-dead/')
+
+            expect(submitButton()).toBeDisabled()
+        })
+
+        it('should be disabled when the title is made of spaces', async () => {
+            render(<FoodForm />)
+
+            await userEvent.type(titleField(), '   ')
+            await userEvent.type(urlField(), 'https://martinfowler.com/articles/is-tdd-dead/')
+
+            expect(submitButton()).toBeDisabled()
+        })
+
+        it('should be enabled once the title and the link are filled', async () => {
+            render(<FoodForm />)
+
+            await fillRequired()
+
+            expect(submitButton()).toBeEnabled()
+            expect(submitButton()).toHaveAttribute('aria-disabled', 'false')
+        })
+
+        it('should be disabled again when a required field is emptied', async () => {
+            render(<FoodForm />)
+            await fillRequired()
+
+            await userEvent.clear(titleField())
+
+            expect(submitButton()).toBeDisabled()
+        })
     })
 
     it('should start the checked fields valid', () => {
@@ -97,6 +141,7 @@ describe('FoodForm', () => {
 
         expect(titleField()).toHaveValue('')
         expect(urlField()).toHaveValue('')
+        expect(submitButton()).toBeDisabled()
     })
 
     it('should keep the button focusable but inactive while the link is sent, and send it once', async () => {
@@ -131,5 +176,6 @@ describe('FoodForm', () => {
         expect(await screen.findByRole('alert')).toHaveTextContent(error)
         expect(titleField()).toHaveValue('Is TDD dead?')
         expect(screen.getByRole('textbox', { name: 'Thumbnail address' })).toHaveValue('https://a.test/a.svg')
+        expect(submitButton()).toBeEnabled()
     })
 })

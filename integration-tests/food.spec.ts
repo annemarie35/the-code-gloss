@@ -139,15 +139,30 @@ test('should flag a link that is no address once left, and name its error', asyn
     await expect(addForm(page).getByText(/^Error: the link is required/)).toBeHidden()
 })
 
-test('should flag the empty required fields when the form is sent, and focus the first one', async ({ page }) => {
+test('should keep Add disabled until the title and the link are filled', async ({ page }) => {
     await page.goto('/food')
     const form = addForm(page)
+    const add = form.getByRole('button', { name: 'Add' })
+
+    await expect(add).toBeDisabled()
+    await field(form, 'Title').fill('Simple Made Easy')
+    await expect(add).toBeDisabled()
+    await field(form, 'Link').fill('https://www.infoq.com/presentations/Simple-Made-Easy/')
+
+    await expect(add).toBeEnabled()
+})
+
+test('should flag a link that is no address when the form is sent, and focus it', async ({ page }) => {
+    await page.goto('/food')
+    const form = addForm(page)
+    await field(form, 'Title').fill('Simple Made Easy')
+    await field(form, 'Link').fill('infoq.com')
 
     await form.getByRole('button', { name: 'Add' }).click()
 
-    await expect(field(form, 'Title')).toBeFocused()
-    await expect(field(form, 'Title')).toHaveAttribute('aria-invalid', 'true')
+    await expect(field(form, 'Link')).toBeFocused()
     await expect(field(form, 'Link')).toHaveAttribute('aria-invalid', 'true')
+    await expect(field(form, 'Title')).toHaveAttribute('aria-invalid', 'false')
     await expect(page.getByRole('article')).toHaveCount(0)
 })
 
