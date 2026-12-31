@@ -327,7 +327,7 @@
             "tags": "Refactoring, Legacy",
             "title": "Mikado method",
             "themes": ["CRAFT"],
-            "introduction_year": null
+            "introduction_year": 2014
         },
         {
             "description": "Access control flaw where an application uses an identifier sent by the client, such as an id in a URL, to fetch an object without checking that the requester may access it: changing /invoices/42 to /invoices/43 shows someone else's invoice. The fix is an authorization check on every access, on the server; unguessable ids only hide the flaw. OWASP listed it in its Top 10 of 2007 and 2013, then merged it into Broken Access Control in 2017.",

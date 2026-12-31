@@ -322,7 +322,7 @@ VALUES
 INSERT INTO gloses
 (description, title, tags, themes, created_at, introduction_year)
 VALUES
-    ('Technique for making a large change to a codebase without breaking it: write down the goal, try it naively, note in a graph the prerequisites revealed by what breaks, then revert. Repeat for each prerequisite and make the changes from the leaves of the graph up, so the code keeps working and every step can be committed. Suited to big refactorings in legacy code. Described by Ola Ellnestam and Daniel Brolund in The Mikado Method (2014).', 'Mikado method', 'Refactoring, Legacy', ARRAY['CRAFT'], NOW(), NULL)
+    ('Technique for making a large change to a codebase without breaking it: write down the goal, try it naively, note in a graph the prerequisites revealed by what breaks, then revert. Repeat for each prerequisite and make the changes from the leaves of the graph up, so the code keeps working and every step can be committed. Suited to big refactorings in legacy code. Described by Ola Ellnestam and Daniel Brolund in The Mikado Method (2014).', 'Mikado method', 'Refactoring, Legacy', ARRAY['CRAFT'], NOW(), 2014)
 ;
 
 
