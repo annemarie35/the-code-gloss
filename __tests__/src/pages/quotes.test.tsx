@@ -44,9 +44,9 @@ const clickDelete = async (quote: typeof ritchie) => {
 }
 
 const addTorvalds = async () => {
-    await userEvent.type(screen.getByRole('textbox', { name: 'Texte' }), torvalds.text)
-    await userEvent.type(screen.getByRole('textbox', { name: 'Auteur' }), torvalds.author)
-    await userEvent.click(screen.getByRole('button', { name: 'Ajouter' }))
+    await userEvent.type(screen.getByRole('textbox', { name: 'Text' }), torvalds.text)
+    await userEvent.type(screen.getByRole('textbox', { name: 'Author' }), torvalds.author)
+    await userEvent.click(screen.getByRole('button', { name: 'Add' }))
 }
 
 describe('Quotes page', () => {

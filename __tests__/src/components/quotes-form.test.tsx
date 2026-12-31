@@ -6,14 +6,14 @@ import { toQuoteDto } from '@/src/adapters/presenters/quote-presenter'
 import { aQuote } from '@/__tests__/fakes/in-memory-quote-repository'
 import { THEMES, themeLabel } from '@/src/core/domain/theme/Theme'
 
-const textField = () => screen.getByRole('textbox', { name: 'Texte' })
-const authorField = () => screen.getByRole('textbox', { name: 'Auteur' })
+const textField = () => screen.getByRole('textbox', { name: 'Text' })
+const authorField = () => screen.getByRole('textbox', { name: 'Author' })
 const sourceField = () => screen.getByRole('textbox', { name: 'Source' })
-const yearField = () => screen.getByRole('textbox', { name: 'Année' })
+const yearField = () => screen.getByRole('textbox', { name: 'Year' })
 const tagsField = () => screen.getByRole('textbox', { name: 'Tags' })
-const themesGroup = () => screen.getByRole('group', { name: 'Thèmes' })
+const themesGroup = () => screen.getByRole('group', { name: 'Themes' })
 const themeBox = (label: string) => screen.getByRole('checkbox', { name: label })
-const submitButton = () => screen.getByRole('button', { name: 'Ajouter' })
+const submitButton = () => screen.getByRole('button', { name: 'Add' })
 
 const answer = (status: number, body: unknown) => {
     global.fetch = vi.fn().mockResolvedValue({ ok: status < 400, status, json: () => Promise.resolve(body) })
@@ -33,7 +33,7 @@ describe('QuotesForm', () => {
         render(<QuotesForm />)
 
         expect(screen.getByRole('heading', { name: 'Add a new quote' })).toBeInTheDocument()
-        expect(screen.getByText('Les champs marqués * sont obligatoires')).toBeInTheDocument()
+        expect(screen.getByText(/^Fields marked/)).toHaveTextContent('Fields marked * are required')
     })
 
     it('should give the form the id that the Add a quote button leads to', () => {
@@ -56,10 +56,10 @@ describe('QuotesForm', () => {
         render(<QuotesForm />)
 
         expect(tagsField()).toHaveAttribute('type', 'text')
-        expect(tagsField()).toHaveAccessibleDescription('Facultatif, séparés par des virgules')
+        expect(tagsField()).toHaveAccessibleDescription('Optional, separated by commas')
     })
 
-    it('should offer every theme as an unchecked box, in a group named Thèmes', () => {
+    it('should offer every theme as an unchecked box, in a group named Themes', () => {
         render(<QuotesForm />)
 
         const boxes = within(themesGroup()).getAllByRole('checkbox')
@@ -94,7 +94,7 @@ describe('QuotesForm', () => {
         expect(yearField()).toHaveAttribute('inputmode', 'numeric')
         expect(yearField()).toHaveAttribute('pattern', '\\d{1,4}')
         expect(yearField()).toHaveAttribute('maxlength', '4')
-        expect(yearField()).toHaveAccessibleDescription('Facultatif, par exemple 1978')
+        expect(yearField()).toHaveAccessibleDescription('Optional, for example 1978')
     })
 
     it('should keep the submit button enabled while the form is empty', () => {
