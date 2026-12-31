@@ -10,6 +10,7 @@ const ADA: E2ePerson = {
     biography: 'Wrote the first published program.',
     yearOfBirth: 1815,
     tags: 'Pioneer, Analytical engine',
+    themes: ['COMPUTER_SCIENCE'],
     createdAt: '2026-11-24T12:00:00.000Z'
 }
 const GRACE: E2ePerson = {
@@ -17,6 +18,7 @@ const GRACE: E2ePerson = {
     lastName: 'Hopper',
     biography: 'Built the first compiler.',
     tags: 'Compiler',
+    themes: ['COMPUTER_SCIENCE', 'SOFTWARE_ENGINEERING'],
     createdAt: '2026-10-05T12:00:00.000Z'
 }
 const PLATO: E2ePerson = { firstName: 'Plato', tags: 'Philosophy', createdAt: '2026-09-15T12:00:00.000Z' }
@@ -91,20 +93,58 @@ test('should display every person, the last created first', async ({ page }) => 
     await expect(listTitle(page)).toHaveText('People (3)')
 })
 
-test('should hide every person once a theme is selected, since nobody has a theme yet', async ({ page }) => {
-    await givenPeople(ADA)
-    await page.goto('/people')
-    await expect(cardNames(page)).toHaveText(['Ada Lovelace'])
+const themeButton = (page: Page, theme: string) => page.getByRole('button', { name: theme, exact: true })
 
-    const craft = page.getByRole('button', { name: 'CRAFT', exact: true })
-    await craft.click()
-    await expect(craft).toHaveAttribute('aria-pressed', 'true')
+test('should list the themes of a person on its card', async ({ page }) => {
+    await givenPeople(GRACE, PLATO)
+
+    await page.goto('/people')
+
+    await expect(card(page, 'Grace Hopper').getByRole('list', { name: 'Thèmes' }).getByRole('listitem')).toHaveText([
+        'COMPUTER SCIENCE',
+        'SOFTWARE ENGINEERING'
+    ])
+    await expect(card(page, 'Plato').getByRole('list', { name: 'Thèmes' })).toHaveCount(0)
+})
+
+test('should keep only the people of the selected themes, and show everybody again once unselected', async ({
+    page
+}) => {
+    await givenPeople(ADA, GRACE, PLATO)
+    await page.goto('/people')
+    await expect(cardNames(page)).toHaveText(['Ada Lovelace', 'Grace Hopper', 'Plato'])
+
+    const softwareEngineering = themeButton(page, 'SOFTWARE ENGINEERING')
+    await softwareEngineering.click()
+    await expect(softwareEngineering).toHaveAttribute('aria-pressed', 'true')
+    await expect(cardNames(page)).toHaveText(['Grace Hopper'])
+
+    await themeButton(page, 'DDD').click()
+    await expect(cardNames(page)).toHaveText(['Grace Hopper'])
+
+    await softwareEngineering.click()
     await expect(cardNames(page)).toHaveCount(0)
     await expect(page.getByText('Aucune personne pour ces thèmes')).toBeVisible()
 
-    await craft.click()
-    await expect(cardNames(page)).toHaveText(['Ada Lovelace'])
+    await themeButton(page, 'DDD').click()
+    await expect(cardNames(page)).toHaveText(['Ada Lovelace', 'Grace Hopper', 'Plato'])
     await expect(page.getByText('Aucune personne pour ces thèmes')).toHaveCount(0)
+})
+
+test('should find an added person by the theme checked in the form', async ({ page }) => {
+    await givenPeople(ADA)
+    await page.goto('/people')
+
+    await fillForm(page, { 'first name': 'Kent', 'last name': 'Beck', tags: 'TDD' })
+    await page.getByRole('group', { name: 'Thèmes' }).getByRole('checkbox', { name: 'TEST', exact: true }).check()
+    await submitForm(page)
+    await expect(page.getByText('Kent ajouté(e) avec succès')).toBeVisible()
+
+    await page.reload()
+    await themeButton(page, 'TEST').click()
+
+    await expect(cardNames(page)).toHaveText(['Kent Beck'])
+    await expect(card(page, 'Kent Beck').getByRole('list', { name: 'Thèmes' })).toHaveText('TEST')
 })
 
 test('should tell that there is nobody yet, with neither card nor error', async ({ page }) => {

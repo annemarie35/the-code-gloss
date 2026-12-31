@@ -52,7 +52,7 @@ Guides lus (`retrieve`) : `forms`, `checkbox`, `html`. Les points ci-dessous rep
 - [x] 5. **OpenAPI** : `themes` dans `Person` et le body du POST, exemples 400 (dont le thème inconnu) ; le corps du POST de la collection Postman ; le test de la spec reste vert.
 - [x] 6. **Formulaire** : cases `person-themes` dans `people-form.tsx` (points Modern Web Guidance). Tests.
 - [x] 7. **Carte et page** : thèmes sur la carte de `people-grid.tsx` ; `people.tsx` filtre sur les vrais thèmes, sans `withoutThemes` ni `NO_THEMES`. Tests de composant et de page.
-- [ ] 8. **E2E** : `insertPeople` accepte `themes` ; `read-people.spec.ts` : le test « nobody has a theme yet » devient un filtre qui garde la personne du thème choisi ; ajout d'une personne avec un thème puis filtre.
+- [x] 8. **E2E** : `insertPeople` accepte `themes` ; `read-people.spec.ts` : le test « nobody has a theme yet » devient un filtre qui garde la personne du thème choisi ; ajout d'une personne avec un thème puis filtre ; `tags.spec.ts` compte le thème d'une personne dans le nuage.
 - [ ] 9. **Seeds** : tableau des thèmes des 116 personnes proposé, validé, puis écrit dans `seeds.json` ; `create_gloses_and_seeds.ts` les insère, `PersonSeed` (ou son équivalent) les rend obligatoires ; le test des thèmes de `seeds.json` couvre les personnes. Passage dans une base jetable.
 - [ ] 10. **Documentation** : `CLAUDE.md` si besoin, texte du skill `add-people` proposé à l'utilisatrice (décision 8).
 - [ ] 11. **Vérifications** : `npm run type-check`, `npm run lint`, `npm run test`, `npm run test:db`, `npm run test:integration`, puis la skill `verify` sur `/people`.
