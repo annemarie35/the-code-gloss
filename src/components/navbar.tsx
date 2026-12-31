@@ -19,7 +19,7 @@ const CURRENT_CLASSES =
 
 const LINK_CLASSES = `flex items-center min-h-12 text-xl min-[1180px]:min-h-11 min-[1180px]:text-[1.0625rem] px-3.5 rounded-full text-[#6E0B5B] transition-colors hover:bg-[#FFFCE8] motion-reduce:transition-none ${CURRENT_CLASSES} ${FOCUS_CLASSES}`
 
-const RSS_CLASSES = `grid place-items-center size-11 rounded-full text-[#6E0B5B] hover:bg-[#FFFCE8] hover:text-[#D33020] ${CURRENT_CLASSES} ${FOCUS_CLASSES}`
+const ICON_LINK_CLASSES = `grid place-items-center size-11 rounded-full text-[#6E0B5B] hover:bg-[#FFFCE8] hover:text-[#D33020] ${CURRENT_CLASSES} ${FOCUS_CLASSES}`
 
 const MENU_BUTTON_CLASSES = `ml-auto grid size-12 place-items-center rounded-full bg-[#FFE9F3] text-[#6E0B5B] cursor-pointer min-[1180px]:hidden ${FOCUS_CLASSES}`
 
@@ -54,6 +54,25 @@ function RssIcon() {
         >
             <path d="M4 9.5A6.5 6.5 0 0 1 10.5 16M4 4A12 12 0 0 1 16 16" />
             <circle cx="5" cy="15" r="1" fill="currentColor" />
+        </svg>
+    )
+}
+
+function ApiDocumentationIcon() {
+    return (
+        <svg
+            width="20"
+            height="20"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+        >
+            <path d="M7 3.5C5.3 3.5 5 4.3 5 5.5V8C5 9.2 4.5 10 3 10C4.5 10 5 10.8 5 12V14.5C5 15.7 5.3 16.5 7 16.5" />
+            <path d="M13 3.5C14.7 3.5 15 4.3 15 5.5V8C15 9.2 15.5 10 17 10C15.5 10 15 10.8 15 12V14.5C15 15.7 14.7 16.5 13 16.5" />
         </svg>
     )
 }
@@ -101,9 +120,17 @@ export default function Navbar() {
                             href="/rss"
                             aria-label="RSS feed"
                             aria-current={currentOf(pathname, '/rss')}
-                            className={RSS_CLASSES}
+                            className={ICON_LINK_CLASSES}
                         >
                             <RssIcon />
+                        </Link>
+                        <Link
+                            href="/api-documentation"
+                            aria-label="Documentation de l'API"
+                            aria-current={currentOf(pathname, '/api-documentation')}
+                            className={ICON_LINK_CLASSES}
+                        >
+                            <ApiDocumentationIcon />
                         </Link>
                     </div>
                 </div>

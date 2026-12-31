@@ -36,8 +36,14 @@ describe('Navbar current page', () => {
         expect(currentLinks()).toEqual(['RSS feed'])
     })
 
-    it('should mark no link on a page out of the menu', () => {
+    it('should mark the API documentation link on the API documentation page', () => {
         onPage('/api-documentation')
+
+        expect(currentLinks()).toEqual(["Documentation de l'API"])
+    })
+
+    it('should mark no link on a page out of the menu', () => {
+        onPage('/404')
 
         expect(currentLinks()).toEqual([])
     })
@@ -117,14 +123,28 @@ describe('Navbar', () => {
         expect(screen.getByRole('link', { name: 'Timeline' })).toHaveAttribute('href', '/frise')
     })
 
-    it('should put the timeline link between the feeds link and the rss link, the rss link last', async () => {
+    it('should put the timeline, rss and API documentation links after the feeds link, in that order', async () => {
         const names = screen.getAllByRole('link').map((link) => link.getAttribute('aria-label') ?? link.textContent)
 
-        expect(names.slice(-3)).toEqual(['Feeds', 'Timeline', 'RSS feed'])
+        expect(names.slice(-4)).toEqual(['Feeds', 'Timeline', 'RSS feed', "Documentation de l'API"])
     })
 
     it('should have a link to rss page', async () => {
         expect(screen.getByRole('link', { name: 'RSS feed' })).toHaveAttribute('href', '/rss')
+    })
+
+    it('should have a link to the API documentation page, drawn by an icon hidden from assistive technologies', async () => {
+        const link = screen.getByRole('link', { name: "Documentation de l'API" })
+
+        expect(link).toHaveAttribute('href', '/api-documentation')
+        expect(link.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
+        expect(link.querySelector('svg')).toHaveAttribute('stroke', 'currentColor')
+    })
+
+    it('should draw the API documentation link as the rss one', async () => {
+        expect(screen.getByRole('link', { name: "Documentation de l'API" }).className).toBe(
+            screen.getByRole('link', { name: 'RSS feed' }).className
+        )
     })
 
     it('should leave the add button to the gloses, next to which it now stands', () => {
