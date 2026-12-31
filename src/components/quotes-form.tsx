@@ -1,5 +1,5 @@
 'use client'
-import { useActionState, useEffect, type FormEvent } from 'react'
+import { useActionState, useEffect, useRef, useState, type FormEvent } from 'react'
 import { addQuoteAction, QuotesFormState } from '@/src/components/quotes-form-action'
 import { THEMES, themeLabel } from '@/src/core/domain/theme/Theme'
 import { FIELD_CLASSES } from '@/src/components/food-fields'
@@ -9,11 +9,22 @@ const initialState: QuotesFormState = { message: null, error: null, refused: nul
 
 export const ADD_QUOTE_ID = 'add-quote'
 
+const hasRequiredFields = (form: HTMLFormElement | null) =>
+    ['quote-text', 'quote-author'].every((name) => {
+        const field = form?.elements.namedItem(name)
+        return field instanceof HTMLTextAreaElement || field instanceof HTMLInputElement
+            ? field.value.trim() !== ''
+            : false
+    })
+
 export default function QuotesForm({ onSuccess }: { onSuccess?: () => void }) {
     const [state, formAction, isPending] = useActionState(addQuoteAction, initialState)
     const { message, error, refused } = state
+    const formRef = useRef<HTMLFormElement>(null)
+    const [complete, setComplete] = useState(false)
 
     useEffect(() => {
+        setComplete(hasRequiredFields(formRef.current))
         if (state.message) onSuccess?.()
     }, [state])
 
@@ -30,10 +41,12 @@ export default function QuotesForm({ onSuccess }: { onSuccess?: () => void }) {
                 Add a new quote
             </h3>
             <form
+                ref={formRef}
                 action={formAction}
                 id={ADD_QUOTE_ID}
                 aria-labelledby={`${ADD_QUOTE_ID}-heading`}
                 onSubmit={ignoreWhileSending}
+                onInput={(event) => setComplete(hasRequiredFields(event.currentTarget))}
                 data-testid="quotes-form"
                 className="flex flex-col gap-4 rounded-lg shadow-md p-4 bg-white"
             >
@@ -143,7 +156,12 @@ export default function QuotesForm({ onSuccess }: { onSuccess?: () => void }) {
                     </div>
                 </fieldset>
                 <div>
-                    <button type="submit" aria-disabled={isPending} className={SUBMIT_CLASSES}>
+                    <button
+                        type="submit"
+                        disabled={!complete}
+                        aria-disabled={isPending}
+                        className={`${SUBMIT_CLASSES} disabled:opacity-50 disabled:cursor-not-allowed`}
+                    >
                         Add
                     </button>
                 </div>

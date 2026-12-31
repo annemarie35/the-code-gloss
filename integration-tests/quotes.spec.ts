@@ -186,15 +186,15 @@ test('should keep the tags and the themes of an added quote, and filter the quot
     await expect(quoteTexts(page)).toHaveText([`« ${RITCHIE.text} »`])
 })
 
-test('should tell why a quote made of spaces is refused, and keep what was typed', async ({ page }) => {
+test('should keep Add disabled for a quote made of spaces, and add nothing', async ({ page }) => {
     await page.goto('/quotes')
+    const add = page.getByRole('button', { name: 'Add', exact: true })
 
+    await expect(add).toBeDisabled()
     await field(page, 'Text').fill('   ')
     await field(page, 'Author').fill('Linus Torvalds')
-    await submitForm(page)
 
-    await expect(page.getByTestId('quotes-form').getByRole('alert')).toHaveText('Le texte est obligatoire')
-    await expect(page.getByText(/avec succès/)).toHaveCount(0)
+    await expect(add).toBeDisabled()
     await expect(field(page, 'Author')).toHaveValue('Linus Torvalds')
 
     await page.reload()

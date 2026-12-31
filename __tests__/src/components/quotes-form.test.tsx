@@ -97,10 +97,54 @@ describe('QuotesForm', () => {
         expect(yearField()).toHaveAccessibleDescription('Optional, for example 1978')
     })
 
-    it('should keep the submit button enabled while the form is empty', () => {
-        render(<QuotesForm />)
+    describe('submit button', () => {
+        it('should be disabled while the form is empty', () => {
+            render(<QuotesForm />)
 
-        expect(submitButton()).toBeEnabled()
+            expect(submitButton()).toBeDisabled()
+        })
+
+        it('should be disabled when only the text is filled', async () => {
+            render(<QuotesForm />)
+
+            await userEvent.type(textField(), 'Talk is cheap. Show me the code.')
+
+            expect(submitButton()).toBeDisabled()
+        })
+
+        it('should be disabled when only the author is filled', async () => {
+            render(<QuotesForm />)
+
+            await userEvent.type(authorField(), 'Linus Torvalds')
+
+            expect(submitButton()).toBeDisabled()
+        })
+
+        it('should be disabled when the text is made of spaces', async () => {
+            render(<QuotesForm />)
+
+            await userEvent.type(textField(), '   ')
+            await userEvent.type(authorField(), 'Linus Torvalds')
+
+            expect(submitButton()).toBeDisabled()
+        })
+
+        it('should be enabled once the text and the author are filled', async () => {
+            render(<QuotesForm />)
+
+            await fillRequired()
+
+            expect(submitButton()).toBeEnabled()
+        })
+
+        it('should be disabled again when a required field is emptied', async () => {
+            render(<QuotesForm />)
+            await fillRequired()
+
+            await userEvent.clear(authorField())
+
+            expect(submitButton()).toBeDisabled()
+        })
     })
 
     describe('on submit', () => {
@@ -176,6 +220,7 @@ describe('QuotesForm', () => {
                 expect(field).toHaveValue('')
             }
             expect(themeBox('CRAFT')).not.toBeChecked()
+            expect(submitButton()).toBeDisabled()
         })
 
         it('should tell in an alert why a quote is refused, and keep every field', async () => {
@@ -202,6 +247,7 @@ describe('QuotesForm', () => {
             expect(themeBox('CRAFT')).toBeChecked()
             expect(themeBox('TEST')).toBeChecked()
             expect(themeBox('DDD')).not.toBeChecked()
+            expect(submitButton()).toBeEnabled()
         })
 
         it('should clear the error once a quote is added', async () => {
