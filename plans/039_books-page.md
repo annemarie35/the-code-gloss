@@ -6,7 +6,7 @@
 
 The gloses, quotes and people often point to a book, and `documentation/RESSOURCES.md` lists 37 of them, but the app has nowhere to keep them. The Books page follows the Food slice (`plans/done/035_page-food.md`): list, add, edit, delete, a cover copied by the server, zod in the controller. The new page, its form and its messages are in English.
 
-## Decisions to validate
+## Decisions (validated on 2026-12-31)
 
 1. **Open Library only**, behind a `BookMetadataProvider` port (`findByIsbn(isbn13)`), so that Google Books or the BnF can be added later without touching the core. No API key.
 2. **Two steps**: a small "Find a book" form (ISBN, "Look up" button) calls `GET /api/books/isbn/[isbn]` and prefills the "Add a book" form; the user reviews, completes and saves with `POST /api/books`. The add form keeps its own ISBN field, so manual entry works when Open Library does not know the book or does not answer.
@@ -15,8 +15,8 @@ The gloses, quotes and people often point to a book, and `documentation/RESSOURC
 5. **User-Agent** sent to Open Library: `the-code-gloss (+https://github.com/annemarie35/the-code-gloss)`, no personal address.
 6. **The Open Library request goes through `guardedDownload`** (5 s, 1 MiB, SSRF guard), and its JSON is checked with zod in the adapter before being read: it is external data.
 7. **The cover reuses the Food thumbnail fetcher** (`ThumbnailFetcher`, `httpThumbnailFetcher`): the lookup returns the `cover.medium` address of Open Library, kept in a "Cover address" field of the form, and the server copies it on save. PNG, JPEG, WebP or GIF recognised from their first bytes, `book_covers` (BYTEA), `GET /api/books/[id]/cover` with the Food headers (`nosniff`, `default-src 'none'`, `private, max-age=31536000, immutable`, `?v=`). The thumbnail errors become `invalid-cover` (400) and `cover-unavailable` (502) with English messages. The CSP is unchanged.
-8. **Fields**: ISBN (required, stored as ISBN-13, unique), title (required, 300), subtitle (300), authors (comma separated, 200 each), publisher (200), year (integer), page count (integer), note (2000), tags, themes. `created_at` and `updated_at` set by the server.
-9. **Routes**, on the Food model: `GET` and `POST /api/books`, `PUT` and `DELETE /api/books?id=12` (instead of `/api/books/{id}` in the issue, as `/api/food` does), `GET /api/books/isbn/[isbn]`, `GET /api/books/[id]/cover`.
+8. **Fields**: ISBN (required, stored as ISBN-13, unique), title (required, 300), subtitle (300), authors (one text, such as `Kent Beck, Cynthia Andres`, 300, like the `author` of Food; Open Library's list joined with `, `), publisher (200), year (integer), page count (integer), note (2000), tags, themes. `created_at` and `updated_at` set by the server.
+9. **Routes**, on the Food model: `GET` and `POST /api/books`, `PUT` and `DELETE /api/books/[id]` (as in the issue, chosen on 2026-12-31 over the `?id=` of `/api/food`), `GET /api/books/isbn/[isbn]`, `GET /api/books/[id]/cover`.
 10. **Errors**: `invalid-request`, `invalid-book`, `invalid-isbn`, `invalid-cover` 400; `book-not-found`, `book-metadata-not-found` 404; `duplicate-isbn` 409; `too-many-*` 429; `book-metadata-unavailable`, `cover-unavailable` 502 (reason in the logs). An invalid ISBN never reaches Open Library.
 11. **Guards**: `${ip}:book-lookup` 10 a minute, `${ip}:book-write` 10 (POST, PUT), `${ip}:book-delete` 30, `${ip}:book-cover` 300. `READ_ONLY` refuses the writes **and the lookup**: on a public read-only site, anonymous visitors must not use the server to call Open Library.
 12. **Seeds** from the `BOOKS` section of `RESSOURCES.md`: a later plan, each ISBN having to be checked one by one.
@@ -43,14 +43,14 @@ Guide read (`retrieve`): `forms`. The card, the edit dialog, the field errors (`
 
 ## Steps (TDD, one commit per step)
 
-- [ ] **1. Domain**: `src/core/domain/book/`: `isbn.ts` (`normalizeIsbn`, ISBN-10 and ISBN-13 check digits, 10 → 13), `Book.ts`, `NewBook.ts` (`createBook(input, now): Result<NewBook, InvalidBook | InvalidIsbn>`), `BookMetadata.ts`, `book-errors.ts`; the `throw` rule of ESLint extended to `src/core/{domain,usecases}/book/`, with its case in `__tests__/eslint.config.test.ts`
+- [x] **1. Domain**: `src/core/domain/book/`: `isbn.ts` (`normalizeIsbn`, ISBN-10 and ISBN-13 check digits, 10 → 13), `Book.ts`, `NewBook.ts` (`createBook(input, now): Result<NewBook, InvalidBook | InvalidIsbn>`), `BookMetadata.ts`, `book-errors.ts`; the `throw` rule of ESLint extended to `src/core/{domain,usecases}/book/`, with its case in `__tests__/eslint.config.test.ts`
 - [ ] **2. Ports**: `book-repository.ts` (`findAll`, `findById`, `save`, `update`, `delete`, `findCover`; `save` and `update` return `duplicate-isbn`) and `book-metadata-provider.ts`
 - [ ] **3. Use cases** with `inMemoryBookRepository` and `fakeBookMetadataProvider` in `__tests__/fakes/`: `look-up-book`, `list-books`, `add-book`, `update-book` (keeps, replaces or removes the cover), `delete-book`, `read-book-cover`
 - [ ] **4. Open Library adapter**: `src/infrastructure/open-library/open-library-book-metadata-provider.ts` over `guardedDownload`, zod check of the answer, tested against a local `node:http` server (found, unknown, invalid JSON, 500, timeout)
 - [ ] **5. Schema**: tables `books` (`isbn` `UNIQUE`, `themes` `CHECK`) and `book_covers` in `migrations.sql`, cases in `migrations.test.ts`, `book_themes_check` in `Theme.test.ts`
 - [ ] **6. Postgres adapter**: `pg-book-repository.ts` with CTEs, the list without the bytes, `23505` turned into `duplicate-isbn` (`npm run test:db`)
 - [ ] **7. Controller**: `books-controller.ts`, `book-error-status.ts`, `book-presenter.ts` (DTO with `coverUrl`), zod schemas
-- [ ] **8. Container and routes**: `container.ts`, `src/pages/api/books.ts`, `books/isbn/[isbn].ts`, `books/[id]/cover.ts`, their tests, and `documentation/api/openapi.yaml`
+- [ ] **8. Container and routes**: `container.ts`, `src/pages/api/books.ts`, `books/[id].ts`, `books/isbn/[isbn].ts`, `books/[id]/cover.ts`, their tests, and `documentation/api/openapi.yaml`
 - [ ] **9. Client**: `src/client/api/books-api.ts` (`lookUpBook`, `listBooks`, `addBook`, `updateBook`, `deleteBook`)
 - [ ] **10. Components**: `book-lookup-form.tsx`, `book-fields.tsx`, `book-form.tsx` and `book-form-action.ts`, `book-card.tsx`, `book-list.tsx`, `book-edit-dialog.tsx`, on the Food ones, in English
 - [ ] **11. Page and menu**: `src/pages/books.tsx` ("Books · The Code Gloss"), the "Books" link after "Food" in `LINKS`, and the collapsed-menu threshold (1240 px) measured again with one more link

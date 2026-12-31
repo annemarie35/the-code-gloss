@@ -37,6 +37,8 @@ describe('ESLint config', () => {
             'src/core/usecases/quotes/add-quote.ts',
             'src/core/domain/food/NewFoodItem.ts',
             'src/core/usecases/food/add-food.ts',
+            'src/core/domain/book/NewBook.ts',
+            'src/core/usecases/books/add-book.ts',
             'src/core/domain/revision-sheet/revision-sheet-language.ts',
             'src/core/domain/api-documentation/openapi-specification.ts',
             'src/core/usecases/api-documentation/read-api-documentation.ts'

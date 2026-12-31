@@ -161,6 +161,8 @@ const eslintConfig = [
             'src/core/domain/quote/**',
             'src/core/usecases/food/**',
             'src/core/domain/food/**',
+            'src/core/usecases/books/**',
+            'src/core/domain/book/**',
             'src/core/usecases/tags/**',
             'src/core/domain/theme/**',
             'src/core/domain/tag/**',
