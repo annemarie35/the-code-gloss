@@ -48,7 +48,7 @@ Guide read (`retrieve`): `forms`. The card, the edit dialog, the field errors (`
 - [x] **3. Use cases** with `inMemoryBookRepository` and `fakeBookMetadataProvider` in `__tests__/fakes/`: `look-up-book`, `list-books`, `add-book`, `update-book` (keeps, replaces or removes the cover), `delete-book`, `read-book-cover`, `copy-cover`; `src/core/domain/book/cover.ts` checks the cover address and turns the thumbnail errors into English cover errors
 - [x] **4. Open Library adapter**: `src/infrastructure/open-library/open-library-book-metadata-provider.ts` over `guardedDownload`, zod check of the answer, tested against a local `node:http` server (found, unknown, invalid JSON, 500, timeout)
 - [x] **5. Schema**: tables `books` (`isbn` `UNIQUE`, `themes` `CHECK`) and `book_covers` in `migrations.sql`, cases in `migrations.test.ts`, `book_themes_check` in `Theme.test.ts`
-- [ ] **6. Postgres adapter**: `pg-book-repository.ts` with CTEs, the list without the bytes, `23505` turned into `duplicate-isbn` (`npm run test:db`)
+- [x] **6. Postgres adapter**: `pg-book-repository.ts` with CTEs, the list without the bytes, `23505` turned into `duplicate-isbn` (`npm run test:db`)
 - [ ] **7. Controller**: `books-controller.ts`, `book-error-status.ts`, `book-presenter.ts` (DTO with `coverUrl`), zod schemas
 - [ ] **8. Container and routes**: `container.ts`, `src/pages/api/books.ts`, `books/[id].ts`, `books/isbn/[isbn].ts`, `books/[id]/cover.ts`, their tests, and `documentation/api/openapi.yaml`
 - [ ] **9. Client**: `src/client/api/books-api.ts` (`lookUpBook`, `listBooks`, `addBook`, `updateBook`, `deleteBook`)

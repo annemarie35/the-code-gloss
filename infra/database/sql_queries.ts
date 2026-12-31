@@ -89,6 +89,60 @@ export const SEED_FOOD = (schema: string) => `INSERT INTO ${schema}.food
     (title, url, description, author, media_type, tags, themes, created_at, updated_at)
     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $8)`
 
+const BOOK_COLUMNS =
+    'id, isbn, title, subtitle, authors, publisher, published_year, page_count, note, tags, themes, created_at, updated_at'
+
+const bookHasCover = (schema: string, book: string) =>
+    `EXISTS (SELECT 1 FROM ${schema}.book_covers cover WHERE cover.book_id = ${book}.id)`
+
+export const SELECT_ALL_BOOKS = (schema: string) => `SELECT
+    ${BOOK_COLUMNS}, ${bookHasCover(schema, 'books')} AS has_cover
+    FROM ${schema}.books ORDER BY created_at DESC, id DESC`
+
+export const SELECT_BOOK_BY_ID = (schema: string) => `SELECT
+    ${BOOK_COLUMNS}, ${bookHasCover(schema, 'books')} AS has_cover
+    FROM ${schema}.books WHERE id = $1`
+
+export const INSERT_BOOK = (schema: string) => `WITH book AS (
+        INSERT INTO ${schema}.books
+            (isbn, title, subtitle, authors, publisher, published_year, page_count, note, tags, themes, created_at, updated_at)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+        RETURNING ${BOOK_COLUMNS}
+    ), cover AS (
+        INSERT INTO ${schema}.book_covers (book_id, content_type, bytes)
+        SELECT id, $13::text, $14::bytea FROM book WHERE $13::text IS NOT NULL
+        RETURNING book_id
+    )
+    SELECT book.*, EXISTS (SELECT 1 FROM cover) AS has_cover FROM book`
+
+export const UPDATE_BOOK = (schema: string) => `WITH book AS (
+        UPDATE ${schema}.books
+        SET isbn = $2, title = $3, subtitle = $4, authors = $5, publisher = $6, published_year = $7,
+            page_count = $8, note = $9, tags = $10, themes = $11, updated_at = $12
+        WHERE id = $1
+        RETURNING ${BOOK_COLUMNS}
+    ), removed AS (
+        DELETE FROM ${schema}.book_covers
+        WHERE book_id IN (SELECT id FROM book) AND $13::text = 'remove'
+        RETURNING book_id
+    ), replaced AS (
+        INSERT INTO ${schema}.book_covers (book_id, content_type, bytes)
+        SELECT id, $14::text, $15::bytea FROM book WHERE $13::text = 'replace'
+        ON CONFLICT (book_id) DO UPDATE SET content_type = EXCLUDED.content_type, bytes = EXCLUDED.bytes
+        RETURNING book_id
+    )
+    SELECT book.*, CASE $13::text
+        WHEN 'keep' THEN ${bookHasCover(schema, 'book')}
+        WHEN 'replace' THEN true
+        ELSE false
+    END AS has_cover
+    FROM book`
+
+export const DELETE_BOOK = (schema: string) => `DELETE FROM ${schema}.books WHERE id = $1`
+
+export const SELECT_BOOK_COVER = (schema: string) =>
+    `SELECT content_type, bytes FROM ${schema}.book_covers WHERE book_id = $1`
+
 export const INSERT_FEED_SUBSCRIPTION = (schema: string) => `INSERT INTO ${schema}.feed_subscriptions
     (url, created_at)
     VALUES ($1, $2)
