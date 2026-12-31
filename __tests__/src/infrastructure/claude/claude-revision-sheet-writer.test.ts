@@ -17,7 +17,7 @@ const GLOSE_BLOCK = `<glose>
 Titre / Title: DDD
 Description: Domain-Driven Design: model the software on the language of the business.
 Tags: Eric Evans, bounded context
-Thèmes / Themes: DDD, SOFTWARE ENGINEERING
+Themes / Themes: DDD, SOFTWARE ENGINEERING
 </glose>`
 
 const SHEET = 'Définition en une phrase\nDDD modélise le logiciel au plus près du métier.'

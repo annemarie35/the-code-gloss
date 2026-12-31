@@ -13,7 +13,7 @@ const answer = (status: number, body: unknown) => {
     global.fetch = vi.fn().mockResolvedValue({ ok: status < 400, status, json: () => Promise.resolve(body) })
 }
 const dialog = () => screen.getByRole('dialog', { hidden: true }) as HTMLDialogElement
-const titleField = () => screen.getByRole('textbox', { name: 'Titre' })
+const titleField = () => screen.getByRole('textbox', { name: 'Title' })
 
 describe('FoodEditDialog', () => {
     beforeEach(() => {
@@ -30,9 +30,9 @@ describe('FoodEditDialog', () => {
         render(<FoodEditDialog item={ITEM} onClose={vi.fn()} onSaved={vi.fn()} />)
 
         expect(dialog().open).toBe(true)
-        expect(screen.getByRole('dialog', { name: 'Modifier le lien' })).toBeInTheDocument()
-        expect(screen.getByRole('heading', { level: 1, name: 'Modifier le lien' })).toBeInTheDocument()
-        expect(screen.getByRole('form', { name: 'Modifier le lien' })).toBeInTheDocument()
+        expect(screen.getByRole('dialog', { name: 'Edit the link' })).toBeInTheDocument()
+        expect(screen.getByRole('heading', { level: 1, name: 'Edit the link' })).toBeInTheDocument()
+        expect(screen.getByRole('form', { name: 'Edit the link' })).toBeInTheDocument()
         expect(titleField()).toHaveFocus()
     })
 
@@ -40,25 +40,25 @@ describe('FoodEditDialog', () => {
         render(<FoodEditDialog item={WITH_THUMBNAIL} onClose={vi.fn()} onSaved={vi.fn()} />)
 
         expect(titleField()).toHaveValue('Is TDD dead?')
-        expect(screen.getByRole('textbox', { name: 'Lien' })).toHaveValue(ITEM.url)
-        expect(screen.getByRole('radio', { name: 'Vidéo' })).toBeChecked()
+        expect(screen.getByRole('textbox', { name: 'Link' })).toHaveValue(ITEM.url)
+        expect(screen.getByRole('radio', { name: 'Video' })).toBeChecked()
         expect(screen.getByRole('checkbox', { name: 'TEST' })).toBeChecked()
-        expect(screen.getByRole('textbox', { name: 'Adresse de la miniature' })).toHaveValue('')
+        expect(screen.getByRole('textbox', { name: 'Thumbnail address' })).toHaveValue('')
     })
 
     it('should explain how to keep the thumbnail, and offer to remove it', () => {
         render(<FoodEditDialog item={WITH_THUMBNAIL} onClose={vi.fn()} onSaved={vi.fn()} />)
 
-        expect(screen.getByRole('textbox', { name: 'Adresse de la miniature' })).toHaveAccessibleDescription(
-            /laisser vide pour garder la miniature actuelle/
+        expect(screen.getByRole('textbox', { name: 'Thumbnail address' })).toHaveAccessibleDescription(
+            /leave empty to keep the current thumbnail/
         )
-        expect(screen.getByRole('checkbox', { name: 'Retirer la miniature' })).not.toBeChecked()
+        expect(screen.getByRole('checkbox', { name: 'Remove the thumbnail' })).not.toBeChecked()
     })
 
     it('should not offer to remove a thumbnail that the link does not have', () => {
         render(<FoodEditDialog item={ITEM} onClose={vi.fn()} onSaved={vi.fn()} />)
 
-        expect(screen.queryByRole('checkbox', { name: 'Retirer la miniature' })).not.toBeInTheDocument()
+        expect(screen.queryByRole('checkbox', { name: 'Remove the thumbnail' })).not.toBeInTheDocument()
     })
 
     it('should put the link with its id and give the revised one', async () => {
@@ -66,9 +66,9 @@ describe('FoodEditDialog', () => {
         render(<FoodEditDialog item={WITH_THUMBNAIL} onClose={vi.fn()} onSaved={onSaved} />)
         await userEvent.clear(titleField())
         await userEvent.type(titleField(), 'TDD is dead. Long live testing.')
-        await userEvent.click(screen.getByRole('checkbox', { name: 'Retirer la miniature' }))
+        await userEvent.click(screen.getByRole('checkbox', { name: 'Remove the thumbnail' }))
 
-        await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+        await userEvent.click(screen.getByRole('button', { name: 'Save' }))
 
         await vi.waitFor(() => expect(onSaved).toHaveBeenCalledExactlyOnceWith(REVISED))
         const [url, options] = vi.mocked(fetch).mock.calls[0]
@@ -85,7 +85,7 @@ describe('FoodEditDialog', () => {
         const onSaved = vi.fn()
         render(<FoodEditDialog item={ITEM} onClose={vi.fn()} onSaved={onSaved} />)
 
-        await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+        await userEvent.click(screen.getByRole('button', { name: 'Save' }))
 
         expect(await screen.findByRole('alert')).toHaveTextContent('Lien introuvable : 4')
         expect(dialog().open).toBe(true)
@@ -95,29 +95,29 @@ describe('FoodEditDialog', () => {
     it('should keep the removal of the thumbnail checked when the update is refused', async () => {
         answer(502, { error: 'Miniature inaccessible : https://a.test/a.png', code: 'thumbnail-unavailable' })
         render(<FoodEditDialog item={WITH_THUMBNAIL} onClose={vi.fn()} onSaved={vi.fn()} />)
-        await userEvent.click(screen.getByRole('checkbox', { name: 'Retirer la miniature' }))
+        await userEvent.click(screen.getByRole('checkbox', { name: 'Remove the thumbnail' }))
 
-        await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+        await userEvent.click(screen.getByRole('button', { name: 'Save' }))
 
         expect(await screen.findByRole('alert')).toHaveTextContent('Miniature inaccessible')
-        expect(screen.getByRole('checkbox', { name: 'Retirer la miniature' })).toBeChecked()
+        expect(screen.getByRole('checkbox', { name: 'Remove the thumbnail' })).toBeChecked()
     })
 
     it('should leave the removal of the thumbnail unchecked when it was not asked and the update is refused', async () => {
         answer(404, { error: 'Lien introuvable : 4', code: 'food-not-found' })
         render(<FoodEditDialog item={WITH_THUMBNAIL} onClose={vi.fn()} onSaved={vi.fn()} />)
 
-        await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+        await userEvent.click(screen.getByRole('button', { name: 'Save' }))
 
         expect(await screen.findByRole('alert')).toBeInTheDocument()
-        expect(screen.getByRole('checkbox', { name: 'Retirer la miniature' })).not.toBeChecked()
+        expect(screen.getByRole('checkbox', { name: 'Remove the thumbnail' })).not.toBeChecked()
     })
 
-    it('should close without saving on Annuler', async () => {
+    it('should close without saving on Cancel', async () => {
         const onClose = vi.fn()
         render(<FoodEditDialog item={ITEM} onClose={onClose} onSaved={vi.fn()} />)
 
-        await userEvent.click(screen.getByRole('button', { name: 'Annuler' }))
+        await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
 
         expect(dialog().open).toBe(false)
         expect(onClose).toHaveBeenCalledOnce()
@@ -132,7 +132,7 @@ describe('FoodEditDialog', () => {
         expect(dialog().open).toBe(false)
     })
 
-    it('should stay open while the link is sent, Annuler and Escape included', async () => {
+    it('should stay open while the link is sent, Cancel and Escape included', async () => {
         let respond: () => void = () => {}
         global.fetch = vi.fn().mockReturnValue(
             new Promise((resolve) => {
@@ -142,9 +142,9 @@ describe('FoodEditDialog', () => {
         const onSaved = vi.fn()
         render(<FoodEditDialog item={ITEM} onClose={vi.fn()} onSaved={onSaved} />)
 
-        await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
-        expect(screen.getByRole('button', { name: 'Annuler' })).toHaveAttribute('aria-disabled', 'true')
-        await userEvent.click(screen.getByRole('button', { name: 'Annuler' }))
+        await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+        expect(screen.getByRole('button', { name: 'Cancel' })).toHaveAttribute('aria-disabled', 'true')
+        await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
         const escape = new Event('cancel', { cancelable: true })
         fireEvent(dialog(), escape)
 

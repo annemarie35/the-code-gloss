@@ -55,7 +55,7 @@ describe('GlossGrid Component', () => {
     })
 
     it('devrait garder le bouton Add a gloss quand la liste est vide', () => {
-        render(<GlossGrid cards={[]} emptyMessage="Aucune glose pour le moment" />)
+        render(<GlossGrid cards={[]} emptyMessage="No gloss for now" />)
 
         expect(screen.getByRole('link', { name: 'Add a gloss' })).toBeInTheDocument()
     })
@@ -67,16 +67,16 @@ describe('GlossGrid Component', () => {
     })
 
     it('devrait garder le titre et dire qu’il n’y a aucune glose, quand la liste est vide', () => {
-        render(<GlossGrid cards={[]} emptyMessage="Aucune glose pour ces thèmes" />)
+        render(<GlossGrid cards={[]} emptyMessage="No gloss for those themes" />)
 
         expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Gloses Terms$/)
-        expect(screen.getByText('Aucune glose pour ces thèmes')).toBeInTheDocument()
+        expect(screen.getByText('No gloss for those themes')).toBeInTheDocument()
     })
 
     it('ne devrait pas afficher le message de liste vide quand il y a des gloses', () => {
-        render(<GlossGrid cards={mockGloses} emptyMessage="Aucune glose pour le moment" />)
+        render(<GlossGrid cards={mockGloses} emptyMessage="No gloss for now" />)
 
-        expect(screen.queryByText('Aucune glose pour le moment')).not.toBeInTheDocument()
+        expect(screen.queryByText('No gloss for now')).not.toBeInTheDocument()
     })
 
     it('devrait colorer chaque tag selon sa couleur', () => {

@@ -63,20 +63,20 @@ describe('PeopleGrid Component', () => {
         render(<PeopleGrid people={[]} />)
 
         expect(screen.getByRole('heading', { level: 1, name: 'People' })).toBeInTheDocument()
-        expect(screen.getByText('Aucune personne pour le moment')).toBeInTheDocument()
+        expect(screen.getByText('No people for now')).toBeInTheDocument()
     })
 
     it('should display the message given in place of the default one, when the list is empty', () => {
-        render(<PeopleGrid people={[]} emptyMessage="Aucune personne pour ces thèmes" />)
+        render(<PeopleGrid people={[]} emptyMessage="No people for those themes" />)
 
-        expect(screen.getByText('Aucune personne pour ces thèmes')).toBeInTheDocument()
-        expect(screen.queryByText('Aucune personne pour le moment')).not.toBeInTheDocument()
+        expect(screen.getByText('No people for those themes')).toBeInTheDocument()
+        expect(screen.queryByText('No people for now')).not.toBeInTheDocument()
     })
 
     it('should not tell that there is nobody when people are listed', () => {
         render(<PeopleGrid people={mockPeople} />)
 
-        expect(screen.queryByText('Aucune personne pour le moment')).not.toBeInTheDocument()
+        expect(screen.queryByText('No people for now')).not.toBeInTheDocument()
     })
 
     it('should format dates correctly', () => {
@@ -105,7 +105,7 @@ describe('PeopleGrid Component', () => {
         render(<PeopleGrid people={mockPeople} />)
 
         const ada = within(screen.getByRole('heading', { name: 'Ada Lovelace' }).parentElement!)
-        const themes = ada.getByRole('list', { name: 'Thèmes' })
+        const themes = ada.getByRole('list', { name: 'Themes' })
         expect(
             within(themes)
                 .getAllByRole('listitem')
@@ -117,7 +117,7 @@ describe('PeopleGrid Component', () => {
         render(<PeopleGrid people={mockPeople} />)
 
         const grace = within(screen.getByRole('heading', { name: 'Grace Hopper' }).parentElement!)
-        expect(grace.queryByRole('list', { name: 'Thèmes' })).not.toBeInTheDocument()
+        expect(grace.queryByRole('list', { name: 'Themes' })).not.toBeInTheDocument()
     })
 
     it('should display nickname with @ prefix', () => {

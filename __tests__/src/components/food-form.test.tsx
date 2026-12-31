@@ -6,9 +6,9 @@ import { toFoodItemDto } from '@/src/adapters/presenters/food-presenter'
 import { aFoodItem } from '@/__tests__/fakes/in-memory-food-repository'
 
 const SAVED = toFoodItemDto(aFoodItem({ id: 4, title: 'Is TDD dead?' }))
-const titleField = () => screen.getByRole('textbox', { name: 'Titre' })
-const urlField = () => screen.getByRole('textbox', { name: 'Lien' })
-const submitButton = () => screen.getByRole('button', { name: 'Ajouter le lien' })
+const titleField = () => screen.getByRole('textbox', { name: 'Title' })
+const urlField = () => screen.getByRole('textbox', { name: 'Link' })
+const submitButton = () => screen.getByRole('button', { name: 'Add' })
 
 const answer = (status: number, body: unknown) => {
     global.fetch = vi.fn().mockResolvedValue({ ok: status < 400, status, json: () => Promise.resolve(body) })
@@ -34,16 +34,60 @@ describe('FoodForm', () => {
     it('should say that the thumbnail is optional and copied by the site', () => {
         render(<FoodForm />)
 
-        expect(screen.getByRole('textbox', { name: 'Adresse de la miniature' })).toHaveAccessibleDescription(
-            "Facultatif : l'adresse d'une image PNG, JPEG, WebP ou GIF de 1 Mio au plus, que le site copie"
+        expect(screen.getByRole('textbox', { name: 'Thumbnail address' })).toHaveAccessibleDescription(
+            'Optional: the address of a PNG, JPEG, WebP or GIF image of 1 MiB at most, which the site copies'
         )
     })
 
-    it('should keep the submit button enabled while the form is empty', () => {
-        render(<FoodForm />)
+    describe('submit button', () => {
+        it('should be disabled while the form is empty', () => {
+            render(<FoodForm />)
 
-        expect(submitButton()).toBeEnabled()
-        expect(submitButton()).toHaveAttribute('aria-disabled', 'false')
+            expect(submitButton()).toBeDisabled()
+        })
+
+        it('should be disabled when only the title is filled', async () => {
+            render(<FoodForm />)
+
+            await userEvent.type(titleField(), 'Is TDD dead?')
+
+            expect(submitButton()).toBeDisabled()
+        })
+
+        it('should be disabled when only the link is filled', async () => {
+            render(<FoodForm />)
+
+            await userEvent.type(urlField(), 'https://martinfowler.com/articles/is-tdd-dead/')
+
+            expect(submitButton()).toBeDisabled()
+        })
+
+        it('should be disabled when the title is made of spaces', async () => {
+            render(<FoodForm />)
+
+            await userEvent.type(titleField(), '   ')
+            await userEvent.type(urlField(), 'https://martinfowler.com/articles/is-tdd-dead/')
+
+            expect(submitButton()).toBeDisabled()
+        })
+
+        it('should be enabled once the title and the link are filled', async () => {
+            render(<FoodForm />)
+
+            await fillRequired()
+
+            expect(submitButton()).toBeEnabled()
+            expect(submitButton()).toHaveAttribute('aria-disabled', 'false')
+        })
+
+        it('should be disabled again when a required field is emptied', async () => {
+            render(<FoodForm />)
+            await fillRequired()
+
+            await userEvent.clear(titleField())
+
+            expect(submitButton()).toBeDisabled()
+        })
     })
 
     it('should start the checked fields valid', () => {
@@ -61,7 +105,7 @@ describe('FoodForm', () => {
 
         expect(urlField()).toHaveAttribute('aria-invalid', 'true')
         expect(urlField()).toHaveAccessibleDescription(
-            'Adresse complète, par exemple https://martinfowler.com/articles/is-tdd-dead/ Erreur : le lien est obligatoire et doit commencer par http:// ou https://.'
+            'Full address, for example https://martinfowler.com/articles/is-tdd-dead/ Error: the link is required and must start with http:// or https://.'
         )
     })
 
@@ -69,7 +113,7 @@ describe('FoodForm', () => {
         const onSaved = vi.fn()
         render(<FoodForm onSaved={onSaved} />)
         await fillRequired()
-        await userEvent.click(screen.getByRole('radio', { name: 'Vidéo' }))
+        await userEvent.click(screen.getByRole('radio', { name: 'Video' }))
         await userEvent.click(screen.getByRole('checkbox', { name: 'TEST' }))
 
         await userEvent.click(submitButton())
@@ -97,6 +141,7 @@ describe('FoodForm', () => {
 
         expect(titleField()).toHaveValue('')
         expect(urlField()).toHaveValue('')
+        expect(submitButton()).toBeDisabled()
     })
 
     it('should keep the button focusable but inactive while the link is sent, and send it once', async () => {
@@ -124,12 +169,13 @@ describe('FoodForm', () => {
         answer(400, { error, code: 'invalid-thumbnail' })
         render(<FoodForm />)
         await fillRequired()
-        await userEvent.type(screen.getByRole('textbox', { name: 'Adresse de la miniature' }), 'https://a.test/a.svg')
+        await userEvent.type(screen.getByRole('textbox', { name: 'Thumbnail address' }), 'https://a.test/a.svg')
 
         await userEvent.click(submitButton())
 
         expect(await screen.findByRole('alert')).toHaveTextContent(error)
         expect(titleField()).toHaveValue('Is TDD dead?')
-        expect(screen.getByRole('textbox', { name: 'Adresse de la miniature' })).toHaveValue('https://a.test/a.svg')
+        expect(screen.getByRole('textbox', { name: 'Thumbnail address' })).toHaveValue('https://a.test/a.svg')
+        expect(submitButton()).toBeEnabled()
     })
 })

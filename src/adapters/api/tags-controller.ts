@@ -13,6 +13,6 @@ export const tagsController = ({ countLabels }: Deps) => ({
     list: (_req: NextApiRequest, res: NextApiResponse) =>
         orInternalError(res, LOG_PREFIX, async () => {
             const cloud = await countLabels()
-            return res.status(200).json({ message: 'Voici vos tags et vos thèmes', ...toTagCloudDto(cloud) })
+            return res.status(200).json({ message: 'Those are tags and themes', ...toTagCloudDto(cloud) })
         })
 })

@@ -5,7 +5,7 @@ export default function GlossTermsList({
     loading = false,
     glosesList = [],
     error = '',
-    emptyMessage = 'Aucune glose pour le moment'
+    emptyMessage = 'No gloss for now'
 }: GlossTermsListProps) {
     const showGrid = glosesList.length > 0 || (!loading && !error)
     return (

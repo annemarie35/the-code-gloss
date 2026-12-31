@@ -25,7 +25,7 @@ describe('tagsController', () => {
             await controller.list({}, res)
 
             expect(res.status).toHaveBeenCalledWith(200)
-            expect(json).toHaveBeenCalledWith({ message: 'Voici vos tags et vos thèmes', ...CLOUD })
+            expect(json).toHaveBeenCalledWith({ message: 'Those are tags and themes', ...CLOUD })
         })
 
         it('should return 500 and log the error when the labels cannot be read, without its message', async () => {

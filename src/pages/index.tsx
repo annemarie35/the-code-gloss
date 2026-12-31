@@ -50,7 +50,7 @@ export default function Page() {
                     glosesList={filteredGloses}
                     error={error}
                     emptyMessage={
-                        data.length > 0 && selectedThemes.length > 0 ? 'Aucune glose pour ces thèmes' : undefined
+                        data.length > 0 && selectedThemes.length > 0 ? 'No gloss for those themes' : undefined
                     }
                 />
                 <GlossTermsForm />

@@ -6,7 +6,7 @@ import { toPersonDto } from '@/src/adapters/presenters/person-presenter'
 import { aPerson } from '@/__tests__/fakes/in-memory-person-repository'
 import { THEMES, themeLabel } from '@/src/core/domain/theme/Theme'
 
-const themesGroup = () => screen.getByRole('group', { name: 'Thèmes' })
+const themesGroup = () => screen.getByRole('group', { name: 'Themes' })
 const themeBox = (label: string) => screen.getByRole('checkbox', { name: label })
 const postedBody = () => JSON.parse(vi.mocked(fetch).mock.calls[0][1]?.body as string)
 
@@ -45,7 +45,7 @@ describe('People Form', () => {
         expect(getByLabelText(/tags/i)).toBeInTheDocument()
     })
 
-    it('should offer every theme as an unchecked box, in a group named Thèmes', () => {
+    it('should offer every theme as an unchecked box, in a group named Themes', () => {
         render(<PeopleForm />)
 
         const boxes = within(themesGroup()).getAllByRole('checkbox')

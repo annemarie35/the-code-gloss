@@ -11,9 +11,9 @@ import GlossQuestion from '@/src/components/gloss-question.tsx'
 const EMPTY_CLOUD: TagCloudDto = { tags: [], themes: [] }
 
 const TITLES: Record<Filter, string> = {
-    all: 'Tags & Thèmes',
+    all: 'Tags & Themes',
     tags: 'Tags',
-    themes: 'Thèmes'
+    themes: 'Themes'
 }
 
 export default function TagsPage() {

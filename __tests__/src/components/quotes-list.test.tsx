@@ -95,15 +95,15 @@ describe('QuotesList', () => {
             renderList({ quotes: [] })
 
             expect(screen.getByRole('heading', { level: 1, name: 'Quotes' })).toBeInTheDocument()
-            expect(screen.getByText('Aucune citation pour le moment')).toBeInTheDocument()
+            expect(screen.getByText('No quotes for now')).toBeInTheDocument()
             expect(screen.queryByRole('list')).not.toBeInTheDocument()
         })
 
         it('should display the empty message it is given, such as that of a filter', () => {
-            renderList({ quotes: [], emptyMessage: 'Aucune citation pour ces thèmes' })
+            renderList({ quotes: [], emptyMessage: 'No quote for those themes' })
 
-            expect(screen.getByText('Aucune citation pour ces thèmes')).toBeInTheDocument()
-            expect(screen.queryByText('Aucune citation pour le moment')).not.toBeInTheDocument()
+            expect(screen.getByText('No quote for those themes')).toBeInTheDocument()
+            expect(screen.queryByText('No quotes for now')).not.toBeInTheDocument()
         })
     })
 
@@ -161,7 +161,7 @@ describe('QuotesList', () => {
 
             const quote = within(quoteOf(RITCHIE.text))
             const tags = quote.getByRole('list', { name: 'Tags' })
-            const themes = quote.getByRole('list', { name: 'Thèmes' })
+            const themes = quote.getByRole('list', { name: 'Themes' })
             expect(
                 within(tags)
                     .getAllByRole('listitem')
@@ -181,7 +181,7 @@ describe('QuotesList', () => {
 
             const quote = within(quoteOf(TORVALDS.text))
             expect(quote.queryByRole('list', { name: 'Tags' })).not.toBeInTheDocument()
-            expect(quote.queryByRole('list', { name: 'Thèmes' })).not.toBeInTheDocument()
+            expect(quote.queryByRole('list', { name: 'Themes' })).not.toBeInTheDocument()
         })
 
         it('should give a year of less than four digits a valid datetime', () => {
@@ -253,7 +253,7 @@ describe('QuotesList', () => {
             await userEvent.click(screen.getByRole('button', { name: `Supprimer définitivement ${RITCHIE_NAME}` }))
 
             expect(screen.getByRole('dialog', { name: `Supprimer ${RITCHIE_NAME} ?` })).toHaveTextContent(
-                "Une erreur est survenue dans la suppression d'une citation"
+                'An error occurred while deleting a quote'
             )
         })
     })

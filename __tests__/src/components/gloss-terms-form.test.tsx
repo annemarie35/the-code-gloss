@@ -45,9 +45,22 @@ describe('Gloss Form Terms', () => {
     })
 
     it('should display a add title input', () => {
-        const { getByLabelText } = render(<GlossTermsForm />)
+        const { getByRole } = render(<GlossTermsForm />)
 
-        expect(getByLabelText('Title')).toBeInTheDocument()
+        expect(getByRole('textbox', { name: 'Title' })).toBeInTheDocument()
+    })
+
+    it.each([
+        ['Title', 'textbox'],
+        ['Description', 'textbox'],
+        ['Tags', 'textbox'],
+        ['Theme', 'combobox']
+    ] as const)('should focus the %s field when its label is clicked', async (name, role) => {
+        render(<GlossTermsForm />)
+
+        await userEvent.click(screen.getByText(name, { selector: 'label', exact: false }))
+
+        expect(screen.getByRole(role, { name })).toHaveFocus()
     })
 
     describe('introduction year field', () => {
@@ -59,7 +72,7 @@ describe('Gloss Form Terms', () => {
             expect(year).not.toBeRequired()
             expect(year).toHaveAttribute('inputmode', 'numeric')
             expect(year).toHaveAttribute('maxlength', '4')
-            expect(year).toHaveAccessibleDescription('Facultatif, par exemple 1974')
+            expect(year).toHaveAccessibleDescription('Optional, for example 1974')
         })
 
         it('should keep the typed year when the glose is refused, so it can be corrected', async () => {

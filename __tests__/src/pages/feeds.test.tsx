@@ -51,8 +51,8 @@ const feedsById: Record<number, Feed> = { [subscriptionA.id]: feedA, [subscripti
 const idsByUrl: Record<string, number> = { [FEED_A_URL]: subscriptionA.id, [FEED_B_URL]: subscriptionB.id }
 
 async function addFeed(url: string) {
-    await userEvent.type(screen.getByRole('textbox', { name: 'Adresse du flux RSS' }), url)
-    await userEvent.click(screen.getByRole('button', { name: 'Ajouter' }))
+    await userEvent.type(screen.getByRole('textbox', { name: 'RSS feed address' }), url)
+    await userEvent.click(screen.getByRole('button', { name: 'Add' }))
 }
 
 describe('Feeds page', () => {
@@ -79,11 +79,59 @@ describe('Feeds page', () => {
         })
 
         it('should not tell that there is no feed yet', () => {
-            expect(screen.queryByText('Aucun flux pour le moment')).not.toBeInTheDocument()
+            expect(screen.queryByText('No feed for now')).not.toBeInTheDocument()
         })
 
         it('should display no title over the articles yet', () => {
             expect(screen.queryByRole('heading', { level: 1, name: 'Feeds' })).not.toBeInTheDocument()
+        })
+    })
+
+    describe('Add a feed button', () => {
+        const addLink = () => screen.getByRole('link', { name: 'Add a feed' })
+
+        it('should lead to the form to add a feed', async () => {
+            render(<FeedsPage />)
+
+            expect(await screen.findByRole('link', { name: 'Add a feed' })).toHaveAttribute(
+                'href',
+                '/feeds#add-feed-subscription'
+            )
+            expect(screen.getByRole('form', { name: 'Add a new feed' })).toHaveAttribute('id', 'add-feed-subscription')
+        })
+
+        it('should stand on the line of the title, after it', async () => {
+            render(<FeedsPage />)
+
+            const title = await screen.findByRole('heading', { level: 1, name: 'Feeds' })
+
+            expect(addLink().parentElement).toBe(title.parentElement)
+            expect(precedes(title, addLink())).toBe(true)
+        })
+
+        it('should stay once feeds are saved', async () => {
+            listFeedSubscriptionsMock.mockResolvedValue({ subscriptions: [subscriptionA], error: null })
+            render(<FeedsPage />)
+
+            await screen.findByRole('heading', { level: 1, name: 'Feeds (1)' })
+
+            expect(addLink()).toBeInTheDocument()
+        })
+
+        it('should not show while the saved feeds are listed', () => {
+            listFeedSubscriptionsMock.mockReturnValue(new Promise(() => {}))
+            render(<FeedsPage />)
+
+            expect(screen.queryByRole('link', { name: 'Add a feed' })).not.toBeInTheDocument()
+        })
+
+        it('should put the form after the articles, where the button leads', async () => {
+            listFeedSubscriptionsMock.mockResolvedValue({ subscriptions: [subscriptionA], error: null })
+            render(<FeedsPage />)
+
+            const article = await screen.findByRole('heading', { name: 'Article A' })
+
+            expect(precedes(article, screen.getByRole('form', { name: 'Add a new feed' }))).toBe(true)
         })
     })
 
@@ -100,7 +148,7 @@ describe('Feeds page', () => {
         it('should open on the question box, before the form to import a feed', () => {
             const question = screen.getByRole('textbox', { name: 'Your question' })
 
-            expect(precedes(question, screen.getByRole('textbox', { name: 'Adresse du flux RSS' }))).toBe(true)
+            expect(precedes(question, screen.getByRole('textbox', { name: 'RSS feed address' }))).toBe(true)
             expect(screen.getByRole('button', { name: 'Ask' })).toBeInTheDocument()
         })
 
@@ -109,18 +157,18 @@ describe('Feeds page', () => {
         })
 
         it('should name the feed URL input with a visible label, not with its example alone', () => {
-            const field = screen.getByRole('textbox', { name: 'Adresse du flux RSS' })
+            const field = screen.getByRole('textbox', { name: 'RSS feed address' })
 
             expect(field).toHaveAttribute('type', 'url')
-            expect(screen.getByText('Adresse du flux RSS').tagName).toBe('LABEL')
+            expect(screen.getByText('RSS feed address').tagName).toBe('LABEL')
         })
 
         it('should display the add button', () => {
-            expect(screen.getByRole('button', { name: 'Ajouter' })).toBeDefined()
+            expect(screen.getByRole('button', { name: 'Add' })).toBeDefined()
         })
 
         it('should display an empty state message once the saved feeds are listed and there is none', () => {
-            expect(screen.getByText('Aucun flux pour le moment')).toBeDefined()
+            expect(screen.getByText('No feed for now')).toBeDefined()
         })
 
         it('should keep the title of the articles over the empty state message', () => {
@@ -196,7 +244,7 @@ describe('Feeds page', () => {
             render(<FeedsPage />)
 
             expect(await screen.findByText('Une erreur est survenue en récupérant vos flux')).toBeInTheDocument()
-            expect(screen.queryByText('Aucun flux pour le moment')).not.toBeInTheDocument()
+            expect(screen.queryByText('No feed for now')).not.toBeInTheDocument()
             expect(screen.queryByText('Chargement des données en cours')).not.toBeInTheDocument()
             expect(screen.queryByRole('heading', { level: 1, name: 'Feeds' })).not.toBeInTheDocument()
         })
@@ -210,9 +258,9 @@ describe('Feeds page', () => {
 
             expect(subscribeToFeedMock).toHaveBeenCalledWith(FEED_A_URL)
             expect(getFeedItemsMock).toHaveBeenCalledWith(subscriptionA.id)
-            expect(screen.getByRole('textbox', { name: 'Adresse du flux RSS' })).toHaveValue('')
+            expect(screen.getByRole('textbox', { name: 'RSS feed address' })).toHaveValue('')
             expect(await screen.findByText(FEED_A_URL)).toBeInTheDocument()
-            expect(screen.queryByText('Aucun flux pour le moment')).not.toBeInTheDocument()
+            expect(screen.queryByText('No feed for now')).not.toBeInTheDocument()
         })
 
         it('should trim the url before saving it', async () => {
@@ -240,9 +288,9 @@ describe('Feeds page', () => {
 
         it('should prevent the browser from submitting the form', async () => {
             render(<FeedsPage />)
-            await userEvent.type(screen.getByRole('textbox', { name: 'Adresse du flux RSS' }), FEED_A_URL)
+            await userEvent.type(screen.getByRole('textbox', { name: 'RSS feed address' }), FEED_A_URL)
 
-            const notPrevented = fireEvent.submit(screen.getByRole('button', { name: 'Ajouter' }).closest('form')!)
+            const notPrevented = fireEvent.submit(screen.getByRole('button', { name: 'Add' }).closest('form')!)
 
             expect(notPrevented).toBe(false)
         })
@@ -275,7 +323,7 @@ describe('Feeds page', () => {
             await addFeed(FEED_A_URL)
 
             expect(await screen.findByText('Chargement des articles...')).toBeInTheDocument()
-            expect(screen.queryByText('Aucun flux pour le moment')).not.toBeInTheDocument()
+            expect(screen.queryByText('No feed for now')).not.toBeInTheDocument()
         })
 
         it('should refuse a url that is already saved', async () => {
@@ -317,7 +365,7 @@ describe('Feeds page', () => {
         it('should ignore an empty url', () => {
             render(<FeedsPage />)
 
-            fireEvent.submit(screen.getByRole('button', { name: 'Ajouter' }).closest('form')!)
+            fireEvent.submit(screen.getByRole('button', { name: 'Add' }).closest('form')!)
 
             expect(subscribeToFeedMock).not.toHaveBeenCalled()
             expect(getFeedItemsMock).not.toHaveBeenCalled()
@@ -334,8 +382,8 @@ describe('Feeds page', () => {
 
             expect(await screen.findByText("Une erreur est survenue dans l'ajout du flux")).toBeInTheDocument()
             expect(getFeedItemsMock).not.toHaveBeenCalled()
-            expect(screen.getByRole('textbox', { name: 'Adresse du flux RSS' })).toHaveValue(FEED_A_URL)
-            expect(screen.getByText('Aucun flux pour le moment')).toBeInTheDocument()
+            expect(screen.getByRole('textbox', { name: 'RSS feed address' })).toHaveValue(FEED_A_URL)
+            expect(screen.getByText('No feed for now')).toBeInTheDocument()
         })
 
         it('should display an error when the feed cannot be fetched', async () => {

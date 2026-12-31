@@ -39,7 +39,7 @@ describe('Tags page', () => {
 
         const question = screen.getByRole('textbox', { name: 'Your question' })
 
-        expect(precedes(question, screen.getByRole('radio', { name: 'Tags et thèmes' }))).toBe(true)
+        expect(precedes(question, screen.getByRole('radio', { name: 'Tags and themes' }))).toBe(true)
         expect(screen.getByRole('button', { name: 'Ask' })).toBeInTheDocument()
     })
 
@@ -47,7 +47,7 @@ describe('Tags page', () => {
         render(<TagsPage />)
 
         expect(screen.getByText('Chargement des données en cours')).toBeInTheDocument()
-        expect(await screen.findByRole('heading', { level: 1, name: 'Tags & Thèmes (3)' })).toBeInTheDocument()
+        expect(await screen.findByRole('heading', { level: 1, name: 'Tags & Themes (3)' })).toBeInTheDocument()
         expect(screen.queryByText('Chargement des données en cours')).not.toBeInTheDocument()
     })
 
@@ -55,7 +55,7 @@ describe('Tags page', () => {
         render(<TagsPage />)
 
         await findCloud()
-        expect(screen.getByRole('radio', { name: 'Tags et thèmes' })).toBeChecked()
+        expect(screen.getByRole('radio', { name: 'Tags and themes' })).toBeChecked()
         expect(shownLabels()).toEqual(['Agile', 'SOFTWARE ENGINEERING', 'Testing'])
     })
 
@@ -69,14 +69,14 @@ describe('Tags page', () => {
         expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Tags (2)')
     })
 
-    it('should show only the themes with the Thèmes choice', async () => {
+    it('should show only the themes with the Themes choice', async () => {
         render(<TagsPage />)
         await findCloud()
 
-        await userEvent.click(screen.getByRole('radio', { name: 'Thèmes' }))
+        await userEvent.click(screen.getByRole('radio', { name: 'Themes' }))
 
         expect(shownLabels()).toEqual(['SOFTWARE ENGINEERING'])
-        expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Thèmes (1)')
+        expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Themes (1)')
     })
 
     it('should name the block after the choice of the filter', async () => {
@@ -84,31 +84,31 @@ describe('Tags page', () => {
         await findCloud()
         const title = () => screen.getByRole('heading', { level: 1 }).textContent
 
-        expect(title()).toBe('Tags & Thèmes (3)')
+        expect(title()).toBe('Tags & Themes (3)')
         await userEvent.click(screen.getByRole('radio', { name: 'Tags' }))
         expect(title()).toBe('Tags (2)')
-        await userEvent.click(screen.getByRole('radio', { name: 'Thèmes' }))
-        expect(title()).toBe('Thèmes (1)')
-        await userEvent.click(screen.getByRole('radio', { name: 'Tags et thèmes' }))
-        expect(title()).toBe('Tags & Thèmes (3)')
+        await userEvent.click(screen.getByRole('radio', { name: 'Themes' }))
+        expect(title()).toBe('Themes (1)')
+        await userEvent.click(screen.getByRole('radio', { name: 'Tags and themes' }))
+        expect(title()).toBe('Tags & Themes (3)')
     })
 
     it('should say there is no tag yet when nothing is labelled', async () => {
         vi.mocked(getTagCloud).mockResolvedValue({ cloud: { tags: [], themes: [] }, error: null })
         render(<TagsPage />)
 
-        expect(await screen.findByText('Aucun tag pour le moment')).toBeInTheDocument()
+        expect(await screen.findByText('No tag for now')).toBeInTheDocument()
     })
 
-    it('should say there is no theme yet when the Thèmes choice finds none', async () => {
+    it('should say there is no theme yet when the Themes choice finds none', async () => {
         vi.mocked(getTagCloud).mockResolvedValue({ cloud: { tags: CLOUD.tags, themes: [] }, error: null })
         render(<TagsPage />)
         await findCloud()
 
-        await userEvent.click(screen.getByRole('radio', { name: 'Thèmes' }))
+        await userEvent.click(screen.getByRole('radio', { name: 'Themes' }))
 
         expect(screen.getByText('Aucun thème pour le moment')).toBeInTheDocument()
-        expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Thèmes$/)
+        expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Themes$/)
     })
 
     it('should display the error when the cloud cannot be read', async () => {

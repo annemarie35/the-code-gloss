@@ -33,8 +33,8 @@ const CONWAYS_LAW: E2eGlose = {
 
 const ERROR_MESSAGE = 'Une erreur est survenue en récupérant la liste des gloses'
 const LOADING_MESSAGE = 'Chargement des données en cours'
-const EMPTY_MESSAGE = 'Aucune glose pour le moment'
-const NO_GLOSE_FOR_THEMES = 'Aucune glose pour ces thèmes'
+const EMPTY_MESSAGE = 'No gloss for now'
+const NO_GLOSE_FOR_THEMES = 'No gloss for those themes'
 
 const blockHeightShare = async (page: Page, title: ReturnType<Page['getByRole']>) => {
     const box = await title.locator('..').boundingBox()

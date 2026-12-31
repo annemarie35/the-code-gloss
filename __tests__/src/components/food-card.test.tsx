@@ -22,13 +22,13 @@ describe('FoodCard', () => {
     it('should write the media type in words, then the author', () => {
         render(<FoodCard item={ITEM} lazy={false} />)
 
-        expect(screen.getByText('Vidéo · Martin Fowler, Kent Beck, David Heinemeier Hansson')).toBeInTheDocument()
+        expect(screen.getByText('Video · Martin Fowler, Kent Beck, David Heinemeier Hansson')).toBeInTheDocument()
     })
 
     it('should leave out the author and the description when there are none', () => {
         render(<FoodCard item={{ ...ITEM, author: null, description: null }} lazy={false} />)
 
-        expect(screen.getByText('Vidéo')).toBeInTheDocument()
+        expect(screen.getByText('Video')).toBeInTheDocument()
         expect(screen.queryByText('Une série de conversations sur la place du TDD.')).not.toBeInTheDocument()
     })
 
@@ -37,7 +37,7 @@ describe('FoodCard', () => {
 
         expect(screen.getByText('Une série de conversations sur la place du TDD.')).toBeInTheDocument()
         expect(within(screen.getByRole('list', { name: 'Tags' })).getAllByRole('listitem')).toHaveLength(2)
-        expect(within(screen.getByRole('list', { name: 'Thèmes' })).getByText('TEST')).toBeInTheDocument()
+        expect(within(screen.getByRole('list', { name: 'Themes' })).getByText('TEST')).toBeInTheDocument()
     })
 
     it('should give the creation date only, until the link is modified', () => {

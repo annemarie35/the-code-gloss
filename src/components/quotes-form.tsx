@@ -1,19 +1,30 @@
 'use client'
-import { useActionState, useEffect, type FormEvent } from 'react'
+import { useActionState, useEffect, useRef, useState, type FormEvent } from 'react'
 import { addQuoteAction, QuotesFormState } from '@/src/components/quotes-form-action'
 import { THEMES, themeLabel } from '@/src/core/domain/theme/Theme'
+import { FIELD_CLASSES } from '@/src/components/food-fields'
+import { SUBMIT_CLASSES } from '@/src/components/food-form'
 
 const initialState: QuotesFormState = { message: null, error: null, refused: null }
 
-const fieldClassName = 'py-2 px-3 rounded-sm'
-
 export const ADD_QUOTE_ID = 'add-quote'
+
+const hasRequiredFields = (form: HTMLFormElement | null) =>
+    ['quote-text', 'quote-author'].every((name) => {
+        const field = form?.elements.namedItem(name)
+        return field instanceof HTMLTextAreaElement || field instanceof HTMLInputElement
+            ? field.value.trim() !== ''
+            : false
+    })
 
 export default function QuotesForm({ onSuccess }: { onSuccess?: () => void }) {
     const [state, formAction, isPending] = useActionState(addQuoteAction, initialState)
     const { message, error, refused } = state
+    const formRef = useRef<HTMLFormElement>(null)
+    const [complete, setComplete] = useState(false)
 
     useEffect(() => {
+        setComplete(hasRequiredFields(formRef.current))
         if (state.message) onSuccess?.()
     }, [state])
 
@@ -22,19 +33,32 @@ export default function QuotesForm({ onSuccess }: { onSuccess?: () => void }) {
     }
 
     return (
-        <>
-            <h3 className="py-4 text-lg">Add a new quote</h3>
+        <section className="mt-8">
+            <h3
+                id={`${ADD_QUOTE_ID}-heading`}
+                className="mb-4 border-l-4 border-[#BF2F81] pl-3 text-2xl font-bold text-[#6E0B5B]"
+            >
+                Add a new quote
+            </h3>
             <form
+                ref={formRef}
                 action={formAction}
                 id={ADD_QUOTE_ID}
+                aria-labelledby={`${ADD_QUOTE_ID}-heading`}
                 onSubmit={ignoreWhileSending}
+                onInput={(event) => setComplete(hasRequiredFields(event.currentTarget))}
                 data-testid="quotes-form"
-                className="flex flex-col gap-2 py-2 rounded-lg shadow-md p-4 bg-red-100"
+                className="flex flex-col gap-4 rounded-lg shadow-md p-4 bg-white"
             >
-                <p className="text-sm text-gray-600">Les champs marqués * sont obligatoires</p>
-                <div className="flex flex-col">
+                <p className="text-sm text-gray-600">
+                    Fields marked <span className="font-bold text-[#BF2F81]">*</span> are required
+                </p>
+                <div className="flex flex-col gap-1">
                     <label htmlFor="quote-text">
-                        Texte <span aria-hidden="true">*</span>
+                        Text{' '}
+                        <span aria-hidden="true" className="font-bold text-[#BF2F81]">
+                            *
+                        </span>
                     </label>
                     <textarea
                         id="quote-text"
@@ -43,13 +67,16 @@ export default function QuotesForm({ onSuccess }: { onSuccess?: () => void }) {
                         maxLength={2000}
                         rows={3}
                         placeholder="Talk is cheap. Show me the code."
-                        className={fieldClassName}
+                        className={FIELD_CLASSES}
                         defaultValue={refused?.text ?? ''}
                     />
                 </div>
-                <div className="flex flex-col">
+                <div className="flex flex-col gap-1">
                     <label htmlFor="quote-author">
-                        Auteur <span aria-hidden="true">*</span>
+                        Author{' '}
+                        <span aria-hidden="true" className="font-bold text-[#BF2F81]">
+                            *
+                        </span>
                     </label>
                     <input
                         type="text"
@@ -58,11 +85,11 @@ export default function QuotesForm({ onSuccess }: { onSuccess?: () => void }) {
                         required
                         maxLength={200}
                         placeholder="Linus Torvalds"
-                        className={fieldClassName}
+                        className={FIELD_CLASSES}
                         defaultValue={refused?.author ?? ''}
                     />
                 </div>
-                <div className="flex flex-col">
+                <div className="flex flex-col gap-1">
                     <label htmlFor="quote-source">Source</label>
                     <input
                         type="text"
@@ -70,12 +97,15 @@ export default function QuotesForm({ onSuccess }: { onSuccess?: () => void }) {
                         name="quote-source"
                         maxLength={500}
                         placeholder="Linux-kernel mailing list"
-                        className={fieldClassName}
+                        className={FIELD_CLASSES}
                         defaultValue={refused?.source ?? ''}
                     />
                 </div>
-                <div className="flex flex-col">
-                    <label htmlFor="quote-year">Année</label>
+                <div className="flex flex-col gap-1">
+                    <label htmlFor="quote-year">Year</label>
+                    <p id="quote-year-help" className="text-sm text-gray-600">
+                        Optional, for example 1978
+                    </p>
                     <input
                         type="text"
                         id="quote-year"
@@ -85,15 +115,15 @@ export default function QuotesForm({ onSuccess }: { onSuccess?: () => void }) {
                         maxLength={4}
                         placeholder="2000"
                         aria-describedby="quote-year-help"
-                        className={fieldClassName}
+                        className={FIELD_CLASSES}
                         defaultValue={refused?.year ?? ''}
                     />
-                    <p id="quote-year-help" className="text-sm text-gray-600">
-                        Facultatif, par exemple 1978
-                    </p>
                 </div>
-                <div className="flex flex-col">
+                <div className="flex flex-col gap-1">
                     <label htmlFor="quote-tags">Tags</label>
+                    <p id="quote-tags-help" className="text-sm text-gray-600">
+                        Optional, separated by commas
+                    </p>
                     <input
                         type="text"
                         id="quote-tags"
@@ -101,15 +131,12 @@ export default function QuotesForm({ onSuccess }: { onSuccess?: () => void }) {
                         maxLength={200}
                         placeholder="Code, Communication"
                         aria-describedby="quote-tags-help"
-                        className={fieldClassName}
+                        className={FIELD_CLASSES}
                         defaultValue={refused?.tags ?? ''}
                     />
-                    <p id="quote-tags-help" className="text-sm text-gray-600">
-                        Facultatif, séparés par des virgules
-                    </p>
                 </div>
                 <fieldset>
-                    <legend>Thèmes</legend>
+                    <legend>Themes</legend>
                     <div className="flex flex-wrap gap-x-4">
                         {THEMES.map((theme) => (
                             <div key={theme} className="flex items-center gap-2">
@@ -131,10 +158,11 @@ export default function QuotesForm({ onSuccess }: { onSuccess?: () => void }) {
                 <div>
                     <button
                         type="submit"
+                        disabled={!complete}
                         aria-disabled={isPending}
-                        className="bg-[#C4338E] text-white mt-4 py-2 px-4 rounded aria-disabled:opacity-50 aria-disabled:cursor-not-allowed"
+                        className={`${SUBMIT_CLASSES} disabled:opacity-50 disabled:cursor-not-allowed`}
                     >
-                        Ajouter
+                        Add
                     </button>
                 </div>
                 {error && (
@@ -144,6 +172,6 @@ export default function QuotesForm({ onSuccess }: { onSuccess?: () => void }) {
                 )}
                 <p role="status">{message}</p>
             </form>
-        </>
+        </section>
     )
 }

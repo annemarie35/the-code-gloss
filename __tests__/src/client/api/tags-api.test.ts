@@ -27,7 +27,7 @@ describe('Tags API client', () => {
             global.fetch = vi.fn().mockResolvedValue({
                 ok: true,
                 status: 200,
-                json: () => Promise.resolve({ message: 'Voici vos tags et vos thèmes', ...cloud })
+                json: () => Promise.resolve({ message: 'Those are tags and themes', ...cloud })
             })
 
             expect(await getTagCloud()).toEqual({ cloud, error: null })

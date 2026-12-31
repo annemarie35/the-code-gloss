@@ -31,9 +31,9 @@ describe('isMediaType', () => {
 describe('mediaTypeLabel', () => {
     it.each([
         ['ARTICLE', 'Article'],
-        ['VIDEO', 'Vidéo'],
+        ['VIDEO', 'Video'],
         ['PODCAST', 'Podcast'],
-        ['OTHER', 'Autre']
+        ['OTHER', 'Other']
     ] as const)('should label %s as %s', (mediaType, label) => {
         expect(mediaTypeLabel(mediaType)).toBe(label)
     })

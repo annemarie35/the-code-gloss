@@ -14,7 +14,7 @@ describe('Gloss terms List', () => {
         })
 
         it('should tell that there is no glose yet', () => {
-            expect(screen.getByText('Aucune glose pour le moment')).toBeInTheDocument()
+            expect(screen.getByText('No gloss for now')).toBeInTheDocument()
         })
 
         it('should keep the title of an empty list, without a count', () => {
@@ -25,16 +25,11 @@ describe('Gloss terms List', () => {
     describe('When the list is empty for another reason', () => {
         it('should display the message given in place of the default one', () => {
             render(
-                <GlossTermsList
-                    loading={false}
-                    glosesList={[]}
-                    error={''}
-                    emptyMessage={'Aucune glose pour ces thèmes'}
-                />
+                <GlossTermsList loading={false} glosesList={[]} error={''} emptyMessage={'No gloss for those themes'} />
             )
 
-            expect(screen.getByText('Aucune glose pour ces thèmes')).toBeInTheDocument()
-            expect(screen.queryByText('Aucune glose pour le moment')).not.toBeInTheDocument()
+            expect(screen.getByText('No gloss for those themes')).toBeInTheDocument()
+            expect(screen.queryByText('No gloss for now')).not.toBeInTheDocument()
         })
     })
 
@@ -48,7 +43,7 @@ describe('Gloss terms List', () => {
         })
 
         it('should not tell that there is no glose yet', () => {
-            expect(screen.queryByText('Aucune glose pour le moment')).not.toBeInTheDocument()
+            expect(screen.queryByText('No gloss for now')).not.toBeInTheDocument()
         })
 
         it('should display no title yet', () => {
@@ -69,7 +64,7 @@ describe('Gloss terms List', () => {
         it('should not tell that there is no glose', () => {
             render(<GlossTermsList loading={false} glosesList={[]} error={'Une erreur est survenue.'} />)
 
-            expect(screen.queryByText('Aucune glose pour le moment')).not.toBeInTheDocument()
+            expect(screen.queryByText('No gloss for now')).not.toBeInTheDocument()
         })
 
         it('should display no title over a list that could not be read', () => {
@@ -83,7 +78,7 @@ describe('Gloss terms List', () => {
         it('should not tell that there is no glose', () => {
             render(<GlossTermsList loading={false} glosesList={glosesDto} error={''} />)
 
-            expect(screen.queryByText('Aucune glose pour le moment')).not.toBeInTheDocument()
+            expect(screen.queryByText('No gloss for now')).not.toBeInTheDocument()
         })
     })
 })

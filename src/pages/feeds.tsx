@@ -7,6 +7,9 @@ import { Feed, FeedItem } from '@/src/core/domain/models/Feed'
 import { normalizeFeedUrl } from '@/src/core/domain/feed/FeedSubscription'
 import { feedAlreadySubscribed } from '@/src/core/domain/feed/feed-errors'
 import GlossQuestion from '@/src/components/gloss-question.tsx'
+import { FIELD_CLASSES } from '@/src/components/food-fields'
+import { SUBMIT_CLASSES } from '@/src/components/food-form'
+import { ListHeading } from '@/src/components/ui/list-heading.tsx'
 
 type LoadedFeed = Feed & { url: string }
 
@@ -22,6 +25,8 @@ export default function FeedsPage() {
     const [loading, setLoading] = useState(true)
     const [listed, setListed] = useState(false)
     const inputRef = useRef<HTMLInputElement>(null)
+
+    const ADD_SUBSCRIPTION_ID = 'add-feed-subscription'
 
     useEffect(() => {
         async function loadSubscriptions() {
@@ -90,27 +95,6 @@ export default function FeedsPage() {
         <div>
             <PageLayout title="Flux RSS importes">
                 <GlossQuestion />
-                <form onSubmit={handleAdd} className="mb-6 max-w-xl">
-                    <label htmlFor="feed-url" className="block mb-1 text-sm">
-                        Adresse du flux RSS
-                    </label>
-                    <div className="flex gap-2">
-                        <input
-                            ref={inputRef}
-                            id="feed-url"
-                            type="url"
-                            placeholder="https://example.com/feed.xml"
-                            required
-                            className="flex-1 border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-[#C4338E]"
-                        />
-                        <button
-                            type="submit"
-                            className="bg-[#D53815] text-white px-4 py-2 rounded text-sm hover:opacity-90"
-                        >
-                            Ajouter
-                        </button>
-                    </div>
-                </form>
 
                 {subscriptions.length > 0 && (
                     <div className="flex flex-wrap gap-2 mb-6">
@@ -138,16 +122,17 @@ export default function FeedsPage() {
 
                 {(listed || subscriptions.length > 0) && (
                     <div className="p-6 bg-gray-100 rounded-lg shadow-md">
-                        <h1 className="text-3xl font-bold mb-8 text-center text-gray-800">
-                            {subscriptions.length > 0 ? `Feeds (${subscriptions.length})` : 'Feeds'}
-                        </h1>
-
+                        <ListHeading
+                            title={subscriptions.length > 0 ? `Feeds (${subscriptions.length})` : 'Feeds'}
+                            addHref={`/feeds#${ADD_SUBSCRIPTION_ID}`}
+                            addLabel="Add a feed"
+                        />
                         {allItems.length === 0 && subscriptions.length > 0 && (
                             <p className="text-center text-gray-600">Chargement des articles...</p>
                         )}
 
                         {listed && subscriptions.length === 0 && (
-                            <p className="text-center text-gray-600">Aucun flux pour le moment</p>
+                            <p className="text-center text-gray-600">No feed for now</p>
                         )}
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -183,6 +168,45 @@ export default function FeedsPage() {
                         </div>
                     </div>
                 )}
+                <section className="mt-8 mb-6">
+                    <h3
+                        id="add-feed-heading"
+                        className="mb-4 border-l-4 border-[#BF2F81] pl-3 text-2xl font-bold text-[#6E0B5B]"
+                    >
+                        Add a new feed
+                    </h3>
+                    <form
+                        onSubmit={handleAdd}
+                        id={ADD_SUBSCRIPTION_ID}
+                        aria-labelledby="add-feed-heading"
+                        className="flex flex-col gap-4 rounded-lg shadow-md p-4 bg-white"
+                    >
+                        <p className="text-sm text-gray-600">
+                            Fields marked <span className="font-bold text-[#BF2F81]">*</span> are required
+                        </p>
+                        <div className="flex flex-col gap-1">
+                            <label htmlFor="feed-url">
+                                RSS feed address{' '}
+                                <span aria-hidden="true" className="font-bold text-[#BF2F81]">
+                                    *
+                                </span>
+                            </label>
+                            <input
+                                ref={inputRef}
+                                id="feed-url"
+                                type="url"
+                                placeholder="https://example.com/feed.xml"
+                                required
+                                className={FIELD_CLASSES}
+                            />
+                        </div>
+                        <div>
+                            <button type="submit" className={SUBMIT_CLASSES}>
+                                Add
+                            </button>
+                        </div>
+                    </form>
+                </section>
             </PageLayout>
         </div>
     )

@@ -36,8 +36,8 @@ describe('FoodList', () => {
     it('should say when there is no link yet, and keep the media type and theme filters, as the other pages do', () => {
         render(<FoodList loading={false} food={[]} error="" />)
 
-        expect(screen.getByText('Aucun lien pour le moment')).toBeInTheDocument()
-        expect(screen.getByRole('group', { name: 'Type de média' })).toBeInTheDocument()
+        expect(screen.getByText('No food for now')).toBeInTheDocument()
+        expect(screen.getByRole('group', { name: 'Media type' })).toBeInTheDocument()
         expect(screen.getByRole('button', { name: 'DESIGN' })).toHaveAttribute('aria-pressed', 'false')
     })
 
@@ -47,7 +47,7 @@ describe('FoodList', () => {
         await userEvent.click(screen.getByRole('button', { name: 'DESIGN' }))
 
         expect(screen.getByRole('button', { name: 'DESIGN' })).toHaveAttribute('aria-pressed', 'true')
-        expect(screen.getByText('Aucun lien pour le moment')).toBeInTheDocument()
+        expect(screen.getByText('No food for now')).toBeInTheDocument()
     })
 
     it('should list the cards in a list kept as one by Safari, the first three thumbnails loaded first', () => {
@@ -70,7 +70,7 @@ describe('FoodList', () => {
         render(<FoodList loading={false} food={[ARTICLE, VIDEO, PODCAST]} error="" />)
         expect(screen.getByRole('status')).toHaveTextContent('')
 
-        await userEvent.click(screen.getByRole('radio', { name: 'Vidéo' }))
+        await userEvent.click(screen.getByRole('radio', { name: 'Video' }))
 
         expect(
             within(grid()!)
@@ -113,14 +113,12 @@ describe('FoodList', () => {
         render(<FoodList loading={false} food={[ARTICLE, VIDEO]} error="" onSaved={onSaved} onDelete={vi.fn()} />)
 
         await userEvent.click(screen.getByRole('button', { name: 'Modifier le lien « Is TDD dead? »' }))
-        expect(screen.getByRole('dialog', { name: 'Modifier le lien' })).toBeInTheDocument()
-        expect(screen.getByRole('textbox', { name: 'Titre' })).toHaveValue('Is TDD dead?')
-        await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+        expect(screen.getByRole('dialog', { name: 'Edit the link' })).toBeInTheDocument()
+        expect(screen.getByRole('textbox', { name: 'Title' })).toHaveValue('Is TDD dead?')
+        await userEvent.click(screen.getByRole('button', { name: 'Save' }))
 
         await vi.waitFor(() => expect(onSaved).toHaveBeenCalledExactlyOnceWith(revised))
-        await vi.waitFor(() =>
-            expect(screen.queryByRole('dialog', { name: 'Modifier le lien' })).not.toBeInTheDocument()
-        )
+        await vi.waitFor(() => expect(screen.queryByRole('dialog', { name: 'Edit the link' })).not.toBeInTheDocument())
         expect(screen.getByRole('status')).toHaveTextContent(
             'Lien « TDD is dead. Long live testing. » modifié avec succès'
         )

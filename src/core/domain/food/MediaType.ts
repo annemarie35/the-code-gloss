@@ -3,9 +3,9 @@ export type MediaType = (typeof MEDIA_TYPES)[number]
 
 const LABELS = {
     ARTICLE: 'Article',
-    VIDEO: 'Vidéo',
+    VIDEO: 'Video',
     PODCAST: 'Podcast',
-    OTHER: 'Autre'
+    OTHER: 'Other'
 } as const satisfies Record<MediaType, string>
 
 export const mediaTypeLabel = (mediaType: MediaType): string => LABELS[mediaType]

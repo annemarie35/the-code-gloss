@@ -55,7 +55,7 @@ pages/index.tsx, pages/rss.tsx ─▶ client/api/gloses-api.ts (listGloses, http
     - `insertGloses(connection, gloses)` : insère des gloses avec une date fixe, sur la même base.
     - Tests dans `__tests__/integration-tests/support/prepare-database.test.ts` (`npm run test:db`) : la base nommée par la connexion n'est jamais touchée.
 - [x] 2. **Tests Playwright de la lecture** (`integration-tests/read-gloses.spec.ts`), verts sur le code actuel
-    - Page d'accueil : deux gloses en base donnent deux cartes, avec titre, description, date, tags et thèmes.
+    - Page d'accueil : deux gloses en base donnent deux cartes, avec titre, description, date, Tags and themes.
     - Filtre : un thème ne garde que ses gloses, deux thèmes gardent l'union, tout désélectionner ramène toutes les cartes.
     - Base vide : aucune carte, aucun message d'erreur, et le chargement se termine.
     - API en erreur (`page.route` répond 500 à `/api/gloses`) : « Une erreur est survenue. » s'affiche.

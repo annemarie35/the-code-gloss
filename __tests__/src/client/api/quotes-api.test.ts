@@ -52,7 +52,7 @@ describe('Quotes API client', () => {
     })
 
     describe('deleteQuote', () => {
-        const DELETE_ERROR = "Une erreur est survenue dans la suppression d'une citation"
+        const DELETE_ERROR = 'An error occurred while deleting a quote'
 
         it('should delete the quote with this id', async () => {
             global.fetch = vi.fn().mockResolvedValue({

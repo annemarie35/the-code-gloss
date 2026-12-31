@@ -93,7 +93,7 @@ describe('People', () => {
 
         expect(await screen.findByText(TOO_MANY_READS)).toBeInTheDocument()
         expect(screen.queryByText(/Chargement des données en cours/i)).not.toBeInTheDocument()
-        expect(screen.queryByText('Aucune personne pour le moment')).not.toBeInTheDocument()
+        expect(screen.queryByText('No people for now')).not.toBeInTheDocument()
     })
 
     describe('theme filter', () => {
@@ -125,26 +125,26 @@ describe('People', () => {
             await userEvent.click(themeButton('DDD'))
 
             expect(screen.queryByText('Ada Lovelace')).not.toBeInTheDocument()
-            expect(screen.getByText('Aucune personne pour ces thèmes')).toBeInTheDocument()
-            expect(screen.queryByText('Aucune personne pour le moment')).not.toBeInTheDocument()
+            expect(screen.getByText('No people for those themes')).toBeInTheDocument()
+            expect(screen.queryByText('No people for now')).not.toBeInTheDocument()
         })
 
         it('should still tell that there is nobody yet once a theme is selected, since the filter hides nobody', async () => {
             render(<PeoplePage />)
-            await screen.findByText('Aucune personne pour le moment')
+            await screen.findByText('No people for now')
 
             await userEvent.click(themeButton('CRAFT'))
 
-            expect(screen.getByText('Aucune personne pour le moment')).toBeInTheDocument()
-            expect(screen.queryByText('Aucune personne pour ces thèmes')).not.toBeInTheDocument()
+            expect(screen.getByText('No people for now')).toBeInTheDocument()
+            expect(screen.queryByText('No people for those themes')).not.toBeInTheDocument()
         })
     })
 
     it('should tell that there is nobody yet once the people are read', async () => {
         render(<PeoplePage />)
 
-        expect(screen.queryByText('Aucune personne pour le moment')).not.toBeInTheDocument()
-        expect(await screen.findByText('Aucune personne pour le moment')).toBeInTheDocument()
+        expect(screen.queryByText('No people for now')).not.toBeInTheDocument()
+        expect(await screen.findByText('No people for now')).toBeInTheDocument()
     })
 
     it('should refetch people list after a person is successfully added', async () => {

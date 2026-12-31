@@ -52,7 +52,7 @@ export default function PeoplePage() {
                     error={error}
                     onDelete={handleDelete}
                     emptyMessage={
-                        data.length > 0 && selectedThemes.length > 0 ? 'Aucune personne pour ces thèmes' : undefined
+                        data.length > 0 && selectedThemes.length > 0 ? 'No people for those themes' : undefined
                     }
                 />
                 <PeopleForm onSuccess={fetchPeople} />

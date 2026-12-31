@@ -22,10 +22,15 @@ export default function FoodFields({ idPrefix, values, thumbnailHelp, titleRef }
 
     return (
         <>
-            <p className={HELP_CLASSES}>Les champs marqués * sont obligatoires</p>
+            <p className={HELP_CLASSES}>
+                Fields marked <span className="font-bold text-[#BF2F81]">*</span> are required
+            </p>
             <div className="flex flex-col gap-1">
                 <label htmlFor={id('title')}>
-                    Titre <span aria-hidden="true">*</span>
+                    Title{' '}
+                    <span aria-hidden="true" className="font-bold text-[#BF2F81]">
+                        *
+                    </span>
                 </label>
                 <input
                     ref={titleRef}
@@ -39,15 +44,18 @@ export default function FoodFields({ idPrefix, values, thumbnailHelp, titleRef }
                     defaultValue={values?.title ?? ''}
                 />
                 <p id={id('title-error')} className={ERROR_CLASSES}>
-                    Erreur : le titre est obligatoire.
+                    Error: the title is required.
                 </p>
             </div>
             <div className="flex flex-col gap-1">
                 <label htmlFor={id('url')}>
-                    Lien <span aria-hidden="true">*</span>
+                    Link{' '}
+                    <span aria-hidden="true" className="font-bold text-[#BF2F81]">
+                        *
+                    </span>
                 </label>
                 <p id={id('url-help')} className={HELP_CLASSES}>
-                    Adresse complète, par exemple https://martinfowler.com/articles/is-tdd-dead/
+                    Full address, for example https://martinfowler.com/articles/is-tdd-dead/
                 </p>
                 <input
                     type="url"
@@ -62,7 +70,7 @@ export default function FoodFields({ idPrefix, values, thumbnailHelp, titleRef }
                     {...URL_HINTS}
                 />
                 <p id={id('url-error')} className={ERROR_CLASSES}>
-                    Erreur : le lien est obligatoire et doit commencer par http:// ou https://.
+                    Error: the link is required and must start with http:// or https://.
                 </p>
             </div>
             <div className="flex flex-col gap-1">
@@ -77,7 +85,7 @@ export default function FoodFields({ idPrefix, values, thumbnailHelp, titleRef }
                 />
             </div>
             <div className="flex flex-col gap-1">
-                <label htmlFor={id('author')}>Auteur</label>
+                <label htmlFor={id('author')}>Author</label>
                 <input
                     type="text"
                     id={id('author')}
@@ -88,7 +96,7 @@ export default function FoodFields({ idPrefix, values, thumbnailHelp, titleRef }
                 />
             </div>
             <fieldset>
-                <legend>Type de média</legend>
+                <legend>Media type</legend>
                 <div className="flex flex-wrap gap-x-4">
                     {MEDIA_TYPES.map((mediaType) => (
                         <div key={mediaType} className="flex items-center gap-2">
@@ -110,7 +118,7 @@ export default function FoodFields({ idPrefix, values, thumbnailHelp, titleRef }
             <div className="flex flex-col gap-1">
                 <label htmlFor={id('tags')}>Tags</label>
                 <p id={id('tags-help')} className={HELP_CLASSES}>
-                    Séparés par des virgules
+                    Separated by commas
                 </p>
                 <input
                     type="text"
@@ -123,7 +131,7 @@ export default function FoodFields({ idPrefix, values, thumbnailHelp, titleRef }
                 />
             </div>
             <fieldset>
-                <legend>Thèmes</legend>
+                <legend>Themes</legend>
                 <div className="flex flex-wrap gap-x-4">
                     {THEMES.map((theme) => (
                         <div key={theme} className="flex items-center gap-2">
@@ -143,7 +151,7 @@ export default function FoodFields({ idPrefix, values, thumbnailHelp, titleRef }
                 </div>
             </fieldset>
             <div className="flex flex-col gap-1">
-                <label htmlFor={id('thumbnailUrl')}>Adresse de la miniature</label>
+                <label htmlFor={id('thumbnailUrl')}>Thumbnail address</label>
                 <p id={id('thumbnailUrl-help')} className={HELP_CLASSES}>
                     {thumbnailHelp}
                 </p>
@@ -159,7 +167,7 @@ export default function FoodFields({ idPrefix, values, thumbnailHelp, titleRef }
                     {...URL_HINTS}
                 />
                 <p id={id('thumbnailUrl-error')} className={ERROR_CLASSES}>
-                    Erreur : l&apos;adresse de la miniature doit commencer par http:// ou https://.
+                    Error: the thumbnail address must start with http:// or https://.
                 </p>
             </div>
         </>

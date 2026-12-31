@@ -27,8 +27,7 @@ export async function addQuote(input: NewQuoteRequest): Promise<AddQuoteResponse
 
 export async function deleteQuote(id: number): Promise<DeleteQuoteResponse> {
     const result = await httpRequest(`${QUOTES_API_URL}?id=${id}`, { method: 'DELETE' })
-    if (!result.ok)
-        return { error: messageOf(result.error, "Une erreur est survenue dans la suppression d'une citation") }
+    if (!result.ok) return { error: messageOf(result.error, 'An error occurred while deleting a quote') }
     return { error: null }
 }
 

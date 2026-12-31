@@ -43,9 +43,7 @@ export default function FrisePage() {
                         <GlossTimeline
                             gloses={filterByThemes(gloses, selectedThemes)}
                             emptyMessage={
-                                gloses.length > 0 && selectedThemes.length > 0
-                                    ? 'Aucune glose pour ces thèmes'
-                                    : undefined
+                                gloses.length > 0 && selectedThemes.length > 0 ? 'No gloss for those themes' : undefined
                             }
                         />
                     </>

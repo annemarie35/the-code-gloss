@@ -23,7 +23,7 @@ const TORVALDS: E2eQuote = {
 }
 
 const LOADING_MESSAGE = 'Chargement des données en cours'
-const EMPTY_MESSAGE = 'Aucune citation pour le moment'
+const EMPTY_MESSAGE = 'No quotes for now'
 
 test.beforeEach(async () => {
     await clearQuotes(connectionFromEnvironment())
@@ -37,7 +37,7 @@ const quote = (page: Page, author: string) => page.getByRole('article').filter({
 
 const field = (page: Page, name: string) => page.getByRole('textbox', { name, exact: true })
 
-const submitForm = (page: Page) => page.getByRole('button', { name: 'Ajouter', exact: true }).click()
+const submitForm = (page: Page) => page.getByRole('button', { name: 'Add', exact: true }).click()
 
 test('should display the source and the year of a quote, and nothing for the missing ones', async ({ page }) => {
     await givenQuotes(RITCHIE, KNUTH, TORVALDS)
@@ -121,8 +121,8 @@ test('should display a quote added with its text and author only before the othe
     await page.goto('/quotes')
     await expect(quoteTexts(page)).toHaveCount(1)
 
-    await field(page, 'Texte').fill(TORVALDS.text)
-    await field(page, 'Auteur').fill(TORVALDS.author)
+    await field(page, 'Text').fill(TORVALDS.text)
+    await field(page, 'Author').fill(TORVALDS.author)
     await submitForm(page)
 
     await expect(page.getByText('Citation de Linus Torvalds ajoutée avec succès')).toBeVisible()
@@ -139,10 +139,10 @@ test('should display a quote added with its text and author only before the othe
 test('should keep the source and the year of an added quote', async ({ page }) => {
     await page.goto('/quotes')
 
-    await field(page, 'Texte').fill(RITCHIE.text)
-    await field(page, 'Auteur').fill(RITCHIE.author)
+    await field(page, 'Text').fill(RITCHIE.text)
+    await field(page, 'Author').fill(RITCHIE.author)
     await field(page, 'Source').fill('The C Programming Language')
-    await field(page, 'Année').fill('1978')
+    await field(page, 'Year').fill('1978')
     await submitForm(page)
     await expect(page.getByText('Citation de Dennis Ritchie ajoutée avec succès')).toBeVisible()
 
@@ -158,10 +158,10 @@ test('should keep the tags and the themes of an added quote, and filter the quot
     await page.goto('/quotes')
     await expect(quoteTexts(page)).toHaveCount(1)
 
-    await field(page, 'Texte').fill(RITCHIE.text)
-    await field(page, 'Auteur').fill(RITCHIE.author)
+    await field(page, 'Text').fill(RITCHIE.text)
+    await field(page, 'Author').fill(RITCHIE.author)
     await field(page, 'Tags').fill('C, Langage')
-    const themes = page.getByRole('group', { name: 'Thèmes' })
+    const themes = page.getByRole('group', { name: 'Themes' })
     await themes.getByRole('checkbox', { name: 'COMPUTER SCIENCE', exact: true }).check()
     await themes.getByRole('checkbox', { name: 'TEST', exact: true }).check()
     await submitForm(page)
@@ -171,7 +171,7 @@ test('should keep the tags and the themes of an added quote, and filter the quot
 
     const ritchie = quote(page, 'Dennis Ritchie')
     await expect(ritchie.getByRole('list', { name: 'Tags' }).getByRole('listitem')).toHaveText(['C', 'Langage'])
-    await expect(ritchie.getByRole('list', { name: 'Thèmes' }).getByRole('listitem')).toHaveText([
+    await expect(ritchie.getByRole('list', { name: 'Themes' }).getByRole('listitem')).toHaveText([
         'TEST',
         'COMPUTER SCIENCE'
     ])
@@ -186,16 +186,16 @@ test('should keep the tags and the themes of an added quote, and filter the quot
     await expect(quoteTexts(page)).toHaveText([`« ${RITCHIE.text} »`])
 })
 
-test('should tell why a quote made of spaces is refused, and keep what was typed', async ({ page }) => {
+test('should keep Add disabled for a quote made of spaces, and add nothing', async ({ page }) => {
     await page.goto('/quotes')
+    const add = page.getByRole('button', { name: 'Add', exact: true })
 
-    await field(page, 'Texte').fill('   ')
-    await field(page, 'Auteur').fill('Linus Torvalds')
-    await submitForm(page)
+    await expect(add).toBeDisabled()
+    await field(page, 'Text').fill('   ')
+    await field(page, 'Author').fill('Linus Torvalds')
 
-    await expect(page.getByTestId('quotes-form').getByRole('alert')).toHaveText('Le texte est obligatoire')
-    await expect(page.getByText(/avec succès/)).toHaveCount(0)
-    await expect(field(page, 'Auteur')).toHaveValue('Linus Torvalds')
+    await expect(add).toBeDisabled()
+    await expect(field(page, 'Author')).toHaveValue('Linus Torvalds')
 
     await page.reload()
 
