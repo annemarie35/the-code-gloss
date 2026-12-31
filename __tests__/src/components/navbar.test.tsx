@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useRouter } from 'next/compat/router'
 import Navbar from '@/src/components/navbar'
@@ -199,5 +199,58 @@ describe('Navbar menu on narrow screens', () => {
 
     it('should keep the navigation landmark while the links are closed', () => {
         expect(screen.getByRole('navigation', { name: 'Main' })).toContainElement(menu())
+    })
+})
+
+describe.each(['RSS feed', "Documentation de l'API"])('Navbar tooltip of the %s icon', (label) => {
+    const link = () => screen.getByRole('link', { name: label })
+    const tooltip = () => within(link()).getByText(label)
+
+    beforeEach(() => {
+        render(<Navbar />)
+    })
+
+    it('should repeat the name of the link, hidden from assistive technologies', () => {
+        expect(tooltip().parentElement).toHaveAttribute('aria-hidden', 'true')
+        expect(link()).toHaveAccessibleName(label)
+        expect(link()).toHaveAccessibleDescription('')
+        expect(link()).not.toHaveAttribute('title')
+    })
+
+    it('should be hidden until the link is hovered or focused from the keyboard', () => {
+        expect(link()).toHaveClass('group')
+        expect(tooltip().parentElement).toHaveClass('hidden', 'group-hover:block', 'group-focus-visible:block')
+    })
+
+    it('should be dismissed by Escape while the link is hovered, and come back on the next hover', async () => {
+        await userEvent.hover(link())
+        await userEvent.keyboard('{Escape}')
+
+        expect(tooltip().parentElement).toHaveClass('hidden')
+        expect(tooltip().parentElement).not.toHaveClass('group-hover:block', 'group-focus-visible:block')
+
+        await userEvent.unhover(link())
+        await userEvent.hover(link())
+
+        expect(tooltip().parentElement).toHaveClass('group-hover:block', 'group-focus-visible:block')
+    })
+
+    it('should be dismissed by Escape while the link has the focus, and come back on the next focus', async () => {
+        act(() => link().focus())
+        await userEvent.keyboard('{Escape}')
+
+        expect(tooltip().parentElement).not.toHaveClass('group-focus-visible:block')
+
+        act(() => link().blur())
+        act(() => link().focus())
+
+        expect(tooltip().parentElement).toHaveClass('group-focus-visible:block')
+    })
+
+    it('should not be dismissed by an Escape pressed elsewhere', async () => {
+        await userEvent.keyboard('{Escape}')
+        await userEvent.hover(link())
+
+        expect(tooltip().parentElement).toHaveClass('group-hover:block')
     })
 })

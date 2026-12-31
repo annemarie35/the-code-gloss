@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { useRouter } from 'next/compat/router'
-import { useId, useState } from 'react'
+import { type ReactNode, useEffect, useId, useState } from 'react'
 
 const LINKS = [
     { href: '/about', label: 'About' },
@@ -19,7 +19,12 @@ const CURRENT_CLASSES =
 
 const LINK_CLASSES = `flex items-center min-h-12 text-xl min-[1180px]:min-h-11 min-[1180px]:text-[1.0625rem] px-3.5 rounded-full text-[#6E0B5B] transition-colors hover:bg-[#FFFCE8] motion-reduce:transition-none ${CURRENT_CLASSES} ${FOCUS_CLASSES}`
 
-const ICON_LINK_CLASSES = `grid place-items-center size-11 rounded-full text-[#6E0B5B] hover:bg-[#FFFCE8] hover:text-[#D33020] ${CURRENT_CLASSES} ${FOCUS_CLASSES}`
+const ICON_LINK_CLASSES = `group relative grid place-items-center size-11 rounded-full text-[#6E0B5B] hover:bg-[#FFFCE8] hover:text-[#D33020] ${CURRENT_CLASSES} ${FOCUS_CLASSES}`
+
+const TOOLTIP_CLASSES = 'absolute top-full left-0 z-10 pt-2 min-[1180px]:right-0 min-[1180px]:left-auto'
+
+const TOOLTIP_BOX_CLASSES =
+    'block whitespace-nowrap rounded-lg bg-[#6E0B5B] px-2.5 py-1 text-sm text-white shadow-md forced-colors:border forced-colors:border-[CanvasText]'
 
 const MENU_BUTTON_CLASSES = `ml-auto grid size-12 place-items-center rounded-full bg-[#FFE9F3] text-[#6E0B5B] cursor-pointer min-[1180px]:hidden ${FOCUS_CLASSES}`
 
@@ -79,6 +84,48 @@ function ApiDocumentationIcon() {
 
 const currentOf = (pathname: string | undefined, href: string) => (pathname === href ? 'page' : undefined)
 
+type IconLinkProps = { href: string; label: string; pathname: string | undefined; children: ReactNode }
+
+function IconLink({ href, label, pathname, children }: IconLinkProps) {
+    const [hovered, setHovered] = useState(false)
+    const [focused, setFocused] = useState(false)
+    const [dismissed, setDismissed] = useState(false)
+    const interested = hovered || focused
+
+    useEffect(() => {
+        if (!interested) {
+            setDismissed(false)
+            return
+        }
+        const dismissOnEscape = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') setDismissed(true)
+        }
+        document.addEventListener('keydown', dismissOnEscape)
+        return () => document.removeEventListener('keydown', dismissOnEscape)
+    }, [interested])
+
+    return (
+        <Link
+            href={href}
+            aria-label={label}
+            aria-current={currentOf(pathname, href)}
+            className={ICON_LINK_CLASSES}
+            onMouseEnter={() => setHovered(true)}
+            onMouseLeave={() => setHovered(false)}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+        >
+            {children}
+            <span
+                aria-hidden="true"
+                className={`${TOOLTIP_CLASSES} hidden ${dismissed ? '' : 'group-hover:block group-focus-visible:block'}`}
+            >
+                <span className={TOOLTIP_BOX_CLASSES}>{label}</span>
+            </span>
+        </Link>
+    )
+}
+
 export default function Navbar() {
     const pathname = useRouter()?.pathname
     const [open, setOpen] = useState(false)
@@ -116,22 +163,12 @@ export default function Navbar() {
                         ))}
                     </ul>
                     <div className="mt-3 flex items-center gap-1.5 min-[1180px]:mt-0">
-                        <Link
-                            href="/rss"
-                            aria-label="RSS feed"
-                            aria-current={currentOf(pathname, '/rss')}
-                            className={ICON_LINK_CLASSES}
-                        >
+                        <IconLink href="/rss" label="RSS feed" pathname={pathname}>
                             <RssIcon />
-                        </Link>
-                        <Link
-                            href="/api-documentation"
-                            aria-label="Documentation de l'API"
-                            aria-current={currentOf(pathname, '/api-documentation')}
-                            className={ICON_LINK_CLASSES}
-                        >
+                        </IconLink>
+                        <IconLink href="/api-documentation" label="Documentation de l'API" pathname={pathname}>
                             <ApiDocumentationIcon />
-                        </Link>
+                        </IconLink>
                     </div>
                 </div>
             </nav>
