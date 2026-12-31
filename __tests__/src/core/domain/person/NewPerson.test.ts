@@ -3,6 +3,7 @@ import { createPerson, PersonInput } from '@/src/core/domain/person/NewPerson'
 import { invalidPerson } from '@/src/core/domain/person/person-errors'
 import { err, ok } from '@/src/core/shared/result'
 import { people } from '@/infra/database/seeds/seeds.json'
+import { THEMES } from '@/src/core/domain/theme/Theme'
 
 const NOW = new Date('2026-12-08T10:00:00.000Z')
 const REQUIRED = { firstName: 'Ada', lastName: 'Lovelace', tags: 'Pioneer' }
@@ -12,7 +13,8 @@ const COMPLETE = {
     blogUrl: 'https://ada.example.com',
     linkedinUrl: 'http://linkedin.example.com/in/ada',
     biography: 'Wrote the first published program.',
-    yearOfBirth: 1815
+    yearOfBirth: 1815,
+    themes: ['COMPUTER_SCIENCE', 'CRAFT']
 }
 
 const create = (overrides: PersonInput) => createPerson({ ...COMPLETE, ...overrides }, NOW)
@@ -32,7 +34,8 @@ describe('createPerson', () => {
             linkedinUrl: ' http://linkedin.example.com/in/ada ',
             biography: ' Wrote the first published program.\n',
             tags: ' Pioneer ',
-            yearOfBirth: 1815
+            yearOfBirth: 1815,
+            themes: ['COMPUTER_SCIENCE', 'CRAFT']
         }
 
         expect(createPerson(padded, NOW)).toEqual(ok({ ...COMPLETE, createdAt: NOW }))
@@ -49,9 +52,30 @@ describe('createPerson', () => {
                 linkedinUrl: null,
                 biography: null,
                 yearOfBirth: null,
+                themes: [],
                 createdAt: NOW
             })
         )
+    })
+
+    describe('themes', () => {
+        it.each([undefined, null])('should turn themes given as %j into an empty list', (themes) => {
+            expect(create({ themes })).toEqual(ok(expect.objectContaining({ themes: [] })))
+        })
+
+        it('should keep each theme once', () => {
+            expect(create({ themes: ['CRAFT', 'TEST', 'CRAFT'] })).toEqual(
+                ok(expect.objectContaining({ themes: ['CRAFT', 'TEST'] }))
+            )
+        })
+
+        it('should accept every theme at once', () => {
+            expect(create({ themes: THEMES })).toEqual(ok(expect.objectContaining({ themes: [...THEMES] })))
+        })
+
+        it('should refuse an unknown theme', () => {
+            expect(create({ themes: ['CRAFT', 'FOO'] })).toEqual(err(invalidPerson('Thème inconnu : FOO')))
+        })
     })
 
     describe.each([

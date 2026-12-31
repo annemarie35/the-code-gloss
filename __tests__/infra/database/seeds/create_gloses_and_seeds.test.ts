@@ -43,7 +43,8 @@ describe('CreateAndSeedDatabase', () => {
                         linkedin_url: null,
                         biography: 'Inventor of the hexagonal architecture',
                         year_of_birth: 1953,
-                        tags: 'Craft, Architecture'
+                        tags: 'Craft, Architecture',
+                        themes: ['ARCHITECTURE', 'AGILE']
                     }
                 ],
                 feeds: [{ url: 'https://martinfowler.com/feed.atom' }],
@@ -225,6 +226,31 @@ describe('CreateAndSeedDatabase', () => {
                     'Inventor of the hexagonal architecture',
                     1953,
                     'Craft, Architecture',
+                    ['ARCHITECTURE', 'AGILE'],
+                    expect.any(String)
+                ])
+            })
+
+            it('should insert a person of the seeds without themes with none', async () => {
+                const seeds = importingFileFunctionMock('path-to/file-to-import')
+                const { themes: _themes, ...withoutThemes } = seeds.people[0]
+                await createAndSeedDatabase({
+                    dataFilePath: 'path-to/file-to-import',
+                    importingFileFunction: () => ({ ...seeds, people: [withoutThemes] }),
+                    poolDb: queryMock,
+                    closePool: closePoolMock
+                })
+
+                expect(queryMock).toHaveBeenNthCalledWith(3, INSERT_PERSON('public'), [
+                    'Alistair',
+                    'Cockburn',
+                    null,
+                    'https://alistair.cockburn.us',
+                    null,
+                    'Inventor of the hexagonal architecture',
+                    1953,
+                    'Craft, Architecture',
+                    [],
                     expect.any(String)
                 ])
             })
