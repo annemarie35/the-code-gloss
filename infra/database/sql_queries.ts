@@ -112,5 +112,5 @@ export const SELECT_FEED_SUBSCRIPTION_BY_ID = (schema: string) =>
 export const DELETE_FEED_SUBSCRIPTION = (schema: string) => `DELETE FROM ${schema}.feed_subscriptions WHERE id = $1`
 
 export const SELECT_ALL_LABELLED_ITEMS = (schema: string) => `SELECT 'glose' AS kind, tags, themes FROM ${schema}.gloses
-    UNION ALL SELECT 'person' AS kind, tags, '{}'::text[] AS themes FROM ${schema}.people
+    UNION ALL SELECT 'person' AS kind, tags, themes FROM ${schema}.people
     UNION ALL SELECT 'quote' AS kind, tags, themes FROM ${schema}.quotes`
