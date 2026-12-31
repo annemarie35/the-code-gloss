@@ -875,3 +875,17 @@ INSERT INTO gloses
 VALUES
     ('Model for organizing software teams around a fast flow of change. It names four team types, stream-aligned teams that deliver for a business stream, helped by enabling, complicated-subsystem and platform teams, and three ways for them to interact: collaboration, X-as-a-Service and facilitating. A team owns no more than its cognitive load allows, and teams are shaped for the architecture wanted, after Conway''s law. From Team Topologies (2019) by Matthew Skelton and Manuel Pais.', 'Team Topologies', 'Team, Organisation, Fast flow', ARRAY['ARCHITECTURE'], NOW(), 2019)
 ;
+
+
+INSERT INTO food
+(title, url, description, author, media_type, tags, themes, created_at, updated_at)
+VALUES
+    ('Accélérer le développement : une histoire de plomberie', 'https://blog.octo.com/accelerer-le-developpement--une-histoire-de-plomberie', 'Blog post arguing that asking for the ROI of an engineering practice, when adding two developers needs none, is a polite no. Seen as plumbing, development is a pipe whose narrowest stage, the bottleneck of the Theory of Constraints, sets the throughput of the whole team: widening the other stages does not help. That bottleneck is rarely typing code, so hiring developers or maximising coding time only adds communication overhead. Rework from misunderstandings and programming errors wastes the bottleneck, and Three Amigos, Example Mapping, TDD and pair and mob programming remove it. It invites teams to find their bottleneck and trace where their rework comes from.', 'Etienne Girot', 'ARTICLE', 'Theory of Constraints, Engineering practices, ROI', ARRAY['CRAFT', 'SOFTWARE_ENGINEERING']::text[], NOW(), NOW())
+;
+
+
+INSERT INTO gloses
+(description, title, tags, themes, created_at, introduction_year)
+VALUES
+    ('Neural network trained on vast amounts of text to predict the next token, which lets it generate text and code, answer questions and follow instructions. In software engineering it powers code assistants and agents, but its output is plausible rather than guaranteed correct: it can invent APIs or facts, so tests and review stay essential. LLMs rest on the Transformer of Attention Is All You Need (Vaswani et al., 2017); OpenAI''s GPT and Google''s BERT (2018) were early ones.', 'LLM (Large language model)', 'Machine learning, Transformer, Code generation', ARRAY['AI'], NOW(), 2018)
+;
