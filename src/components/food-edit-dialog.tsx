@@ -23,9 +23,9 @@ type EditFormProps = {
 }
 
 const KEEP_THUMBNAIL_HELP =
-    "Facultatif : laisser vide pour garder la miniature actuelle, ou l'adresse d'une nouvelle image PNG, JPEG, WebP ou GIF de 1 Mio au plus"
+    'Optional: leave empty to keep the current thumbnail, or the address of a new PNG, JPEG, WebP or GIF image of 1 MiB at most'
 const NEW_THUMBNAIL_HELP =
-    "Facultatif : l'adresse d'une image PNG, JPEG, WebP ou GIF de 1 Mio au plus, que le site copie"
+    'Optional: the address of a PNG, JPEG, WebP or GIF image of 1 MiB at most, which the site copies'
 
 const valuesOf = (item: FoodItemDto): NewFoodRequest => ({
     title: item.title,
@@ -59,7 +59,7 @@ function EditForm({ item, headingId, titleRef, pendingRef, onSaved, onCancel }: 
     return (
         <>
             <h1 id={headingId} className="text-xl font-semibold mb-4 text-gray-800">
-                Modifier le lien
+                Edit the link
             </h1>
             <form
                 ref={formRef}
@@ -89,7 +89,7 @@ function EditForm({ item, headingId, titleRef, pendingRef, onSaved, onCancel }: 
                             className="size-5 accent-[#C4338E]"
                         />
                         <label htmlFor="edit-food-removeThumbnail" className="flex items-center min-h-11 pe-2">
-                            Retirer la miniature
+                            Remove the thumbnail
                         </label>
                     </div>
                 )}
@@ -107,10 +107,10 @@ function EditForm({ item, headingId, titleRef, pendingRef, onSaved, onCancel }: 
                         aria-disabled={isPending}
                         className="min-h-11 px-4 rounded bg-gray-100 text-gray-800 hover:bg-gray-200 aria-disabled:opacity-50 aria-disabled:cursor-not-allowed"
                     >
-                        Annuler
+                        Cancel
                     </button>
                     <button type="submit" aria-disabled={isPending} className={SUBMIT_CLASSES}>
-                        Enregistrer
+                        Save
                     </button>
                 </div>
                 <p ref={announcerRef} aria-live="polite" className="sr-only" />

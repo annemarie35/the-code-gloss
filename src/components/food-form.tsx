@@ -9,7 +9,7 @@ export const ADD_FOOD_ID = 'add-food'
 export const SUBMIT_CLASSES =
     'bg-[#C4338E] text-white py-2 px-4 min-h-11 rounded aria-disabled:opacity-50 aria-disabled:cursor-not-allowed'
 
-const THUMBNAIL_HELP = "Facultatif : l'adresse d'une image PNG, JPEG, WebP ou GIF de 1 Mio au plus, que le site copie"
+const THUMBNAIL_HELP = 'Optional: the address of a PNG, JPEG, WebP or GIF image of 1 MiB at most, which the site copies'
 
 export default function FoodForm({ onSaved }: { onSaved?: (item: FoodItemDto) => void }) {
     const [state, formAction, isPending] = useActionState(addFoodAction, INITIAL_FOOD_FORM_STATE)
@@ -27,7 +27,10 @@ export default function FoodForm({ onSaved }: { onSaved?: (item: FoodItemDto) =>
 
     return (
         <section className="mt-8">
-            <h2 id={`${ADD_FOOD_ID}-heading`} className="py-4 text-xl">
+            <h2
+                id={`${ADD_FOOD_ID}-heading`}
+                className="mb-4 border-l-4 border-[#BF2F81] pl-3 text-2xl font-bold text-[#6E0B5B]"
+            >
                 Add a link
             </h2>
             <form
@@ -41,7 +44,7 @@ export default function FoodForm({ onSaved }: { onSaved?: (item: FoodItemDto) =>
                 <FoodFields idPrefix={ADD_FOOD_ID} values={state.refused} thumbnailHelp={THUMBNAIL_HELP} />
                 <div>
                     <button type="submit" aria-disabled={isPending} className={SUBMIT_CLASSES}>
-                        Ajouter le lien
+                        Add
                     </button>
                 </div>
                 {state.error && (

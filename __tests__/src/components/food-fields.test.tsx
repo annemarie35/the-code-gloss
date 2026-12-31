@@ -7,7 +7,7 @@ import { THEMES, themeLabel } from '@/src/core/domain/theme/Theme'
 const renderFields = (values: Parameters<typeof FoodFields>[0]['values'] = null) =>
     render(
         <form>
-            <FoodFields idPrefix="food" values={values} thumbnailHelp="Facultatif : une image PNG" />
+            <FoodFields idPrefix="food" values={values} thumbnailHelp="Optional: a PNG image" />
         </form>
     )
 
@@ -15,19 +15,19 @@ describe('FoodFields', () => {
     it('should require the title and the link, marked by an asterisk explained before the fields', () => {
         renderFields()
 
-        expect(screen.getByText('Les champs marqués * sont obligatoires')).toBeInTheDocument()
-        expect(screen.getByRole('textbox', { name: 'Titre' })).toBeRequired()
-        expect(screen.getByRole('textbox', { name: 'Lien' })).toBeRequired()
+        expect(screen.getByText(/^Fields marked/)).toHaveTextContent('Fields marked * are required')
+        expect(screen.getByRole('textbox', { name: 'Title' })).toBeRequired()
+        expect(screen.getByRole('textbox', { name: 'Link' })).toBeRequired()
         expect(screen.getByRole('textbox', { name: 'Description' })).not.toBeRequired()
-        expect(screen.getByRole('textbox', { name: 'Auteur' })).not.toBeRequired()
+        expect(screen.getByRole('textbox', { name: 'Author' })).not.toBeRequired()
     })
 
     it('should ask for addresses in url fields, described by their help, without text correction', () => {
         renderFields()
 
         for (const [name, help] of [
-            ['Lien', 'Adresse complète, par exemple https://martinfowler.com/articles/is-tdd-dead/'],
-            ['Adresse de la miniature', 'Facultatif : une image PNG']
+            ['Link', 'Full address, for example https://martinfowler.com/articles/is-tdd-dead/'],
+            ['Thumbnail address', 'Optional: a PNG image']
         ]) {
             const field = screen.getByRole('textbox', { name })
             expect(field).toHaveAttribute('type', 'url')
@@ -42,9 +42,9 @@ describe('FoodFields', () => {
         renderFields()
 
         for (const [name, error] of [
-            ['Titre', 'Erreur : le titre est obligatoire.'],
-            ['Lien', 'Erreur : le lien est obligatoire et doit commencer par http:// ou https://.'],
-            ['Adresse de la miniature', "Erreur : l'adresse de la miniature doit commencer par http:// ou https://."]
+            ['Title', 'Error: the title is required.'],
+            ['Link', 'Error: the link is required and must start with http:// or https://.'],
+            ['Thumbnail address', 'Error: the thumbnail address must start with http:// or https://.']
         ]) {
             const field = screen.getByRole('textbox', { name })
             const message = document.getElementById(field.dataset.error ?? '')
@@ -57,7 +57,7 @@ describe('FoodFields', () => {
     it('should offer the media types as radios in a group, the article checked by default', () => {
         renderFields()
 
-        const group = screen.getByRole('group', { name: 'Type de média' })
+        const group = screen.getByRole('group', { name: 'Media type' })
         const radios = within(group).getAllByRole('radio')
         expect(radios.map((radio) => radio.getAttribute('value'))).toEqual([...MEDIA_TYPES])
         MEDIA_TYPES.forEach((mediaType) =>
@@ -87,16 +87,14 @@ describe('FoodFields', () => {
             thumbnailUrl: 'https://martinfowler.com/a.png'
         })
 
-        expect(screen.getByRole('textbox', { name: 'Titre' })).toHaveValue('Is TDD dead?')
-        expect(screen.getByRole('textbox', { name: 'Lien' })).toHaveValue('https://martinfowler.com')
+        expect(screen.getByRole('textbox', { name: 'Title' })).toHaveValue('Is TDD dead?')
+        expect(screen.getByRole('textbox', { name: 'Link' })).toHaveValue('https://martinfowler.com')
         expect(screen.getByRole('textbox', { name: 'Description' })).toHaveValue('Des conversations')
-        expect(screen.getByRole('textbox', { name: 'Auteur' })).toHaveValue('Martin Fowler')
-        expect(screen.getByRole('radio', { name: 'Vidéo' })).toBeChecked()
+        expect(screen.getByRole('textbox', { name: 'Author' })).toHaveValue('Martin Fowler')
+        expect(screen.getByRole('radio', { name: 'Video' })).toBeChecked()
         expect(screen.getByRole('textbox', { name: 'Tags' })).toHaveValue('TDD')
         expect(screen.getByRole('checkbox', { name: 'TEST' })).toBeChecked()
-        expect(screen.getByRole('textbox', { name: 'Adresse de la miniature' })).toHaveValue(
-            'https://martinfowler.com/a.png'
-        )
+        expect(screen.getByRole('textbox', { name: 'Thumbnail address' })).toHaveValue('https://martinfowler.com/a.png')
     })
 
     it('should give each field an id of its own prefix', () => {
@@ -107,7 +105,7 @@ describe('FoodFields', () => {
             </form>
         )
 
-        expect(screen.getAllByRole('textbox', { name: 'Titre' }).map(({ id }) => id)).toEqual([
+        expect(screen.getAllByRole('textbox', { name: 'Title' }).map(({ id }) => id)).toEqual([
             'add-title',
             'edit-title'
         ])

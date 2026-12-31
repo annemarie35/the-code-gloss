@@ -8,7 +8,7 @@ type MediaTypeFilterProps = {
 }
 
 const CHOICES: { value: Filter; label: string }[] = [
-    { value: 'ALL', label: 'Tous' },
+    { value: 'ALL', label: 'All' },
     ...MEDIA_TYPES.map((mediaType) => ({ value: mediaType, label: mediaTypeLabel(mediaType) }))
 ]
 
@@ -17,7 +17,7 @@ export default function MediaTypeFilter({ selected, onChange }: MediaTypeFilterP
 
     return (
         <fieldset className="my-4">
-            <legend className="mb-2 font-medium text-gray-800">Type de média</legend>
+            <legend className="mb-2 font-medium text-gray-800">Media type</legend>
             <div className="flex flex-wrap gap-x-6 gap-y-2">
                 {CHOICES.map(({ value, label }) => (
                     <div key={value} className="flex items-center gap-2 min-h-6">

@@ -37,7 +37,7 @@ describe('FoodList', () => {
         render(<FoodList loading={false} food={[]} error="" />)
 
         expect(screen.getByText('No food for now')).toBeInTheDocument()
-        expect(screen.getByRole('group', { name: 'Type de média' })).toBeInTheDocument()
+        expect(screen.getByRole('group', { name: 'Media type' })).toBeInTheDocument()
         expect(screen.getByRole('button', { name: 'DESIGN' })).toHaveAttribute('aria-pressed', 'false')
     })
 
@@ -70,7 +70,7 @@ describe('FoodList', () => {
         render(<FoodList loading={false} food={[ARTICLE, VIDEO, PODCAST]} error="" />)
         expect(screen.getByRole('status')).toHaveTextContent('')
 
-        await userEvent.click(screen.getByRole('radio', { name: 'Vidéo' }))
+        await userEvent.click(screen.getByRole('radio', { name: 'Video' }))
 
         expect(
             within(grid()!)
@@ -113,14 +113,12 @@ describe('FoodList', () => {
         render(<FoodList loading={false} food={[ARTICLE, VIDEO]} error="" onSaved={onSaved} onDelete={vi.fn()} />)
 
         await userEvent.click(screen.getByRole('button', { name: 'Modifier le lien « Is TDD dead? »' }))
-        expect(screen.getByRole('dialog', { name: 'Modifier le lien' })).toBeInTheDocument()
-        expect(screen.getByRole('textbox', { name: 'Titre' })).toHaveValue('Is TDD dead?')
-        await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+        expect(screen.getByRole('dialog', { name: 'Edit the link' })).toBeInTheDocument()
+        expect(screen.getByRole('textbox', { name: 'Title' })).toHaveValue('Is TDD dead?')
+        await userEvent.click(screen.getByRole('button', { name: 'Save' }))
 
         await vi.waitFor(() => expect(onSaved).toHaveBeenCalledExactlyOnceWith(revised))
-        await vi.waitFor(() =>
-            expect(screen.queryByRole('dialog', { name: 'Modifier le lien' })).not.toBeInTheDocument()
-        )
+        await vi.waitFor(() => expect(screen.queryByRole('dialog', { name: 'Edit the link' })).not.toBeInTheDocument())
         expect(screen.getByRole('status')).toHaveTextContent(
             'Lien « TDD is dead. Long live testing. » modifié avec succès'
         )

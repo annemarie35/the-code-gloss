@@ -74,12 +74,12 @@ describe('Food page', () => {
             error: null
         })
 
-        await userEvent.type(screen.getByRole('textbox', { name: 'Titre' }), 'Simple Made Easy')
+        await userEvent.type(screen.getByRole('textbox', { name: 'Title' }), 'Simple Made Easy')
         await userEvent.type(
-            screen.getByRole('textbox', { name: 'Lien' }),
+            screen.getByRole('textbox', { name: 'Link' }),
             'https://www.infoq.com/presentations/Simple-Made-Easy/'
         )
-        await userEvent.click(screen.getByRole('button', { name: 'Ajouter le lien' }))
+        await userEvent.click(screen.getByRole('button', { name: 'Add' }))
 
         expect(await screen.findByRole('heading', { level: 1, name: 'Food (3)' })).toBeInTheDocument()
     })
@@ -90,7 +90,7 @@ describe('Food page', () => {
         render(<FoodPage />)
 
         await userEvent.click(await screen.findByRole('button', { name: 'Modifier le lien « Is TDD dead? »' }))
-        await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+        await userEvent.click(screen.getByRole('button', { name: 'Save' }))
 
         await waitFor(() => expect(cardTitles()).toEqual(['TDD is dead. Long live testing.', 'Out of the Tar Pit']))
         expect(updateFood).toHaveBeenCalledExactlyOnceWith(1, expect.objectContaining({ title: 'Is TDD dead?' }))
