@@ -100,11 +100,11 @@ test('should list the themes of a person on its card', async ({ page }) => {
 
     await page.goto('/people')
 
-    await expect(card(page, 'Grace Hopper').getByRole('list', { name: 'Thèmes' }).getByRole('listitem')).toHaveText([
+    await expect(card(page, 'Grace Hopper').getByRole('list', { name: 'Themes' }).getByRole('listitem')).toHaveText([
         'COMPUTER SCIENCE',
         'SOFTWARE ENGINEERING'
     ])
-    await expect(card(page, 'Plato').getByRole('list', { name: 'Thèmes' })).toHaveCount(0)
+    await expect(card(page, 'Plato').getByRole('list', { name: 'Themes' })).toHaveCount(0)
 })
 
 test('should keep only the people of the selected themes, and show everybody again once unselected', async ({
@@ -124,11 +124,11 @@ test('should keep only the people of the selected themes, and show everybody aga
 
     await softwareEngineering.click()
     await expect(cardNames(page)).toHaveCount(0)
-    await expect(page.getByText('Aucune personne pour ces thèmes')).toBeVisible()
+    await expect(page.getByText('No people for those themes')).toBeVisible()
 
     await themeButton(page, 'DDD').click()
     await expect(cardNames(page)).toHaveText(['Ada Lovelace', 'Grace Hopper', 'Plato'])
-    await expect(page.getByText('Aucune personne pour ces thèmes')).toHaveCount(0)
+    await expect(page.getByText('No people for those themes')).toHaveCount(0)
 })
 
 test('should find an added person by the theme checked in the form', async ({ page }) => {
@@ -136,7 +136,7 @@ test('should find an added person by the theme checked in the form', async ({ pa
     await page.goto('/people')
 
     await fillForm(page, { 'first name': 'Kent', 'last name': 'Beck', tags: 'TDD' })
-    await page.getByRole('group', { name: 'Thèmes' }).getByRole('checkbox', { name: 'TEST', exact: true }).check()
+    await page.getByRole('group', { name: 'Themes' }).getByRole('checkbox', { name: 'TEST', exact: true }).check()
     await submitForm(page)
     await expect(page.getByText('Kent ajouté(e) avec succès')).toBeVisible()
 
@@ -144,7 +144,7 @@ test('should find an added person by the theme checked in the form', async ({ pa
     await themeButton(page, 'TEST').click()
 
     await expect(cardNames(page)).toHaveText(['Kent Beck'])
-    await expect(card(page, 'Kent Beck').getByRole('list', { name: 'Thèmes' })).toHaveText('TEST')
+    await expect(card(page, 'Kent Beck').getByRole('list', { name: 'Themes' })).toHaveText('TEST')
 })
 
 test('should tell that there is nobody yet, with neither card nor error', async ({ page }) => {

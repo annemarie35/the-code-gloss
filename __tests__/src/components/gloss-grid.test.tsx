@@ -67,10 +67,10 @@ describe('GlossGrid Component', () => {
     })
 
     it('devrait garder le titre et dire qu’il n’y a aucune glose, quand la liste est vide', () => {
-        render(<GlossGrid cards={[]} emptyMessage="Aucune glose pour ces thèmes" />)
+        render(<GlossGrid cards={[]} emptyMessage="No gloss for those themes" />)
 
         expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Gloses Terms$/)
-        expect(screen.getByText('Aucune glose pour ces thèmes')).toBeInTheDocument()
+        expect(screen.getByText('No gloss for those themes')).toBeInTheDocument()
     })
 
     it('ne devrait pas afficher le message de liste vide quand il y a des gloses', () => {

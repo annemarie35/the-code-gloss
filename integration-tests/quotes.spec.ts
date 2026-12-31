@@ -171,7 +171,7 @@ test('should keep the tags and the themes of an added quote, and filter the quot
 
     const ritchie = quote(page, 'Dennis Ritchie')
     await expect(ritchie.getByRole('list', { name: 'Tags' }).getByRole('listitem')).toHaveText(['C', 'Langage'])
-    await expect(ritchie.getByRole('list', { name: 'Thèmes' }).getByRole('listitem')).toHaveText([
+    await expect(ritchie.getByRole('list', { name: 'Themes' }).getByRole('listitem')).toHaveText([
         'TEST',
         'COMPUTER SCIENCE'
     ])

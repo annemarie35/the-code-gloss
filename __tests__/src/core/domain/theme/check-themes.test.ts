@@ -16,7 +16,7 @@ describe('checkThemes', () => {
     })
 
     it('should refuse themes that are not a list', () => {
-        expect(checkThemes('CRAFT')).toEqual(err('Les thèmes doivent être une liste'))
+        expect(checkThemes('CRAFT')).toEqual(err('Themes should be a list'))
     })
 
     it('should refuse an unknown theme and name it', () => {

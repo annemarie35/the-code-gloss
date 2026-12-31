@@ -25,15 +25,10 @@ describe('Gloss terms List', () => {
     describe('When the list is empty for another reason', () => {
         it('should display the message given in place of the default one', () => {
             render(
-                <GlossTermsList
-                    loading={false}
-                    glosesList={[]}
-                    error={''}
-                    emptyMessage={'Aucune glose pour ces thèmes'}
-                />
+                <GlossTermsList loading={false} glosesList={[]} error={''} emptyMessage={'No gloss for those themes'} />
             )
 
-            expect(screen.getByText('Aucune glose pour ces thèmes')).toBeInTheDocument()
+            expect(screen.getByText('No gloss for those themes')).toBeInTheDocument()
             expect(screen.queryByText('No gloss for now')).not.toBeInTheDocument()
         })
     })

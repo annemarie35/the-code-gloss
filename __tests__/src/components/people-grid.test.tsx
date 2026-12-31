@@ -67,9 +67,9 @@ describe('PeopleGrid Component', () => {
     })
 
     it('should display the message given in place of the default one, when the list is empty', () => {
-        render(<PeopleGrid people={[]} emptyMessage="Aucune personne pour ces thèmes" />)
+        render(<PeopleGrid people={[]} emptyMessage="No people for those themes" />)
 
-        expect(screen.getByText('Aucune personne pour ces thèmes')).toBeInTheDocument()
+        expect(screen.getByText('No people for those themes')).toBeInTheDocument()
         expect(screen.queryByText('No people for now')).not.toBeInTheDocument()
     })
 
@@ -105,7 +105,7 @@ describe('PeopleGrid Component', () => {
         render(<PeopleGrid people={mockPeople} />)
 
         const ada = within(screen.getByRole('heading', { name: 'Ada Lovelace' }).parentElement!)
-        const themes = ada.getByRole('list', { name: 'Thèmes' })
+        const themes = ada.getByRole('list', { name: 'Themes' })
         expect(
             within(themes)
                 .getAllByRole('listitem')
@@ -117,7 +117,7 @@ describe('PeopleGrid Component', () => {
         render(<PeopleGrid people={mockPeople} />)
 
         const grace = within(screen.getByRole('heading', { name: 'Grace Hopper' }).parentElement!)
-        expect(grace.queryByRole('list', { name: 'Thèmes' })).not.toBeInTheDocument()
+        expect(grace.queryByRole('list', { name: 'Themes' })).not.toBeInTheDocument()
     })
 
     it('should display nickname with @ prefix', () => {

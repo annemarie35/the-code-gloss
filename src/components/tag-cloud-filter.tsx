@@ -7,9 +7,9 @@ type TagCloudFilterProps = {
 }
 
 const CHOICES: { value: Filter; label: string }[] = [
-    { value: 'all', label: 'Tags et thèmes' },
+    { value: 'all', label: 'Tags and themes' },
     { value: 'tags', label: 'Tags' },
-    { value: 'themes', label: 'Thèmes' }
+    { value: 'themes', label: 'Themes' }
 ]
 
 export default function TagCloudFilter({ selected, onChange }: TagCloudFilterProps) {

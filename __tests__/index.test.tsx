@@ -141,12 +141,12 @@ describe('Page', () => {
         it('should say that no glose has the selected themes, not that there is no glose, and drop it once unselected', async () => {
             await userEvent.click(screen.getByRole('button', { name: 'OPS' }))
 
-            expect(screen.getByText('Aucune glose pour ces thèmes')).toBeInTheDocument()
+            expect(screen.getByText('No gloss for those themes')).toBeInTheDocument()
             expect(screen.queryByText('No gloss for now')).not.toBeInTheDocument()
 
             await userEvent.click(screen.getByRole('button', { name: 'OPS' }))
 
-            expect(screen.queryByText('Aucune glose pour ces thèmes')).not.toBeInTheDocument()
+            expect(screen.queryByText('No gloss for those themes')).not.toBeInTheDocument()
             expect(screen.getByText('Bounded context')).toBeInTheDocument()
         })
     })
@@ -157,7 +157,7 @@ describe('Page', () => {
             render(<Page />)
 
             expect(await screen.findByText('No gloss for now')).toBeInTheDocument()
-            expect(screen.queryByText('Aucune glose pour ces thèmes')).not.toBeInTheDocument()
+            expect(screen.queryByText('No gloss for those themes')).not.toBeInTheDocument()
         })
 
         it('should still tell that there is no glose yet once a theme is selected, since the filter hides nothing', async () => {
@@ -168,7 +168,7 @@ describe('Page', () => {
             await userEvent.click(screen.getByRole('button', { name: 'OPS' }))
 
             expect(screen.getByText('No gloss for now')).toBeInTheDocument()
-            expect(screen.queryByText('Aucune glose pour ces thèmes')).not.toBeInTheDocument()
+            expect(screen.queryByText('No gloss for those themes')).not.toBeInTheDocument()
         })
     })
 

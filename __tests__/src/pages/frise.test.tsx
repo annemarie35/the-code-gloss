@@ -127,12 +127,12 @@ describe('Page Frise', () => {
         it('devrait dire qu’aucune glose n’a les thèmes choisis, et le retirer une fois le thème désélectionné', async () => {
             await userEvent.click(screen.getByRole('button', { name: 'OPS' }))
 
-            expect(screen.getByText('Aucune glose pour ces thèmes')).toBeInTheDocument()
+            expect(screen.getByText('No gloss for those themes')).toBeInTheDocument()
             expect(screen.queryByText('No gloss for now')).not.toBeInTheDocument()
 
             await userEvent.click(screen.getByRole('button', { name: 'OPS' }))
 
-            expect(screen.queryByText('Aucune glose pour ces thèmes')).not.toBeInTheDocument()
+            expect(screen.queryByText('No gloss for those themes')).not.toBeInTheDocument()
             expect(datedTitles()).toEqual(["1968 Conway's law", '2003 Domain-Driven Design (DDD)'])
         })
     })
@@ -143,7 +143,7 @@ describe('Page Frise', () => {
             render(<Page />)
 
             expect(await screen.findByText('No gloss for now')).toBeInTheDocument()
-            expect(screen.queryByText('Aucune glose pour ces thèmes')).not.toBeInTheDocument()
+            expect(screen.queryByText('No gloss for those themes')).not.toBeInTheDocument()
         })
 
         it('devrait toujours dire qu’il n’y a encore aucune glose une fois un thème choisi, le filtre ne cachant rien', async () => {
@@ -154,7 +154,7 @@ describe('Page Frise', () => {
             await userEvent.click(screen.getByRole('button', { name: 'OPS' }))
 
             expect(screen.getByText('No gloss for now')).toBeInTheDocument()
-            expect(screen.queryByText('Aucune glose pour ces thèmes')).not.toBeInTheDocument()
+            expect(screen.queryByText('No gloss for those themes')).not.toBeInTheDocument()
         })
     })
 

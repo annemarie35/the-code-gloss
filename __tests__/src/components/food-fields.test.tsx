@@ -69,7 +69,7 @@ describe('FoodFields', () => {
     it('should offer every theme as an unchecked box in a group', () => {
         renderFields()
 
-        const group = screen.getByRole('group', { name: 'Thèmes' })
+        const group = screen.getByRole('group', { name: 'Themes' })
         THEMES.forEach((theme) =>
             expect(within(group).getByRole('checkbox', { name: themeLabel(theme) })).not.toBeChecked()
         )

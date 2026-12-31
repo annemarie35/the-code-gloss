@@ -63,9 +63,9 @@ describe('TagCloud', () => {
         })
 
         it('should not count an empty cloud', () => {
-            renderCloud({ title: 'Thèmes', labels: [] })
+            renderCloud({ title: 'Themes', labels: [] })
 
-            expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Thèmes$/)
+            expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Themes$/)
         })
     })
 

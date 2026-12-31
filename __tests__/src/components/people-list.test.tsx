@@ -61,11 +61,9 @@ describe('People List', () => {
 
     describe('When the list is empty for another reason', () => {
         it('should display the message given in place of the default one', () => {
-            render(
-                <PeopleList loading={false} peopleList={[]} error={''} emptyMessage="Aucune personne pour ces thèmes" />
-            )
+            render(<PeopleList loading={false} peopleList={[]} error={''} emptyMessage="No people for those themes" />)
 
-            expect(screen.getByText('Aucune personne pour ces thèmes')).toBeInTheDocument()
+            expect(screen.getByText('No people for those themes')).toBeInTheDocument()
         })
     })
 

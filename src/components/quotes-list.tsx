@@ -42,7 +42,7 @@ function QuoteLabels({ tags, themes }: Pick<QuoteDto, 'tags' | 'themes'>) {
                 </ul>
             )}
             {themes.length > 0 && (
-                <ul aria-label="Thèmes" className="flex flex-wrap gap-2 mt-4">
+                <ul aria-label="Themes" className="flex flex-wrap gap-2 mt-4">
                     {themes.map((theme) => (
                         <li key={theme}>
                             <ThemePill theme={theme} />

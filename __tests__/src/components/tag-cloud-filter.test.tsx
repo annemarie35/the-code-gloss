@@ -19,8 +19,8 @@ describe('TagCloudFilter', () => {
     it('should check the selected choice only', () => {
         render(<TagCloudFilter selected="themes" onChange={vi.fn()} />)
 
-        expect(screen.getByRole('radio', { name: 'Thèmes' })).toBeChecked()
-        expect(screen.getByRole('radio', { name: 'Tags et thèmes' })).not.toBeChecked()
+        expect(screen.getByRole('radio', { name: 'Themes' })).toBeChecked()
+        expect(screen.getByRole('radio', { name: 'Tags and themes' })).not.toBeChecked()
         expect(screen.getByRole('radio', { name: 'Tags' })).not.toBeChecked()
     })
 
@@ -37,7 +37,7 @@ describe('TagCloudFilter', () => {
         const onChange = vi.fn()
         render(<TagCloudFilter selected="all" onChange={onChange} />)
 
-        await userEvent.click(screen.getByRole('radio', { name: 'Tags et thèmes' }))
+        await userEvent.click(screen.getByRole('radio', { name: 'Tags and themes' }))
         await userEvent.keyboard('{ArrowRight}')
 
         expect(onChange).toHaveBeenLastCalledWith('tags')

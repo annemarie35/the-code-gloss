@@ -99,7 +99,7 @@ export default function FoodCard({ item, lazy, onEdit, onDelete, onDeleted }: Fo
                     </ul>
                 )}
                 {item.themes.length > 0 && (
-                    <ul aria-label="Thèmes" className="flex flex-wrap gap-2 mt-4">
+                    <ul aria-label="Themes" className="flex flex-wrap gap-2 mt-4">
                         {item.themes.map((theme) => (
                             <li key={theme}>
                                 <ThemePill theme={theme} />

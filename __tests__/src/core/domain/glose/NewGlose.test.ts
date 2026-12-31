@@ -127,9 +127,7 @@ describe('createGlose', () => {
     })
 
     it('should refuse themes that are not a list', () => {
-        expect(createGlose({ ...input, themes: 'CRAFT' }, now)).toEqual(
-            err(invalidGlose('Les thèmes doivent être une liste'))
-        )
+        expect(createGlose({ ...input, themes: 'CRAFT' }, now)).toEqual(err(invalidGlose('Themes should be a list')))
     })
 
     describe('introduction year', () => {

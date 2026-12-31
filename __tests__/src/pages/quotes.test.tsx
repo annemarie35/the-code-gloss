@@ -131,12 +131,12 @@ describe('Quotes page', () => {
 
             await userEvent.click(themeButton('OPS'))
 
-            expect(screen.getByText('Aucune citation pour ces thèmes')).toBeInTheDocument()
+            expect(screen.getByText('No quote for those themes')).toBeInTheDocument()
             expect(screen.queryByText('No quotes for now')).not.toBeInTheDocument()
 
             await userEvent.click(themeButton('OPS'))
 
-            expect(screen.queryByText('Aucune citation pour ces thèmes')).not.toBeInTheDocument()
+            expect(screen.queryByText('No quote for those themes')).not.toBeInTheDocument()
             expect(shown(ritchie)).toBeInTheDocument()
         })
 
@@ -155,7 +155,7 @@ describe('Quotes page', () => {
             await userEvent.click(themeButton('OPS'))
 
             expect(screen.getByText('No quotes for now')).toBeInTheDocument()
-            expect(screen.queryByText('Aucune citation pour ces thèmes')).not.toBeInTheDocument()
+            expect(screen.queryByText('No quote for those themes')).not.toBeInTheDocument()
         })
     })
 

@@ -37,7 +37,7 @@ describe('FoodCard', () => {
 
         expect(screen.getByText('Une série de conversations sur la place du TDD.')).toBeInTheDocument()
         expect(within(screen.getByRole('list', { name: 'Tags' })).getAllByRole('listitem')).toHaveLength(2)
-        expect(within(screen.getByRole('list', { name: 'Thèmes' })).getByText('TEST')).toBeInTheDocument()
+        expect(within(screen.getByRole('list', { name: 'Themes' })).getByText('TEST')).toBeInTheDocument()
     })
 
     it('should give the creation date only, until the link is modified', () => {

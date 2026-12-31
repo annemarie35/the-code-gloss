@@ -82,9 +82,9 @@ test('should show the tags only, then the themes only, with the filter', async (
     await expect(labels(page)).toHaveText(['Open source', 'Testing'])
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tags (2)')
 
-    await page.getByRole('radio', { name: 'Thèmes', exact: true }).check()
+    await page.getByRole('radio', { name: 'Themes', exact: true }).check()
     await expect(labels(page)).toHaveText(['CRAFT', 'TEST'])
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Thèmes (2)')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Themes (2)')
 })
 
 test('should say there is no tag yet when nothing is labelled', async ({ page }) => {

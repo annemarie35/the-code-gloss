@@ -10,8 +10,9 @@ const unknownThemeMessage = (theme: unknown) => {
 }
 
 export const checkThemes = (value: unknown): Result<Theme[], string> => {
+    //TODO TOO MUCH WITH TYPESCRIPT
     if (value === undefined) return ok([])
-    if (!Array.isArray(value)) return err('Les thèmes doivent être une liste')
+    if (!Array.isArray(value)) return err('Themes should be a list')
     const unknownIndex = value.findIndex((theme) => !isTheme(theme))
     if (unknownIndex !== -1) return err(unknownThemeMessage(value[unknownIndex]))
     return ok([...new Set(value as Theme[])])

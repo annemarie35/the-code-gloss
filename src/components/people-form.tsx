@@ -162,7 +162,7 @@ export default function PeopleForm({ onSuccess }: { onSuccess?: () => void }) {
                     />
                 </div>
                 <fieldset>
-                    <legend>Thèmes</legend>
+                    <legend>Themes</legend>
                     <div className="flex flex-wrap gap-x-4">
                         {THEMES.map((theme) => (
                             <div key={theme} className="flex items-center gap-2">

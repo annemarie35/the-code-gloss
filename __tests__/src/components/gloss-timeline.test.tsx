@@ -162,9 +162,9 @@ describe('GlossTimeline', () => {
     })
 
     it('devrait afficher le message donné à la place de celui par défaut, quand il n’y a aucune glose', () => {
-        render(<GlossTimeline gloses={[]} emptyMessage="Aucune glose pour ces thèmes" />)
+        render(<GlossTimeline gloses={[]} emptyMessage="No gloss for those themes" />)
 
-        expect(screen.getByText('Aucune glose pour ces thèmes')).toBeInTheDocument()
+        expect(screen.getByText('No gloss for those themes')).toBeInTheDocument()
         expect(screen.queryByText('No gloss for now')).not.toBeInTheDocument()
     })
 

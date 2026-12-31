@@ -122,7 +122,7 @@ test('should keep the gloses of the chosen theme, on the timeline and among the 
 
     await toggleTheme(page, 'OPS')
 
-    await expect(page.getByText('Aucune glose pour ces thèmes')).toBeVisible()
+    await expect(page.getByText('No gloss for those themes')).toBeVisible()
     await expect(timeline(page)).toHaveCount(0)
 })
 

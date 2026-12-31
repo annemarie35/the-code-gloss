@@ -42,7 +42,7 @@ const gloseBlock = ({ title, description, tags, themes }: GloseComplete) =>
         `Titre / Title: ${title}`,
         `Description: ${description}`,
         `Tags: ${tags}`,
-        `Thèmes / Themes: ${themes.map(themeLabel).join(', ')}`,
+        `Themes / Themes: ${themes.map(themeLabel).join(', ')}`,
         '</glose>'
     ].join('\n')
 

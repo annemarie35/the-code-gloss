@@ -111,7 +111,7 @@ export default function PeopleGrid({
                             </div>
 
                             {person.themes.length > 0 && (
-                                <ul aria-label="Thèmes" className="flex flex-wrap gap-2 mb-4">
+                                <ul aria-label="Themes" className="flex flex-wrap gap-2 mb-4">
                                     {person.themes.map((theme) => (
                                         <li key={theme}>
                                             <ThemePill theme={theme} />

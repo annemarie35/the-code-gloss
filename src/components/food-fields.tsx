@@ -123,7 +123,7 @@ export default function FoodFields({ idPrefix, values, thumbnailHelp, titleRef }
                 />
             </div>
             <fieldset>
-                <legend>Thèmes</legend>
+                <legend>Themes</legend>
                 <div className="flex flex-wrap gap-x-4">
                     {THEMES.map((theme) => (
                         <div key={theme} className="flex items-center gap-2">

@@ -125,7 +125,7 @@ describe('People', () => {
             await userEvent.click(themeButton('DDD'))
 
             expect(screen.queryByText('Ada Lovelace')).not.toBeInTheDocument()
-            expect(screen.getByText('Aucune personne pour ces thèmes')).toBeInTheDocument()
+            expect(screen.getByText('No people for those themes')).toBeInTheDocument()
             expect(screen.queryByText('No people for now')).not.toBeInTheDocument()
         })
 
@@ -136,7 +136,7 @@ describe('People', () => {
             await userEvent.click(themeButton('CRAFT'))
 
             expect(screen.getByText('No people for now')).toBeInTheDocument()
-            expect(screen.queryByText('Aucune personne pour ces thèmes')).not.toBeInTheDocument()
+            expect(screen.queryByText('No people for those themes')).not.toBeInTheDocument()
         })
     })
 
