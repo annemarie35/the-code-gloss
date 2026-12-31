@@ -33,9 +33,10 @@ export async function deletePerson(id: number): Promise<DeletePersonResponse> {
 }
 
 export type PeopleResponse = { people: PersonDto[]; error: string | null }
-export type NewPersonRequest = Omit<PersonDto, 'id' | 'createdAt' | 'lastName' | 'tags'> & {
+export type NewPersonRequest = Omit<PersonDto, 'id' | 'createdAt' | 'lastName' | 'tags' | 'themes'> & {
     lastName: string
     tags: string
+    themes: string[]
 }
 export type AddPersonResponse = { person: PersonDto; error: null } | { person: null; error: string }
 export type DeletePersonResponse = { error: string | null }

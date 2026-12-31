@@ -11,12 +11,12 @@ const INSERT_GLOSE = (schema: string) => `INSERT INTO ${schema}.gloses
 export default INSERT_GLOSE
 
 export const INSERT_PERSON = (schema: string) => `INSERT INTO ${schema}.people
-    (first_name, last_name, nickname, blog_url, linkedin_url, biography, year_of_birth, tags, created_at)
-    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-    RETURNING id, first_name, last_name, nickname, blog_url, linkedin_url, biography, year_of_birth, tags, created_at`
+    (first_name, last_name, nickname, blog_url, linkedin_url, biography, year_of_birth, tags, themes, created_at)
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+    RETURNING id, first_name, last_name, nickname, blog_url, linkedin_url, biography, year_of_birth, tags, themes, created_at`
 
 export const SELECT_ALL_PEOPLE = (schema: string) => `SELECT
-    id, first_name, last_name, nickname, blog_url, linkedin_url, biography, year_of_birth, tags, created_at
+    id, first_name, last_name, nickname, blog_url, linkedin_url, biography, year_of_birth, tags, themes, created_at
     FROM ${schema}.people ORDER BY created_at DESC NULLS LAST, id DESC`
 
 export const DELETE_PERSON = (schema: string) => `DELETE FROM ${schema}.people WHERE id = $1`
@@ -112,5 +112,5 @@ export const SELECT_FEED_SUBSCRIPTION_BY_ID = (schema: string) =>
 export const DELETE_FEED_SUBSCRIPTION = (schema: string) => `DELETE FROM ${schema}.feed_subscriptions WHERE id = $1`
 
 export const SELECT_ALL_LABELLED_ITEMS = (schema: string) => `SELECT 'glose' AS kind, tags, themes FROM ${schema}.gloses
-    UNION ALL SELECT 'person' AS kind, tags, '{}'::text[] AS themes FROM ${schema}.people
+    UNION ALL SELECT 'person' AS kind, tags, themes FROM ${schema}.people
     UNION ALL SELECT 'quote' AS kind, tags, themes FROM ${schema}.quotes`

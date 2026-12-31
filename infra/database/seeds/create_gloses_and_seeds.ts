@@ -37,6 +37,7 @@ export async function createAndSeedDatabase({
                 person.biography,
                 person.year_of_birth,
                 person.tags,
+                person.themes,
                 created_at
             ])
         }

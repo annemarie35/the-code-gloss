@@ -43,7 +43,8 @@ describe('CreateAndSeedDatabase', () => {
                         linkedin_url: null,
                         biography: 'Inventor of the hexagonal architecture',
                         year_of_birth: 1953,
-                        tags: 'Craft, Architecture'
+                        tags: 'Craft, Architecture',
+                        themes: ['ARCHITECTURE', 'AGILE']
                     }
                 ],
                 feeds: [{ url: 'https://martinfowler.com/feed.atom' }],
@@ -225,6 +226,7 @@ describe('CreateAndSeedDatabase', () => {
                     'Inventor of the hexagonal architecture',
                     1953,
                     'Craft, Architecture',
+                    ['ARCHITECTURE', 'AGILE'],
                     expect.any(String)
                 ])
             })

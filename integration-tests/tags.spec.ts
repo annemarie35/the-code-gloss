@@ -30,6 +30,7 @@ const KENT_BECK: E2ePerson = {
     firstName: 'Kent',
     lastName: 'Beck',
     tags: 'Testing, Open Source',
+    themes: ['CRAFT'],
     createdAt: '2026-11-26T12:00:00.000Z'
 }
 const TORVALDS: E2eQuote = {
@@ -68,7 +69,7 @@ test('should show the tags and the themes of the gloses, the people and the quot
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tags & Thèmes (5)')
     await expect(labels(page)).toHaveText(['CRAFT', 'Open source', 'Team', 'TEST', 'Testing'])
     await expect(label(page, 'Open source')).toHaveText('Open source : 3 utilisations, 1 glose, 1 personne, 1 citation')
-    await expect(label(page, 'CRAFT')).toHaveText('CRAFT : thème, 3 utilisations, 2 gloses, 1 citation')
+    await expect(label(page, 'CRAFT')).toHaveText('CRAFT : thème, 4 utilisations, 2 gloses, 1 personne, 1 citation')
 })
 
 test('should show the tags only, then the themes only, with the filter', async ({ page }) => {

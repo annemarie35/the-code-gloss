@@ -1,4 +1,5 @@
 import { Person } from '@/src/core/domain/person/Person'
+import { Theme } from '@/src/core/domain/theme/Theme'
 
 export type PersonDto = {
     id: number
@@ -10,6 +11,7 @@ export type PersonDto = {
     biography: string | null
     yearOfBirth: number | null
     tags: string | null
+    themes: Theme[]
     createdAt: string | null
 }
 
@@ -23,5 +25,6 @@ export const toPersonDto = (person: Person): PersonDto => ({
     biography: person.biography,
     yearOfBirth: person.yearOfBirth,
     tags: person.tags,
+    themes: person.themes,
     createdAt: person.createdAt?.toISOString() ?? null
 })

@@ -7,7 +7,13 @@ import { fixedClock } from '@/__tests__/fakes/fixed-clock'
 
 const NOW = new Date('2026-12-08T10:00:00.000Z')
 const ada = aPerson({ id: 1 })
-const graceInput = { firstName: ' Grace ', lastName: 'Hopper', tags: 'Compiler', yearOfBirth: 1906 }
+const graceInput = {
+    firstName: ' Grace ',
+    lastName: 'Hopper',
+    tags: 'Compiler',
+    yearOfBirth: 1906,
+    themes: ['COMPUTER_SCIENCE']
+}
 
 describe('addPerson', () => {
     it('should save the person with the date of the clock, and return it with its id', async () => {
@@ -25,6 +31,7 @@ describe('addPerson', () => {
             biography: null,
             yearOfBirth: 1906,
             tags: 'Compiler',
+            themes: ['COMPUTER_SCIENCE'],
             createdAt: NOW
         }
         expect(result).toEqual(ok(grace))

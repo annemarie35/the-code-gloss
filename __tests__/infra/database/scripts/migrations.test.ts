@@ -154,6 +154,40 @@ describe('infra/database/scripts/migrations.sql', () => {
         }
     }, 60_000)
 
+    it('should give the existing people no themes, then refuse an unknown or missing theme', async () => {
+        const admin = new Pool({ connectionString: container.getConnectionUri() })
+        await admin.query('CREATE DATABASE before_people_themes')
+        await admin.end()
+        const databaseUrl = container.getConnectionUri().replace(/\/[^/]+$/, '/before_people_themes')
+        const pool = new Pool({ connectionString: databaseUrl })
+        try {
+            await pool.query(
+                `CREATE TABLE people (id SERIAL PRIMARY KEY, first_name VARCHAR(100), last_name VARCHAR(100), nickname VARCHAR(100), blog_url VARCHAR(500), linkedin_url VARCHAR(500), biography TEXT, year_of_birth SMALLINT, tags VARCHAR(200), created_at TIMESTAMP WITH TIME ZONE)`
+            )
+            await pool.query(`INSERT INTO people (first_name, last_name, tags) VALUES ('Ada', 'Lovelace', 'Pioneer')`)
+
+            await runMigrations(databaseUrl)
+            await runMigrations(databaseUrl)
+
+            await pool.query(
+                `INSERT INTO people (first_name, last_name, tags, themes) VALUES ('Kent', 'Beck', 'Testing', ARRAY['TEST', 'CRAFT'])`
+            )
+            const { rows } = await pool.query('SELECT first_name, themes FROM people ORDER BY id')
+            expect(rows).toEqual([
+                { first_name: 'Ada', themes: [] },
+                { first_name: 'Kent', themes: ['TEST', 'CRAFT'] }
+            ])
+            await expect(
+                pool.query(`INSERT INTO people (first_name, themes) VALUES ('Nobody', ARRAY['FOO'])`)
+            ).rejects.toThrow('people_themes_check')
+            await expect(pool.query(`INSERT INTO people (first_name, themes) VALUES ('Nobody', NULL)`)).rejects.toThrow(
+                'null value in column "themes"'
+            )
+        } finally {
+            await pool.end()
+        }
+    }, 60_000)
+
     it('should date a food item at its creation, default to an article, and refuse an unknown media type or theme', async () => {
         await runMigrations(container.getConnectionUri())
         const pool = new Pool({ connectionString: container.getConnectionUri() })

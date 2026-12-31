@@ -178,6 +178,7 @@ describe('e2e database', () => {
         biography: 'Wrote the first published program.',
         yearOfBirth: 1815,
         tags: 'Pioneer, Math',
+        themes: ['COMPUTER_SCIENCE', 'CRAFT'],
         createdAt: '2026-11-24T12:00:00.000Z'
     }
 
@@ -217,6 +218,7 @@ describe('e2e database', () => {
                 biography: ada.biography,
                 year_of_birth: ada.yearOfBirth,
                 tags: ada.tags,
+                themes: ada.themes,
                 created_at: new Date(ada.createdAt)
             },
             {
@@ -229,6 +231,7 @@ describe('e2e database', () => {
                 biography: null,
                 year_of_birth: null,
                 tags: 'Compiler',
+                themes: [],
                 created_at: new Date(ada.createdAt)
             }
         ])

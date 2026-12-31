@@ -1,5 +1,6 @@
 import type { QueryResultRow } from 'pg'
 import { Person } from '@/src/core/domain/person/Person'
+import { isTheme } from '@/src/core/domain/theme/Theme'
 import { PersonRepository } from '@/src/core/ports/person-repository'
 import type { PgPoolQuery } from '@/infra/database/connectionPool'
 import { DELETE_PERSON, INSERT_PERSON, SELECT_ALL_PEOPLE } from '@/infra/database/sql_queries'
@@ -19,6 +20,7 @@ export const pgPersonRepository = (query: PgPoolQuery, schema = 'public'): Perso
             person.biography,
             person.yearOfBirth,
             person.tags,
+            person.themes,
             person.createdAt.toISOString()
         ])
         return toPerson(rows[0])
@@ -38,5 +40,6 @@ const toPerson = (row: QueryResultRow): Person => ({
     biography: row.biography,
     yearOfBirth: row.year_of_birth,
     tags: row.tags,
+    themes: ((row.themes as unknown[] | null) ?? []).filter(isTheme),
     createdAt: row.created_at
 })

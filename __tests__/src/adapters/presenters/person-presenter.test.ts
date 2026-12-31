@@ -14,6 +14,7 @@ describe('toPersonDto', () => {
             biography: 'Wrote the first published program.',
             yearOfBirth: 1815,
             tags: 'Pioneer, Math',
+            themes: ['COMPUTER_SCIENCE'],
             createdAt: '2026-11-24T10:00:00.000Z'
         })
     })

@@ -113,7 +113,7 @@
                         },
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n  \"firstName\": \"Alistair\",\n  \"lastName\": \"Cockburn\",\n  \"nickname\": null,\n  \"blogUrl\": null,\n  \"linkedinUrl\": null,\n  \"biography\": null,\n  \"yearOfBirth\": null,\n  \"tags\": \"hexagonal architecture\"\n}",
+                            "raw": "{\n  \"firstName\": \"Alistair\",\n  \"lastName\": \"Cockburn\",\n  \"nickname\": null,\n  \"blogUrl\": null,\n  \"linkedinUrl\": null,\n  \"biography\": null,\n  \"yearOfBirth\": null,\n  \"tags\": \"hexagonal architecture\",\n  \"themes\": [\n    \"ARCHITECTURE\",\n    \"CRAFT\"\n  ]\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"

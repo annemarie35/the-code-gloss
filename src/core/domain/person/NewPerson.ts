@@ -4,6 +4,7 @@ import { invalidPerson, InvalidPerson } from './person-errors'
 import { err, ok, Result } from '@/src/core/shared/result'
 import { characterCount, hasNul } from '@/src/core/shared/text'
 import { latestYearOnEarth } from '@/src/core/shared/year'
+import { checkThemes } from '@/src/core/domain/theme/check-themes'
 
 export type NewPerson = Omit<Person, 'id' | 'lastName' | 'tags' | 'createdAt'> & {
     lastName: string
@@ -20,6 +21,7 @@ export type PersonInput = {
     biography?: string | null
     yearOfBirth?: number | null
     tags?: string | null
+    themes?: readonly string[] | null
 }
 
 type TextField = { max: number; tooLong: string; invalidCharacter: string }
@@ -92,6 +94,8 @@ export const createPerson = (input: PersonInput, now: Date): Result<NewPerson, I
     if (!yearOfBirth.ok) return yearOfBirth
     const tags = checkRequiredText(input.tags, TAGS)
     if (!tags.ok) return tags
+    const themes = checkThemes(input.themes ?? undefined)
+    if (!themes.ok) return err(invalidPerson(themes.error))
 
     return ok({
         firstName: firstName.value,
@@ -102,6 +106,7 @@ export const createPerson = (input: PersonInput, now: Date): Result<NewPerson, I
         biography: biography.value,
         yearOfBirth: yearOfBirth.value,
         tags: tags.value,
+        themes: themes.value,
         createdAt: now
     })
 }

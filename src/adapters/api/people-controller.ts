@@ -26,7 +26,8 @@ const personSchema = z.object({
     linkedinUrl: z.string().nullish(),
     biography: z.string().nullish(),
     yearOfBirth: z.number().nullish(),
-    tags: z.string().nullish()
+    tags: z.string().nullish(),
+    themes: z.array(z.string()).nullish()
 })
 
 export const peopleController = ({ listPeople, addPerson, deletePerson }: Deps) => ({

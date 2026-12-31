@@ -214,6 +214,7 @@ paths:
                             biography: null
                             yearOfBirth: null
                             tags: hexagonal architecture
+                            themes: [ARCHITECTURE, CRAFT]
             responses:
                 '201':
                     description: La personne ajoutée
@@ -230,6 +231,17 @@ paths:
                     content:
                         application/json:
                             schema: { $ref: '#/components/schemas/ApiError' }
+                            examples:
+                                invalid-request:
+                                    value: { error: 'Champ invalide : yearOfBirth', code: invalid-request }
+                                themes-not-a-list:
+                                    summary: themes n'est pas une liste
+                                    value: { error: 'Champ invalide : themes', code: invalid-request }
+                                invalid-person:
+                                    value: { error: Le prénom est obligatoire, code: invalid-person }
+                                unknown-theme:
+                                    summary: Thème hors de la liste Theme
+                                    value: { error: 'Thème inconnu : FOO', code: invalid-person }
                 '403': { $ref: '#/components/responses/ForbiddenOrReadOnly' }
                 '429':
                     description: Plus de 10 ajouts dans la minute
@@ -959,7 +971,20 @@ components:
 
         Person:
             type: object
-            required: [id, firstName, lastName, nickname, blogUrl, linkedinUrl, biography, yearOfBirth, tags, createdAt]
+            required:
+                [
+                    id,
+                    firstName,
+                    lastName,
+                    nickname,
+                    blogUrl,
+                    linkedinUrl,
+                    biography,
+                    yearOfBirth,
+                    tags,
+                    themes,
+                    createdAt
+                ]
             properties:
                 id: { type: integer }
                 firstName: { type: string }
@@ -970,6 +995,9 @@ components:
                 biography: { type: [string, 'null'] }
                 yearOfBirth: { type: [integer, 'null'] }
                 tags: { type: [string, 'null'] }
+                themes:
+                    type: array
+                    items: { $ref: '#/components/schemas/Theme' }
                 createdAt: { type: [string, 'null'], description: Date ISO 8601 }
 
         PersonInput:
@@ -986,6 +1014,10 @@ components:
                     minimum: -32768
                     description: Au plus l'année déjà commencée quelque part (UTC+14)
                 tags: { type: [string, 'null'], maxLength: 200, description: Obligatoire }
+                themes:
+                    type: [array, 'null']
+                    items: { $ref: '#/components/schemas/Theme' }
+                    description: Chaque thème une fois ; un thème inconnu est refusé (`invalid-person`)
 
         Quote:
             type: object

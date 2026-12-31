@@ -1,6 +1,7 @@
 'use client'
 import { useActionState, useEffect, useState } from 'react'
 import { addPersonAction, PeopleFormState } from '@/src/components/people-form-action'
+import { THEMES, themeLabel } from '@/src/core/domain/theme/Theme'
 
 const initialState: PeopleFormState = { message: null, error: null, refused: null }
 export const ADD_PEOPLE_ID = 'add-people'
@@ -150,6 +151,26 @@ export default function PeopleForm({ onSuccess }: { onSuccess?: () => void }) {
                         onChange={(e) => setTags(e.target.value)}
                     />
                 </div>
+                <fieldset>
+                    <legend>Thèmes</legend>
+                    <div className="flex flex-wrap gap-x-4">
+                        {THEMES.map((theme) => (
+                            <div key={theme} className="flex items-center gap-2">
+                                <input
+                                    type="checkbox"
+                                    id={`person-theme-${theme}`}
+                                    name="person-themes"
+                                    value={theme}
+                                    defaultChecked={refused?.themes.includes(theme) ?? false}
+                                    className="size-5 accent-[#C4338E]"
+                                />
+                                <label htmlFor={`person-theme-${theme}`} className="flex items-center min-h-11 pe-2">
+                                    {themeLabel(theme)}
+                                </label>
+                            </div>
+                        ))}
+                    </div>
+                </fieldset>
                 <div>
                     <button
                         type="submit"

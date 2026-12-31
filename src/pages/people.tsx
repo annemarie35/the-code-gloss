@@ -9,10 +9,6 @@ import { filterByThemes, toggleTheme } from '@/src/core/domain/theme/filter-by-t
 import { Theme } from '@/src/core/domain/theme/Theme'
 import GlossQuestion from '@/src/components/gloss-question.tsx'
 
-const NO_THEMES: Theme[] = []
-
-const withoutThemes = (person: PersonDto) => ({ ...person, themes: NO_THEMES })
-
 export default function PeoplePage() {
     const [data, setData] = useState<PersonDto[]>([])
     const [loading, setLoading] = useState(true)
@@ -52,7 +48,7 @@ export default function PeoplePage() {
                 />
                 <PeopleList
                     loading={loading}
-                    peopleList={filterByThemes(data.map(withoutThemes), selectedThemes)}
+                    peopleList={filterByThemes(data, selectedThemes)}
                     error={error}
                     onDelete={handleDelete}
                     emptyMessage={

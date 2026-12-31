@@ -15,6 +15,7 @@ const people: PersonDto[] = [
         biography: 'First programmer',
         yearOfBirth: 1815,
         tags: 'pioneer, math',
+        themes: [],
         createdAt: '2000-02-01T12:00:00.000Z'
     }
 ]
