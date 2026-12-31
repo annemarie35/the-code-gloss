@@ -126,6 +126,33 @@
 - [x] C. A. R. Hoare
 - [ ] Gwern
 - [ ] Jan van den Berg
+- [ ] Corrado Böhm
+- [ ] Giuseppe Jacopini
+- [ ] Ole-Johan Dahl
+- [ ] Kristen Nygaard
+- [ ] Douglas McIlroy
+- [ ] Robert W. Floyd
+- [ ] Niklaus Wirth
+- [ ] David Parnas
+- [ ] Stephen Zilles
+- [ ] Trygve Reenskaug
+- [ ] Edgar F. Codd
+- [ ] Donald Chamberlin
+- [ ] Raymond Boyce
+- [ ] Peter Chen
+- [ ] Winston W. Royce
+- [ ] Meir M. Lehman
+- [ ] László Belady
+- [ ] Michael Fagan
+- [ ] Thomas McCabe
+- [ ] Allan Albrecht
+- [ ] Marc Rochkind
+- [ ] Ken Thompson
+- [ ] Stuart Feldman
+- [ ] Carl Hewitt
+- [ ] Peter Bishop
+- [ ] Richard Steiger
+- [ ] Per Brinch Hansen
 
 ## BOOKS
 
@@ -163,6 +190,9 @@
 - [ ] Structure and Interpretation of Computer Programs, Harold Abelson et Gerald Jay Sussman (1985) — le cours d'introduction du MIT en Scheme, dont la préface affirme qu'un programme s'écrit d'abord pour être lu
 - [ ] An Introduction to General Systems Thinking, Gerald Weinberg (1975) — initiation à la pensée systémique, qui énonce le Count-to-Three Principle
 - [ ] Democracy and Education: An Introduction to the Philosophy of Education, John Dewey (1916) — philosophie de l'éducation, qui définit le groupe social par des significations partagées et l'activité commune, et non par la seule juxtaposition des tâches
+- [ ] The Art of Software Testing, Glenford Myers (1979) — livre de référence sur le test, qui définit tester comme exécuter un programme dans l'intention d'y trouver des erreurs, et décrit les classes d'équivalence et l'analyse des valeurs limites
+- [ ] Operating System Principles, Per Brinch Hansen (1973) — manuel de systèmes d'exploitation qui propose le moniteur comme construction de synchronisation
+- [ ] Communicating Sequential Processes, C. A. R. Hoare (1985) — livre qui développe le modèle CSP de l'article de 1978 en une algèbre de processus
 
 ## PAPERS
 
@@ -209,6 +239,27 @@
 - [ ] What do you mean by “Event-Driven”?, Martin Fowler (2017) — article qui distingue quatre patterns derrière l'expression : event notification, event-carried state transfer, event sourcing et CQRS
 - [ ] ‘Winning’ AI Arms Races: Then What?, Gwern (2024) — essai du blog de gwern.net qui demande aux partisans d'une course à l'AGI quel est leur plan une fois la course gagnée, pendant que les rivaux rattrapent leur retard (https://gwern.net/blog/2024/winning-arms-races)
 - [ ] The Mythical Man-Month in the age of AI, Jan van den Berg (2026) — billet de blog qui se demande si la loi de Brooks tient encore quand les renforts sont des agents d'IA : elle mute, et ajouter des agents à un projet aux exigences floues donne plus vite la mauvaise réponse (https://j11g.com/the-mythical-man-month-in-the-age-of-ai)
+- [ ] Cooperating Sequential Processes (EWD 123), Edsger W. Dijkstra (1965) — manuscrit qui décrit les sémaphores et leurs opérations P et V
+- [ ] Solution of a Problem in Concurrent Programming Control, Edsger W. Dijkstra (1965) — paru dans les Communications of the ACM : énonce le problème de l'exclusion mutuelle et le résout pour un nombre quelconque de processus
+- [ ] Assigning Meanings to Programs, Robert W. Floyd (1967) — attache des assertions aux organigrammes pour prouver les programmes, base de la logique de Hoare
+- [ ] The Structure of the THE-Multiprogramming System, Edsger W. Dijkstra (1968) — paru dans les Communications of the ACM : un système d'exploitation construit comme une hiérarchie de couches
+- [ ] Mass Produced Software Components, Douglas McIlroy (1968) — exposé à la conférence de l'OTAN sur le génie logiciel à Garmisch, qui propose de bâtir le logiciel à partir de composants réutilisables
+- [ ] An Axiomatic Basis for Computer Programming, C. A. R. Hoare (1969) — paru dans les Communications of the ACM : les triplets {P} C {Q} de la logique de Hoare
+- [ ] A Relational Model of Data for Large Shared Data Banks, Edgar F. Codd (1970) — paru dans les Communications of the ACM : fonde le modèle relationnel et l'indépendance des données
+- [ ] Managing the Development of Large Software Systems, Winston W. Royce (1970) — article auquel on rattache le modèle en cascade, alors qu'il n'emploie pas le mot et juge risquée la version strictement séquentielle
+- [ ] Program Development by Stepwise Refinement, Niklaus Wirth (1971) — paru dans les Communications of the ACM : le raffinement progressif, illustré par le problème des huit reines
+- [ ] On the Criteria To Be Used in Decomposing Systems into Modules, David Parnas (1972) — paru dans les Communications of the ACM : énonce le masquage de l'information à partir de deux découpages d'un programme d'index KWIC
+- [ ] A Universal Modular ACTOR Formalism for Artificial Intelligence, Carl Hewitt, Peter Bishop et Richard Steiger (1973) — présenté à l'IJCAI : fonde le modèle d'acteurs
+- [ ] Programming with Abstract Data Types, Barbara Liskov et Stephen Zilles (1974) — introduit les types abstraits de données
+- [ ] SEQUEL: A Structured English Query Language, Donald Chamberlin et Raymond Boyce (1974) — décrit le langage d'IBM devenu SQL
+- [ ] Monitors: An Operating System Structuring Concept, C. A. R. Hoare (1974) — paru dans les Communications of the ACM : développe le moniteur et ses variables de condition
+- [ ] The Source Code Control System, Marc Rochkind (1975) — paru dans les IEEE Transactions on Software Engineering : décrit SCCS
+- [ ] The Entity-Relationship Model: Toward a Unified View of Data, Peter Chen (1976) — paru dans les ACM Transactions on Database Systems : fonde la modélisation entité-association
+- [ ] Design and Code Inspections to Reduce Errors in Program Development, Michael Fagan (1976) — paru dans l'IBM Systems Journal : la revue formelle de conception et de code, ancêtre de la revue de code
+- [ ] A Complexity Measure, Thomas McCabe (1976) — paru dans les IEEE Transactions on Software Engineering : définit la complexité cyclomatique et propose une limite de 10
+- [ ] Communicating Sequential Processes, C. A. R. Hoare (1978) — paru dans les Communications of the ACM : des processus séquentiels qui ne partagent rien et communiquent par des canaux synchrones
+- [ ] Measuring Application Development Productivity, Allan Albrecht (1979) — introduit les points de fonction pour mesurer la taille fonctionnelle d'un logiciel
+- [ ] The Humble Programmer, Edsger W. Dijkstra (1972) — conférence du prix Turing, parue dans les Communications of the ACM : la crise du logiciel vient de ce que la puissance des machines a dépassé notre capacité à les programmer
 
 ## STANDARDS
 
@@ -223,6 +274,9 @@
 - [ ] ApprovalTests, Llewellyn Falco — bibliothèques d'approval testing disponibles pour de nombreux langages
 - [ ] LMAX Disruptor, Martin Thompson et l'équipe LMAX — bibliothèque Java à très faible latence, exemple de mechanical sympathy
 - [ ] Cucumber (date non vérifiée) — outil de BDD qui exécute les spécifications écrites en Gherkin, en reliant chaque étape à une step definition (https://cucumber.io/docs/gherkin/reference/)
+- [ ] Simula 67, Ole-Johan Dahl et Kristen Nygaard (1967) — langage du Norwegian Computing Center qui introduit les classes, les objets et l'héritage
+- [ ] SCCS (Source Code Control System), Marc Rochkind (1972) — système de gestion de versions écrit aux Bell Labs, souvent présenté comme le premier
+- [ ] Make, Stuart Feldman (1976) — outil des Bell Labs qui reconstruit une cible plus ancienne que ses dépendances, prix ACM Software System 2003
 
 ## SITES
 
