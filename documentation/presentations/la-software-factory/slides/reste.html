@@ -1,0 +1,40 @@
+<section id="reste" class="alt footed">
+    <p class="eyebrow">Ce qui reste ouvert</p>
+    <h2>Les trous qu’on connaît</h2>
+    <div class="cards two" style="margin-top: 48px">
+        <div class="card" style="--i: 0">
+            <h3>Le badge VICE contre le ruleset</h3>
+            <p class="body">
+                Son job écrit sur <code>main</code> sans PR : le ruleset le refusera. Désactiver le badge ou le publier
+                ailleurs.
+            </p>
+        </div>
+        <div class="card" style="--i: 1">
+            <h3>Les SHA imposés par GitHub</h3>
+            <p class="body">
+                « Require actions to be pinned to a full-length commit SHA » est à activer. Aujourd’hui, seule la
+                relecture l’impose.
+            </p>
+        </div>
+        <div class="card" style="--i: 2">
+            <h3>Les PR qui touchent Claude</h3>
+            <p class="body">
+                Une PR qui modifie <code>claude.yml</code> ou la revue n’a pas de revue Claude : revue humaine ou
+                <code>/code-review</code> local.
+            </p>
+        </div>
+        <div class="card" style="--i: 3">
+            <h3>Le fil que Claude lit</h3>
+            <p class="body">
+                Un commentaire d’inconnu peut tenter de lui donner des ordres. La PR de l’agent se relit comme une PR
+                externe.
+            </p>
+        </div>
+    </div>
+    <p class="source">Source : documentation/configuration-github.md, Pièges connus et Réglages du dépôt</p>
+    <aside>
+        Rien n’est fini : configuration-github.md liste ces pièges pour qu’ils ne soient pas redécouverts. Le badge VICE
+        est le plus urgent, puisque son job échouera au prochain push sur main. Les forks posent aussi problème : leurs
+        PR ne reçoivent pas les secrets, donc pas de revue Claude, et l’envoi SARIF de VICE peut échouer.
+    </aside>
+</section>

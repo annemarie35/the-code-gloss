@@ -6,7 +6,7 @@ info:
         Routes de `src/pages/api`.
 
         - Les lectures (`GET`) sont publiques et limitées en débit par IP.
-        - Les écritures (`POST`, `DELETE`) exigent un en-tête `Origin` égal à l'adresse du site, sinon 403 `{ "error": "Forbidden" }`, sans `code`.
+        - Les écritures (`POST`, `PUT`, `DELETE`) exigent un en-tête `Origin` égal à l'adresse du site, sinon 403 `{ "error": "Forbidden" }`, sans `code`.
         - Sauf si `READ_ONLY=false`, chaque écriture et chaque appel à Claude répondent 403 `{ "error": "...", "code": "read-only" }`.
         - Une erreur attendue répond `{ error, code }` (ADR 003) : `code` est ce sur quoi le client décide, jamais le texte. Une erreur inattendue répond 500 `{ "error": "Erreur interne" }`.
         - Une méthode non prise en charge répond 405 avec l'en-tête `Allow`.
@@ -17,6 +17,7 @@ tags:
     - name: gloses
     - name: people
     - name: quotes
+    - name: food
     - name: tags
     - name: feeds
     - name: ask
@@ -213,6 +214,7 @@ paths:
                             biography: null
                             yearOfBirth: null
                             tags: hexagonal architecture
+                            themes: [ARCHITECTURE, CRAFT]
             responses:
                 '201':
                     description: La personne ajoutée
@@ -229,6 +231,17 @@ paths:
                     content:
                         application/json:
                             schema: { $ref: '#/components/schemas/ApiError' }
+                            examples:
+                                invalid-request:
+                                    value: { error: 'Champ invalide : yearOfBirth', code: invalid-request }
+                                themes-not-a-list:
+                                    summary: themes n'est pas une liste
+                                    value: { error: 'Champ invalide : themes', code: invalid-request }
+                                invalid-person:
+                                    value: { error: Le prénom est obligatoire, code: invalid-person }
+                                unknown-theme:
+                                    summary: Thème hors de la liste Theme
+                                    value: { error: 'Thème inconnu : FOO', code: invalid-person }
                 '403': { $ref: '#/components/responses/ForbiddenOrReadOnly' }
                 '429':
                     description: Plus de 10 ajouts dans la minute
@@ -378,6 +391,196 @@ paths:
                         application/json:
                             schema: { $ref: '#/components/schemas/ApiError' }
                             example: { error: Trop de suppressions, réessaie dans une minute, code: too-many-deletions }
+                '500': { $ref: '#/components/responses/InternalError' }
+
+    /api/food:
+        get:
+            tags: [food]
+            summary: Lister les liens de Food
+            description: Les plus récents d'abord. 60 lectures par minute et par IP, comptées avec celles des autres routes.
+            operationId: listFood
+            responses:
+                '200':
+                    description: Les liens
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                required: [message, food]
+                                properties:
+                                    message: { type: string, const: Voici vos liens }
+                                    food:
+                                        type: array
+                                        items: { $ref: '#/components/schemas/FoodItem' }
+                '429':
+                    description: Plus de 60 lectures dans la minute
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/ApiError' }
+                            example:
+                                error: 'Trop de lectures des liens, réessaie dans une minute'
+                                code: too-many-reads
+                '500': { $ref: '#/components/responses/InternalError' }
+        post:
+            tags: [food]
+            summary: Ajouter un lien
+            description: |
+                Le serveur fixe `createdAt` et `updatedAt`. Avec `thumbnailUrl`, il télécharge l'image une fois, avant tout enregistrement : adresses publiques seulement, redirections revérifiées, 5 s, 1 Mio au plus, PNG, JPEG, WebP ou GIF reconnus à leurs premiers octets (jamais un SVG). Une miniature refusée n'enregistre rien.
+
+                10 ajouts ou modifications par minute et par IP.
+            operationId: addFood
+            parameters:
+                - $ref: '#/components/parameters/Origin'
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema: { $ref: '#/components/schemas/FoodItemInput' }
+                        example:
+                            title: Is TDD dead?
+                            url: https://martinfowler.com/articles/is-tdd-dead/
+                            description: Une série de conversations sur la place du TDD.
+                            author: Martin Fowler, Kent Beck, David Heinemeier Hansson
+                            mediaType: VIDEO
+                            tags: TDD, Conversation
+                            themes: [TEST, CRAFT]
+                            thumbnailUrl: null
+            responses:
+                '201':
+                    description: Le lien ajouté
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                required: [message, food]
+                                properties:
+                                    message: { type: string, const: Lien ajouté avec succès }
+                                    food: { $ref: '#/components/schemas/FoodItem' }
+                '400': { $ref: '#/components/responses/InvalidFoodItem' }
+                '403': { $ref: '#/components/responses/ForbiddenOrReadOnly' }
+                '429': { $ref: '#/components/responses/TooManyFoodItems' }
+                '500': { $ref: '#/components/responses/InternalError' }
+                '502': { $ref: '#/components/responses/ThumbnailUnavailable' }
+        put:
+            tags: [food]
+            summary: Modifier un lien
+            description: |
+                Le corps remplace tous les champs du lien ; `createdAt` ne change pas, `updatedAt` prend l'heure du serveur. La miniature : une nouvelle adresse dans `thumbnailUrl` la remplace, sinon `removeThumbnail: true` la retire, sinon elle reste.
+
+                10 ajouts ou modifications par minute et par IP.
+            operationId: updateFood
+            parameters:
+                - $ref: '#/components/parameters/QueryId'
+                - $ref: '#/components/parameters/Origin'
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            allOf:
+                                - { $ref: '#/components/schemas/FoodItemInput' }
+                                - type: object
+                                  properties:
+                                      removeThumbnail:
+                                          type: [boolean, 'null']
+                                          description: Retire la miniature, sauf si `thumbnailUrl` en donne une nouvelle
+                        example:
+                            title: TDD is dead. Long live testing.
+                            url: https://dhh.dk/2014/tdd-is-dead-long-live-testing.html
+                            author: David Heinemeier Hansson
+                            mediaType: ARTICLE
+                            themes: [TEST]
+                            removeThumbnail: true
+            responses:
+                '200':
+                    description: Le lien modifié
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                required: [message, food]
+                                properties:
+                                    message: { type: string, const: Lien modifié avec succès }
+                                    food: { $ref: '#/components/schemas/FoodItem' }
+                '400': { $ref: '#/components/responses/InvalidFoodItem' }
+                '403': { $ref: '#/components/responses/ForbiddenOrReadOnly' }
+                '404':
+                    description: Aucun lien n'a cet id
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/ApiError' }
+                            example: { error: 'Lien introuvable : 12', code: food-not-found }
+                '429': { $ref: '#/components/responses/TooManyFoodItems' }
+                '500': { $ref: '#/components/responses/InternalError' }
+                '502': { $ref: '#/components/responses/ThumbnailUnavailable' }
+        delete:
+            tags: [food]
+            summary: Supprimer un lien et sa miniature
+            description: Répond 200 même pour un lien qui n'existe pas. 30 suppressions par minute et par IP.
+            operationId: deleteFood
+            parameters:
+                - $ref: '#/components/parameters/QueryId'
+                - $ref: '#/components/parameters/Origin'
+            responses:
+                '200':
+                    description: Le lien n'existe plus
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                required: [message]
+                                properties:
+                                    message: { type: string, const: Lien supprimé avec succès }
+                '400': { $ref: '#/components/responses/InvalidId' }
+                '403': { $ref: '#/components/responses/ForbiddenOrReadOnly' }
+                '429':
+                    description: Plus de 30 suppressions dans la minute
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/ApiError' }
+                            example:
+                                error: 'Trop de suppressions, réessaie dans une minute'
+                                code: too-many-deletions
+                '500': { $ref: '#/components/responses/InternalError' }
+
+    /api/food/{id}/thumbnail:
+        get:
+            tags: [food]
+            summary: Lire la miniature d'un lien
+            description: |
+                L'image copiée à l'ajout ou à la modification, avec le type reconnu à ses premiers octets, `X-Content-Type-Options: nosniff`, `Content-Security-Policy: default-src 'none'` et `Cache-Control: private, max-age=31536000, immutable` : le navigateur garde l'image, aucun cache partagé (proxy, CDN) ne la stocke, pour qu'une miniature retirée ou un lien supprimé ne soit plus servi. Le paramètre `v` de `thumbnailUrl` change à chaque modification du lien.
+
+                300 lectures par minute et par IP, sur un compteur à part.
+            operationId: readFoodThumbnail
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  description: Id du lien, entier strictement positif
+                  schema: { type: integer, minimum: 1, maximum: 2147483647 }
+            responses:
+                '200':
+                    description: L'image
+                    content:
+                        image/png: { schema: { type: string, format: binary } }
+                        image/jpeg: { schema: { type: string, format: binary } }
+                        image/webp: { schema: { type: string, format: binary } }
+                        image/gif: { schema: { type: string, format: binary } }
+                '400': { $ref: '#/components/responses/InvalidId' }
+                '404':
+                    description: Aucun lien n'a cet id, ou il n'a pas de miniature
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/ApiError' }
+                            example: { error: 'Lien introuvable : 12', code: food-not-found }
+                '429':
+                    description: Plus de 300 miniatures lues dans la minute
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/ApiError' }
+                            example:
+                                error: 'Trop de miniatures lues, réessaie dans une minute'
+                                code: too-many-reads
                 '500': { $ref: '#/components/responses/InternalError' }
 
     /api/tags:
@@ -646,8 +849,47 @@ components:
                             value: { error: Identifiant de personne invalide, code: invalid-request }
                         quotes:
                             value: { error: Identifiant de citation invalide, code: invalid-request }
+                        food:
+                            value: { error: Identifiant de lien invalide, code: invalid-request }
                         feeds:
                             value: { error: Identifiant de flux invalide, code: invalid-request }
+        InvalidFoodItem:
+            description: Corps mal formé (`invalid-request`), lien refusé par le domaine (`invalid-food-item`), ou miniature refusée (`invalid-thumbnail`)
+            content:
+                application/json:
+                    schema: { $ref: '#/components/schemas/ApiError' }
+                    examples:
+                        invalid-request:
+                            value: { error: 'Champ invalide : themes', code: invalid-request }
+                        invalid-id:
+                            summary: Id absent ou invalide, pour PUT
+                            value: { error: Identifiant de lien invalide, code: invalid-request }
+                        invalid-food-item:
+                            value: { error: 'Le lien doit commencer par http:// ou https://', code: invalid-food-item }
+                        invalid-thumbnail:
+                            value:
+                                {
+                                    error: "La miniature n'est pas une image PNG, JPEG, WebP ou GIF",
+                                    code: invalid-thumbnail
+                                }
+                        thumbnail-too-big:
+                            value: { error: La miniature ne doit pas dépasser 1 Mio, code: invalid-thumbnail }
+        TooManyFoodItems:
+            description: Plus de 10 ajouts ou modifications dans la minute
+            content:
+                application/json:
+                    schema: { $ref: '#/components/schemas/ApiError' }
+                    example:
+                        error: 'Trop de liens ajoutés ou modifiés, réessaie dans une minute'
+                        code: too-many-food-items
+        ThumbnailUnavailable:
+            description: La miniature n'a pas pu être téléchargée (site injoignable, délai dépassé, statut en erreur, adresse interdite). La raison reste dans les logs du serveur.
+            content:
+                application/json:
+                    schema: { $ref: '#/components/schemas/ApiError' }
+                    example:
+                        error: 'Miniature inaccessible : https://example.com/a.png'
+                        code: thumbnail-unavailable
         TooManyReads:
             description: Plus de lectures que la limite dans la minute
             content:
@@ -729,7 +971,20 @@ components:
 
         Person:
             type: object
-            required: [id, firstName, lastName, nickname, blogUrl, linkedinUrl, biography, yearOfBirth, tags, createdAt]
+            required:
+                [
+                    id,
+                    firstName,
+                    lastName,
+                    nickname,
+                    blogUrl,
+                    linkedinUrl,
+                    biography,
+                    yearOfBirth,
+                    tags,
+                    themes,
+                    createdAt
+                ]
             properties:
                 id: { type: integer }
                 firstName: { type: string }
@@ -740,6 +995,9 @@ components:
                 biography: { type: [string, 'null'] }
                 yearOfBirth: { type: [integer, 'null'] }
                 tags: { type: [string, 'null'] }
+                themes:
+                    type: array
+                    items: { $ref: '#/components/schemas/Theme' }
                 createdAt: { type: [string, 'null'], description: Date ISO 8601 }
 
         PersonInput:
@@ -756,6 +1014,10 @@ components:
                     minimum: -32768
                     description: Au plus l'année déjà commencée quelque part (UTC+14)
                 tags: { type: [string, 'null'], maxLength: 200, description: Obligatoire }
+                themes:
+                    type: [array, 'null']
+                    items: { $ref: '#/components/schemas/Theme' }
+                    description: Chaque thème une fois ; un thème inconnu est refusé (`invalid-person`)
 
         Quote:
             type: object
@@ -807,6 +1069,56 @@ components:
                     type: [array, 'null']
                     items: { $ref: '#/components/schemas/Theme' }
                     description: Chaque thème une fois ; un thème inconnu est refusé (`invalid-quote`)
+
+        MediaType:
+            type: string
+            enum: [ARTICLE, VIDEO, PODCAST, OTHER]
+
+        FoodItem:
+            type: object
+            required: [id, title, url, description, author, mediaType, tags, themes, thumbnailUrl, createdAt, updatedAt]
+            properties:
+                id: { type: integer }
+                title: { type: string }
+                url: { type: string, format: uri }
+                description: { type: [string, 'null'] }
+                author: { type: [string, 'null'] }
+                mediaType: { $ref: '#/components/schemas/MediaType' }
+                tags: { type: [string, 'null'], description: Séparés par des virgules }
+                themes:
+                    type: array
+                    items: { $ref: '#/components/schemas/Theme' }
+                thumbnailUrl:
+                    type: [string, 'null']
+                    description: '`/api/food/{id}/thumbnail?v=…`, ou null sans miniature'
+                createdAt: { type: string, description: Date ISO 8601 }
+                updatedAt:
+                    {
+                        type: string,
+                        description: Date ISO 8601,
+                        égale à `createdAt` tant que le lien n'a pas été modifié
+                    }
+
+        FoodItemInput:
+            type: object
+            properties:
+                title: { type: [string, 'null'], maxLength: 300, description: Obligatoire }
+                url: { type: [string, 'null'], maxLength: 2000, description: 'Obligatoire, http:// ou https://' }
+                description: { type: [string, 'null'], maxLength: 2000 }
+                author: { type: [string, 'null'], maxLength: 200 }
+                mediaType:
+                    oneOf:
+                        - { $ref: '#/components/schemas/MediaType' }
+                        - { type: 'null' }
+                    description: ARTICLE par défaut
+                tags: { type: [string, 'null'], maxLength: 200, description: Séparés par des virgules }
+                themes:
+                    type: [array, 'null']
+                    items: { $ref: '#/components/schemas/Theme' }
+                thumbnailUrl:
+                    type: [string, 'null']
+                    maxLength: 2000
+                    description: Adresse http:// ou https:// d'une image PNG, JPEG, WebP ou GIF de 1 Mio au plus, copiée par le serveur
 
         FeedSubscription:
             type: object

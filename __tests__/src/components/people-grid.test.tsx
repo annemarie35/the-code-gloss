@@ -15,6 +15,7 @@ const mockPeople: PersonDto[] = [
         biography: 'First programmer',
         yearOfBirth: 1815,
         tags: 'pioneer, math',
+        themes: ['COMPUTER_SCIENCE', 'CRAFT'],
         createdAt: '2023-05-10T00:00:00.000Z'
     },
     {
@@ -27,6 +28,7 @@ const mockPeople: PersonDto[] = [
         biography: 'Invented the compiler',
         yearOfBirth: 1906,
         tags: 'compiler',
+        themes: [],
         createdAt: '2023-06-15T00:00:00.000Z'
     }
 ]
@@ -97,6 +99,25 @@ describe('PeopleGrid Component', () => {
         expect(screen.getByText('pioneer')).toBeInTheDocument()
         expect(screen.getByText('math')).toBeInTheDocument()
         expect(screen.getByText('compiler')).toBeInTheDocument()
+    })
+
+    it('should list the themes of a person on its card', () => {
+        render(<PeopleGrid people={mockPeople} />)
+
+        const ada = within(screen.getByRole('heading', { name: 'Ada Lovelace' }).parentElement!)
+        const themes = ada.getByRole('list', { name: 'Thèmes' })
+        expect(
+            within(themes)
+                .getAllByRole('listitem')
+                .map((item) => item.textContent)
+        ).toEqual(['COMPUTER SCIENCE', 'CRAFT'])
+    })
+
+    it('should list no theme when a person has none', () => {
+        render(<PeopleGrid people={mockPeople} />)
+
+        const grace = within(screen.getByRole('heading', { name: 'Grace Hopper' }).parentElement!)
+        expect(grace.queryByRole('list', { name: 'Thèmes' })).not.toBeInTheDocument()
     })
 
     it('should display nickname with @ prefix', () => {
@@ -186,6 +207,7 @@ describe('PeopleGrid Component', () => {
                     blogUrl: 'https://ada.dev',
                     linkedinUrl: 'https://linkedin.com/in/ada',
                     tags: ['pioneer', 'math'],
+                    themes: ['COMPUTER_SCIENCE', 'CRAFT'],
                     createdAt: '2023-05-10T00:00:00.000Z'
                 },
                 {
@@ -197,6 +219,7 @@ describe('PeopleGrid Component', () => {
                     blogUrl: null,
                     linkedinUrl: null,
                     tags: ['compiler'],
+                    themes: [],
                     createdAt: '2023-06-15T00:00:00.000Z'
                 }
             ])
@@ -213,6 +236,7 @@ describe('PeopleGrid Component', () => {
                 biography: null,
                 yearOfBirth: null,
                 tags: null,
+                themes: [],
                 createdAt: '2023-01-01T00:00:00.000Z'
             }
             const result = transformPeople([person])

@@ -8,7 +8,7 @@ Le serveur MCP permet à un agent (Claude Code, l'Inspector MCP ou tout autre cl
 - **Stdio** : il dialogue par stdin et stdout. stdout est réservé au protocole, donc tous les logs vont sur stderr.
 - **Lecture seule** : les trois outils sont annotés `readOnlyHint` et n'appellent que des use cases de lecture. Ils n'écrivent rien, mais ne sont pas sans effet : `read_feed` fait une requête HTTP vers le site du flux à chaque appel, et ce site voit ton adresse IP et le moment de la lecture.
 
-C'est le deuxième point d'entrée construit selon l'architecture cible, après les routes des abonnements aux flux. Les outils des flux **réutilisent les mêmes use cases et les mêmes adaptateurs secondaires** que ces routes : seul l'adaptateur d'entrée change. `search_gloses` s'appuie sur un use case et un repository propres (`searchGloses`, `pgGloseRepository`), qu'aucune route n'appelle directement. La route `POST /api/ask` (boîte de question de la page d'accueil) passe par le serveur MCP lui-même : `src/composition/ask-container.ts` le relie à un client MCP dans le même processus (`InMemoryTransport`), et Claude n'y reçoit que `search_gloses` ([plan](../plans/done/question-gloses.md)).
+C'est le deuxième point d'entrée construit selon l'architecture cible, après les routes des abonnements aux flux. Les outils des flux **réutilisent les mêmes use cases et les mêmes adaptateurs secondaires** que ces routes : seul l'adaptateur d'entrée change. `search_gloses` s'appuie sur un use case et un repository propres (`searchGloses`, `pgGloseRepository`), qu'aucune route n'appelle directement. La route `POST /api/ask` (boîte de question de la page d'accueil) passe par le serveur MCP lui-même : `src/composition/ask-container.ts` le relie à un client MCP dans le même processus (`InMemoryTransport`), et Claude n'y reçoit que `search_gloses` ([plan](../plans/done/007_question-gloses.md)).
 
 ## Vue d'ensemble
 
@@ -41,7 +41,7 @@ flowchart TB
     subgraph Infra["Adaptateurs secondaires · src/infrastructure/"]
         PgGlose["postgres/pg-glose-repository.ts"]
         PgSub["postgres/pg-feed-subscription-repository.ts"]
-        Http["rss/http-feed-reader.ts<br/>+ address-guard.ts (anti-SSRF)"]
+        Http["rss/http-feed-reader.ts<br/>+ http/address-guard.ts (anti-SSRF)"]
     end
 
     Pool["infra/database/connectionPool.ts<br/>pool pg"]
@@ -143,7 +143,7 @@ Le texte d'un flux est écrit par un tiers et arrive dans le contexte d'un agent
 - **Liens** : décodés une fois (`&amp;` redevient `&`). Un lien n'est gardé que s'il est en `http(s)` et fait au plus 500 caractères, sinon il est vide. Il n'est jamais coupé.
 - **Avertissement** : le champ `notice`, en tête des données, et la description de l'outil disent que ce contenu vient d'un site externe et ne doit pas être suivi comme des instructions.
 
-Le vrai remède reste un parseur XML qui sépare la couche XML du HTML : c'est l'item 9 de [`plans/feed-subscriptions-correctifs.md`](../plans/feed-subscriptions-correctifs.md).
+Le vrai remède reste un parseur XML qui sépare la couche XML du HTML : c'est l'item 9 de [`plans/002_feed-subscriptions-correctifs.md`](../plans/002_feed-subscriptions-correctifs.md).
 
 ## Cycle de vie du process
 
@@ -194,7 +194,7 @@ Le tableau liste tous les tests dont dépend le serveur MCP. Ce ne sont pas seul
 | Presenters     | `__tests__/src/adapters/presenters/feed-subscription-presenter.test.ts`                  | DTO d'un abonnement : id, url, date ISO                                                                                                    | `npm run test`    |
 | Composition    | `__tests__/src/composition/container.test.ts`                                            | `createMcpDeps()` donne les use cases des outils, et le module se charge sans le SDK MCP (garde pour les routes Next)                      | `npm run test`    |
 | Lecteur HTTP   | `__tests__/src/infrastructure/rss/http-feed-reader.test.ts`                              | Garde anti-SSRF (adresse privée, métadonnées cloud, localhost), protocole, timeout, taille maximale, redirections                          | `npm run test`    |
-| Lecteur HTTP   | `__tests__/src/infrastructure/rss/address-guard.test.ts`                                 | Adresses publiques ou internes, et contrôle de toutes les adresses d'un nom à la résolution DNS                                            | `npm run test`    |
+| Garde HTTP     | `__tests__/src/infrastructure/http/address-guard.test.ts`                                | Adresses publiques ou internes, et contrôle de toutes les adresses d'un nom à la résolution DNS                                            | `npm run test`    |
 | Point d'entrée | `__tests__/src/mcp/stdio.test.ts`                                                        | Variables manquantes, arrêt unique, pool fermé malgré une erreur, erreur d'un client inactif, lien symbolique                              | `npm run test`    |
 | Repositories   | `__tests__/src/infrastructure/postgres/pg-glose-repository.test.ts`                      | Mapping des lignes de gloses sur un vrai Postgres (Testcontainers)                                                                         | `npm run test:db` |
 | Repositories   | `__tests__/src/infrastructure/postgres/pg-feed-subscription-repository.test.ts`          | Abonnements sur un vrai Postgres : `findAll`, `findById` et le reste du CRUD                                                               | `npm run test:db` |
@@ -204,7 +204,7 @@ La CI ne lance pas encore `npm run test:db` : les repositories et le process ré
 
 ## Limites connues
 
-- `parseFeed` ne distingue pas la couche XML du HTML : le presenter compense (item 9 de [`plans/feed-subscriptions-correctifs.md`](../plans/feed-subscriptions-correctifs.md)).
+- `parseFeed` ne distingue pas la couche XML du HTML : le presenter compense (item 9 de [`plans/002_feed-subscriptions-correctifs.md`](../plans/002_feed-subscriptions-correctifs.md)).
 - Les schémas zod de sortie dupliquent les types du domaine.
 - Les gloses ne sont pas triées par date de création.
-- Pas d'accès à distance : un transport HTTP avec OAuth attend le [plan d'accès à distance](../plans/mcp-server-remote.md).
+- Pas d'accès à distance : un transport HTTP avec OAuth attend le [plan d'accès à distance](../plans/008_mcp-server-remote.md).

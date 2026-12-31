@@ -18,11 +18,13 @@ describe('About', () => {
         expect(screen.getAllByTestId('paragraph').length).toBe(7)
     })
 
-    it('should link to the documentation of the API', () => {
-        expect(screen.getByRole('link', { name: "Documentation de l'API" })).toHaveAttribute(
-            'href',
-            '/api-documentation'
-        )
+    it('should link to the documentation of the API in its text, besides the icon of the navigation', () => {
+        const inText = screen
+            .getAllByRole('link', { name: "Documentation de l'API" })
+            .filter((link) => !link.closest('nav'))
+
+        expect(inText).toHaveLength(1)
+        expect(inText[0]).toHaveAttribute('href', '/api-documentation')
     })
 
     it('should not render any empty paragraph', () => {

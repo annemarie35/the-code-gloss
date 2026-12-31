@@ -1,3 +1,5 @@
+import { Theme } from '@/src/core/domain/theme/Theme'
+
 export type Person = {
     id: number
     firstName: string
@@ -8,5 +10,6 @@ export type Person = {
     biography: string | null
     yearOfBirth: number | null
     tags: string | null
+    themes: Theme[]
     createdAt: Date | null
 }

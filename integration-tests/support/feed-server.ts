@@ -6,7 +6,12 @@ import { pathToFileURL } from 'url'
 export const FEED_SERVER_PORT = 4100
 
 const FIXTURES = resolve(import.meta.dirname, '../fixtures')
-const FIXTURE_NAME = /^\/([\w-]+\.xml)$/
+const FIXTURE_NAME = /^\/([\w-]+\.(xml|png|svg))$/
+const CONTENT_TYPES: Record<string, string> = {
+    xml: 'application/rss+xml; charset=utf-8',
+    png: 'image/png',
+    svg: 'image/svg+xml'
+}
 
 export const createFeedServer = () =>
     http.createServer((request, response) => {
@@ -14,13 +19,13 @@ export const createFeedServer = () =>
             response.writeHead(500).end()
             return
         }
-        const name = FIXTURE_NAME.exec(request.url ?? '')?.[1]
+        const [, name, extension] = FIXTURE_NAME.exec(request.url ?? '') ?? []
         const file = name && resolve(FIXTURES, name)
         if (!file || !existsSync(file)) {
             response.writeHead(404).end()
             return
         }
-        response.writeHead(200, { 'Content-Type': 'application/rss+xml; charset=utf-8' }).end(readFileSync(file))
+        response.writeHead(200, { 'Content-Type': CONTENT_TYPES[extension] }).end(readFileSync(file))
     })
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

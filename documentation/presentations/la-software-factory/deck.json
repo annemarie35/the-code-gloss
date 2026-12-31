@@ -1,0 +1,70 @@
+{
+    "v": 5,
+    "createdOnFiles": { "v": 1, "at": "2026-12-30T17:04:46Z" },
+    "lists": "css",
+    "format": { "v": 1, "shared": ["project/deck.css"] },
+    "title": "code-gloss : la software factory",
+    "order": [
+        "cover",
+        "avant",
+        "chaine",
+        "ordre",
+        "c",
+        "c-ci",
+        "c-couverture",
+        "c-sha",
+        "c-hook",
+        "m",
+        "m-ruleset",
+        "m-manuel",
+        "e",
+        "e-ready",
+        "e-skills",
+        "p",
+        "p-portes",
+        "p-phases",
+        "p-murs",
+        "p-faille",
+        "b",
+        "b-mutation",
+        "b-claude",
+        "b-faille",
+        "lecons",
+        "reste",
+        "fin"
+    ],
+    "cover": "cover",
+    "sections": {
+        "s1": {
+            "description": "Le point de départ : une CI qui faisait confiance, et l’ordre des étapes",
+            "start": "cover"
+        },
+        "s2": { "description": "Contrôles : une CI qui bloque, du lint aux tests end to end", "start": "c" },
+        "s3": { "description": "Merge : le ruleset de main, un réglage qui n’est dans aucun commit", "start": "m" },
+        "s4": { "description": "Entrée : des issues prêtes à planifier et des skills du bon projet", "start": "e" },
+        "s5": {
+            "description": "Production : @claude écrit le plan, puis le code une fois le plan validé",
+            "start": "p"
+        },
+        "s6": {
+            "description": "Boucle de retour : mutation testing, tri Dependabot et revue de la semaine",
+            "start": "b"
+        },
+        "s7": { "description": "Les leçons, ce qui reste ouvert et la discussion", "start": "lecons" }
+    },
+    "faces": {
+        "oswald": {
+            "family": "Oswald",
+            "href": "https://fonts.googleapis.com/css2?family=Oswald:wght@400..700&display=swap"
+        },
+        "public-sans": {
+            "family": "Public Sans",
+            "href": "https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap"
+        },
+        "jetbrains-mono": {
+            "family": "JetBrains Mono",
+            "href": "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap"
+        }
+    },
+    "designSystems": []
+}

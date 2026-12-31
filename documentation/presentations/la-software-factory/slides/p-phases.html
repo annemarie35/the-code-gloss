@@ -1,0 +1,41 @@
+<section id="p-phases" class="alt">
+    <p class="eyebrow">Le plan avant le code</p>
+    <h2>Un label posé par une personne change la phase</h2>
+    <div class="flow" style="grid-template-columns: repeat(4, 1fr)">
+        <div class="step" style="--i: 0">
+            <p class="num">Issue</p>
+            <h3><code>@claude</code></h3>
+            <p class="body">
+                Phase plan : Claude écrit <code>plans/&lt;sujet&gt;.md</code> sur une branche et s’arrête.
+            </p>
+        </div>
+        <div class="step muted" style="--i: 1">
+            <p class="num">PR</p>
+            <h3>Relecture</h3>
+            <p class="body">Une personne ouvre la PR et relit le plan.</p>
+        </div>
+        <div class="step muted" style="--i: 2">
+            <p class="num">Label</p>
+            <h3><code>plan-validé</code></h3>
+            <p class="body">
+                Posé par un <code>User</code> avec <code>write</code>, <code>maintain</code> ou <code>admin</code>.
+            </p>
+        </div>
+        <div class="step" style="--i: 3">
+            <p class="num">PR</p>
+            <h3><code>@claude</code></h3>
+            <p class="body">Phase code : il suit le plan, coche et committe chaque étape.</p>
+        </div>
+    </div>
+    <div class="spacer"></div>
+    <p class="lead" style="margin-top: 0">
+        Sans le label, même sur une PR Dependabot, <code>@claude</code> ne peut que répondre ou écrire dans
+        <code>plans/</code>.
+    </p>
+    <aside>
+        L’étape « Choose the phase, plan or code » tourne avant Claude. Elle lit les événements de l’issue pour savoir
+        qui a posé le label en dernier, puis son type et sa permission. Un bot ou une personne en lecture seule laisse
+        la phase plan. La phase code ne vit que sur une pull request : un label sur l’issue ne compte pas. Retirer le
+        label renvoie la PR en phase plan. Le script a été testé contre un faux gh sur six cas.
+    </aside>
+</section>

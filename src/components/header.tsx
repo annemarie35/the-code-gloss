@@ -14,7 +14,7 @@ export default function Header() {
                     src="/images/code-gloss-fairy.svg"
                     alt=""
                     width={102}
-                    height={93}
+                    height={87}
                     unoptimized
                     loading="eager"
                     className="h-auto w-[62px] max-[359px]:hidden sm:w-[102px]"

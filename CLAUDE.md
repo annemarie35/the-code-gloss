@@ -23,7 +23,7 @@ src/
   composition/    # wiring: the only place that instantiates adapters
   client/api/     # browser-side HTTP client of the API
   mcp/            # MCP server entry point (stdio)
-  pages/          # Next.js Pages Router (index, about, api-documentation, people, quotes, tags, feeds, rss, frise, api/*)
+  pages/          # Next.js Pages Router (index, about, api-documentation, people, quotes, food, tags, feeds, rss, frise, api/*)
   components/     # React components (card-grid, footer, header, navbar, theme-filter, gloss-terms-*)
   helpers/        # Helper functions
   styles/         # Global styles
@@ -85,7 +85,7 @@ The approval covers the name `code-gloss`, not the code: `claude` runs the curre
 
 ### Question box (`POST /api/ask`)
 
-The home page asks the gloses a question: Claude (`claude-opus-5-5`) answers through the `search_gloses` tool of the same MCP server, reached in process with `InMemoryTransport` (plan: `plans/done/question-gloses.md`).
+The home page asks the gloses a question: Claude (`claude-opus-5-5`) answers through the `search_gloses` tool of the same MCP server, reached in process with `InMemoryTransport` (plan: `plans/done/007_question-gloses.md`).
 
 - Wired in `src/composition/ask-container.ts`, loaded by `/api/ask` only: `src/composition/container.ts` must keep the MCP and Claude SDKs out of the other routes
 - Only `search_gloses` is given to Claude: `read_feed` returns untrusted web pages, and the visitors are anonymous
@@ -95,7 +95,7 @@ The home page asks the gloses a question: Claude (`claude-opus-5-5`) answers thr
 
 ### Revision sheet (`POST /api/gloses/[id]/revision-sheet`)
 
-The Fiche de révision button of each glose card opens a dialog where Claude (`claude-opus-5-5`, effort `low`) writes an interview revision sheet on the concept of the glose, in French or English (plan: `plans/done/fiche-revision.md`).
+The Fiche de révision button of each glose card opens a dialog where Claude (`claude-opus-5-5`, effort `low`) writes an interview revision sheet on the concept of the glose, in French or English (plan: `plans/done/021_fiche-revision.md`).
 
 - The server builds the prompt from the glose it reads by id (`claude-revision-sheet-writer.ts`), the glose going in a `<glose>` block as data; the browser sends only the language
 - Wired in `src/composition/revision-sheet-container.ts`, loaded by that route only, for the same reason as `ask-container.ts`
@@ -103,11 +103,23 @@ The Fiche de révision button of each glose card opens a dialog where Claude (`c
 - Errors are values (ADR 003): `invalid-request` and `invalid-language` 400, `glose-not-found` 404, `too-many-revision-sheets` 429, `assistant-unavailable` 502 (its `reason` stays in the logs)
 - The sheet renders as plain text, never as HTML
 
+### Food (`/food`, `/api/food`)
+
+The Food page lists links to read, watch or listen to (article, video, podcast, other), with tags, themes, an author and an optional thumbnail; it adds, edits and deletes them (plan: `plans/done/035_page-food.md`).
+
+- The thumbnail is copied by the server from an image address (`http-thumbnail-fetcher.ts`), never hotlinked: `guardedDownload` (`src/infrastructure/http/guarded-download.ts`) checks every address and every redirect against the SSRF guard of the feeds, with a 5 s timeout and 1 MiB at most
+- Only PNG, JPEG, WebP and GIF are kept, recognised from their first bytes, never from the `Content-Type` of the remote server: an SVG can carry scripts
+- The bytes live in `food_thumbnails` (BYTEA) and `GET /api/food/[id]/thumbnail` serves them with `X-Content-Type-Options: nosniff`, `Content-Security-Policy: default-src 'none'` and `Cache-Control: private, max-age=31536000, immutable`, never `public`: a shared cache would keep serving a removed thumbnail for a year; the `?v=` of the address changes with `updated_at`
+- `FEED_READER_ALLOWED_ADDRESSES` lets the thumbnails through the guard too
+- Each write is one SQL statement with CTEs (`INSERT_FOOD`, `UPDATE_FOOD`), since `PgPoolQuery` has no transaction: the link and its thumbnail change together or not at all
+- Counters: `${ip}:food-write` 10 a minute (POST, PUT), `${ip}:food-delete` 30, `${ip}:food-thumbnail` 300
+- The form fields show their error only once edited and left, or after a failed submission (`src/components/ui/use-user-invalid.ts`), with `aria-invalid` and the error id in `aria-describedby` only then
+
 ### API documentation (`/api-documentation`)
 
-The page renders `documentation/api/openapi.yaml` with Swagger UI, linked from About (plan: `plans/done/api-docs-swagger-ui.md`).
+The page renders `documentation/api/openapi.yaml` with Swagger UI, linked from About (plan: `plans/done/024_api-docs-swagger-ui.md`).
 
-- `getStaticProps` reads the spec at build time through `src/composition/api-documentation-container.ts` (reader: `src/infrastructure/open-api-file/file-openapi-specification-reader.ts`; plan: `plans/done/api-docs-hexagonale.md`): no route serves the file. An invalid spec throws and stops the build. Keep its path static: a path given as a parameter makes Turbopack trace the whole project
+- `getStaticProps` reads the spec at build time through `src/composition/api-documentation-container.ts` (reader: `src/infrastructure/open-api-file/file-openapi-specification-reader.ts`; plan: `plans/done/025_api-docs-hexagonale.md`): no route serves the file. An invalid spec throws and stops the build. Keep its path static: a path given as a parameter makes Turbopack trace the whole project
 - Swagger UI comes from `swagger-ui-dist`, mounted in a `useEffect` and loaded by `next/dynamic` on that page only. Not `swagger-ui-react`: under the Turbopack build, it crashes when a route of an OpenAPI 3.1 spec is opened (`refract is not a function`)
 - `swagger-ui-dist` never unmounts the React root it creates, and emptying its DOM node leaked about 3 MB per visit. `src/components/unmountable-swagger-ui.ts` wraps its `App` component in a plugin, so that the cleanup of the effect unmounts the whole tree. Each run of the effect mounts in its own node: two roots never share one
 - The page replaces the `servers` of the spec with its own origin, in memory, so Try it out calls the site that serves it; the file keeps its servers for Bruno
@@ -133,10 +145,10 @@ Tests use `jsdom` environment. Setup file: `setup-tests.ts`.
 
 - Prerequisites: the Postgres container started (`npm run start:database`), `POSTGRESQL_*` loaded by direnv, Chromium installed (`npx playwright install chromium`)
 - Playwright's `webServer` builds the app and runs `next start` on port 3100, next to `npm run dev`, never reusing a running server: Next 16 forbids a second `next dev` on the project, and the dev server's data must stay untouched
-- The app reads its own `code_gloss_e2e` database (`integration-tests/support/prepare-database.ts`, run before each launch); `clearFeedSubscriptions`, `clearGloses` and `clearPeople` empty their table before each test, `insertGloses` and `insertPeople` fill it without going through the form, and they all always connect to that database
+- The app reads its own `code_gloss_e2e` database (`integration-tests/support/prepare-database.ts`, run before each launch); `clearFeedSubscriptions`, `clearFood`, `clearGloses`, `clearPeople` and `clearQuotes` empty their tables before each test, `insertFood`, `insertGloses`, `insertPeople` and `insertQuotes` fill them without going through the form, and they all always connect to that database
 - The specs run one at a time (`fullyParallel: false`, `workers: 1` in `playwright.config.ts`): they all share `code_gloss_e2e`, and a spec running in another worker would empty a table in the middle of a test. Keep it so as long as the specs share one database
 - The specs import `test` and `expect` from `integration-tests/support/test.ts`, never from `@playwright/test`: its fixture sends a client address of its own in each test (`x-e2e-client-ip`), and `CLIENT_IP_HEADER=x-e2e-client-ip`, set by the `webServer` only, makes the rate limiter count each test apart. Without it, every spec reads from 127.0.0.1 on the one GET counter of 60 a minute, and the specs that run last get 429. `integration-tests/client-ip.spec.ts` checks both. Never set it in `.envrc`
-- A local `node:http` server on port 4100 (`integration-tests/support/feed-server.ts`) serves the RSS fixtures of `integration-tests/fixtures/`; `FEED_READER_ALLOWED_ADDRESSES=127.0.0.1`, set by the `webServer` only, lets the SSRF guard of the feeds routes accept it, and the container logs a warning when it is set. The MCP server never reads it: its `read_feed` keeps the public address rule. Never set it in `.envrc`
+- A local `node:http` server on port 4100 (`integration-tests/support/feed-server.ts`) serves the RSS fixtures of `integration-tests/fixtures/`, plus a PNG thumbnail and an SVG drawing for the Food page; `FEED_READER_ALLOWED_ADDRESSES=127.0.0.1`, set by the `webServer` only, lets the SSRF guard of the feeds and food routes accept it, and the container logs a warning when it is set. The MCP server never reads it: its `read_feed` keeps the public address rule. Never set it in `.envrc`
 - A fake Claude API on port 4200 (`integration-tests/support/claude-server.ts`) answers `POST /v1/messages` with a fixed sheet naming the glose and the language read from the prompt, and refuses for a glose whose title contains `[refusal]`. `ANTHROPIC_BASE_URL` and a fake `ANTHROPIC_API_KEY`, set by the `webServer` only, point the app at it, so the e2e never reaches the real API even when direnv loads a real key. Never set `ANTHROPIC_BASE_URL` in `.envrc`
 - The `e2e-test` job of `.github/workflows/validate-pull-requests.yml` runs them on each pull request, against a `postgres:16-alpine` service whose credentials go in `POSTGRESQL_*`; the `database-test` job runs `npm run test:db` on the Docker of the runner
 - The support modules have their tests under `__tests__/integration-tests/` (feed server and Claude server in `npm run test`, database in `npm run test:db`)
@@ -163,12 +175,12 @@ No migration tool: the whole schema lives in `infra/database/scripts/migrations.
 
 ## Production settings
 
-The app has no deployment target (the Fly.io one is gone, plan: `plans/done/deploiement-fly.md`). These settings stay for any host:
+The app has no deployment target (the Fly.io one is gone, plan: `plans/done/011_deploiement-fly.md`). These settings stay for any host:
 
 - `DATABASE_URL`: `infra/database/connectionPool.ts` uses it instead of the `POSTGRESQL_*` variables when it is set, its `sslmode` included. `vitest.config.mts` sets it to an unreachable address for the unit tests
 - `CLIENT_IP_HEADER`: `getIp` reads the client address from that header, set by a trusted proxy, and from the socket otherwise. `X-Forwarded-For` is never read: a client chooses it. Leave `CLIENT_IP_HEADER` unset anywhere a client can send the header itself
 - The rate limiter keeps its counters in memory: run one instance as long as it does
-- `READ_ONLY` makes every write, `/api/ask` and `/api/gloses/[id]/revision-sheet` answer 403 `read-only` unless it is exactly `false` (`src/infrastructure/http/read-only.ts`): a missing or mistyped value keeps the site read-only. `.envrc.sample`, `vitest.config.mts` and the `webServer` of `playwright.config.ts` set `READ_ONLY=false`, so the local app, the unit tests and the e2e write. Never set it to `false` on a public deployment until the passkey authentication lands (`plans/authentification-passkey.md`)
+- `READ_ONLY` makes every write, `/api/ask` and `/api/gloses/[id]/revision-sheet` answer 403 `read-only` unless it is exactly `false` (`src/infrastructure/http/read-only.ts`): a missing or mistyped value keeps the site read-only. `.envrc.sample`, `vitest.config.mts` and the `webServer` of `playwright.config.ts` set `READ_ONLY=false`, so the local app, the unit tests and the e2e write. Never set it to `false` on a public deployment until the passkey authentication lands (`plans/012_authentification-passkey.md`)
 - Never set `FEED_READER_ALLOWED_ADDRESSES` in production
 - Secrets (`DATABASE_URL`, `ANTHROPIC_API_KEY`) are never committed
 
@@ -184,7 +196,7 @@ The app has no deployment target (the Fly.io one is gone, plan: `plans/done/depl
 
 ## Modern Web Guidance
 
-The `modern-web-guidance` skill of the Claude Code plugin is consulted by default when work on an issue starts (plan: `plans/done/modern-web-guidance.md`).
+The `modern-web-guidance` skill of the Claude Code plugin is consulted by default when work on an issue starts (plan: `plans/done/018_modern-web-guidance.md`).
 If the skill is not installed, say so in the plan and go on without it; do not run the CLI yourself to make up for it.
 
 - Before writing the plan of an issue, run the skill: `search` for each browser-side need (HTML, CSS, client JavaScript, accessibility, forms, dialogs), then `retrieve` the matching guides. When no guide matches, or the issue has no browser side, the plan says so in one line

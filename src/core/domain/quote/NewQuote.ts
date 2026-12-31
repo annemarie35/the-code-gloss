@@ -4,6 +4,7 @@ import { err, ok, Result } from '@/src/core/shared/result'
 import { characterCount, hasNul } from '@/src/core/shared/text'
 import { latestYearOnEarth } from '@/src/core/shared/year'
 import { checkThemes } from '@/src/core/domain/theme/check-themes'
+import { normalizeTags } from '@/src/core/domain/tag/normalize-tags'
 
 export type NewQuote = Omit<Quote, 'id'>
 
@@ -41,16 +42,6 @@ const checkOptionalText = (value: string | null | undefined, field: TextField): 
     if (characterCount(text) > field.max) return err(invalidQuote(field.tooLong))
     return ok(text)
 }
-
-const normalizeTags = (tags: string | null | undefined): string =>
-    [
-        ...new Set(
-            (tags ?? '')
-                .split(',')
-                .map((tag) => tag.trim())
-                .filter(Boolean)
-        )
-    ].join(', ')
 
 const checkRequiredText = (value: string | null | undefined, field: RequiredField): Result<string, InvalidQuote> => {
     const text = checkOptionalText(value, field)

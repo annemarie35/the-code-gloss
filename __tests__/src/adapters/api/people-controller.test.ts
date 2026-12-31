@@ -15,7 +15,8 @@ const INPUT = {
     linkedinUrl: null,
     biography: 'Built the first compiler.',
     yearOfBirth: 1906,
-    tags: 'Compiler'
+    tags: 'Compiler',
+    themes: ['COMPUTER_SCIENCE']
 }
 
 const buildController = ({
@@ -59,6 +60,7 @@ describe('peopleController', () => {
                         biography: 'Wrote the first published program.',
                         yearOfBirth: 1815,
                         tags: 'Pioneer, Math',
+                        themes: ['COMPUTER_SCIENCE'],
                         createdAt: '2026-11-24T10:00:00.000Z'
                     }
                 ]
@@ -109,6 +111,33 @@ describe('peopleController', () => {
             expect(json).toHaveBeenCalledWith({ error: 'Le prénom est obligatoire', code: 'invalid-person' })
         })
 
+        it('should accept a person without themes, or with null themes', async () => {
+            const { themes: _themes, ...withoutThemes } = INPUT
+            const { controller, addPerson } = buildController()
+
+            // @ts-expect-error -- partial request and response mocks
+            await controller.add({ body: withoutThemes }, createMockApiResponse().res)
+            // @ts-expect-error -- partial request and response mocks
+            await controller.add({ body: { ...INPUT, themes: null } }, createMockApiResponse().res)
+
+            expect(addPerson).toHaveBeenNthCalledWith(1, withoutThemes)
+            expect(addPerson).toHaveBeenNthCalledWith(2, { ...INPUT, themes: null })
+        })
+
+        it('should leave an unknown theme to the domain, which refuses it', async () => {
+            const { controller, addPerson } = buildController({
+                addPerson: vi.fn().mockResolvedValue(err(invalidPerson('Thème inconnu : FOO')))
+            })
+            const { res, json } = createMockApiResponse()
+
+            // @ts-expect-error -- partial request and response mocks
+            await controller.add({ body: { ...INPUT, themes: ['FOO'] } }, res)
+
+            expect(addPerson).toHaveBeenCalledExactlyOnceWith({ ...INPUT, themes: ['FOO'] })
+            expect(res.status).toHaveBeenCalledWith(400)
+            expect(json).toHaveBeenCalledWith({ error: 'Thème inconnu : FOO', code: 'invalid-person' })
+        })
+
         it('should give the use case neither the id nor the date that a client would choose', async () => {
             const { controller, addPerson } = buildController()
             const { res } = createMockApiResponse()
@@ -124,7 +153,9 @@ describe('peopleController', () => {
             ['a JSON null', 'null', 'Le corps de la requête doit être un objet JSON'],
             ['no body', undefined, 'Le corps de la requête doit être un objet JSON'],
             ['a name that is not a text', { ...INPUT, firstName: 42 }, 'Champ invalide : firstName'],
-            ['a year that is not a number', { ...INPUT, yearOfBirth: '1906' }, 'Champ invalide : yearOfBirth']
+            ['a year that is not a number', { ...INPUT, yearOfBirth: '1906' }, 'Champ invalide : yearOfBirth'],
+            ['themes that are not a list', { ...INPUT, themes: 'CRAFT' }, 'Champ invalide : themes'],
+            ['a theme that is not a text', { ...INPUT, themes: ['CRAFT', 42] }, 'Champ invalide : themes.1']
         ])('should return 400 for %s, without adding anybody', async (_label, body, error) => {
             const { controller, addPerson } = buildController()
             const { res, json } = createMockApiResponse()

@@ -27,6 +27,7 @@ export type E2ePerson = {
     biography?: string
     yearOfBirth?: number
     tags: string
+    themes?: string[]
     createdAt: string
 }
 
@@ -35,6 +36,17 @@ export type E2eQuote = {
     author: string
     source?: string
     year?: number
+    tags?: string
+    themes?: string[]
+    createdAt: string
+}
+
+export type E2eFoodItem = {
+    title: string
+    url: string
+    mediaType: 'ARTICLE' | 'VIDEO' | 'PODCAST' | 'OTHER'
+    description?: string
+    author?: string
     tags?: string
     themes?: string[]
     createdAt: string
@@ -88,8 +100,8 @@ export const insertPeople = (connection: Connection, people: E2ePerson[]) =>
         for (const person of people) {
             await client.query(
                 `INSERT INTO people
-                    (first_name, last_name, nickname, blog_url, linkedin_url, biography, year_of_birth, tags, created_at)
-                    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+                    (first_name, last_name, nickname, blog_url, linkedin_url, biography, year_of_birth, tags, themes, created_at)
+                    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
                 [
                     person.firstName,
                     person.lastName,
@@ -99,6 +111,7 @@ export const insertPeople = (connection: Connection, people: E2ePerson[]) =>
                     person.biography,
                     person.yearOfBirth,
                     person.tags,
+                    person.themes ?? [],
                     person.createdAt
                 ]
             )
@@ -114,6 +127,22 @@ export const insertQuotes = (connection: Connection, quotes: E2eQuote[]) =>
             await client.query(
                 'INSERT INTO quotes (text, author, source, year, tags, themes, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7)',
                 [text, author, source ?? null, year ?? null, tags ?? null, themes ?? [], createdAt]
+            )
+        }
+    })
+
+export const clearFood = (connection: Connection) =>
+    withClient({ ...connection, database: E2E_DATABASE }, (client) =>
+        client.query('TRUNCATE food, food_thumbnails RESTART IDENTITY')
+    )
+
+export const insertFood = (connection: Connection, food: E2eFoodItem[]) =>
+    withClient({ ...connection, database: E2E_DATABASE }, async (client) => {
+        for (const { title, url, mediaType, description, author, tags, themes, createdAt } of food) {
+            await client.query(
+                `INSERT INTO food (title, url, description, author, media_type, tags, themes, created_at, updated_at)
+                    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $8)`,
+                [title, url, description ?? null, author ?? null, mediaType, tags ?? null, themes ?? [], createdAt]
             )
         }
     })

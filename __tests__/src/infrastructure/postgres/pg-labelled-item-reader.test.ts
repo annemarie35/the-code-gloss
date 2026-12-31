@@ -44,7 +44,9 @@ describe('pgLabelledItemReader', () => {
         await pool.query(
             `INSERT INTO gloses (title, description, tags, themes) VALUES ('TDD', 'Test first', 'Testing, Craft', '{CRAFT,TEST}')`
         )
-        await pool.query(`INSERT INTO people (first_name, tags) VALUES ('Kent', 'Testing')`)
+        await pool.query(
+            `INSERT INTO people (first_name, tags, themes) VALUES ('Kent', 'Testing', ARRAY['TEST', 'CRAFT'])`
+        )
         await pool.query(
             `INSERT INTO quotes (text, author, tags, themes, created_at) VALUES ('Talk is cheap', 'Linus Torvalds', 'Code', '{CRAFT}', now())`
         )
@@ -52,7 +54,7 @@ describe('pgLabelledItemReader', () => {
         expect(await reader.findAll()).toEqual(
             expect.arrayContaining([
                 { kind: 'glose', tags: 'Testing, Craft', themes: ['CRAFT', 'TEST'] },
-                { kind: 'person', tags: 'Testing', themes: [] },
+                { kind: 'person', tags: 'Testing', themes: ['TEST', 'CRAFT'] },
                 { kind: 'quote', tags: 'Code', themes: ['CRAFT'] }
             ])
         )

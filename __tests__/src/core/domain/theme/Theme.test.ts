@@ -31,7 +31,7 @@ describe('isTheme', () => {
 })
 
 describe('THEMES', () => {
-    it.each(['gloses_themes_check', 'quotes_themes_check'])(
+    it.each(['gloses_themes_check', 'quotes_themes_check', 'food_themes_check', 'people_themes_check'])(
         'should match the themes allowed by the %s constraint',
         (constraintName) => {
             const sql = readFileSync(resolve('infra/database/scripts/migrations.sql'), 'utf-8')
@@ -50,9 +50,9 @@ describe('THEMES', () => {
         }
     )
 
-    it('should cover every theme of the gloses and the quotes of seeds.json', () => {
+    it('should cover every theme of the gloses, the people, the quotes and the food links of seeds.json', () => {
         const seeds = JSON.parse(readFileSync(resolve('infra/database/seeds/seeds.json'), 'utf-8'))
-        const seededThemes: string[] = [...seeds.gloses, ...seeds.quotes].flatMap(
+        const seededThemes: string[] = [...seeds.gloses, ...seeds.people, ...seeds.quotes, ...seeds.food].flatMap(
             (seed: { themes?: string[] }) => seed.themes ?? []
         )
 

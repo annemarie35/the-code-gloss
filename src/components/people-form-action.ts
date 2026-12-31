@@ -24,7 +24,8 @@ export async function addPersonAction(_previousState: PeopleFormState, formData:
         linkedinUrl: optionalTextOf(formData, 'linkedin-url'),
         biography: optionalTextOf(formData, 'biography'),
         yearOfBirth: optionalNumberOf(formData, 'year-of-birth'),
-        tags: textOf(formData, 'tags')
+        tags: textOf(formData, 'tags'),
+        themes: formData.getAll('person-themes').map(String)
     }
     const response = await addPerson(request)
     if (response.person === null) return { message: null, error: response.error, refused: request }

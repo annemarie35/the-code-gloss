@@ -8,9 +8,10 @@ vi.mock('@/src/client/api/people-api', () => ({ addPerson: vi.fn() }))
 
 const previousState: PeopleFormState = { message: null, error: null, refused: null }
 
-const formDataOf = (fields: Record<string, string>) => {
+const formDataOf = (fields: Record<string, string>, themes: string[] = ['COMPUTER_SCIENCE', 'CRAFT']) => {
     const formData = new FormData()
     for (const [name, value] of Object.entries(fields)) formData.append(name, value)
+    for (const theme of themes) formData.append('person-themes', theme)
     return formData
 }
 
@@ -42,7 +43,8 @@ describe('addPersonAction', () => {
             linkedinUrl: 'https://linkedin.example.com/in/ada',
             biography: 'Wrote the first published program.',
             yearOfBirth: 1815,
-            tags: 'Pioneer, Math'
+            tags: 'Pioneer, Math',
+            themes: ['COMPUTER_SCIENCE', 'CRAFT']
         })
         expect(state).toEqual({ message: 'Ada ajouté(e) avec succès', error: null, refused: null })
     })
@@ -63,6 +65,12 @@ describe('addPersonAction', () => {
         )
     })
 
+    it('should send an empty list when no theme is checked', async () => {
+        await addPersonAction(previousState, formDataOf(COMPLETE, []))
+
+        expect(addPerson).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ themes: [] }))
+    })
+
     it('should give the error back with the refused fields, so that the form keeps them', async () => {
         vi.mocked(addPerson).mockResolvedValue({ person: null, error: 'Le prénom est obligatoire' })
 
@@ -71,7 +79,11 @@ describe('addPersonAction', () => {
         expect(state).toEqual({
             message: null,
             error: 'Le prénom est obligatoire',
-            refused: expect.objectContaining({ nickname: 'ada_codes', yearOfBirth: 1815 })
+            refused: expect.objectContaining({
+                nickname: 'ada_codes',
+                yearOfBirth: 1815,
+                themes: ['COMPUTER_SCIENCE', 'CRAFT']
+            })
         })
     })
 })

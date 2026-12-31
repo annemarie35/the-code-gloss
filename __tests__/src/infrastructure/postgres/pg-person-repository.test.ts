@@ -8,6 +8,7 @@ import { pgPersonRepository } from '@/src/infrastructure/postgres/pg-person-repo
 import { INSERT_PERSON } from '@/infra/database/sql_queries'
 import { PersonRepository } from '@/src/core/ports/person-repository'
 import { createPerson, NewPerson } from '@/src/core/domain/person/NewPerson'
+import { THEMES } from '@/src/core/domain/theme/Theme'
 
 const { Pool } = pkg
 
@@ -48,6 +49,7 @@ describe('pgPersonRepository', () => {
             'Wrote the first published program.',
             1815,
             'Pioneer, Math',
+            ['COMPUTER_SCIENCE', 'CRAFT'],
             '2026-11-24T10:00:00.000Z'
         ])
 
@@ -62,12 +64,25 @@ describe('pgPersonRepository', () => {
                 biography: 'Wrote the first published program.',
                 yearOfBirth: 1815,
                 tags: 'Pioneer, Math',
+                themes: ['COMPUTER_SCIENCE', 'CRAFT'],
                 createdAt: new Date('2026-11-24T10:00:00.000Z')
             }
         ])
     })
 
-    it('should keep the missing fields null, except the first name, which is empty', async () => {
+    it('should drop themes unknown to the domain', async () => {
+        const drifted = pgPersonRepository(async () => ({
+            rows: [{ id: 1, first_name: 'Ada', themes: ['CRAFT', 'RETIRED_THEME'] }],
+            command: 'SELECT',
+            rowCount: 1,
+            oid: 0,
+            fields: []
+        }))
+
+        expect((await drifted.findAll())[0].themes).toEqual(['CRAFT'])
+    })
+
+    it('should keep the missing fields null, except the first name, which is empty, and the themes, which are empty', async () => {
         await pool.query('INSERT INTO people DEFAULT VALUES')
 
         expect(await repository.findAll()).toStrictEqual([
@@ -81,6 +96,7 @@ describe('pgPersonRepository', () => {
                 biography: null,
                 yearOfBirth: null,
                 tags: null,
+                themes: [],
                 createdAt: null
             }
         ])
@@ -138,6 +154,7 @@ describe('pgPersonRepository', () => {
             biography: 'Built the first compiler.',
             yearOfBirth: 1906,
             tags: 'Compiler, COBOL',
+            themes: ['COMPUTER_SCIENCE', 'SOFTWARE_ENGINEERING'],
             createdAt: new Date('2026-12-08T10:00:00.000Z')
         }
 
@@ -155,7 +172,8 @@ describe('pgPersonRepository', () => {
                 blogUrl: null,
                 linkedinUrl: null,
                 biography: null,
-                yearOfBirth: null
+                yearOfBirth: null,
+                themes: []
             }
 
             expect(await repository.save(minimal)).toStrictEqual({ id: 1, ...minimal })
@@ -171,7 +189,8 @@ describe('pgPersonRepository', () => {
                     linkedinUrl: 'https://a.example/'.padEnd(500, 'a'),
                     biography: '😀'.repeat(2000),
                     yearOfBirth: -32768,
-                    tags: '😀'.repeat(200)
+                    tags: '😀'.repeat(200),
+                    themes: THEMES
                 },
                 grace.createdAt
             )

@@ -29,6 +29,7 @@ export const aPerson = (overrides: Partial<Person> = {}): Person => ({
     biography: 'Wrote the first published program.',
     yearOfBirth: 1815,
     tags: 'Pioneer, Math',
+    themes: ['COMPUTER_SCIENCE'],
     createdAt: new Date('2026-11-24T10:00:00.000Z'),
     ...overrides
 })

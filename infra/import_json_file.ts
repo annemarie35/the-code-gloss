@@ -14,11 +14,13 @@ export const importJsonFile = (filePath: string): Seeds => {
     const dataEntries = JSON.parse(fs.readFileSync(dataFilePath, 'utf8'))
 
     if (!isSeeds(dataEntries)) {
-        throw new Error('The JSON file must contain an object with "gloses", "people", "feeds" and "quotes" arrays')
+        throw new Error(
+            'The JSON file must contain an object with "gloses", "people", "feeds", "quotes" and "food" arrays'
+        )
     }
 
     console.log(
-        `File with ${dataEntries.gloses.length} gloses, ${dataEntries.people.length} people, ${dataEntries.feeds.length} feeds and ${dataEntries.quotes.length} quotes successfully imported!`
+        `File with ${dataEntries.gloses.length} gloses, ${dataEntries.people.length} people, ${dataEntries.feeds.length} feeds, ${dataEntries.quotes.length} quotes and ${dataEntries.food.length} food links successfully imported!`
     )
     return dataEntries
 }
@@ -30,7 +32,8 @@ const isSeeds = (data: unknown): data is Seeds =>
     Array.isArray((data as Seeds).gloses) &&
     Array.isArray((data as Seeds).people) &&
     Array.isArray((data as Seeds).feeds) &&
-    Array.isArray((data as Seeds).quotes)
+    Array.isArray((data as Seeds).quotes) &&
+    Array.isArray((data as Seeds).food)
 
 export type GloseSeed = Omit<GloseComplete, 'id' | 'created_at'>
 export type PersonSeed = {
@@ -42,6 +45,7 @@ export type PersonSeed = {
     biography: string | null
     year_of_birth: number | null
     tags: string | null
+    themes: string[]
 }
 export type FeedSeed = { url: string }
 export type QuoteSeed = {
@@ -52,4 +56,19 @@ export type QuoteSeed = {
     tags: string | null
     themes: string[]
 }
-export type Seeds = { gloses: GloseSeed[]; people: PersonSeed[]; feeds: FeedSeed[]; quotes: QuoteSeed[] }
+export type FoodSeed = {
+    title: string
+    url: string
+    description?: string | null
+    author?: string | null
+    media_type?: string | null
+    tags?: string | null
+    themes?: string[]
+}
+export type Seeds = {
+    gloses: GloseSeed[]
+    people: PersonSeed[]
+    feeds: FeedSeed[]
+    quotes: QuoteSeed[]
+    food: FoodSeed[]
+}

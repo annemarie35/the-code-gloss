@@ -3,7 +3,7 @@ import { err, ok, Result } from '@/src/core/shared/result'
 // The API answers an error with { error, code } (ADR 003): code is what the caller decides on, never the text
 export type HttpError = { kind: 'http'; status: number; code?: string; message: string } | { kind: 'network' }
 
-type HttpRequestOptions = { method: 'GET' | 'POST' | 'DELETE'; body?: string }
+type HttpRequestOptions = { method: 'GET' | 'POST' | 'PUT' | 'DELETE'; body?: string }
 
 const UNREADABLE = Symbol('unreadable body')
 

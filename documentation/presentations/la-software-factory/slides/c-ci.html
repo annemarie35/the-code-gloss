@@ -1,0 +1,34 @@
+<section id="c-ci" class="footed">
+    <p class="eyebrow">validate-pull-requests.yml</p>
+    <h2>Quatre jobs obligatoires</h2>
+    <table class="grid">
+        <tr>
+            <th>Job</th>
+            <th>Ce qu’il lance</th>
+        </tr>
+        <tr>
+            <td class="k">Pass unit tests</td>
+            <td><code>npm run test:coverage</code>, qui échoue sous les seuils, puis <code>type-check</code></td>
+        </tr>
+        <tr>
+            <td class="k">Pass database tests</td>
+            <td><code>npm run test:db</code> : testcontainers sur le Docker du runner, sans service à déclarer</td>
+        </tr>
+        <tr>
+            <td class="k">Pass end to end tests</td>
+            <td>Un service <code>postgres:16-alpine</code>, Chromium, Playwright ; traces publiées en cas d’échec</td>
+        </tr>
+        <tr>
+            <td class="k">Lint, format and build</td>
+            <td>Lint, <code>format:check</code> et build, qui échoue aussi sur une spec OpenAPI invalide</td>
+        </tr>
+    </table>
+    <div class="spacer"></div>
+    <p class="source">Source : documentation/configuration-github.md · commits c9b6136, a31a71a, 39a34d0</p>
+    <aside>
+        Les quatre jobs que le ruleset exige. Le job e2e n’a presque rien demandé de neuf : le webServer de
+        playwright.config.ts construisait déjà l’app et démarrait les faux serveurs de flux et de Claude ; il a suffi de
+        donner au job une base Postgres et ses identifiants jetables. Le premier passage de format:check a reformaté 16
+        fichiers de documentation, et openapi.yaml est passé à 4 espaces d’indentation.
+    </aside>
+</section>

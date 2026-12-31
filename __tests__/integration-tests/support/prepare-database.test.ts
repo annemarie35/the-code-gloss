@@ -6,9 +6,11 @@ import { resolve } from 'path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import {
     clearFeedSubscriptions,
+    clearFood,
     clearGloses,
     clearPeople,
     clearQuotes,
+    insertFood,
     insertGloses,
     insertPeople,
     insertQuotes,
@@ -176,6 +178,7 @@ describe('e2e database', () => {
         biography: 'Wrote the first published program.',
         yearOfBirth: 1815,
         tags: 'Pioneer, Math',
+        themes: ['COMPUTER_SCIENCE', 'CRAFT'],
         createdAt: '2026-11-24T12:00:00.000Z'
     }
 
@@ -215,6 +218,7 @@ describe('e2e database', () => {
                 biography: ada.biography,
                 year_of_birth: ada.yearOfBirth,
                 tags: ada.tags,
+                themes: ada.themes,
                 created_at: new Date(ada.createdAt)
             },
             {
@@ -227,6 +231,7 @@ describe('e2e database', () => {
                 biography: null,
                 year_of_birth: null,
                 tags: 'Compiler',
+                themes: [],
                 created_at: new Date(ada.createdAt)
             }
         ])
@@ -298,6 +303,96 @@ describe('e2e database', () => {
                 tags: null,
                 themes: [],
                 created_at: new Date(ritchie.createdAt)
+            }
+        ])
+    })
+
+    const foodTitlesOf = (database: string) =>
+        inDatabase(database, async (client) =>
+            (await client.query('SELECT title FROM food ORDER BY id')).rows.map(({ title }) => title)
+        )
+
+    const isTddDead = {
+        title: 'Is TDD dead?',
+        url: 'https://martinfowler.com/articles/is-tdd-dead/',
+        mediaType: 'VIDEO' as const,
+        description: 'Une série de conversations',
+        author: 'Martin Fowler',
+        tags: 'TDD',
+        themes: ['TEST'],
+        createdAt: '2026-12-28T10:00:00.000Z'
+    }
+
+    it('should insert the food items into the e2e database only, and clear them with their thumbnails', async () => {
+        await prepareE2eDatabase(connection())
+        await clearFood(connection())
+        await inDatabase(connection().database, async (client) => {
+            await client.query(readFileSync(resolve('infra/database/scripts/migrations.sql'), 'utf-8'))
+            await client.query('TRUNCATE food RESTART IDENTITY CASCADE')
+            await client.query("INSERT INTO food (title, url) VALUES ('Dev link', 'https://dev.test')")
+        })
+
+        await insertFood(connection(), [isTddDead])
+        await inDatabase(E2E_DATABASE, (client) =>
+            client.query(
+                "INSERT INTO food_thumbnails (food_id, content_type, bytes) VALUES (1, 'image/png', '\\x89504e47')"
+            )
+        )
+
+        expect(await foodTitlesOf(E2E_DATABASE)).toEqual(['Is TDD dead?'])
+        expect(await foodTitlesOf(connection().database)).toEqual(['Dev link'])
+
+        await clearFood(connection())
+
+        expect(await foodTitlesOf(E2E_DATABASE)).toEqual([])
+        expect(
+            await inDatabase(E2E_DATABASE, async (client) => (await client.query('SELECT * FROM food_thumbnails')).rows)
+        ).toEqual([])
+        expect(await foodTitlesOf(connection().database)).toEqual(['Dev link'])
+    })
+
+    it('should insert every field of a food item, created and updated at the same date, NULL for the missing ones', async () => {
+        await prepareE2eDatabase(connection())
+        await clearFood(connection())
+
+        await insertFood(connection(), [
+            isTddDead,
+            {
+                title: 'Out of the Tar Pit',
+                url: 'https://curtclifton.net/papers/MoseleyMarks06a.pdf',
+                mediaType: 'ARTICLE',
+                createdAt: isTddDead.createdAt
+            }
+        ])
+
+        const rows = await inDatabase(
+            E2E_DATABASE,
+            async (client) => (await client.query('SELECT * FROM food ORDER BY id')).rows
+        )
+        expect(rows).toEqual([
+            {
+                id: 1,
+                title: isTddDead.title,
+                url: isTddDead.url,
+                description: isTddDead.description,
+                author: isTddDead.author,
+                media_type: 'VIDEO',
+                tags: 'TDD',
+                themes: ['TEST'],
+                created_at: new Date(isTddDead.createdAt),
+                updated_at: new Date(isTddDead.createdAt)
+            },
+            {
+                id: 2,
+                title: 'Out of the Tar Pit',
+                url: 'https://curtclifton.net/papers/MoseleyMarks06a.pdf',
+                description: null,
+                author: null,
+                media_type: 'ARTICLE',
+                tags: null,
+                themes: [],
+                created_at: new Date(isTddDead.createdAt),
+                updated_at: new Date(isTddDead.createdAt)
             }
         ])
     })

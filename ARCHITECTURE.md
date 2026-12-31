@@ -70,7 +70,7 @@ mcp/stdio.ts ──────▶ adapters/mcp/ ─┘   (domain/feed)      └
 8. Client in `src/client/api/`.
 9. Component.
 
-Keep the plan in `plans/` as a checkbox list.
+Keep the plan in `plans/` as a checkbox list, named `NNN_<topic>.md`: the next number after the highest one of `plans/` and `plans/done/` (`000` is the oldest). A plan keeps its number when it moves to `plans/done/`.
 
 ### Naming rules
 

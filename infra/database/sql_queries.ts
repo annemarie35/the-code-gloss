@@ -11,12 +11,12 @@ const INSERT_GLOSE = (schema: string) => `INSERT INTO ${schema}.gloses
 export default INSERT_GLOSE
 
 export const INSERT_PERSON = (schema: string) => `INSERT INTO ${schema}.people
-    (first_name, last_name, nickname, blog_url, linkedin_url, biography, year_of_birth, tags, created_at)
-    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-    RETURNING id, first_name, last_name, nickname, blog_url, linkedin_url, biography, year_of_birth, tags, created_at`
+    (first_name, last_name, nickname, blog_url, linkedin_url, biography, year_of_birth, tags, themes, created_at)
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+    RETURNING id, first_name, last_name, nickname, blog_url, linkedin_url, biography, year_of_birth, tags, themes, created_at`
 
 export const SELECT_ALL_PEOPLE = (schema: string) => `SELECT
-    id, first_name, last_name, nickname, blog_url, linkedin_url, biography, year_of_birth, tags, created_at
+    id, first_name, last_name, nickname, blog_url, linkedin_url, biography, year_of_birth, tags, themes, created_at
     FROM ${schema}.people ORDER BY created_at DESC NULLS LAST, id DESC`
 
 export const DELETE_PERSON = (schema: string) => `DELETE FROM ${schema}.people WHERE id = $1`
@@ -31,6 +31,63 @@ export const SELECT_ALL_QUOTES = (schema: string) => `SELECT
     FROM ${schema}.quotes ORDER BY created_at DESC, id DESC`
 
 export const DELETE_QUOTE = (schema: string) => `DELETE FROM ${schema}.quotes WHERE id = $1`
+
+const FOOD_COLUMNS = 'id, title, url, description, author, media_type, tags, themes, created_at, updated_at'
+
+const foodHasThumbnail = (schema: string, item: string) =>
+    `EXISTS (SELECT 1 FROM ${schema}.food_thumbnails thumbnail WHERE thumbnail.food_id = ${item}.id)`
+
+export const SELECT_ALL_FOOD = (schema: string) => `SELECT
+    ${FOOD_COLUMNS}, ${foodHasThumbnail(schema, 'food')} AS has_thumbnail
+    FROM ${schema}.food ORDER BY created_at DESC, id DESC`
+
+export const SELECT_FOOD_BY_ID = (schema: string) => `SELECT
+    ${FOOD_COLUMNS}, ${foodHasThumbnail(schema, 'food')} AS has_thumbnail
+    FROM ${schema}.food WHERE id = $1`
+
+// One statement: the item and its thumbnail are stored together or not at all
+export const INSERT_FOOD = (schema: string) => `WITH item AS (
+        INSERT INTO ${schema}.food (title, url, description, author, media_type, tags, themes, created_at, updated_at)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+        RETURNING ${FOOD_COLUMNS}
+    ), thumbnail AS (
+        INSERT INTO ${schema}.food_thumbnails (food_id, content_type, bytes)
+        SELECT id, $10::text, $11::bytea FROM item WHERE $10::text IS NOT NULL
+        RETURNING food_id
+    )
+    SELECT item.*, EXISTS (SELECT 1 FROM thumbnail) AS has_thumbnail FROM item`
+
+// $10 is keep, remove or replace; a statement never deletes and upserts the same thumbnail row
+export const UPDATE_FOOD = (schema: string) => `WITH item AS (
+        UPDATE ${schema}.food
+        SET title = $2, url = $3, description = $4, author = $5, media_type = $6, tags = $7, themes = $8, updated_at = $9
+        WHERE id = $1
+        RETURNING ${FOOD_COLUMNS}
+    ), removed AS (
+        DELETE FROM ${schema}.food_thumbnails
+        WHERE food_id IN (SELECT id FROM item) AND $10::text = 'remove'
+        RETURNING food_id
+    ), replaced AS (
+        INSERT INTO ${schema}.food_thumbnails (food_id, content_type, bytes)
+        SELECT id, $11::text, $12::bytea FROM item WHERE $10::text = 'replace'
+        ON CONFLICT (food_id) DO UPDATE SET content_type = EXCLUDED.content_type, bytes = EXCLUDED.bytes
+        RETURNING food_id
+    )
+    SELECT item.*, CASE $10::text
+        WHEN 'keep' THEN ${foodHasThumbnail(schema, 'item')}
+        WHEN 'replace' THEN true
+        ELSE false
+    END AS has_thumbnail
+    FROM item`
+
+export const DELETE_FOOD = (schema: string) => `DELETE FROM ${schema}.food WHERE id = $1`
+
+export const SELECT_FOOD_THUMBNAIL = (schema: string) =>
+    `SELECT content_type, bytes FROM ${schema}.food_thumbnails WHERE food_id = $1`
+
+export const SEED_FOOD = (schema: string) => `INSERT INTO ${schema}.food
+    (title, url, description, author, media_type, tags, themes, created_at, updated_at)
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $8)`
 
 export const INSERT_FEED_SUBSCRIPTION = (schema: string) => `INSERT INTO ${schema}.feed_subscriptions
     (url, created_at)
@@ -55,5 +112,5 @@ export const SELECT_FEED_SUBSCRIPTION_BY_ID = (schema: string) =>
 export const DELETE_FEED_SUBSCRIPTION = (schema: string) => `DELETE FROM ${schema}.feed_subscriptions WHERE id = $1`
 
 export const SELECT_ALL_LABELLED_ITEMS = (schema: string) => `SELECT 'glose' AS kind, tags, themes FROM ${schema}.gloses
-    UNION ALL SELECT 'person' AS kind, tags, '{}'::text[] AS themes FROM ${schema}.people
+    UNION ALL SELECT 'person' AS kind, tags, themes FROM ${schema}.people
     UNION ALL SELECT 'quote' AS kind, tags, themes FROM ${schema}.quotes`

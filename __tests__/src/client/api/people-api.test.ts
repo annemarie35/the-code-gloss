@@ -95,7 +95,8 @@ describe('People API client', () => {
             linkedinUrl: null,
             biography: null,
             yearOfBirth: 1815,
-            tags: 'Pioneer'
+            tags: 'Pioneer',
+            themes: ['COMPUTER_SCIENCE']
         }
 
         it('should post the person and return the saved one', async () => {

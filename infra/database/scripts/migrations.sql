@@ -13,6 +13,20 @@ CREATE TABLE IF NOT EXISTS people
     created_at       TIMESTAMP WITH TIME ZONE
 );
 
+ALTER TABLE people
+    ADD COLUMN IF NOT EXISTS themes text[] NOT NULL DEFAULT '{}';
+
+-- Keep in sync with THEMES in src/core/domain/theme/Theme.ts, like gloses_themes_check and quotes_themes_check
+DO $$
+BEGIN
+    ALTER TABLE people
+        DROP CONSTRAINT IF EXISTS people_themes_check;
+    ALTER TABLE people
+        ADD CONSTRAINT people_themes_check
+            CHECK (themes <@ ARRAY['OPS', 'CRAFT', 'DATABASE', 'DDD', 'AGILE', 'DESIGN', 'TEST', 'WEB', 'ARCHITECTURE', 'SOFTWARE_ENGINEERING', 'AI', 'COMPUTER_SCIENCE']::text[]);
+END
+$$;
+
 CREATE TABLE IF NOT EXISTS gloses
 (
     id                        SERIAL             not null primary key,
@@ -100,3 +114,44 @@ BEGIN
             CHECK (themes <@ ARRAY['OPS', 'CRAFT', 'DATABASE', 'DDD', 'AGILE', 'DESIGN', 'TEST', 'WEB', 'ARCHITECTURE', 'SOFTWARE_ENGINEERING', 'AI', 'COMPUTER_SCIENCE']::text[]);
 END
 $$;
+
+CREATE TABLE IF NOT EXISTS food
+(
+    id          SERIAL                   NOT NULL PRIMARY KEY,
+    title       VARCHAR(300)             NOT NULL,
+    url         VARCHAR(2000)            NOT NULL,
+    description VARCHAR(2000),
+    author      VARCHAR(200),
+    media_type  VARCHAR(20)              NOT NULL DEFAULT 'ARTICLE',
+    tags        VARCHAR(200),
+    themes      text[]                   NOT NULL DEFAULT '{}',
+    created_at  TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
+    updated_at  TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now()
+);
+
+-- Keep in sync with MEDIA_TYPES in src/core/domain/food/MediaType.ts and THEMES in src/core/domain/theme/Theme.ts
+DO $$
+BEGIN
+    ALTER TABLE food
+        DROP CONSTRAINT IF EXISTS food_media_type_check;
+    ALTER TABLE food
+        ADD CONSTRAINT food_media_type_check
+            CHECK (media_type = ANY (ARRAY['ARTICLE', 'VIDEO', 'PODCAST', 'OTHER']::text[]));
+    ALTER TABLE food
+        DROP CONSTRAINT IF EXISTS food_themes_check;
+    ALTER TABLE food
+        ADD CONSTRAINT food_themes_check
+            CHECK (themes <@ ARRAY['OPS', 'CRAFT', 'DATABASE', 'DDD', 'AGILE', 'DESIGN', 'TEST', 'WEB', 'ARCHITECTURE', 'SOFTWARE_ENGINEERING', 'AI', 'COMPUTER_SCIENCE']::text[]);
+END
+$$;
+
+-- Keep in sync with THUMBNAIL_CONTENT_TYPES and MAX_THUMBNAIL_BYTES in src/core/domain/food/thumbnail.ts
+CREATE TABLE IF NOT EXISTS food_thumbnails
+(
+    food_id      INTEGER     NOT NULL PRIMARY KEY REFERENCES food (id) ON DELETE CASCADE,
+    content_type VARCHAR(20) NOT NULL
+        CONSTRAINT food_thumbnails_content_type_check
+            CHECK (content_type = ANY (ARRAY['image/png', 'image/jpeg', 'image/webp', 'image/gif']::text[])),
+    bytes        BYTEA       NOT NULL
+        CONSTRAINT food_thumbnails_size_check CHECK (octet_length(bytes) <= 1048576)
+);

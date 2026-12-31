@@ -3,7 +3,12 @@ import { describe, it, expect, vi, afterEach, beforeEach, Mock, MockedObject } f
 import { createAndSeedDatabase } from '@/infra/database/seeds/create_gloses_and_seeds.ts'
 import { query } from '@/infra/database/connectionPool.ts'
 import { importJsonFile } from '@/infra/import_json_file.ts'
-import INSERT_GLOSE, { INSERT_PERSON, INSERT_QUOTE, SEED_FEED_SUBSCRIPTION } from '@/infra/database/sql_queries.ts'
+import INSERT_GLOSE, {
+    INSERT_PERSON,
+    INSERT_QUOTE,
+    SEED_FEED_SUBSCRIPTION,
+    SEED_FOOD
+} from '@/infra/database/sql_queries.ts'
 
 vi.mock('pg')
 
@@ -38,7 +43,8 @@ describe('CreateAndSeedDatabase', () => {
                         linkedin_url: null,
                         biography: 'Inventor of the hexagonal architecture',
                         year_of_birth: 1953,
-                        tags: 'Craft, Architecture'
+                        tags: 'Craft, Architecture',
+                        themes: ['ARCHITECTURE', 'AGILE']
                     }
                 ],
                 feeds: [{ url: 'https://martinfowler.com/feed.atom' }],
@@ -51,6 +57,18 @@ describe('CreateAndSeedDatabase', () => {
                         tags: ' Consulting, Problem solving ',
                         themes: ['SOFTWARE_ENGINEERING', 'SOFTWARE_ENGINEERING']
                     }
+                ],
+                food: [
+                    {
+                        title: ' Out of the Tar Pit ',
+                        url: 'https://curtclifton.net/papers/MoseleyMarks06a.pdf',
+                        description: 'Essay on the sources of complexity in software',
+                        author: 'Ben Moseley and Peter Marks',
+                        media_type: 'ARTICLE',
+                        tags: ' Complexity, Functional programming ',
+                        themes: ['DESIGN', 'DESIGN']
+                    },
+                    { title: 'Is TDD dead?', url: 'https://martinfowler.com/articles/is-tdd-dead/' }
                 ]
             }
             importingFileFunctionMock = vi.fn().mockReturnValue(seeds)
@@ -154,7 +172,7 @@ describe('CreateAndSeedDatabase', () => {
         })
 
         describe('Insert entries', () => {
-            it('should insert gloses, people, feeds and quotes in database', async () => {
+            it('should insert gloses, people, feeds, quotes and food links in database', async () => {
                 await createAndSeedDatabase({
                     dataFilePath: 'path-to/file-to-import',
                     importingFileFunction: importingFileFunctionMock,
@@ -162,7 +180,7 @@ describe('CreateAndSeedDatabase', () => {
                     closePool: closePoolMock
                 })
 
-                expect(queryMock).toHaveBeenCalledTimes(5)
+                expect(queryMock).toHaveBeenCalledTimes(7)
             })
 
             it('should insert each glose with its properties', async () => {
@@ -208,6 +226,7 @@ describe('CreateAndSeedDatabase', () => {
                     'Inventor of the hexagonal architecture',
                     1953,
                     'Craft, Architecture',
+                    ['ARCHITECTURE', 'AGILE'],
                     expect.any(String)
                 ])
             })
@@ -233,7 +252,8 @@ describe('CreateAndSeedDatabase', () => {
                     gloses: [],
                     people: [],
                     feeds: [{ url: 'ftp://example.com/feed.xml' }],
-                    quotes: []
+                    quotes: [],
+                    food: []
                 })
 
                 await expect(
@@ -269,6 +289,70 @@ describe('CreateAndSeedDatabase', () => {
                 ])
             })
 
+            it('should insert each food link with SEED_FOOD, as the domain creates it', async () => {
+                await createAndSeedDatabase({
+                    dataFilePath: 'path-to/file-to-import',
+                    importingFileFunction: importingFileFunctionMock,
+                    poolDb: queryMock,
+                    closePool: closePoolMock
+                })
+
+                expect(queryMock).toHaveBeenNthCalledWith(6, SEED_FOOD('public'), [
+                    'Out of the Tar Pit',
+                    'https://curtclifton.net/papers/MoseleyMarks06a.pdf',
+                    'Essay on the sources of complexity in software',
+                    'Ben Moseley and Peter Marks',
+                    'ARTICLE',
+                    'Complexity, Functional programming',
+                    ['DESIGN'],
+                    expect.any(String)
+                ])
+            })
+
+            it('should give a food link without media type the article type, and null fields', async () => {
+                await createAndSeedDatabase({
+                    dataFilePath: 'path-to/file-to-import',
+                    importingFileFunction: importingFileFunctionMock,
+                    poolDb: queryMock,
+                    closePool: closePoolMock
+                })
+
+                expect(queryMock).toHaveBeenNthCalledWith(7, SEED_FOOD('public'), [
+                    'Is TDD dead?',
+                    'https://martinfowler.com/articles/is-tdd-dead/',
+                    null,
+                    null,
+                    'ARTICLE',
+                    null,
+                    [],
+                    expect.any(String)
+                ])
+            })
+
+            it('should fail on an invalid food link, naming its title, before inserting it', async () => {
+                vi.spyOn(console, 'error').mockImplementation(() => {})
+                const invalidFoodMock = vi.fn().mockReturnValue({
+                    gloses: [],
+                    people: [],
+                    feeds: [],
+                    quotes: [],
+                    food: [{ title: 'Out of the Tar Pit', url: 'ftp://example.com/paper.pdf' }]
+                })
+
+                await expect(
+                    createAndSeedDatabase({
+                        dataFilePath: 'path-to/file-to-import',
+                        importingFileFunction: invalidFoodMock,
+                        poolDb: queryMock,
+                        closePool: closePoolMock
+                    })
+                ).rejects.toThrow(
+                    'Lien Food de seed invalide (Out of the Tar Pit) : Le lien doit commencer par http:// ou https://'
+                )
+                expect(queryMock).not.toHaveBeenCalled()
+                expect(closePoolMock).toHaveBeenCalledTimes(1)
+            })
+
             it('should fail on an invalid quote, naming its author, before inserting it', async () => {
                 vi.spyOn(console, 'error').mockImplementation(() => {})
                 const invalidQuoteMock = vi.fn().mockReturnValue({
@@ -277,7 +361,8 @@ describe('CreateAndSeedDatabase', () => {
                     feeds: [],
                     quotes: [
                         { text: '   ', author: 'Gerald M. Weinberg', source: null, year: null, tags: null, themes: [] }
-                    ]
+                    ],
+                    food: []
                 })
 
                 await expect(
@@ -297,7 +382,8 @@ describe('CreateAndSeedDatabase', () => {
                     gloses: [{ description: 'Invented by Eric Evans in 2003', tags: 'DDD', title: 'DDD', themes: [] }],
                     people: [],
                     feeds: [],
-                    quotes: []
+                    quotes: [],
+                    food: []
                 })
 
                 await createAndSeedDatabase({

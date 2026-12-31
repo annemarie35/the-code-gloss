@@ -1,9 +1,14 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import PeopleForm from '@/src/components/people-form'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { toPersonDto } from '@/src/adapters/presenters/person-presenter'
 import { aPerson } from '@/__tests__/fakes/in-memory-person-repository'
+import { THEMES, themeLabel } from '@/src/core/domain/theme/Theme'
+
+const themesGroup = () => screen.getByRole('group', { name: 'Thèmes' })
+const themeBox = (label: string) => screen.getByRole('checkbox', { name: label })
+const postedBody = () => JSON.parse(vi.mocked(fetch).mock.calls[0][1]?.body as string)
 
 describe('People Form', () => {
     beforeEach(() => {
@@ -38,6 +43,17 @@ describe('People Form', () => {
         expect(getByLabelText(/biography/i)).toBeInTheDocument()
         expect(getByLabelText(/year of birth/i)).toBeInTheDocument()
         expect(getByLabelText(/tags/i)).toBeInTheDocument()
+    })
+
+    it('should offer every theme as an unchecked box, in a group named Thèmes', () => {
+        render(<PeopleForm />)
+
+        const boxes = within(themesGroup()).getAllByRole('checkbox')
+        expect(boxes.map((box) => box.getAttribute('value'))).toEqual([...THEMES])
+        for (const theme of THEMES) {
+            expect(themeBox(themeLabel(theme))).not.toBeChecked()
+            expect(themeBox(themeLabel(theme))).toHaveAttribute('name', 'person-themes')
+        }
     })
 
     describe('submit button', () => {
@@ -140,6 +156,20 @@ describe('People Form', () => {
             )
         })
 
+        it('should post the checked themes', async () => {
+            const { getByRole, findByText } = render(<PeopleForm />)
+            await userEvent.type(getByRole('textbox', { name: 'first name' }), 'Ada')
+            await userEvent.type(getByRole('textbox', { name: 'last name' }), 'Lovelace')
+            await userEvent.type(getByRole('textbox', { name: 'tags' }), 'pioneer')
+            await userEvent.click(themeBox('COMPUTER SCIENCE'))
+            await userEvent.click(themeBox('SOFTWARE ENGINEERING'))
+
+            await userEvent.click(getByRole('button'))
+
+            expect(await findByText('Ada ajouté(e) avec succès')).toBeInTheDocument()
+            expect(postedBody()).toMatchObject({ themes: ['SOFTWARE_ENGINEERING', 'COMPUTER_SCIENCE'] })
+        })
+
         it('should call onSuccess callback after successful submit', async () => {
             const onSuccess = vi.fn()
             const { getByRole } = render(<PeopleForm onSuccess={onSuccess} />)
@@ -161,10 +191,12 @@ describe('People Form', () => {
             await userEvent.type(getByRole('textbox', { name: 'biography' }), 'First programmer')
             await userEvent.type(getByRole('spinbutton', { name: 'year of birth' }), '1815')
             await userEvent.type(getByRole('textbox', { name: 'tags' }), 'pioneer')
+            await userEvent.click(themeBox('CRAFT'))
 
             await userEvent.click(getByRole('button'))
 
             expect(await findByText('Ada ajouté(e) avec succès')).toBeInTheDocument()
+            expect(themeBox('CRAFT')).not.toBeChecked()
             for (const field of [...getAllByRole('textbox'), getByRole('spinbutton')]) {
                 expect((field as HTMLInputElement).value).toBe('')
             }
@@ -191,10 +223,15 @@ describe('People Form', () => {
                 ['textbox', 'tags', 'pioneer']
             ]
             for (const [role, name, value] of fields) await userEvent.type(getByRole(role, { name }), value)
+            await userEvent.click(themeBox('CRAFT'))
+            await userEvent.click(themeBox('TEST'))
 
             await userEvent.click(getByRole('button'))
 
             expect(await findByText(error)).toBeInTheDocument()
+            expect(themeBox('CRAFT')).toBeChecked()
+            expect(themeBox('TEST')).toBeChecked()
+            expect(themeBox('DDD')).not.toBeChecked()
             expect(onSuccess).not.toHaveBeenCalled()
             for (const [role, name, value] of fields) {
                 expect((getByRole(role, { name }) as HTMLInputElement).value).toBe(value)
