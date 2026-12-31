@@ -1,0 +1,32 @@
+<section id="c-sha" class="alt footed">
+    <p class="eyebrow">La chaîne d’approvisionnement de la CI</p>
+    <h2>Un tag se déplace, un SHA non</h2>
+    <!-- prettier-ignore -->
+    <div class="codebox" style="margin-top: 48px"><span class="dim"># avant : le tag suit ce que décide le propriétaire de l’action</span>
+uses: actions/checkout@v6
+<span class="dim"># après : un commit précis, le tag en commentaire</span>
+uses: actions/checkout@<span class="hl">3d3c42e5aac5ba805825da76410c181273ba90b1</span> # v7.0.1</div>
+    <div class="cards three" style="margin-top: 40px">
+        <div class="card" style="--i: 0">
+            <h3>Épinglées</h3>
+            <p class="body">Chaque <code>uses:</code> de chaque workflow vise un commit.</p>
+        </div>
+        <div class="card" style="--i: 1">
+            <h3>Tenues à jour</h3>
+            <p class="body">Dependabot surveille aussi l’écosystème <code>github-actions</code>.</p>
+        </div>
+        <div class="card" style="--i: 2">
+            <h3>Moins de droits</h3>
+            <p class="body">
+                VICE écrivait sur les PR. Seul son job de <code>main</code> garde <code>contents: write</code>.
+            </p>
+        </div>
+    </div>
+    <p class="source">Source : commit 5a8f326 · configuration-github.md, Sécurité des workflows</p>
+    <aside>
+        Qui contrôle une action peut déplacer son tag v6 sur n’importe quel commit, et ce commit tourne avec le token du
+        workflow. Épingler par SHA fige ce qu’on a lu. Dependabot met les SHA à jour en une PR groupée par semaine. VICE
+        tournait avec contents: write sur les pull requests alors qu’il n’écrit son badge que sur main : il est coupé en
+        deux jobs, et validate-pull-requests.yml n’a que contents: read.
+    </aside>
+</section>

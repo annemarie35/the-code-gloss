@@ -1,0 +1,32 @@
+<section id="avant" class="footed">
+    <p class="eyebrow">Le point de départ</p>
+    <h2>Une CI qui faisait confiance</h2>
+    <div class="cards three">
+        <div class="card" style="--i: 0">
+            <h3>Deux contrôles</h3>
+            <p class="body">Tests unitaires et type-check. Le lint passait par reviewdog, en simples commentaires.</p>
+            <p class="fix">Lint, format et build cassés : PR verte.</p>
+        </div>
+        <div class="card" style="--i: 1">
+            <h3>Le reste en local</h3>
+            <p class="body">
+                Tests Postgres, migrations, specs Playwright : seulement sur le poste d’une développeuse.
+            </p>
+            <p class="fix">Une page cassée : PR verte.</p>
+        </div>
+        <div class="card" style="--i: 2">
+            <h3>Rien d’obligatoire</h3>
+            <p class="body">Aucun ruleset sur <code>main</code> : un job rouge n’empêchait pas le merge.</p>
+            <p class="fix">Un check rouge : merge possible.</p>
+        </div>
+    </div>
+    <div class="spacer"></div>
+    <p class="punch">Des guides pour l’agent et une revue Claude existaient déjà. Il manquait les barrières.</p>
+    <p class="source">Source : plans/done/software-factory.md, contexte</p>
+    <aside>
+        L’état avant la PR #247. Beaucoup de choses existaient déjà : CLAUDE.md et ARCHITECTURE.md pour guider l’agent,
+        la revue Claude des pull requests, @claude en lecture seule, Dependabot, VICE. Mais la CI ne lançait qu’une
+        partie des contrôles, et rien ne les rendait obligatoires. Chaque message de commit de la PR commence par la
+        même phrase : « a pull request could break X and still look green ».
+    </aside>
+</section>

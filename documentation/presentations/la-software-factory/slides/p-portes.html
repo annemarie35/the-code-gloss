@@ -1,0 +1,31 @@
+<section id="p-portes" class="footed">
+    <p class="eyebrow">claude.yml : qui peut lancer l’agent</p>
+    <h2>Deux portes avant le droit d’écrire</h2>
+    <div class="cards two">
+        <div class="card" style="--i: 0">
+            <h3>1. Le workflow</h3>
+            <p class="body">
+                Le job ne démarre que si l’auteur du texte qui contient <code>@claude</code> est <code>OWNER</code>,
+                <code>MEMBER</code> ou <code>COLLABORATOR</code>.
+            </p>
+            <p class="fix">Un inconnu sur ce dépôt public ne consomme pas de runner.</p>
+        </div>
+        <div class="card" style="--i: 1">
+            <h3>2. L’action</h3>
+            <p class="body">
+                <code>claude-code-action</code> vérifie le droit d’écriture de l’acteur et refuse les bots.
+                <code>allowed_non_write_users</code> reste vide.
+            </p>
+            <p class="fix">COLLABORATOR couvre aussi la lecture seule : la deuxième porte la ferme.</p>
+        </div>
+    </div>
+    <div class="spacer"></div>
+    <p class="punch">Ce que le droit d’écriture ne donne pas : pousser sur <code>main</code>, ni merger sans revue.</p>
+    <p class="source">Source : configuration-github.md, L’agent @claude · commit 2442b3b</p>
+    <aside>
+        Le job reçoit contents, pull-requests et issues en write. Il pousse une branche claude/… et donne dans son
+        commentaire le lien pour ouvrir la PR. Limites ajoutées : 30 minutes par exécution, et concurrency fait attendre
+        une deuxième demande sur la même issue. Attention : Claude lit tout le fil, commentaires d’inconnus compris. Une
+        PR de l’agent se relit comme celle d’un contributeur externe.
+    </aside>
+</section>

@@ -1,0 +1,55 @@
+<section id="lecons" class="dark footed">
+    <p class="eyebrow">Ce qu’on retient</p>
+    <h2>Cinq leçons</h2>
+    <table class="grid">
+        <tr>
+            <td class="n" style="color: var(--accent)">1</td>
+            <td class="k" style="color: var(--paper)">Les murs avant les droits</td>
+            <td style="color: var(--muted-dark)">
+                L’agent écrit seulement quand rien ne passe sans checks ni approbation.
+            </td>
+        </tr>
+        <tr>
+            <td class="n" style="color: var(--accent)">2</td>
+            <td class="k" style="color: var(--paper)">Une barrière vérifie le résultat</td>
+            <td style="color: var(--muted-dark)">
+                Les règles deny protégeaient un dossier vide ; l’étape de garde vérifiait la branche.
+            </td>
+        </tr>
+        <tr>
+            <td class="n" style="color: var(--accent)">3</td>
+            <td class="k" style="color: var(--paper)">Le local suit la CI</td>
+            <td style="color: var(--muted-dark)">Un hook plus lâche que la CI fait de chaque PR un échec annoncé.</td>
+        </tr>
+        <tr>
+            <td class="n" style="color: var(--accent)">4</td>
+            <td class="k" style="color: var(--paper)">Documenter l’invisible</td>
+            <td style="color: var(--muted-dark)">
+                Ruleset, réglages, skills locaux : un document et une commande pour vérifier.
+            </td>
+        </tr>
+        <tr>
+            <td class="n" style="color: var(--accent)">5</td>
+            <td class="k" style="color: var(--paper)">Faire relire la sécurité à part</td>
+            <td style="color: var(--muted-dark)">
+                La revue de
+                <a href="https://github.com/annemarie35/the-code-gloss/pull/247" style="color: var(--accent)">#247</a>
+                n’a pas vu ce que
+                <a href="https://github.com/annemarie35/the-code-gloss/pull/250" style="color: var(--accent)">#250</a> a
+                trouvé.
+            </td>
+        </tr>
+    </table>
+    <p class="source">
+        Source : plans/done/software-factory.md · documentation/journal.md · PR
+        <a href="https://github.com/annemarie35/the-code-gloss/pull/247" style="color: var(--accent)">#247</a> et
+        <a href="https://github.com/annemarie35/the-code-gloss/pull/250" style="color: var(--accent)">#250</a>
+    </p>
+    <aside>
+        Reprendre les cinq leçons en une phrase chacune. Insister sur la deuxième : sur les trois moyens qui tenaient la
+        phase plan, le prompt n’est qu’une consigne et les règles deny ne protégeaient rien, sans que rien ne le
+        signale. Et sur la cinquième : la revue générale de la PR #247 a trouvé les écarts de format et la télémétrie,
+        mais la faille des règles deny et les deux fuites de confiance ne sont venues qu’avec une revue dédiée à la
+        sécurité des workflows.
+    </aside>
+</section>

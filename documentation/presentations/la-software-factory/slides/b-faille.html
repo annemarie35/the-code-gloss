@@ -1,0 +1,31 @@
+<section id="b-faille" class="footed">
+    <p class="eyebrow">La revue de sécurité, encore</p>
+    <h2>Deux fuites de confiance dans les tâches planifiées</h2>
+    <div class="cards two">
+        <div class="card" style="--i: 0">
+            <h3>Un marqueur que tout le monde pouvait poster</h3>
+            <p class="body">
+                Le tri saute une PR déjà commentée à ce commit. N’importe qui pouvait poster le marqueur et arrêter le
+                tri.
+            </p>
+            <p class="fix">Seuls les commentaires de github-actions[bot] comptent.</p>
+        </div>
+        <div class="card" style="--i: 1">
+            <h3>Des alertes privées dans une issue publique</h3>
+            <p class="body">
+                La revue copiait les alertes de code scanning, visibles du seul droit d’écriture, dans l’issue de la
+                semaine.
+            </p>
+            <p class="fix">Claude ne reçoit que leur nombre par gravité et le lien.</p>
+        </div>
+    </div>
+    <div class="spacer"></div>
+    <p class="punch">Chaque donnée qui passe d’un niveau de confiance à un autre est une question à poser.</p>
+    <p class="source">Source : documentation/journal.md, 29/12/2026 · commit b0f1016</p>
+    <aside>
+        Deux erreurs du même genre : traiter une donnée comme sûre parce qu’elle a la bonne forme. Le marqueur
+        dependabot-triage avec le SHA prouvait le tri seulement s’il venait du bot. Les alertes de code scanning étaient
+        lisibles par le workflow, mais l’issue est publique : le workflow aurait publié ce que GitHub cache aux
+        visiteurs. La même revue a aussi coupé la télémétrie de Next dans le job @claude.
+    </aside>
+</section>

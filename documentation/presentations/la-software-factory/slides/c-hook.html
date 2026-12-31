@@ -1,0 +1,29 @@
+<section id="c-hook" class="footed">
+    <p class="eyebrow">Ce que la revue de #247 a trouvé</p>
+    <h2>Le hook laissait passer ce que la CI refusait</h2>
+    <div class="split">
+        <div class="card" style="--i: 0">
+            <h3>La CI</h3>
+            <p class="body"><code>format:check</code> passe Prettier sur tout le dépôt.</p>
+        </div>
+        <div class="card" style="--i: 1">
+            <h3>Le pre-commit</h3>
+            <p class="body">
+                lint-staged ne formatait que <code>ts</code>, <code>tsx</code>, <code>json</code>, <code>html</code> et
+                <code>yml</code>. Un plan en Markdown, <code>openapi.yaml</code> ou un <code>.css</code> passait le
+                hook, puis échouait en CI.
+            </p>
+            <p class="fix">Ajoutés en deux fois : yaml et md, puis css, mjs et mts.</p>
+        </div>
+    </div>
+    <div class="spacer"></div>
+    <p class="punch">
+        Le contrôle local doit couvrir ce que vérifie le contrôle distant, sinon la CI devient le formateur.
+    </p>
+    <p class="source">Source : commits c6897bd et b676126</p>
+    <aside>
+        Un écart qu’on ne voit qu’après avoir rendu la CI bloquante : tant que le format ne bloquait rien, personne ne
+        remarquait que le hook et la CI ne regardaient pas les mêmes fichiers. Avec un agent qui écrit beaucoup de
+        Markdown, plans et journal, c’était un échec de CI garanti à chaque PR de documentation.
+    </aside>
+</section>

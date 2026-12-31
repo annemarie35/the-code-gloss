@@ -1,0 +1,32 @@
+<section id="p-faille" class="dark footed">
+    <p class="eyebrow">La revue de sécurité de #247 (PR #250)</p>
+    <h2>Les règles deny visaient le mauvais dossier</h2>
+    <!-- prettier-ignore -->
+    <div class="codebox" style="margin-top: 48px; background: var(--ink-card)"><span class="dim"># l’action écrit les réglages dans ~/.claude/settings.json</span>
+Edit(/src/**)              <span class="dim">→ ~/.claude/src/ : rien n’était protégé</span>
+Edit(<span class="hl">//&lt;workspace&gt;/src/**</span>) <span class="dim">→ le checkout, en chemin absolu</span></div>
+    <div class="cards two" style="margin-top: 40px">
+        <div class="card" style="--i: 0">
+            <h3>Ce qui se passait</h3>
+            <p class="body">
+                La phase plan pouvait modifier <code>src/</code> et le pousser. Seule l’étape de garde l’aurait vu,
+                après coup.
+            </p>
+        </div>
+        <div class="card" style="--i: 1">
+            <h3>Le piège dans le piège</h3>
+            <p class="body">
+                Pour la racine, <code>*.*</code>, <code>Dockerfile</code> et <code>justfile</code>, pas <code>*</code>,
+                qui couvrirait aussi <code>plans/</code>.
+            </p>
+        </div>
+    </div>
+    <p class="source">Source : documentation/journal.md, 29/12/2026 · commit 4d3bea2</p>
+    <aside>
+        Le clown du journal pour cette feature. Un chemin qui commence par une seule barre, dans les règles de Claude
+        Code, part du dossier du fichier de réglages, pas de la racine du dépôt. Comme l’action écrit les réglages dans
+        le dossier personnel, les règles protégeaient un dossier vide. Rien ne le signalait : les règles étaient là,
+        bien écrites en apparence. C’est l’étape de garde, la seule barrière vérifiée sur le résultat, qui aurait évité
+        le pire. Leçon : une règle d’interdiction se teste en essayant de la franchir.
+    </aside>
+</section>

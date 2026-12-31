@@ -1,0 +1,35 @@
+<section id="b-mutation" class="footed">
+    <p class="eyebrow">mutation-testing.yml · lundi, 3 h UTC</p>
+    <h2>Stryker vérifie que les tests vérifient</h2>
+    <div class="cards three">
+        <div class="card" style="--i: 0">
+            <h3>Deux configurations</h3>
+            <p class="body">
+                Le code, tout <code>src/</code> hors Postgres, et les adaptateurs Postgres sur testcontainers, en
+                parallèle.
+            </p>
+        </div>
+        <div class="card" style="--i: 1">
+            <h3>Incrémental</h3>
+            <p class="body">
+                Seuls les mutants du code ou des tests changés rejouent ; le fichier passe d’un run à l’autre par le
+                cache.
+            </p>
+        </div>
+        <div class="card" style="--i: 2">
+            <h3>Sans seuil</h3>
+            <p class="body">
+                Le score va dans le résumé du run, les rapports en artefacts 30 jours. Il ne bloque rien.
+            </p>
+        </div>
+    </div>
+    <div class="spacer"></div>
+    <p class="punch">Un mutant qui survit, c’est un changement de comportement qu’aucun test ne remarque.</p>
+    <p class="source">Source : configuration-github.md, Mutation testing · commit f2b2fea</p>
+    <aside>
+        Stryker ne tournait qu’à la main : un test qui ne vérifiait plus rien passait inaperçu jusqu’à ce que quelqu’un
+        y pense. Détail technique qui a coûté une réflexion : Stryker n’écrit son fichier incrémental qu’à la fin, et le
+        cache n’est sauvé que si le job réussit. D’où un timeout au maximum de GitHub, 360 minutes : un premier run
+        complet coupé laisserait tous les suivants repartir de zéro. La case force reconstruit tout.
+    </aside>
+</section>

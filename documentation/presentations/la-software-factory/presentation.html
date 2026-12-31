@@ -1,0 +1,882 @@
+<!doctype html>
+<html lang="fr">
+    <head>
+        <meta charset="utf-8" />
+        <title>code-gloss : la software factory</title>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400..700&display=swap" />
+        <link
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap"
+        />
+        <link
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap"
+        />
+        <link rel="stylesheet" href="deck.css" />
+        <style>
+            body {
+                background: #555;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 32px;
+                padding: 32px 0;
+                margin: 0;
+            }
+            body > section {
+                width: 1920px;
+                height: 1080px;
+                overflow: hidden;
+                position: relative;
+                flex-shrink: 0;
+            }
+            aside {
+                display: none;
+            }
+            .fragment {
+                opacity: 1;
+                transform: none;
+            }
+        </style>
+    </head>
+    <body>
+        <section id="cover" class="dark">
+            <p class="eyebrow">Retour d’expérience · usine logicielle · décembre 2026</p>
+            <div class="spacer"></div>
+            <h1>La software factory<br />de code-gloss</h1>
+            <p class="lead">
+                De l’issue au merge, un circuit où chaque étape bloque ce qui ne passe pas, pour qu’un agent puisse
+                enfin écrire sur le dépôt.
+            </p>
+            <div class="spacer"></div>
+            <p class="body">Anne-Marie Esteves · PR #247 et #250, 29/12/2026</p>
+            <aside>
+                Présentation d’environ 25 minutes pour des collègues développeurs. Le sujet : ce qu’on a construit dans
+                la PR #247 (plan plans/done/software-factory.md) et ce que la revue de sécurité de la PR #250 a corrigé.
+                Cinq étapes dans un ordre précis : contrôles, merge, entrée, production, boucle de retour. Le fil rouge
+                : on ne donne le droit d’écrire à l’agent qu’une fois que tout ce qui l’entoure bloque.
+            </aside>
+        </section>
+        <section id="avant" class="footed">
+            <p class="eyebrow">Le point de départ</p>
+            <h2>Une CI qui faisait confiance</h2>
+            <div class="cards three">
+                <div class="card" style="--i: 0">
+                    <h3>Deux contrôles</h3>
+                    <p class="body">
+                        Tests unitaires et type-check. Le lint passait par reviewdog, en simples commentaires.
+                    </p>
+                    <p class="fix">Lint, format et build cassés : PR verte.</p>
+                </div>
+                <div class="card" style="--i: 1">
+                    <h3>Le reste en local</h3>
+                    <p class="body">
+                        Tests Postgres, migrations, specs Playwright : seulement sur le poste d’une développeuse.
+                    </p>
+                    <p class="fix">Une page cassée : PR verte.</p>
+                </div>
+                <div class="card" style="--i: 2">
+                    <h3>Rien d’obligatoire</h3>
+                    <p class="body">Aucun ruleset sur <code>main</code> : un job rouge n’empêchait pas le merge.</p>
+                    <p class="fix">Un check rouge : merge possible.</p>
+                </div>
+            </div>
+            <div class="spacer"></div>
+            <p class="punch">Des guides pour l’agent et une revue Claude existaient déjà. Il manquait les barrières.</p>
+            <p class="source">Source : plans/done/software-factory.md, contexte</p>
+            <aside>
+                L’état avant la PR #247. Beaucoup de choses existaient déjà : CLAUDE.md et ARCHITECTURE.md pour guider
+                l’agent, la revue Claude des pull requests, @claude en lecture seule, Dependabot, VICE. Mais la CI ne
+                lançait qu’une partie des contrôles, et rien ne les rendait obligatoires. Chaque message de commit de la
+                PR commence par la même phrase : « a pull request could break X and still look green ».
+            </aside>
+        </section>
+        <section id="chaine" class="alt">
+            <p class="eyebrow">Le circuit</p>
+            <h2>Cinq étapes, chacune peut dire non</h2>
+            <div class="flow">
+                <div class="step" style="--i: 0">
+                    <p class="num">3</p>
+                    <h3>Entrée</h3>
+                    <p class="body">Une issue avec sa definition of ready</p>
+                </div>
+                <div class="step" style="--i: 1">
+                    <p class="num">4</p>
+                    <h3>Production</h3>
+                    <p class="body"><code>@claude</code> écrit le plan, puis le code</p>
+                </div>
+                <div class="step" style="--i: 2">
+                    <p class="num">1</p>
+                    <h3>Contrôles</h3>
+                    <p class="body">Quatre jobs de CI bloquants</p>
+                </div>
+                <div class="step" style="--i: 3">
+                    <p class="num">2</p>
+                    <h3>Merge</h3>
+                    <p class="body">Le ruleset de <code>main</code> et une approbation</p>
+                </div>
+                <div class="step" style="--i: 4">
+                    <p class="num">5</p>
+                    <h3>Retour</h3>
+                    <p class="body">Mutation, Dependabot, revue de la semaine</p>
+                </div>
+            </div>
+            <div class="spacer"></div>
+            <p class="lead" style="margin-top: 0">
+                Les cartes suivent le trajet d’une modification. Les numéros donnent l’ordre dans lequel on les a
+                construites.
+            </p>
+            <aside>
+                Le trajet d’une modification se lit de gauche à droite : une issue entre, l’agent produit, la CI
+                contrôle, le ruleset décide du merge, et des tâches planifiées font revenir l’information. Mais l’ordre
+                de construction n’est pas celui-là : on a commencé par les contrôles et le merge, au milieu du circuit.
+                La diapositive suivante dit pourquoi.
+            </aside>
+        </section>
+        <section id="ordre" class="alarm">
+            <p class="eyebrow">La règle d’ordre</p>
+            <div class="spacer"></div>
+            <h1>D’abord les murs.<br />Ensuite les droits.</h1>
+            <p class="lead">
+                L’agent n’obtient le droit d’écrire qu’une fois les contrôles bloquants en place : quoi qu’il pousse, il
+                ne peut pas atteindre <code>main</code> sans quatre checks verts et une personne qui approuve.
+            </p>
+            <div class="spacer"></div>
+            <aside>
+                La phrase de la section « Ordre conseillé » du plan : 1 → 2 → 3 → 4 → 5. Donner contents: write à
+                @claude avant le ruleset, c’était lui permettre de pousser du code que personne n’aurait vérifié. Une
+                fois les quatre checks et l’approbation obligatoires, le droit d’écriture ne donne plus qu’une branche
+                et une pull request qui attendent.
+            </aside>
+        </section>
+        <section id="c" class="dark">
+            <div class="spacer"></div>
+            <p class="divider-num">1</p>
+            <h2>Contrôles</h2>
+            <p class="lead">Tout ce qu’on lançait à la main tourne sur chaque pull request, et un rouge bloque.</p>
+            <div class="spacer"></div>
+            <aside>
+                Première étape construite, cinq sous-étapes du plan : lint, format et build bloquants ; les tests de
+                base de données ; les tests end to end ; un seuil de couverture ; les actions épinglées par SHA avec des
+                permissions minimales.
+            </aside>
+        </section>
+        <section id="c-ci" class="footed">
+            <p class="eyebrow">validate-pull-requests.yml</p>
+            <h2>Quatre jobs obligatoires</h2>
+            <table class="grid">
+                <tr>
+                    <th>Job</th>
+                    <th>Ce qu’il lance</th>
+                </tr>
+                <tr>
+                    <td class="k">Pass unit tests</td>
+                    <td>
+                        <code>npm run test:coverage</code>, qui échoue sous les seuils, puis <code>type-check</code>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="k">Pass database tests</td>
+                    <td>
+                        <code>npm run test:db</code> : testcontainers sur le Docker du runner, sans service à déclarer
+                    </td>
+                </tr>
+                <tr>
+                    <td class="k">Pass end to end tests</td>
+                    <td>
+                        Un service <code>postgres:16-alpine</code>, Chromium, Playwright ; traces publiées en cas
+                        d’échec
+                    </td>
+                </tr>
+                <tr>
+                    <td class="k">Lint, format and build</td>
+                    <td>Lint, <code>format:check</code> et build, qui échoue aussi sur une spec OpenAPI invalide</td>
+                </tr>
+            </table>
+            <div class="spacer"></div>
+            <p class="source">Source : documentation/configuration-github.md · commits c9b6136, a31a71a, 39a34d0</p>
+            <aside>
+                Les quatre jobs que le ruleset exige. Le job e2e n’a presque rien demandé de neuf : le webServer de
+                playwright.config.ts construisait déjà l’app et démarrait les faux serveurs de flux et de Claude ; il a
+                suffi de donner au job une base Postgres et ses identifiants jetables. Le premier passage de
+                format:check a reformaté 16 fichiers de documentation, et openapi.yaml est passé à 4 espaces
+                d’indentation.
+            </aside>
+        </section>
+        <section id="c-couverture" class="footed">
+            <p class="eyebrow">Le seuil de couverture</p>
+            <h2>Un plancher au niveau actuel</h2>
+            <div class="cards three" style="grid-template-columns: repeat(4, 1fr)">
+                <div class="card" style="--i: 0">
+                    <p class="bignum">96 %</p>
+                    <h3 style="margin-top: 20px">des instructions</h3>
+                </div>
+                <div class="card" style="--i: 1">
+                    <p class="bignum">94 %</p>
+                    <h3 style="margin-top: 20px">des branches</h3>
+                </div>
+                <div class="card" style="--i: 2">
+                    <p class="bignum">93 %</p>
+                    <h3 style="margin-top: 20px">des fonctions</h3>
+                </div>
+                <div class="card" style="--i: 3">
+                    <p class="bignum">97 %</p>
+                    <h3 style="margin-top: 20px">des lignes</h3>
+                </div>
+            </div>
+            <div class="spacer"></div>
+            <p class="punch">On ne vise pas un chiffre : on interdit de redescendre.</p>
+            <p class="source">Source : vitest.config.mts, thresholds · commit a89076a</p>
+            <aside>
+                La CI mesurait déjà la couverture, mais acceptait n’importe quelle baisse : du code pouvait arriver sans
+                ses tests et rester vert. Les seuils sont le niveau du jour, arrondi vers le bas. Ce n’est pas un
+                objectif, c’est un cliquet. La couverture dit ce qui est exécuté, pas ce qui est vérifié : c’est le rôle
+                du mutation testing, à l’étape 5.
+            </aside>
+        </section>
+        <section id="c-sha" class="alt footed">
+            <p class="eyebrow">La chaîne d’approvisionnement de la CI</p>
+            <h2>Un tag se déplace, un SHA non</h2>
+            <!-- prettier-ignore -->
+            <div class="codebox" style="margin-top: 48px"><span class="dim"># avant : le tag suit ce que décide le propriétaire de l’action</span>
+uses: actions/checkout@v6
+<span class="dim"># après : un commit précis, le tag en commentaire</span>
+uses: actions/checkout@<span class="hl">3d3c42e5aac5ba805825da76410c181273ba90b1</span> # v7.0.1</div>
+            <div class="cards three" style="margin-top: 40px">
+                <div class="card" style="--i: 0">
+                    <h3>Épinglées</h3>
+                    <p class="body">Chaque <code>uses:</code> de chaque workflow vise un commit.</p>
+                </div>
+                <div class="card" style="--i: 1">
+                    <h3>Tenues à jour</h3>
+                    <p class="body">Dependabot surveille aussi l’écosystème <code>github-actions</code>.</p>
+                </div>
+                <div class="card" style="--i: 2">
+                    <h3>Moins de droits</h3>
+                    <p class="body">
+                        VICE écrivait sur les PR. Seul son job de <code>main</code> garde <code>contents: write</code>.
+                    </p>
+                </div>
+            </div>
+            <p class="source">Source : commit 5a8f326 · configuration-github.md, Sécurité des workflows</p>
+            <aside>
+                Qui contrôle une action peut déplacer son tag v6 sur n’importe quel commit, et ce commit tourne avec le
+                token du workflow. Épingler par SHA fige ce qu’on a lu. Dependabot met les SHA à jour en une PR groupée
+                par semaine. VICE tournait avec contents: write sur les pull requests alors qu’il n’écrit son badge que
+                sur main : il est coupé en deux jobs, et validate-pull-requests.yml n’a que contents: read.
+            </aside>
+        </section>
+        <section id="c-hook" class="footed">
+            <p class="eyebrow">Ce que la revue de #247 a trouvé</p>
+            <h2>Le hook laissait passer ce que la CI refusait</h2>
+            <div class="split">
+                <div class="card" style="--i: 0">
+                    <h3>La CI</h3>
+                    <p class="body"><code>format:check</code> passe Prettier sur tout le dépôt.</p>
+                </div>
+                <div class="card" style="--i: 1">
+                    <h3>Le pre-commit</h3>
+                    <p class="body">
+                        lint-staged ne formatait que <code>ts</code>, <code>tsx</code>, <code>json</code>,
+                        <code>html</code> et <code>yml</code>. Un plan en Markdown, <code>openapi.yaml</code> ou un
+                        <code>.css</code> passait le hook, puis échouait en CI.
+                    </p>
+                    <p class="fix">Ajoutés en deux fois : yaml et md, puis css, mjs et mts.</p>
+                </div>
+            </div>
+            <div class="spacer"></div>
+            <p class="punch">
+                Le contrôle local doit couvrir ce que vérifie le contrôle distant, sinon la CI devient le formateur.
+            </p>
+            <p class="source">Source : commits c6897bd et b676126</p>
+            <aside>
+                Un écart qu’on ne voit qu’après avoir rendu la CI bloquante : tant que le format ne bloquait rien,
+                personne ne remarquait que le hook et la CI ne regardaient pas les mêmes fichiers. Avec un agent qui
+                écrit beaucoup de Markdown, plans et journal, c’était un échec de CI garanti à chaque PR de
+                documentation.
+            </aside>
+        </section>
+        <section id="m" class="dark">
+            <div class="spacer"></div>
+            <p class="divider-num">2</p>
+            <h2>Merge</h2>
+            <p class="lead">Sans ruleset, un job rouge n’est qu’une couleur. Le ruleset en fait une barrière.</p>
+            <div class="spacer"></div>
+            <aside>
+                Deuxième étape, une seule sous-étape : protéger main. C’est la plus courte à faire et la seule qui
+                n’apparaît dans aucun commit, ce qui a posé un problème à part entière.
+            </aside>
+        </section>
+        <section id="m-ruleset" class="footed">
+            <p class="eyebrow">Le ruleset « protect main branch »</p>
+            <h2>Quatre checks, une approbation, un bypass</h2>
+            <table class="grid">
+                <tr>
+                    <th>Règle</th>
+                    <th>Valeur</th>
+                </tr>
+                <tr>
+                    <td class="k">Status checks</td>
+                    <td>Les quatre jobs de la CI, branche à jour exigée</td>
+                </tr>
+                <tr>
+                    <td class="k">Pull request</td>
+                    <td>1 approbation, approbations périmées à chaque nouveau commit, merge commit seul</td>
+                </tr>
+                <tr>
+                    <td class="k">Bypass</td>
+                    <td>Rôle admin : GitHub n’autorise jamais l’auteur d’une PR à l’approuver</td>
+                </tr>
+                <tr>
+                    <td class="k">Force push</td>
+                    <td>Permis sur <code>main</code>, par choix de la mainteneuse, et écrit comme tel</td>
+                </tr>
+            </table>
+            <div class="spacer"></div>
+            <p class="source">Source : documentation/configuration-github.md, Le ruleset de main · commit 259668e</p>
+            <aside>
+                Le bypass admin est un compromis assumé : sans lui, la mainteneuse ne pourrait plus merger ses propres
+                PR sans l’approbation d’un contributeur. Il garde la barrière pour tous les autres, dont @claude. Il
+                permet aussi de passer outre un check rouge : à n’utiliser qu’en connaissance de cause. Les force push
+                restent permis : le document le dit au lieu de laisser croire qu’ils sont bloqués. La revue Claude et
+                VICE ne sont pas obligatoires : une PR qui modifie un workflow Claude saute sa propre revue et passerait
+                au vert sans revue.
+            </aside>
+        </section>
+        <section id="m-manuel" class="alt footed">
+            <p class="eyebrow">Ce qui ne se relit pas dans un diff</p>
+            <h2>Un réglage qui n’est dans aucun commit</h2>
+            <div class="cards three">
+                <div class="card" style="--i: 0">
+                    <h3>Le décrire</h3>
+                    <p class="body">
+                        <code>configuration-github.md</code> rassemble les workflows, le ruleset attendu, les réglages
+                        d’Actions et où cliquer.
+                    </p>
+                </div>
+                <div class="card" style="--i: 1">
+                    <h3>Le vérifier</h3>
+                    <p class="body">
+                        Une commande <code>gh api</code> lit les règles de <code>main</code> : <code>deletion</code>,
+                        <code>pull_request</code> et les quatre <code>context</code>.
+                    </p>
+                </div>
+                <div class="card" style="--i: 2">
+                    <h3>Ses pièges</h3>
+                    <p class="body">
+                        Renommer un job casse le ruleset : chaque PR attend un check qui ne viendra jamais. Le
+                        <code>CLAUDE.md</code> le rappelle.
+                    </p>
+                </div>
+            </div>
+            <div class="spacer"></div>
+            <p class="punch">Ce que l’agent ne peut pas lire dans le dépôt, il ne peut pas le respecter.</p>
+            <p class="source">Source : documentation/configuration-github.md · commit cbf791f</p>
+            <aside>
+                Le ruleset, les permissions par défaut du token, le mode de merge : tout cela se règle dans l’interface
+                de GitHub. Rien ne dit à l’agent, ni à une nouvelle personne, que renommer « Pass unit tests » bloquera
+                toutes les PR. D’où un document dans le dépôt, une commande pour vérifier qu’il dit vrai, et une ligne
+                dans CLAUDE.md. Autre détail appris en le faisant : GitHub ne propose un check en suggestion qu’après
+                l’avoir vu tourner, et Entrée seule n’ajoute rien.
+            </aside>
+        </section>
+        <section id="e" class="dark">
+            <div class="spacer"></div>
+            <p class="divider-num">3</p>
+            <h2>Entrée</h2>
+            <p class="lead">L’agent planifie à partir de ce qu’on lui donne. Une issue vide, c’est un plan deviné.</p>
+            <div class="spacer"></div>
+            <aside>
+                Troisième étape : ce qui entre dans le circuit. Deux sous-étapes : des formulaires d’issue avec une
+                definition of ready, et le ménage dans les skills locaux, dont une partie décrivait un autre projet.
+            </aside>
+        </section>
+        <section id="e-ready" class="footed">
+            <p class="eyebrow">.github/ISSUE_TEMPLATE/</p>
+            <h2>Prête quand on peut écrire son plan sans poser de question</h2>
+            <table class="grid" style="margin-top: 40px">
+                <tr>
+                    <th>Formulaire</th>
+                    <th>Champs obligatoires</th>
+                </tr>
+                <tr>
+                    <td class="k">Fonctionnalité</td>
+                    <td>Objectif, critères d’acceptation, route OpenAPI concernée, trois cases de ready</td>
+                </tr>
+                <tr>
+                    <td class="k">Bug</td>
+                    <td>Observé, attendu, étapes pour reproduire, critères, route OpenAPI</td>
+                </tr>
+                <tr>
+                    <td class="k">Tâche technique</td>
+                    <td>Objectif, critères d’acceptation, route OpenAPI</td>
+                </tr>
+            </table>
+            <div class="cards three" style="margin-top: 40px">
+                <div class="card" style="--i: 0">
+                    <p class="body">La route OpenAPI accepte «&nbsp;Aucune&nbsp;», mais la réponse est due.</p>
+                </div>
+                <div class="card" style="--i: 1">
+                    <p class="body">
+                        Des <code>placeholder</code>, jamais des <code>value</code> : un exemple ne vaut pas réponse.
+                    </p>
+                </div>
+                <div class="card" style="--i: 2">
+                    <p class="body">Les issues vierges sont désactivées : tout passe par un formulaire.</p>
+                </div>
+            </div>
+            <p class="source">Source : configuration-github.md, Modèles d’issue · commit 0ba09ec</p>
+            <aside>
+                La definition of ready vise le plan de l’agent : objectif, critères d’acceptation, couches touchées
+                (cases tirées d’ARCHITECTURE.md, facultatives) et route OpenAPI. Le détail qui compte : un texte
+                prérempli avec value compterait comme une réponse, et GitHub accepterait le formulaire sans que personne
+                n’ait rien écrit. Les formulaires n’apparaissent qu’une fois mergés sur main.
+            </aside>
+        </section>
+        <section id="e-skills" class="alt footed">
+            <p class="eyebrow">Le ménage dans .claude/</p>
+            <h2>Des skills qui parlaient d’un autre projet</h2>
+            <div class="split">
+                <div class="card" style="--i: 0">
+                    <h3>Cinq retirés</h3>
+                    <p class="body">
+                        <code>backlog</code>, <code>onboard</code>, <code>just</code>, <code>check</code> et
+                        <code>commit</code> décrivaient CineMatch : ses dossiers, son Python, ses tests.
+                        <code>commit</code>
+                        interdisait même la ligne Co-Authored-By du projet.
+                    </p>
+                </div>
+                <div class="card" style="--i: 1">
+                    <h3>Deux réécrits</h3>
+                    <p class="body">
+                        <code>pr-merge</code> lançait <code>gh pr merge --rebase</code>, que le ruleset refuse. Il
+                        attend maintenant les quatre checks, fait un merge commit et demande avant le bypass admin.
+                    </p>
+                </div>
+            </div>
+            <div class="spacer"></div>
+            <p class="punch">Un skill obsolète est une instruction fausse que l’agent suit avec application.</p>
+            <p class="source">Source : plans/done/software-factory.md, étape 3.2 · commit 45124d4</p>
+            <aside>
+                Les skills avaient été copiés d’un autre projet. Personne ne les lisait plus, mais l’agent, lui, les
+                chargeait quand leur description correspondait. pr-merge est l’exemple parfait : il serait devenu faux
+                le jour du ruleset, avec une erreur au moment du merge. accept-contributor est aussi réécrit. Comme
+                .claude/ n’est pas versionné, seul le plan garde la trace du changement.
+            </aside>
+        </section>
+        <section id="p" class="dark">
+            <div class="spacer"></div>
+            <p class="divider-num">4</p>
+            <h2>Production</h2>
+            <p class="lead">
+                <code>@claude</code> peut enfin écrire. Mais d’abord le plan, et le code seulement quand une personne
+                l’a validé.
+            </p>
+            <div class="spacer"></div>
+            <aside>
+                Quatrième étape, celle pour laquelle tout le reste a été construit : qu’une issue devienne une pull
+                request écrite par l’agent. Deux sous-étapes : les droits d’écriture, réservés aux collaborateurs, puis
+                la séparation du plan et du code.
+            </aside>
+        </section>
+        <section id="p-portes" class="footed">
+            <p class="eyebrow">claude.yml : qui peut lancer l’agent</p>
+            <h2>Deux portes avant le droit d’écrire</h2>
+            <div class="cards two">
+                <div class="card" style="--i: 0">
+                    <h3>1. Le workflow</h3>
+                    <p class="body">
+                        Le job ne démarre que si l’auteur du texte qui contient <code>@claude</code> est
+                        <code>OWNER</code>, <code>MEMBER</code> ou <code>COLLABORATOR</code>.
+                    </p>
+                    <p class="fix">Un inconnu sur ce dépôt public ne consomme pas de runner.</p>
+                </div>
+                <div class="card" style="--i: 1">
+                    <h3>2. L’action</h3>
+                    <p class="body">
+                        <code>claude-code-action</code> vérifie le droit d’écriture de l’acteur et refuse les bots.
+                        <code>allowed_non_write_users</code> reste vide.
+                    </p>
+                    <p class="fix">COLLABORATOR couvre aussi la lecture seule : la deuxième porte la ferme.</p>
+                </div>
+            </div>
+            <div class="spacer"></div>
+            <p class="punch">
+                Ce que le droit d’écriture ne donne pas : pousser sur <code>main</code>, ni merger sans revue.
+            </p>
+            <p class="source">Source : configuration-github.md, L’agent @claude · commit 2442b3b</p>
+            <aside>
+                Le job reçoit contents, pull-requests et issues en write. Il pousse une branche claude/… et donne dans
+                son commentaire le lien pour ouvrir la PR. Limites ajoutées : 30 minutes par exécution, et concurrency
+                fait attendre une deuxième demande sur la même issue. Attention : Claude lit tout le fil, commentaires
+                d’inconnus compris. Une PR de l’agent se relit comme celle d’un contributeur externe.
+            </aside>
+        </section>
+        <section id="p-phases" class="alt">
+            <p class="eyebrow">Le plan avant le code</p>
+            <h2>Un label posé par une personne change la phase</h2>
+            <div class="flow" style="grid-template-columns: repeat(4, 1fr)">
+                <div class="step" style="--i: 0">
+                    <p class="num">Issue</p>
+                    <h3><code>@claude</code></h3>
+                    <p class="body">
+                        Phase plan : Claude écrit <code>plans/&lt;sujet&gt;.md</code> sur une branche et s’arrête.
+                    </p>
+                </div>
+                <div class="step muted" style="--i: 1">
+                    <p class="num">PR</p>
+                    <h3>Relecture</h3>
+                    <p class="body">Une personne ouvre la PR et relit le plan.</p>
+                </div>
+                <div class="step muted" style="--i: 2">
+                    <p class="num">Label</p>
+                    <h3><code>plan-validé</code></h3>
+                    <p class="body">
+                        Posé par un <code>User</code> avec <code>write</code>, <code>maintain</code> ou
+                        <code>admin</code>.
+                    </p>
+                </div>
+                <div class="step" style="--i: 3">
+                    <p class="num">PR</p>
+                    <h3><code>@claude</code></h3>
+                    <p class="body">Phase code : il suit le plan, coche et committe chaque étape.</p>
+                </div>
+            </div>
+            <div class="spacer"></div>
+            <p class="lead" style="margin-top: 0">
+                Sans le label, même sur une PR Dependabot, <code>@claude</code> ne peut que répondre ou écrire dans
+                <code>plans/</code>.
+            </p>
+            <aside>
+                L’étape « Choose the phase, plan or code » tourne avant Claude. Elle lit les événements de l’issue pour
+                savoir qui a posé le label en dernier, puis son type et sa permission. Un bot ou une personne en lecture
+                seule laisse la phase plan. La phase code ne vit que sur une pull request : un label sur l’issue ne
+                compte pas. Retirer le label renvoie la PR en phase plan. Le script a été testé contre un faux gh sur
+                six cas.
+            </aside>
+        </section>
+        <section id="p-murs" class="footed">
+            <p class="eyebrow">Tenir la phase plan dans plans/</p>
+            <h2>Trois moyens, un seul mécanique</h2>
+            <table class="grid cols3">
+                <tr>
+                    <th>Moyen</th>
+                    <th>Ce qu’il fait</th>
+                    <th>Sa limite</th>
+                </tr>
+                <tr>
+                    <td class="k">Le prompt</td>
+                    <td><code>--append-system-prompt</code> : plan seulement, en français</td>
+                    <td>Une consigne, pas une barrière</td>
+                </tr>
+                <tr>
+                    <td class="k">Les règles deny</td>
+                    <td>
+                        <code>Edit</code> refusé dans <code>src/</code>, les tests, <code>infra/</code>,
+                        <code>.github/</code>, la racine
+                    </td>
+                    <td>Une commande Bash peut encore écrire</td>
+                </tr>
+                <tr>
+                    <td class="k">L’étape de garde</td>
+                    <td>
+                        Après Claude : un fichier hors de <code>plans/</code> fait échouer le job, avec un commentaire
+                    </td>
+                    <td>Après coup, mais complète</td>
+                </tr>
+            </table>
+            <div class="spacer"></div>
+            <p class="punch">Demander, interdire, puis vérifier ce qui a été fait.</p>
+            <p class="source">Source : .github/workflows/claude.yml · commit 8bd8f8c</p>
+            <aside>
+                Trois couches de solidité croissante. Le prompt oriente, les règles deny bloquent l’outil Edit (et
+                Write), mais l’agent en mode auto peut toujours lancer une commande shell qui écrit. Seule l’étape «
+                Keep the plan phase inside plans/ » ne dépend pas de la bonne volonté de l’agent : elle compare la
+                branche à son point de départ. La diapositive suivante montre pourquoi elle compte.
+            </aside>
+        </section>
+        <section id="p-faille" class="dark footed">
+            <p class="eyebrow">La revue de sécurité de #247 (PR #250)</p>
+            <h2>Les règles deny visaient le mauvais dossier</h2>
+            <!-- prettier-ignore -->
+            <div class="codebox" style="margin-top: 48px; background: var(--ink-card)"><span class="dim"># l’action écrit les réglages dans ~/.claude/settings.json</span>
+Edit(/src/**)              <span class="dim">→ ~/.claude/src/ : rien n’était protégé</span>
+Edit(<span class="hl">//&lt;workspace&gt;/src/**</span>) <span class="dim">→ le checkout, en chemin absolu</span></div>
+            <div class="cards two" style="margin-top: 40px">
+                <div class="card" style="--i: 0">
+                    <h3>Ce qui se passait</h3>
+                    <p class="body">
+                        La phase plan pouvait modifier <code>src/</code> et le pousser. Seule l’étape de garde l’aurait
+                        vu, après coup.
+                    </p>
+                </div>
+                <div class="card" style="--i: 1">
+                    <h3>Le piège dans le piège</h3>
+                    <p class="body">
+                        Pour la racine, <code>*.*</code>, <code>Dockerfile</code> et <code>justfile</code>, pas
+                        <code>*</code>, qui couvrirait aussi <code>plans/</code>.
+                    </p>
+                </div>
+            </div>
+            <p class="source">Source : documentation/journal.md, 29/12/2026 · commit 4d3bea2</p>
+            <aside>
+                Le clown du journal pour cette feature. Un chemin qui commence par une seule barre, dans les règles de
+                Claude Code, part du dossier du fichier de réglages, pas de la racine du dépôt. Comme l’action écrit les
+                réglages dans le dossier personnel, les règles protégeaient un dossier vide. Rien ne le signalait : les
+                règles étaient là, bien écrites en apparence. C’est l’étape de garde, la seule barrière vérifiée sur le
+                résultat, qui aurait évité le pire. Leçon : une règle d’interdiction se teste en essayant de la
+                franchir.
+            </aside>
+        </section>
+        <section id="b" class="dark">
+            <div class="spacer"></div>
+            <p class="divider-num">5</p>
+            <h2>Boucle de retour</h2>
+            <p class="lead">
+                Ce que personne ne pense à lancer tourne tout seul, chaque semaine, et laisse une trace à lire.
+            </p>
+            <div class="spacer"></div>
+            <aside>
+                Dernière étape : le circuit ne s’arrête pas au merge. Trois tâches planifiées : le mutation testing le
+                lundi à 3 h, la revue de la semaine le lundi à 10 h, le tri des PR Dependabot le mardi à 6 h.
+            </aside>
+        </section>
+        <section id="b-mutation" class="footed">
+            <p class="eyebrow">mutation-testing.yml · lundi, 3 h UTC</p>
+            <h2>Stryker vérifie que les tests vérifient</h2>
+            <div class="cards three">
+                <div class="card" style="--i: 0">
+                    <h3>Deux configurations</h3>
+                    <p class="body">
+                        Le code, tout <code>src/</code> hors Postgres, et les adaptateurs Postgres sur testcontainers,
+                        en parallèle.
+                    </p>
+                </div>
+                <div class="card" style="--i: 1">
+                    <h3>Incrémental</h3>
+                    <p class="body">
+                        Seuls les mutants du code ou des tests changés rejouent ; le fichier passe d’un run à l’autre
+                        par le cache.
+                    </p>
+                </div>
+                <div class="card" style="--i: 2">
+                    <h3>Sans seuil</h3>
+                    <p class="body">
+                        Le score va dans le résumé du run, les rapports en artefacts 30 jours. Il ne bloque rien.
+                    </p>
+                </div>
+            </div>
+            <div class="spacer"></div>
+            <p class="punch">Un mutant qui survit, c’est un changement de comportement qu’aucun test ne remarque.</p>
+            <p class="source">Source : configuration-github.md, Mutation testing · commit f2b2fea</p>
+            <aside>
+                Stryker ne tournait qu’à la main : un test qui ne vérifiait plus rien passait inaperçu jusqu’à ce que
+                quelqu’un y pense. Détail technique qui a coûté une réflexion : Stryker n’écrit son fichier incrémental
+                qu’à la fin, et le cache n’est sauvé que si le job réussit. D’où un timeout au maximum de GitHub, 360
+                minutes : un premier run complet coupé laisserait tous les suivants repartir de zéro. La case force
+                reconstruit tout.
+            </aside>
+        </section>
+        <section id="b-claude" class="alt footed">
+            <p class="eyebrow">dependabot-triage.yml et weekly-review.yml</p>
+            <h2>Claude écrit, il n’agit pas</h2>
+            <div class="flow" style="grid-template-columns: repeat(3, 1fr)">
+                <div class="step" style="--i: 0">
+                    <p class="num">1</p>
+                    <h3>Rassembler</h3>
+                    <p class="body">
+                        Une étape shell lit le dépôt avec <code>gh</code> et le token du workflow, en lecture seule.
+                    </p>
+                </div>
+                <div class="step" style="--i: 1">
+                    <p class="num">2</p>
+                    <h3>Écrire</h3>
+                    <p class="body">
+                        Claude, sans Bash ni web, lit ces fichiers et le code, et écrit un seul fichier Markdown.
+                    </p>
+                </div>
+                <div class="step" style="--i: 2">
+                    <p class="num">3</p>
+                    <h3>Publier</h3>
+                    <p class="body">
+                        Une dernière étape le poste, mentions <code>@</code> neutralisées : personne n’est notifié.
+                    </p>
+                </div>
+            </div>
+            <div class="cards two" style="margin-top: 32px">
+                <div class="card" style="--i: 3">
+                    <h3>Le mardi : tri Dependabot</h3>
+                    <p class="body">
+                        Checks, verdict par mise à jour, recommandation. Planifié, car un workflow lancé par Dependabot
+                        n’a pas les secrets.
+                    </p>
+                </div>
+                <div class="card" style="--i: 4">
+                    <h3>Le lundi : revue de la semaine</h3>
+                    <p class="body">
+                        Une issue : CI, score de mutation, PR, issues pas prêtes, plans en cours, audit npm.
+                    </p>
+                </div>
+            </div>
+            <p class="source">Source : configuration-github.md, Tâches planifiées avec Claude · commit ef3f2e8</p>
+            <aside>
+                Les PR Dependabot s’empilaient, chacune remplacée par la suivante avant d’être lue, et rien ne
+                rassemblait l’état de la semaine. Le schéma est le même pour les deux : les données viennent en partie
+                d’inconnus (notes de version, issues), donc une injection de prompt est possible. Le schéma la borne :
+                au pire, elle change le texte publié. Claude ne peut ni pousser, ni approuver, ni merger. Neutraliser
+                les @ évite aussi qu’un « @claude » dans le texte relance un workflow.
+            </aside>
+        </section>
+        <section id="b-faille" class="footed">
+            <p class="eyebrow">La revue de sécurité, encore</p>
+            <h2>Deux fuites de confiance dans les tâches planifiées</h2>
+            <div class="cards two">
+                <div class="card" style="--i: 0">
+                    <h3>Un marqueur que tout le monde pouvait poster</h3>
+                    <p class="body">
+                        Le tri saute une PR déjà commentée à ce commit. N’importe qui pouvait poster le marqueur et
+                        arrêter le tri.
+                    </p>
+                    <p class="fix">Seuls les commentaires de github-actions[bot] comptent.</p>
+                </div>
+                <div class="card" style="--i: 1">
+                    <h3>Des alertes privées dans une issue publique</h3>
+                    <p class="body">
+                        La revue copiait les alertes de code scanning, visibles du seul droit d’écriture, dans l’issue
+                        de la semaine.
+                    </p>
+                    <p class="fix">Claude ne reçoit que leur nombre par gravité et le lien.</p>
+                </div>
+            </div>
+            <div class="spacer"></div>
+            <p class="punch">Chaque donnée qui passe d’un niveau de confiance à un autre est une question à poser.</p>
+            <p class="source">Source : documentation/journal.md, 29/12/2026 · commit b0f1016</p>
+            <aside>
+                Deux erreurs du même genre : traiter une donnée comme sûre parce qu’elle a la bonne forme. Le marqueur
+                dependabot-triage avec le SHA prouvait le tri seulement s’il venait du bot. Les alertes de code scanning
+                étaient lisibles par le workflow, mais l’issue est publique : le workflow aurait publié ce que GitHub
+                cache aux visiteurs. La même revue a aussi coupé la télémétrie de Next dans le job @claude.
+            </aside>
+        </section>
+        <section id="lecons" class="dark footed">
+            <p class="eyebrow">Ce qu’on retient</p>
+            <h2>Cinq leçons</h2>
+            <table class="grid">
+                <tr>
+                    <td class="n" style="color: var(--accent)">1</td>
+                    <td class="k" style="color: var(--paper)">Les murs avant les droits</td>
+                    <td style="color: var(--muted-dark)">
+                        L’agent écrit seulement quand rien ne passe sans checks ni approbation.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="n" style="color: var(--accent)">2</td>
+                    <td class="k" style="color: var(--paper)">Une barrière vérifie le résultat</td>
+                    <td style="color: var(--muted-dark)">
+                        Les règles deny protégeaient un dossier vide ; l’étape de garde vérifiait la branche.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="n" style="color: var(--accent)">3</td>
+                    <td class="k" style="color: var(--paper)">Le local suit la CI</td>
+                    <td style="color: var(--muted-dark)">
+                        Un hook plus lâche que la CI fait de chaque PR un échec annoncé.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="n" style="color: var(--accent)">4</td>
+                    <td class="k" style="color: var(--paper)">Documenter l’invisible</td>
+                    <td style="color: var(--muted-dark)">
+                        Ruleset, réglages, skills locaux : un document et une commande pour vérifier.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="n" style="color: var(--accent)">5</td>
+                    <td class="k" style="color: var(--paper)">Faire relire la sécurité à part</td>
+                    <td style="color: var(--muted-dark)">
+                        La revue de
+                        <a href="https://github.com/annemarie35/the-code-gloss/pull/247" style="color: var(--accent)"
+                            >#247</a
+                        >
+                        n’a pas vu ce que
+                        <a href="https://github.com/annemarie35/the-code-gloss/pull/250" style="color: var(--accent)"
+                            >#250</a
+                        >
+                        a trouvé.
+                    </td>
+                </tr>
+            </table>
+            <p class="source">
+                Source : plans/done/software-factory.md · documentation/journal.md · PR
+                <a href="https://github.com/annemarie35/the-code-gloss/pull/247" style="color: var(--accent)">#247</a>
+                et
+                <a href="https://github.com/annemarie35/the-code-gloss/pull/250" style="color: var(--accent)">#250</a>
+            </p>
+            <aside>
+                Reprendre les cinq leçons en une phrase chacune. Insister sur la deuxième : sur les trois moyens qui
+                tenaient la phase plan, le prompt n’est qu’une consigne et les règles deny ne protégeaient rien, sans
+                que rien ne le signale. Et sur la cinquième : la revue générale de la PR #247 a trouvé les écarts de
+                format et la télémétrie, mais la faille des règles deny et les deux fuites de confiance ne sont venues
+                qu’avec une revue dédiée à la sécurité des workflows.
+            </aside>
+        </section>
+        <section id="reste" class="alt footed">
+            <p class="eyebrow">Ce qui reste ouvert</p>
+            <h2>Les trous qu’on connaît</h2>
+            <div class="cards two" style="margin-top: 48px">
+                <div class="card" style="--i: 0">
+                    <h3>Le badge VICE contre le ruleset</h3>
+                    <p class="body">
+                        Son job écrit sur <code>main</code> sans PR : le ruleset le refusera. Désactiver le badge ou le
+                        publier ailleurs.
+                    </p>
+                </div>
+                <div class="card" style="--i: 1">
+                    <h3>Les SHA imposés par GitHub</h3>
+                    <p class="body">
+                        « Require actions to be pinned to a full-length commit SHA » est à activer. Aujourd’hui, seule
+                        la relecture l’impose.
+                    </p>
+                </div>
+                <div class="card" style="--i: 2">
+                    <h3>Les PR qui touchent Claude</h3>
+                    <p class="body">
+                        Une PR qui modifie <code>claude.yml</code> ou la revue n’a pas de revue Claude : revue humaine
+                        ou <code>/code-review</code> local.
+                    </p>
+                </div>
+                <div class="card" style="--i: 3">
+                    <h3>Le fil que Claude lit</h3>
+                    <p class="body">
+                        Un commentaire d’inconnu peut tenter de lui donner des ordres. La PR de l’agent se relit comme
+                        une PR externe.
+                    </p>
+                </div>
+            </div>
+            <p class="source">Source : documentation/configuration-github.md, Pièges connus et Réglages du dépôt</p>
+            <aside>
+                Rien n’est fini : configuration-github.md liste ces pièges pour qu’ils ne soient pas redécouverts. Le
+                badge VICE est le plus urgent, puisque son job échouera au prochain push sur main. Les forks posent
+                aussi problème : leurs PR ne reçoivent pas les secrets, donc pas de revue Claude, et l’envoi SARIF de
+                VICE peut échouer.
+            </aside>
+        </section>
+        <section id="fin" class="alarm">
+            <p class="eyebrow">Pour finir</p>
+            <div class="spacer"></div>
+            <h1>Un agent qui écrit vaut<br />ce que valent vos barrières.</h1>
+            <p class="lead">Discussion : quelle barrière de votre chaîne n’est aujourd’hui qu’une couleur ?</p>
+            <div class="spacer"></div>
+            <p class="body" style="color: var(--ink)">
+                <code>plans/done/software-factory.md</code> · <code>documentation/configuration-github.md</code> ·
+                <code>.github/workflows/</code>
+            </p>
+            <aside>
+                Ouvrir la discussion. La PR #247 compte 35 fichiers changés, 1 814 lignes ajoutées et 781 retirées, dont
+                une grande partie de reformatage de documentation. Relancer si la salle est silencieuse : qui a un check
+                rouge qui n’empêche pas le merge ? Qui sait quels réglages GitHub de son dépôt ne sont écrits nulle part
+                ?
+            </aside>
+        </section>
+    </body>
+</html>
