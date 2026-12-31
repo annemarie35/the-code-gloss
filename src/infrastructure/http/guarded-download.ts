@@ -2,7 +2,7 @@ import http, { type IncomingMessage } from 'http'
 import https from 'https'
 import { isIP } from 'net'
 import { err, ok, Result } from '@/src/core/shared/result'
-import { BlockedAddressError, guardedLookup, isPublicAddress } from '@/src/infrastructure/rss/address-guard'
+import { BlockedAddressError, guardedLookup, isPublicAddress } from '@/src/infrastructure/http/address-guard'
 
 export type DownloadFailure = { kind: 'too-large' | 'refused-content-type' | 'unavailable'; reason: string }
 

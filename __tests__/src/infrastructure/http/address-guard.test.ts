@@ -7,7 +7,7 @@ import {
     guardedLookup,
     isPublicAddress,
     parseAllowedAddresses
-} from '@/src/infrastructure/rss/address-guard'
+} from '@/src/infrastructure/http/address-guard'
 
 describe('isPublicAddress', () => {
     it.each([

@@ -6,7 +6,7 @@ import { listFeedSubscriptions } from '@/src/core/usecases/feeds/list-feed-subsc
 import { unsubscribeFromFeed } from '@/src/core/usecases/feeds/unsubscribe-from-feed'
 import { readFeed } from '@/src/core/usecases/feeds/read-feed'
 import { httpFeedReader } from '@/src/infrastructure/rss/http-feed-reader'
-import { allowingAddresses, parseAllowedAddresses } from '@/src/infrastructure/rss/address-guard'
+import { allowingAddresses, parseAllowedAddresses } from '@/src/infrastructure/http/address-guard'
 import { feedsController } from '@/src/adapters/api/feeds-controller'
 import { pgGloseRepository } from '@/src/infrastructure/postgres/pg-glose-repository'
 import { searchGloses } from '@/src/core/usecases/gloses/search-gloses'
