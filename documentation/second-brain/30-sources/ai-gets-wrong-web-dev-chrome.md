@@ -37,7 +37,7 @@ format: article
 
 ## Constat de l'essai sur code-gloss
 
-Essai du 8 au 9 décembre 2026 sur la confirmation de suppression d'une personne (#207), une branche jetable par essai. Plan et tableau complet : `plans/done/modern-web-guidance.md` (#210).
+Essai du 8 au 9 décembre 2026 sur la confirmation de suppression d'une personne (#207), une branche jetable par essai. Plan et tableau complet : `plans/done/018_modern-web-guidance.md` (#210).
 
 - **Sans consigne qui la nomme, l'agent n'appelle pas la skill** : avec la consigne complète et le plugin actif, aucun guide n'a été lu (deuxième essai). Nommée dans la consigne, elle est appelée tout de suite (troisième essai).
 - **Les guides changent la forme** : avec eux, un `<dialog>` modal natif ; sans eux, une confirmation dans la carte. La consigne pèse autant : une consigne d'une phrase avait déjà mené au `<dialog>`.
@@ -53,7 +53,7 @@ Décision : garder, consultée par défaut au début de chaque issue ; dans le p
 
 <!-- Dans code-gloss, au travail, en équipe. Obligatoire. -->
 
-- [x] Lire les guides passkeys de Modern Web Guidance avant la première étape de `plans/authentification-passkey.md` (section « Avant de commencer »), à la place d'une checklist tirée de l'article.
+- [x] Lire les guides passkeys de Modern Web Guidance avant la première étape de `plans/012_authentification-passkey.md` (section « Avant de commencer »), à la place d'une checklist tirée de l'article.
 - [ ] (proposé) Passer `people-form.tsx` et `gloss-terms-form.tsx` au crible de la section formulaires : `aria-invalid`, `aria-describedby`, indications de format au-dessus des champs.
 - [x] Tester Modern Web Guidance sur une branche jetable et comparer ce que l'agent produit pour un composant, avec et sans (guide feedforward au sens de [[agent-harness-guides-and-sensors]]) : voir le constat ci-dessus.
 

@@ -6,7 +6,7 @@
 
 Sur `/people`, un double-clic sur « Supprimer » peut supprimer deux personnes : la première carte disparaît, la suivante prend sa place sous la souris et reçoit le second clic. Rien ne demande de confirmation, et une suppression ne peut pas être annulée.
 
-Quatre essais de cette issue ont été faits sur des branches jetables (`plans/done/modern-web-guidance.md`, étapes 5 à 7). Ce plan reprend ce qu'ils ont montré, sans reprendre leur code.
+Quatre essais de cette issue ont été faits sur des branches jetables (`plans/done/018_modern-web-guidance.md`, étapes 5 à 7). Ce plan reprend ce qu'ils ont montré, sans reprendre leur code.
 
 ## Décisions (2026-12-09)
 

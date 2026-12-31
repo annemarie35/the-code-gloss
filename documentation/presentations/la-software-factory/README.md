@@ -1,6 +1,6 @@
 # La software factory de code-gloss
 
-Présentation d’environ 25 minutes pour des collègues développeurs, préparée le 30/12/2026 : ce qu’on a construit avec la feature software factory (PR #247, [plan](../../../plans/done/software-factory.md)) et ce que la revue de sécurité de la PR #250 a corrigé.
+Présentation d’environ 25 minutes pour des collègues développeurs, préparée le 30/12/2026 : ce qu’on a construit avec la feature software factory (PR #247, [plan](../../../plans/done/028_software-factory.md)) et ce que la revue de sécurité de la PR #250 a corrigé.
 
 Les cinq étapes du plan, dans l’ordre où elles ont été construites, chacune avec ce qu’elle bloque et ce qu’on a appris :
 

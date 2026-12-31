@@ -189,7 +189,7 @@ sequenceDiagram
 
 ## Étapes (TDD : test rouge → code → vert)
 
-- [x] 0. Copier ce plan dans `plans/feed-subscriptions.md`
+- [x] 0. Copier ce plan dans `plans/001_feed-subscriptions.md`
 - [x] 1. **Base** : ajouter à `infra/database/scripts/migrations.sql` :
       `CREATE TABLE IF NOT EXISTS feed_subscriptions (id SERIAL PRIMARY KEY, url VARCHAR(500) NOT NULL UNIQUE, created_at TIMESTAMP WITH TIME ZONE NOT NULL)`.
       Ajouter `INSERT_FEED_SUBSCRIPTION`, `SELECT_ALL_FEED_SUBSCRIPTIONS`, `SELECT_FEED_SUBSCRIPTION_BY_URL` et `DELETE_FEED_SUBSCRIPTION` à `infra/database/sql_queries.ts`, avec des tests dans `__tests__/infra/database/sql_queries.test.ts` (testcontainers).

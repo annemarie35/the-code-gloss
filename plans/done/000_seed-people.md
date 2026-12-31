@@ -28,7 +28,7 @@ Le script `infra/database/seeds/create_gloses_and_seeds.ts` (lancé par `npm run
 
 ## Étapes (TDD : test rouge → code → vert)
 
-- [x] 0. Copier ce plan dans `plans/seed-people.md` (le dossier `plans/` existe et est vide)
+- [x] 0. Copier ce plan dans `plans/000_seed-people.md` (le dossier `plans/` existe et est vide)
 - [x] 1. **Types de seeds** — dans `infra/import_json_file.ts` :
     - `GloseSeed = Omit<GloseComplete, 'id'>` (sans `created_at` si absent du JSON — à aligner sur l'usage actuel)
     - `PersonSeed = Omit<Person, 'id' | 'created_at'>` (réutilise `src/core/domain/Types/Person.ts`)
