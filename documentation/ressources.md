@@ -153,6 +153,10 @@
 - [ ] Peter Bishop
 - [ ] Richard Steiger
 - [ ] Per Brinch Hansen
+- [ ] Walter A. Shewhart
+- [ ] W. Edwards Deming
+- [ ] Mary Poppendieck
+- [ ] Tom Poppendieck
 
 ## BOOKS
 
@@ -193,6 +197,7 @@
 - [ ] The Art of Software Testing, Glenford Myers (1979) — livre de référence sur le test, qui définit tester comme exécuter un programme dans l'intention d'y trouver des erreurs, et décrit les classes d'équivalence et l'analyse des valeurs limites
 - [ ] Operating System Principles, Per Brinch Hansen (1973) — manuel de systèmes d'exploitation qui propose le moniteur comme construction de synchronisation
 - [ ] Communicating Sequential Processes, C. A. R. Hoare (1985) — livre qui développe le modèle CSP de l'article de 1978 en une algèbre de processus
+- [ ] Implementing Lean Software Development: From Concept to Cash, Mary et Tom Poppendieck (2006) — application du lean au logiciel, en sept principes dont « Build Quality In »
 
 ## PAPERS
 
