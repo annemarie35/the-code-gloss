@@ -797,6 +797,13 @@
             "title": "Team Topologies",
             "themes": ["ARCHITECTURE"],
             "introduction_year": 2019
+        },
+        {
+            "description": "Neural network trained on vast amounts of text to predict the next token, which lets it generate text and code, answer questions and follow instructions. In software engineering it powers code assistants and agents, but its output is plausible rather than guaranteed correct: it can invent APIs or facts, so tests and review stay essential. LLMs rest on the Transformer of Attention Is All You Need (Vaswani et al., 2017); OpenAI's GPT and Google's BERT (2018) were early ones.",
+            "tags": "Machine learning, Transformer, Code generation",
+            "title": "LLM (Large language model)",
+            "themes": ["AI"],
+            "introduction_year": 2018
         }
     ],
     "people": [
