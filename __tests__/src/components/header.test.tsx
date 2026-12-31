@@ -1,3 +1,5 @@
+import { readFileSync } from 'fs'
+import { resolve } from 'path'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import Header from '@/src/components/header'
@@ -27,8 +29,18 @@ describe('Header', () => {
 
         expect(fairy).toHaveAttribute('alt', '')
         expect(fairy).toHaveAttribute('width', '102')
-        expect(fairy).toHaveAttribute('height', '93')
+        expect(fairy).toHaveAttribute('height', '87')
         expect(fairy).toHaveAttribute('loading', 'eager')
+    })
+
+    it('should reserve the fairy with the ratio of its drawing, so that its height is not changed alone', () => {
+        const svg = readFileSync(resolve('public/images/code-gloss-fairy.svg'), 'utf-8')
+        const [, , viewBoxWidth, viewBoxHeight] = (svg.match(/viewBox="([^"]+)"/)?.[1] ?? '').split(' ').map(Number)
+        const fairy = document.querySelector('img[src="/images/code-gloss-fairy.svg"]')
+
+        expect(Number(fairy?.getAttribute('height'))).toBe(
+            Math.round((Number(fairy?.getAttribute('width')) * viewBoxHeight) / viewBoxWidth)
+        )
     })
 
     it('should leave the fairy out on the narrowest screens, so that the menu button fits by the brand', () => {
