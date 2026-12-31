@@ -247,6 +247,29 @@ describe.each(['RSS feed', "Documentation de l'API"])('Navbar tooltip of the %s 
         expect(tooltip().parentElement).toHaveClass('group-focus-visible:block')
     })
 
+    it('should come back on the next hover after an Escape, while the link keeps the focus', async () => {
+        act(() => link().focus())
+        await userEvent.hover(link())
+        await userEvent.keyboard('{Escape}')
+        await userEvent.unhover(link())
+
+        await userEvent.hover(link())
+
+        expect(link()).toHaveFocus()
+        expect(tooltip().parentElement).toHaveClass('group-hover:block', 'group-focus-visible:block')
+    })
+
+    it('should come back on the next focus after an Escape, while the link stays hovered', async () => {
+        await userEvent.hover(link())
+        act(() => link().focus())
+        await userEvent.keyboard('{Escape}')
+        act(() => link().blur())
+
+        act(() => link().focus())
+
+        expect(tooltip().parentElement).toHaveClass('group-hover:block', 'group-focus-visible:block')
+    })
+
     it('should not be dismissed by an Escape pressed elsewhere', async () => {
         await userEvent.keyboard('{Escape}')
         await userEvent.hover(link())

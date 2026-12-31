@@ -110,9 +110,15 @@ function IconLink({ href, label, pathname, children }: IconLinkProps) {
             aria-label={label}
             aria-current={currentOf(pathname, href)}
             className={ICON_LINK_CLASSES}
-            onMouseEnter={() => setHovered(true)}
+            onMouseEnter={() => {
+                setHovered(true)
+                setDismissed(false)
+            }}
             onMouseLeave={() => setHovered(false)}
-            onFocus={() => setFocused(true)}
+            onFocus={() => {
+                setFocused(true)
+                setDismissed(false)
+            }}
             onBlur={() => setFocused(false)}
         >
             {children}
