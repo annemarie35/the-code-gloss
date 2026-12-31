@@ -56,6 +56,8 @@ export default function FoodList({ loading, food, error, onDelete, onSaved }: Fo
         <>
             {loading && <div>Chargement des données en cours</div>}
             {error && <p>{error}</p>}
+            <ThemeFilter selectedThemes={themes} onToggle={changeThemes} />
+            <MediaTypeFilter selected={mediaType} onChange={changeMediaType} />
             {showFood && (
                 <div className="p-6 bg-gray-100 rounded-lg shadow-md">
                     <ListHeading
@@ -64,8 +66,6 @@ export default function FoodList({ loading, food, error, onDelete, onSaved }: Fo
                         addLabel="Add a link"
                         titleRef={titleRef}
                     />
-                    <MediaTypeFilter selected={mediaType} onChange={changeMediaType} />
-                    <ThemeFilter selectedThemes={themes} onToggle={changeThemes} />
                     <p role="status" className="sr-only">
                         {announcement}
                     </p>
