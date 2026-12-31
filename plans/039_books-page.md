@@ -44,7 +44,7 @@ Guide read (`retrieve`): `forms`. The card, the edit dialog, the field errors (`
 ## Steps (TDD, one commit per step)
 
 - [x] **1. Domain**: `src/core/domain/book/`: `isbn.ts` (`normalizeIsbn`, ISBN-10 and ISBN-13 check digits, 10 → 13), `Book.ts`, `NewBook.ts` (`createBook(input, now): Result<NewBook, InvalidBook | InvalidIsbn>`), `BookMetadata.ts`, `book-errors.ts`; the `throw` rule of ESLint extended to `src/core/{domain,usecases}/book/`, with its case in `__tests__/eslint.config.test.ts`
-- [ ] **2. Ports**: `book-repository.ts` (`findAll`, `findById`, `save`, `update`, `delete`, `findCover`; `save` and `update` return `duplicate-isbn`) and `book-metadata-provider.ts`
+- [x] **2. Ports**: `book-repository.ts` (`findAll`, `findById`, `save`, `update`, `delete`, `findCover`; `save` returns `duplicate-isbn`, `update` returns `book-not-found` or `duplicate-isbn`, the cover as the Food `Thumbnail`) and `book-metadata-provider.ts` (`findByIsbn(isbn13)`)
 - [ ] **3. Use cases** with `inMemoryBookRepository` and `fakeBookMetadataProvider` in `__tests__/fakes/`: `look-up-book`, `list-books`, `add-book`, `update-book` (keeps, replaces or removes the cover), `delete-book`, `read-book-cover`
 - [ ] **4. Open Library adapter**: `src/infrastructure/open-library/open-library-book-metadata-provider.ts` over `guardedDownload`, zod check of the answer, tested against a local `node:http` server (found, unknown, invalid JSON, 500, timeout)
 - [ ] **5. Schema**: tables `books` (`isbn` `UNIQUE`, `themes` `CHECK`) and `book_covers` in `migrations.sql`, cases in `migrations.test.ts`, `book_themes_check` in `Theme.test.ts`
