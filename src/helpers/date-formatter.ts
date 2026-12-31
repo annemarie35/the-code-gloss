@@ -1,5 +1,5 @@
-export const formatDate = (date: string): string => {
-    return new Intl.DateTimeFormat('fr-FR', {
+export const formatDate = (date: string, locale = 'fr-FR'): string => {
+    return new Intl.DateTimeFormat(locale, {
         day: '2-digit',
         month: 'long',
         year: 'numeric'

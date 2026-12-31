@@ -5,12 +5,43 @@ type DeletionDialogProps = {
     failureMessage: string
     onConfirm: () => Promise<string | null>
     onDeleted: () => void
+    language?: 'fr' | 'en'
+}
+
+const TEXTS = {
+    fr: {
+        open: 'Supprimer',
+        openLabel: (name: string) => `Supprimer ${name}`,
+        title: (name: string) => `Supprimer ${name} ?`,
+        description: 'Cette action est définitive.',
+        cancel: 'Annuler',
+        cancelLabel: (name: string) => `Annuler la suppression de ${name}`,
+        confirm: 'Supprimer définitivement',
+        confirmLabel: (name: string) => `Supprimer définitivement ${name}`
+    },
+    en: {
+        open: 'Delete',
+        openLabel: (name: string) => `Delete ${name}`,
+        title: (name: string) => `Delete ${name}?`,
+        description: 'This cannot be undone.',
+        cancel: 'Cancel',
+        cancelLabel: (name: string) => `Cancel the deletion of ${name}`,
+        confirm: 'Delete for good',
+        confirmLabel: (name: string) => `Delete ${name} for good`
+    }
 }
 
 const buttonClassName =
     'min-h-6 min-w-6 px-3 py-1.5 rounded text-sm aria-disabled:opacity-50 aria-disabled:cursor-not-allowed'
 
-export default function DeletionDialog({ name, failureMessage, onConfirm, onDeleted }: DeletionDialogProps) {
+export default function DeletionDialog({
+    name,
+    failureMessage,
+    onConfirm,
+    onDeleted,
+    language = 'fr'
+}: DeletionDialogProps) {
+    const texts = TEXTS[language]
     const dialogRef = useRef<HTMLDialogElement>(null)
     const cancelRef = useRef<HTMLButtonElement>(null)
     const [sending, setSending] = useState(false)
@@ -62,10 +93,10 @@ export default function DeletionDialog({ name, failureMessage, onConfirm, onDele
             <button
                 type="button"
                 onClick={open}
-                aria-label={`Supprimer ${name}`}
+                aria-label={texts.openLabel(name)}
                 className="min-h-6 min-w-6 px-2 text-red-700 text-sm hover:text-red-800"
             >
-                Supprimer
+                {texts.open}
             </button>
             <dialog
                 ref={dialogRef}
@@ -75,10 +106,10 @@ export default function DeletionDialog({ name, failureMessage, onConfirm, onDele
                 className="m-auto max-w-md rounded-lg p-6 shadow-xl backdrop:bg-[#00000080]"
             >
                 <h1 id={titleId} className="text-xl font-semibold mb-2 text-gray-800">
-                    Supprimer {name} ?
+                    {texts.title(name)}
                 </h1>
                 <p id={descriptionId} className="text-gray-600 mb-4">
-                    Cette action est définitive.
+                    {texts.description}
                 </p>
                 {error && (
                     <p role="alert" className="text-red-600 text-sm mb-4">
@@ -91,19 +122,19 @@ export default function DeletionDialog({ name, failureMessage, onConfirm, onDele
                         type="button"
                         onClick={cancel}
                         aria-disabled={sending}
-                        aria-label={`Annuler la suppression de ${name}`}
+                        aria-label={texts.cancelLabel(name)}
                         className={`${buttonClassName} bg-gray-100 text-gray-800 hover:bg-gray-200`}
                     >
-                        Annuler
+                        {texts.cancel}
                     </button>
                     <button
                         type="button"
                         onClick={confirm}
                         aria-disabled={sending}
-                        aria-label={`Supprimer définitivement ${name}`}
+                        aria-label={texts.confirmLabel(name)}
                         className={`${buttonClassName} bg-red-600 text-white hover:bg-red-700`}
                     >
-                        Supprimer définitivement
+                        {texts.confirm}
                     </button>
                 </div>
             </dialog>

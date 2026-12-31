@@ -208,4 +208,24 @@ describe('DeletionDialog', () => {
 
         expect(cancel.defaultPrevented).toBe(false)
     })
+
+    it('should speak English when asked', async () => {
+        const name = 'the book Domain-Driven Design'
+        render(
+            <DeletionDialog
+                name={name}
+                failureMessage="The book could not be deleted"
+                onConfirm={vi.fn(async (): Promise<string | null> => null)}
+                onDeleted={vi.fn()}
+                language="en"
+            />
+        )
+
+        await userEvent.click(screen.getByRole('button', { name: `Delete ${name}` }))
+
+        const dialog = screen.getByRole('dialog', { name: `Delete ${name}?` })
+        expect(dialog).toHaveAccessibleDescription('This cannot be undone.')
+        expect(screen.getByRole('button', { name: `Cancel the deletion of ${name}` })).toHaveTextContent('Cancel')
+        expect(screen.getByRole('button', { name: `Delete ${name} for good` })).toHaveTextContent('Delete for good')
+    })
 })
