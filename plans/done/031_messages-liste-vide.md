@@ -4,14 +4,14 @@
 
 ## Contexte
 
-La page Quotes dit « Aucune citation pour le moment » quand il n'y a aucune citation, et « Aucune citation pour ces thèmes » quand le filtre les cache toutes (`quotes-list.tsx`, prop `emptyMessage`). Les autres pages n'affichent rien, une grille vide, ou un message qui ne distingue pas les cas. On leur donne le même modèle : le message ne s'affiche qu'une fois la liste chargée, sans erreur.
+La page Quotes dit « No quotes for now » quand il n'y a aucune citation, et « Aucune citation pour ces thèmes » quand le filtre les cache toutes (`quotes-list.tsx`, prop `emptyMessage`). Les autres pages n'affichent rien, une grille vide, ou un message qui ne distingue pas les cas. On leur donne le même modèle : le message ne s'affiche qu'une fois la liste chargée, sans erreur.
 
 ## Décisions (validées le 2026-12-30)
 
-1. **Gloses** (`/`) : « Aucune glose pour le moment », « Aucune glose pour ces thèmes » quand le filtre cache tout. Le message va dans `GlossTermsList`, prop `emptyMessage` comme `QuotesList`. Le titre `Gloses Terms (n)` reste absent d'une liste vide, comme aujourd'hui.
-2. **People** (`/people`) : « Aucune personne pour le moment », à la place de la grille vide, sous le titre `People` (`PeopleGrid`). Pas de filtre par thème sur cette page.
-3. **Timeline** (`/frise`) : trois messages dans `GlossTimeline`. « Aucune glose pour le moment » sans glose, « Aucune glose pour ces thèmes » quand le filtre cache tout, et « Aucune glose datée à placer sur la frise. » quand il ne reste que des gloses sans année.
-4. **Feeds** (`/feeds`) : « Aucun flux pour le moment » remplace « Ajoutez une URL de flux RSS pour afficher les articles. », une fois les abonnements chargés. Avant, « Chargement des données en cours », comme Quotes : aujourd'hui le message de page vide s'affiche pendant le chargement.
+1. **Gloses** (`/`) : « No gloss for now », « Aucune glose pour ces thèmes » quand le filtre cache tout. Le message va dans `GlossTermsList`, prop `emptyMessage` comme `QuotesList`. Le titre `Gloses Terms (n)` reste absent d'une liste vide, comme aujourd'hui.
+2. **People** (`/people`) : « No people for now », à la place de la grille vide, sous le titre `People` (`PeopleGrid`). Pas de filtre par thème sur cette page.
+3. **Timeline** (`/frise`) : trois messages dans `GlossTimeline`. « No gloss for now » sans glose, « Aucune glose pour ces thèmes » quand le filtre cache tout, et « Aucune glose datée à placer sur la frise. » quand il ne reste que des gloses sans année.
+4. **Feeds** (`/feeds`) : « No feed for now » remplace « Ajoutez une URL de flux RSS pour afficher les articles. », une fois les abonnements chargés. Avant, « Chargement des données en cours », comme Quotes : aujourd'hui le message de page vide s'affiche pendant le chargement.
 
 ## Modern Web Guidance
 
