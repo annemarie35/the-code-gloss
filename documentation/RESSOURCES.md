@@ -157,6 +157,11 @@
 - [ ] W. Edwards Deming
 - [ ] Mary Poppendieck
 - [ ] Tom Poppendieck
+- [x] Tom DeMarco
+- [x] Cat Hicks
+- [x] Susanne Kaiser
+- [ ] Matthew Skelton
+- [ ] Manuel Pais
 
 ## BOOKS
 
@@ -198,6 +203,7 @@
 - [ ] Operating System Principles, Per Brinch Hansen (1973) — manuel de systèmes d'exploitation qui propose le moniteur comme construction de synchronisation
 - [ ] Communicating Sequential Processes, C. A. R. Hoare (1985) — livre qui développe le modèle CSP de l'article de 1978 en une algèbre de processus
 - [ ] Implementing Lean Software Development: From Concept to Cash, Mary et Tom Poppendieck (2006) — application du lean au logiciel, en sept principes dont « Build Quality In »
+- [ ] Team Topologies: Organizing Business and Technology Teams for Fast Flow, Matthew Skelton et Manuel Pais (2019) — quatre types d'équipes et trois modes d'interaction pour organiser les équipes autour du flux de changement et de leur charge cognitive
 
 ## PAPERS
 
