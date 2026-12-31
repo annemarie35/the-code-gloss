@@ -51,7 +51,7 @@ Guide read (`retrieve`): `forms`. The card, the edit dialog, the field errors (`
 - [x] **6. Postgres adapter**: `pg-book-repository.ts` with CTEs, the list without the bytes, `23505` turned into `duplicate-isbn` (`npm run test:db`)
 - [x] **7. Controller**: `books-controller.ts`, `book-error-status.ts`, `book-presenter.ts` (DTO with `coverUrl`), zod schemas; `parseBody` takes English messages (`ENGLISH_BODY_MESSAGES`) and `orInternalError` a message, both French by default
 - [x] **8. Container and routes**: `container.ts` (`OPEN_LIBRARY_BASE_URL`, the SSRF allowlist of the feeds), `src/pages/api/books.ts`, `books/[id]/index.ts`, `books/isbn/[isbn].ts`, `books/[id]/cover.ts`, their tests, `documentation/api/openapi.yaml` and the Postman collection; the read-only answer in English (`ENGLISH_READ_ONLY_RESPONSE`)
-- [ ] **9. Client**: `src/client/api/books-api.ts` (`lookUpBook`, `listBooks`, `addBook`, `updateBook`, `deleteBook`)
+- [x] **9. Client**: `src/client/api/books-api.ts` (`lookUpBook`, `listBooks`, `addBook`, `updateBook`, `deleteBook`)
 - [ ] **10. Components**: `book-lookup-form.tsx`, `book-fields.tsx`, `book-form.tsx` and `book-form-action.ts`, `book-card.tsx`, `book-list.tsx`, `book-edit-dialog.tsx`, on the Food ones, in English
 - [ ] **11. Page and menu**: `src/pages/books.tsx` ("Books · The Code Gloss"), the "Books" link after "Food" in `LINKS`, and the collapsed-menu threshold (1240 px) measured again with one more link
 - [ ] **12. e2e**: `integration-tests/books.spec.ts` with the fake Open Library: lookup that prefills, unknown ISBN then manual entry, invalid ISBN, add with cover, duplicate ISBN, edit, delete
