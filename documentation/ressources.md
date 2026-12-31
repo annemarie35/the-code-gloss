@@ -124,6 +124,7 @@
 - [ ] Henry Gordon Rice
 - [x] Charles H. Moore
 - [x] C. A. R. Hoare
+- [ ] Gwern
 
 ## BOOKS
 
@@ -205,6 +206,7 @@
 - [ ] Programming as Theory Building, Peter Naur (1985) — paru dans Microprocessing and Microprogramming : programmer, c'est construire une théorie du problème et de sa solution, que le code seul ne transmet pas et qui vit dans la tête de l'équipe
 - [ ] Classes of Recursively Enumerable Sets and Their Decision Problems, Henry Gordon Rice (1953) — paru dans les Transactions of the American Mathematical Society, tiré de sa thèse de 1951 à Syracuse : toute propriété sémantique non triviale des programmes est indécidable
 - [ ] What do you mean by “Event-Driven”?, Martin Fowler (2017) — article qui distingue quatre patterns derrière l'expression : event notification, event-carried state transfer, event sourcing et CQRS
+- [ ] ‘Winning’ AI Arms Races: Then What?, Gwern (2024) — essai du blog de gwern.net qui demande aux partisans d'une course à l'AGI quel est leur plan une fois la course gagnée, pendant que les rivaux rattrapent leur retard (https://gwern.net/blog/2024/winning-arms-races)
 
 ## STANDARDS
 

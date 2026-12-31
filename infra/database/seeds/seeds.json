@@ -1878,5 +1878,15 @@
             "themes": ["CRAFT"]
         }
     ],
-    "food": []
+    "food": [
+        {
+            "title": "‘Winning’ AI Arms Races: Then What?",
+            "url": "https://gwern.net/blog/2024/winning-arms-races",
+            "description": "Essay asking the advocates of an AI arms race, or of a Manhattan Project for AGI, to state their exit plan: once one side reaches AGI first, what does it do while its rivals, such as China, race to catch up? Hacking the rival programs, lobbying for strikes on them, sharing or licensing the AI, or enjoying a year of growth: none of the options it lists is a credible plan, nor is asking the AGIs for ideas. The arms race advocates must say which policies they think feasible before a real policy debate can start.",
+            "author": "Gwern",
+            "media_type": "ARTICLE",
+            "tags": "AGI, Arms race, AI policy",
+            "themes": ["AI"]
+        }
+    ]
 }

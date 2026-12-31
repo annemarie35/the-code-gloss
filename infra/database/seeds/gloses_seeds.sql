@@ -629,3 +629,10 @@ INSERT INTO gloses
 VALUES
     ('Architecture style in which components communicate by publishing and reacting to events, records that something happened. Producers do not know their consumers, so services stay loosely coupled and evolve apart, at the price of eventual consistency and flows that are harder to trace. Martin Fowler''s 2017 article What do you mean by "Event-Driven"? separates four patterns behind the name: event notification, event-carried state transfer, event sourcing and CQRS.', 'Event-driven architecture (EDA)', 'Architecture, Events, Messaging', ARRAY['ARCHITECTURE'], NOW())
 ;
+
+
+INSERT INTO food
+(title, url, description, author, media_type, tags, themes, created_at, updated_at)
+VALUES
+    ('‘Winning’ AI Arms Races: Then What?', 'https://gwern.net/blog/2024/winning-arms-races', 'Essay asking the advocates of an AI arms race, or of a Manhattan Project for AGI, to state their exit plan: once one side reaches AGI first, what does it do while its rivals, such as China, race to catch up? Hacking the rival programs, lobbying for strikes on them, sharing or licensing the AI, or enjoying a year of growth: none of the options it lists is a credible plan, nor is asking the AGIs for ideas. The arms race advocates must say which policies they think feasible before a real policy debate can start.', 'Gwern', 'ARTICLE', 'AGI, Arms race, AI policy', ARRAY['AI']::text[], NOW(), NOW())
+;

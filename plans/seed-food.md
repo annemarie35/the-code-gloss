@@ -30,5 +30,5 @@ Pas de partie navigateur : seeds, script et SQL seulement.
 
 - [x] 0. **Plan** : ce fichier.
 - [x] 1. **Les seeds savent insérer des liens** : `FoodSeed` et `food` dans `Seeds`, `isSeeds` et le log de l'import (`import_json_file.test.ts`) ; `SEED_FOOD` ; la boucle de `create_gloses_and_seeds.ts` par `createFoodItem` (tests : insertion avec ses valeurs, type par défaut, refus nommé avant toute insertion du lien) ; `"food": []` dans `seeds.json`.
-- [ ] 2. **Le lien de Gwern** : dans `seeds.json` et `gloses_seeds.sql` ; tests « chaque lien de la seed est accepté par `createFoodItem` » (`NewFoodItem.test.ts`) et thèmes des seeds étendus aux liens (`Theme.test.ts`) ; `ressources.md`.
+- [x] 2. **Le lien de Gwern** : dans `seeds.json` et `gloses_seeds.sql` ; tests « chaque lien de la seed est accepté par `createFoodItem` » (`NewFoodItem.test.ts`) et thèmes des seeds étendus aux liens (`Theme.test.ts`) ; `ressources.md`.
 - [ ] 3. **Vérifications** : `npm run type-check`, `npm run lint`, `npm run test` ; les deux seeds lancés sur des bases jetables (skill `verify`), la ligne de `food` comparée entre les deux ; plan déplacé dans `plans/done/`.

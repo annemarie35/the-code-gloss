@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { checkFoodItemFields, createFoodItem, FoodItemInput } from '@/src/core/domain/food/NewFoodItem'
 import { invalidFoodItem } from '@/src/core/domain/food/food-errors'
 import { err, ok } from '@/src/core/shared/result'
+import { food } from '@/infra/database/seeds/seeds.json'
 
 const NOW = new Date('2026-12-30T10:00:00.000Z')
 const REQUIRED = {
@@ -128,5 +129,14 @@ describe('checkFoodItemFields', () => {
 
     it('should keep each theme once', () => {
         expect(check({ themes: ['TEST', 'TEST'] })).toEqual(ok({ ...COMPLETE, themes: ['TEST'] }))
+    })
+})
+
+describe('food links of the seeds', () => {
+    it('should accept every food link of the seeds, with the media type the TypeScript seed gives it', () => {
+        const refused = food.filter((link) => !createFoodItem({ ...link, mediaType: link.media_type }, NOW).ok)
+
+        expect(food.length).toBeGreaterThan(0)
+        expect(refused).toEqual([])
     })
 })
