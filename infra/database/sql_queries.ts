@@ -85,16 +85,16 @@ export const DELETE_FOOD = (schema: string) => `DELETE FROM ${schema}.food WHERE
 export const SELECT_FOOD_THUMBNAIL = (schema: string) =>
     `SELECT content_type, bytes FROM ${schema}.food_thumbnails WHERE food_id = $1`
 
+export const SEED_FOOD = (schema: string) => `INSERT INTO ${schema}.food
+    (title, url, description, author, media_type, tags, themes, created_at, updated_at)
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $8)`
+
 export const INSERT_FEED_SUBSCRIPTION = (schema: string) => `INSERT INTO ${schema}.feed_subscriptions
     (url, created_at)
     VALUES ($1, $2)
     RETURNING id, url, created_at`
 
 // Seeds run again on a database that may already hold these feeds: skip them instead of failing on the unique url
-export const SEED_FOOD = (schema: string) => `INSERT INTO ${schema}.food
-    (title, url, description, author, media_type, tags, themes, created_at, updated_at)
-    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $8)`
-
 export const SEED_FEED_SUBSCRIPTION = (schema: string) => `INSERT INTO ${schema}.feed_subscriptions
     (url, created_at)
     VALUES ($1, $2)
