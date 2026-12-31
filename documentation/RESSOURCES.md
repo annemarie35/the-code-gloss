@@ -304,3 +304,5 @@
 - [ ] AI made me doubt everything about programming, Felienne Hermans (2026) — talk à DDD Europe 2026 qui conteste le discours présentant l'IA comme bonne sans réserve pour programmer, et propose une autre histoire de l'IA, de la programmation et de la façon dont on la connaît (https://www.youtube.com/watch?v=0-6-f94n_9M)
 
 ## GLOSES
+
+- practices
