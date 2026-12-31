@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { BookInput, checkBookFields, createBook } from '@/src/core/domain/book/NewBook'
 import { invalidBook, invalidIsbn } from '@/src/core/domain/book/book-errors'
 import { err, ok } from '@/src/core/shared/result'
+import { books } from '@/infra/database/seeds/seeds.json'
 
 const NOW = new Date('2026-12-31T10:00:00.000Z')
 const REQUIRED = { isbn: '9780321125217', title: 'Domain-Driven Design' }
@@ -124,5 +125,16 @@ describe('checkBookFields', () => {
 
     it('should count the characters, not the UTF-16 code units', () => {
         expect(check({ title: '📘'.repeat(300) })).toEqual(ok({ ...COMPLETE, title: '📘'.repeat(300) }))
+    })
+})
+
+describe('books of the seeds', () => {
+    it('should accept every book of the seeds, with the year and the page count the TypeScript seed gives it', () => {
+        const refused = books.filter(
+            (book) => !createBook({ ...book, publishedYear: book.published_year, pageCount: book.page_count }, NOW).ok
+        )
+
+        expect(books.length).toBeGreaterThan(0)
+        expect(refused).toEqual([])
     })
 })

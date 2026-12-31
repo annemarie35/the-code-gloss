@@ -51,11 +51,15 @@ describe('THEMES', () => {
         expect([...allowedThemes].sort()).toEqual([...THEMES].sort())
     })
 
-    it('should cover every theme of the gloses, the people, the quotes and the food links of seeds.json', () => {
+    it('should cover every theme of the gloses, the people, the quotes, the food links and the books of seeds.json', () => {
         const seeds = JSON.parse(readFileSync(resolve('infra/database/seeds/seeds.json'), 'utf-8'))
-        const seededThemes: string[] = [...seeds.gloses, ...seeds.people, ...seeds.quotes, ...seeds.food].flatMap(
-            (seed: { themes?: string[] }) => seed.themes ?? []
-        )
+        const seededThemes: string[] = [
+            ...seeds.gloses,
+            ...seeds.people,
+            ...seeds.quotes,
+            ...seeds.food,
+            ...seeds.books
+        ].flatMap((seed: { themes?: string[] }) => seed.themes ?? [])
 
         seededThemes.forEach((theme) => expect(THEMES).toContain(theme))
     })

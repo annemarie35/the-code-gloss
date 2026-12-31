@@ -2286,5 +2286,19 @@
             "tags": "Programming, Epistemology, DDD Europe",
             "themes": ["AI", "SOFTWARE_ENGINEERING"]
         }
+    ],
+    "books": [
+        {
+            "isbn": "978-1-7321022-1-7",
+            "title": "A Philosophy of Software Design",
+            "subtitle": null,
+            "authors": "John Ousterhout",
+            "publisher": "Yaknyam Press",
+            "published_year": 2021,
+            "page_count": 184,
+            "note": "Second edition of the book drawn from John Ousterhout's software design course at Stanford. Its subject is complexity, what makes a system hard to understand and change, and how to reduce it: deep modules that hide a lot of functionality behind a simple interface, information hiding, pulling complexity downwards, defining errors out of existence, and comments that describe what the code cannot say. It closes on red flags that signal a design problem, such as shallow modules, information leakage and pass-through methods.",
+            "tags": "Complexity, Deep modules, Information hiding",
+            "themes": ["DESIGN", "SOFTWARE_ENGINEERING"]
+        }
     ]
 }

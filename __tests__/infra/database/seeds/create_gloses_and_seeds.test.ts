@@ -6,6 +6,7 @@ import { importJsonFile } from '@/infra/import_json_file.ts'
 import INSERT_GLOSE, {
     INSERT_PERSON,
     INSERT_QUOTE,
+    SEED_BOOK,
     SEED_FEED_SUBSCRIPTION,
     SEED_FOOD
 } from '@/infra/database/sql_queries.ts'
@@ -69,6 +70,19 @@ describe('CreateAndSeedDatabase', () => {
                         themes: ['DESIGN', 'DESIGN']
                     },
                     { title: 'Is TDD dead?', url: 'https://martinfowler.com/articles/is-tdd-dead/' }
+                ],
+                books: [
+                    {
+                        isbn: '978-1-7321022-1-7',
+                        title: ' A Philosophy of Software Design ',
+                        authors: 'John Ousterhout',
+                        publisher: 'Yaknyam Press',
+                        published_year: 2021,
+                        page_count: 184,
+                        note: 'Complexity and how to reduce it',
+                        tags: ' Complexity, Deep modules ',
+                        themes: ['DESIGN', 'DESIGN']
+                    }
                 ]
             }
             importingFileFunctionMock = vi.fn().mockReturnValue(seeds)
@@ -172,7 +186,7 @@ describe('CreateAndSeedDatabase', () => {
         })
 
         describe('Insert entries', () => {
-            it('should insert gloses, people, feeds, quotes and food links in database', async () => {
+            it('should insert gloses, people, feeds, quotes, food links and books in database', async () => {
                 await createAndSeedDatabase({
                     dataFilePath: 'path-to/file-to-import',
                     importingFileFunction: importingFileFunctionMock,
@@ -180,7 +194,7 @@ describe('CreateAndSeedDatabase', () => {
                     closePool: closePoolMock
                 })
 
-                expect(queryMock).toHaveBeenCalledTimes(7)
+                expect(queryMock).toHaveBeenCalledTimes(8)
             })
 
             it('should insert each glose with its properties', async () => {
@@ -253,7 +267,8 @@ describe('CreateAndSeedDatabase', () => {
                     people: [],
                     feeds: [{ url: 'ftp://example.com/feed.xml' }],
                     quotes: [],
-                    food: []
+                    food: [],
+                    books: []
                 })
 
                 await expect(
@@ -336,7 +351,8 @@ describe('CreateAndSeedDatabase', () => {
                     people: [],
                     feeds: [],
                     quotes: [],
-                    food: [{ title: 'Out of the Tar Pit', url: 'ftp://example.com/paper.pdf' }]
+                    food: [{ title: 'Out of the Tar Pit', url: 'ftp://example.com/paper.pdf' }],
+                    books: []
                 })
 
                 await expect(
@@ -353,6 +369,54 @@ describe('CreateAndSeedDatabase', () => {
                 expect(closePoolMock).toHaveBeenCalledTimes(1)
             })
 
+            it('should insert each book with SEED_BOOK, as the domain creates it, its ISBN as an ISBN-13', async () => {
+                await createAndSeedDatabase({
+                    dataFilePath: 'path-to/file-to-import',
+                    importingFileFunction: importingFileFunctionMock,
+                    poolDb: queryMock,
+                    closePool: closePoolMock
+                })
+
+                expect(queryMock).toHaveBeenNthCalledWith(8, SEED_BOOK('public'), [
+                    '9781732102217',
+                    'A Philosophy of Software Design',
+                    null,
+                    'John Ousterhout',
+                    'Yaknyam Press',
+                    2021,
+                    184,
+                    'Complexity and how to reduce it',
+                    'Complexity, Deep modules',
+                    ['DESIGN'],
+                    expect.any(String)
+                ])
+            })
+
+            it('should fail on an invalid book, naming its title, before inserting it', async () => {
+                vi.spyOn(console, 'error').mockImplementation(() => {})
+                const invalidBookMock = vi.fn().mockReturnValue({
+                    gloses: [],
+                    people: [],
+                    feeds: [],
+                    quotes: [],
+                    food: [],
+                    books: [{ isbn: '9781732102218', title: 'A Philosophy of Software Design' }]
+                })
+
+                await expect(
+                    createAndSeedDatabase({
+                        dataFilePath: 'path-to/file-to-import',
+                        importingFileFunction: invalidBookMock,
+                        poolDb: queryMock,
+                        closePool: closePoolMock
+                    })
+                ).rejects.toThrow(
+                    'Livre de seed invalide (A Philosophy of Software Design) : The check digit of the ISBN is wrong'
+                )
+                expect(queryMock).not.toHaveBeenCalled()
+                expect(closePoolMock).toHaveBeenCalledTimes(1)
+            })
+
             it('should fail on an invalid quote, naming its author, before inserting it', async () => {
                 vi.spyOn(console, 'error').mockImplementation(() => {})
                 const invalidQuoteMock = vi.fn().mockReturnValue({
@@ -362,7 +426,8 @@ describe('CreateAndSeedDatabase', () => {
                     quotes: [
                         { text: '   ', author: 'Gerald M. Weinberg', source: null, year: null, tags: null, themes: [] }
                     ],
-                    food: []
+                    food: [],
+                    books: []
                 })
 
                 await expect(
@@ -383,7 +448,8 @@ describe('CreateAndSeedDatabase', () => {
                     people: [],
                     feeds: [],
                     quotes: [],
-                    food: []
+                    food: [],
+                    books: []
                 })
 
                 await createAndSeedDatabase({

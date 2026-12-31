@@ -875,3 +875,10 @@ INSERT INTO gloses
 VALUES
     ('Model for organizing software teams around a fast flow of change. It names four team types, stream-aligned teams that deliver for a business stream, helped by enabling, complicated-subsystem and platform teams, and three ways for them to interact: collaboration, X-as-a-Service and facilitating. A team owns no more than its cognitive load allows, and teams are shaped for the architecture wanted, after Conway''s law. From Team Topologies (2019) by Matthew Skelton and Manuel Pais.', 'Team Topologies', 'Team, Organisation, Fast flow', ARRAY['ARCHITECTURE'], NOW(), 2019)
 ;
+
+
+INSERT INTO books
+(isbn, title, subtitle, authors, publisher, published_year, page_count, note, tags, themes, created_at, updated_at)
+VALUES
+    ('9781732102217', 'A Philosophy of Software Design', NULL, 'John Ousterhout', 'Yaknyam Press', 2021, 184, 'Second edition of the book drawn from John Ousterhout''s software design course at Stanford. Its subject is complexity, what makes a system hard to understand and change, and how to reduce it: deep modules that hide a lot of functionality behind a simple interface, information hiding, pulling complexity downwards, defining errors out of existence, and comments that describe what the code cannot say. It closes on red flags that signal a design problem, such as shallow modules, information leakage and pass-through methods.', 'Complexity, Deep modules, Information hiding', ARRAY['DESIGN', 'SOFTWARE_ENGINEERING']::text[], NOW(), NOW())
+;

@@ -15,12 +15,12 @@ export const importJsonFile = (filePath: string): Seeds => {
 
     if (!isSeeds(dataEntries)) {
         throw new Error(
-            'The JSON file must contain an object with "gloses", "people", "feeds", "quotes" and "food" arrays'
+            'The JSON file must contain an object with "gloses", "people", "feeds", "quotes", "food" and "books" arrays'
         )
     }
 
     console.log(
-        `File with ${dataEntries.gloses.length} gloses, ${dataEntries.people.length} people, ${dataEntries.feeds.length} feeds, ${dataEntries.quotes.length} quotes and ${dataEntries.food.length} food links successfully imported!`
+        `File with ${dataEntries.gloses.length} gloses, ${dataEntries.people.length} people, ${dataEntries.feeds.length} feeds, ${dataEntries.quotes.length} quotes, ${dataEntries.food.length} food links and ${dataEntries.books.length} books successfully imported!`
     )
     return dataEntries
 }
@@ -33,7 +33,8 @@ const isSeeds = (data: unknown): data is Seeds =>
     Array.isArray((data as Seeds).people) &&
     Array.isArray((data as Seeds).feeds) &&
     Array.isArray((data as Seeds).quotes) &&
-    Array.isArray((data as Seeds).food)
+    Array.isArray((data as Seeds).food) &&
+    Array.isArray((data as Seeds).books)
 
 export type GloseSeed = Omit<GloseComplete, 'id' | 'created_at'>
 export type PersonSeed = {
@@ -65,10 +66,23 @@ export type FoodSeed = {
     tags?: string | null
     themes?: string[]
 }
+export type BookSeed = {
+    isbn: string
+    title: string
+    subtitle?: string | null
+    authors?: string | null
+    publisher?: string | null
+    published_year?: number | null
+    page_count?: number | null
+    note?: string | null
+    tags?: string | null
+    themes?: string[]
+}
 export type Seeds = {
     gloses: GloseSeed[]
     people: PersonSeed[]
     feeds: FeedSeed[]
     quotes: QuoteSeed[]
     food: FoodSeed[]
+    books: BookSeed[]
 }

@@ -162,6 +162,7 @@
 - [x] Susanne Kaiser
 - [ ] Matthew Skelton
 - [ ] Manuel Pais
+- [ ] John Ousterhout
 
 ## BOOKS
 
@@ -204,6 +205,8 @@
 - [ ] Communicating Sequential Processes, C. A. R. Hoare (1985) — livre qui développe le modèle CSP de l'article de 1978 en une algèbre de processus
 - [ ] Implementing Lean Software Development: From Concept to Cash, Mary et Tom Poppendieck (2006) — application du lean au logiciel, en sept principes dont « Build Quality In »
 - [ ] Team Topologies: Organizing Business and Technology Teams for Fast Flow, Matthew Skelton et Manuel Pais (2019) — quatre types d'équipes et trois modes d'interaction pour organiser les équipes autour du flux de changement et de leur charge cognitive
+
+- [x] A Philosophy of Software Design, John Ousterhout (2018, 2e édition 2021), ISBN 978-1732102217 — la complexité logicielle et comment la réduire : modules profonds, masquage d'information, signaux d'alerte de conception (https://www.google.fr/books/edition/A_Philosophy_of_Software_Design/hkfEzgEACAAJ)
 
 ## PAPERS
 

@@ -89,6 +89,10 @@ export const SEED_FOOD = (schema: string) => `INSERT INTO ${schema}.food
     (title, url, description, author, media_type, tags, themes, created_at, updated_at)
     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $8)`
 
+export const SEED_BOOK = (schema: string) => `INSERT INTO ${schema}.books
+    (isbn, title, subtitle, authors, publisher, published_year, page_count, note, tags, themes, created_at, updated_at)
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $11)`
+
 const BOOK_COLUMNS =
     'id, isbn, title, subtitle, authors, publisher, published_year, page_count, note, tags, themes, created_at, updated_at'
 
