@@ -58,10 +58,12 @@ describe('Sql Queries', () => {
                 'First programmer',
                 1815,
                 'pioneer, math',
+                ['COMPUTER_SCIENCE'],
                 new Date().toISOString()
             ])
 
             expect(result.rowCount).toBe(1)
+            expect(result.rows[0].themes).toEqual(['COMPUTER_SCIENCE'])
         })
 
         it('should select all people', async () => {
